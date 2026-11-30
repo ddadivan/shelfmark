@@ -1,4 +1,4 @@
-import { type Page } from '@playwright/test';
+import { observeLayoutShifts, takeLayoutShifts } from './support/layout-shift-observer';
 import { settled } from './support/settled';
 import { expect, test } from './support/test';
 import { seedSession } from './support/mock-session';
@@ -8,54 +8,24 @@ import { openSidebar, viewEntry } from './support/sidebar';
 // import from them.
 const READING = 'Reading';
 
-interface Shift {
-  value: number;
-  /** Whether a node outside the sidebar moved. */
-  inPage: boolean;
-}
-
-/**
- * Records every layout shift from the start of the page (before the app runs). The folder tree
- * opens and closes on a click of its row (user-made, and not part of the library page), so a
- * shift that only moves nodes inside the sidebar or the drawer is marked `inPage: false`;
- * everything else that moves counts.
- */
-async function recordShifts(page: Page): Promise<void> {
-  await page.addInitScript(`
-    window.__shifts = [];
-    new PerformanceObserver((list) => {
-      for (const entry of list.getEntries()) {
-        const inPage = entry.sources.some((source) => {
-          const node = source.node;
-          const element = node instanceof Element ? node : node?.parentElement;
-          return !element?.closest('app-sidebar, app-mobile-nav, .ui-drawer');
-        });
-        window.__shifts.push({ value: entry.value, inPage });
-      }
-    }).observe({ type: 'layout-shift', buffered: true });
-  `);
-}
-
-async function takeShifts(page: Page): Promise<Shift[]> {
-  return page.evaluate<Shift[]>('window.__shifts.splice(0)');
-}
-
 test.describe('library view switch (mock API)', () => {
   test.skip(!!process.env['BASE_URL'], 'deployed builds have no mock APIs');
 
   test.beforeEach(async ({ page }) => {
     await seedSession(page);
-    await recordShifts(page);
+    // The folder tree opens and closes on a click of its row (user-made, not part of the library
+    // page): a shift that only moves nodes inside the sidebar or the drawer does not count.
+    await observeLayoutShifts(page, { ignoreWithin: 'app-sidebar, app-mobile-nav, .ui-drawer' });
   });
 
   test('moves nothing when switching between all links, unsorted and favorites', async ({
     page,
   }) => {
     await page.goto('/links');
-    await expect(page.locator('app-link-card').first()).toBeVisible();
+    await expect(page.locator('app-link-card').first()).toBeVisible({ timeout: 15_000 });
     await settled(page);
     // Whatever moved while the first page and the sidebar loaded is not what is measured.
-    await takeShifts(page);
+    await takeLayoutShifts(page);
 
     const views: Array<[row: string, title: string]> = [
       ['Unsorted', 'Unsorted'],
@@ -78,7 +48,7 @@ test.describe('library view switch (mock API)', () => {
       await settled(page);
     }
 
-    const moved = (await takeShifts(page)).filter((shift) => shift.inPage);
+    const moved = (await takeLayoutShifts(page)).filter((shift) => shift.inPage);
     expect(moved).toEqual([]);
   });
 

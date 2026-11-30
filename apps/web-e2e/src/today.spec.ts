@@ -3,6 +3,7 @@ import { E2E_TAG } from './models/e2e-tag.const';
 import { MOCK_LINKS_SCENARIO } from './models/mock-links-scenario.const';
 import { expectNoBlockingViolations } from './support/axe';
 import { seedSession } from './support/mock-session';
+import { silenceReminders } from './support/reminders';
 import { settled } from './support/settled';
 import { isCompact, tabBar } from './support/sidebar';
 import { expect, test } from './support/test';
@@ -19,7 +20,7 @@ async function openShowcase(page: Page): Promise<void> {
     [MOCK_LINKS_SCENARIO.key, SHOWCASE],
   );
   // The due-reminder toast of the app start is covered by reminders.spec.ts.
-  await page.addInitScript(`localStorage.setItem('sm-reminders-seen', '9999-12-31T00:00:00.000Z')`);
+  await silenceReminders(page);
   await seedSession(page);
   await page.goto('/links');
   await expect(page.locator('ui-card').first()).toBeVisible();

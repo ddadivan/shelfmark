@@ -1,22 +1,11 @@
 import type { Locator, Page } from '@playwright/test';
+import { observeLayoutShifts, takeShiftTotal } from './support/layout-shift-observer';
 import { settled } from './support/settled';
 import { expect, test } from './support/test';
 import { openCardEdit } from './support/a11y-flows';
 import { seedSession } from './support/mock-session';
 
 // In-page scripts are strings: this project has no DOM typings (see also landing.spec.ts).
-
-// Collects layout shifts (without recent input) from now on, in `window.__shifts`.
-async function observeShifts(page: Page): Promise<void> {
-  await page.evaluate(`
-    window.__shifts = [];
-    new PerformanceObserver((list) => {
-      for (const entry of list.getEntries()) {
-        if (!entry.hadRecentInput) window.__shifts.push(entry.value);
-      }
-    }).observe({ type: 'layout-shift', buffered: false });
-  `);
-}
 
 // Records every moment a moved overlay host (menu, select popup) is a visible block outside the
 // overlay container: the CDK puts it back into the page on close, and it must stay hidden there.
@@ -35,15 +24,6 @@ async function watchStrayHosts(page: Page): Promise<void> {
 
 async function strayHosts(page: Page): Promise<string[]> {
   return page.evaluate<string[]>('window.__stray');
-}
-
-async function shiftTotal(page: Page): Promise<number> {
-  // Layout shifts are reported asynchronously: wait two frames first.
-  await page.evaluate(
-    'new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))',
-  );
-  const shifts = await page.evaluate<number[]>('window.__shifts');
-  return shifts.reduce((sum, value) => sum + value, 0);
 }
 
 async function boxes(targets: readonly Locator[]): Promise<unknown[]> {
@@ -66,7 +46,7 @@ test.describe('overlays do not move content when an outside click closes them (m
     const watched = [trigger, trigger.locator('ui-avatar'), head.locator('.shell__logo')];
     await expect(trigger).toBeVisible();
     const before = await boxes(watched);
-    await observeShifts(page);
+    await observeLayoutShifts(page, { from: 'now', ignoreRecentInput: true });
     await watchStrayHosts(page);
 
     await trigger.click();
@@ -75,7 +55,7 @@ test.describe('overlays do not move content when an outside click closes them (m
     await expect(page.getByRole('menu')).toBeHidden();
 
     expect(await boxes(watched)).toEqual(before);
-    expect(await shiftTotal(page)).toBe(0);
+    expect(await takeShiftTotal(page)).toBe(0);
     expect(await strayHosts(page)).toEqual([]);
   });
 
@@ -86,7 +66,7 @@ test.describe('overlays do not move content when an outside click closes them (m
     // The dialog's enter animation has ended before the boxes are measured.
     await settled(page);
     const before = await boxes(watched);
-    await observeShifts(page);
+    await observeLayoutShifts(page, { from: 'now', ignoreRecentInput: true });
     await watchStrayHosts(page);
 
     await select.click();
@@ -95,7 +75,7 @@ test.describe('overlays do not move content when an outside click closes them (m
     await expect(page.getByRole('listbox')).toBeHidden();
 
     expect(await boxes(watched)).toEqual(before);
-    expect(await shiftTotal(page)).toBe(0);
+    expect(await takeShiftTotal(page)).toBe(0);
     expect(await strayHosts(page)).toEqual([]);
   });
 });

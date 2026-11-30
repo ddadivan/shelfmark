@@ -1,4 +1,6 @@
+@use 'sass:list';
 @use 'ui' as *;
+@use '../../../../../skeleton-heights' as sk;
 @use '../../settings-page' as *;
 @include settings-page;
 
@@ -65,27 +67,52 @@
 }
 
 // The sections the server's answer adds, as panels of their loaded heights (title included): what is
-// sent 159px, quiet hours 94px, devices 94px (177, 112 and 94px on a phone).
+// sent, quiet hours, devices. On a phone their text wraps with the width, so they follow the table
+// shared with the boot overlay (`_skeleton-heights.scss`); from 640px there is one height each.
 .notifications__sk {
   --ui-skeleton-radius: var(--radius-lg);
 }
 
 .notifications__sk--send {
   --ui-skeleton-height: #{rem(159px)};
-
-  @include phone {
-    --ui-skeleton-height: #{rem(177px)};
-  }
 }
 
 .notifications__sk--quiet {
   --ui-skeleton-height: #{rem(94px)};
 
-  @include phone {
-    --ui-skeleton-height: #{rem(112px)};
+  // Touch: the row is 4px taller.
+  @include coarse {
+    --ui-skeleton-height: #{rem(98px)};
   }
 }
 
 .notifications__sk--devices {
   --ui-skeleton-height: #{rem(94px)};
+
+  // Touch: the devices row is 4px taller.
+  @include coarse {
+    --ui-skeleton-height: #{rem(98px)};
+  }
+}
+
+@mixin notifications-heights($table) {
+  @include sk.each-width-range($table) using ($heights, $row) {
+    .notifications__sk--send {
+      --ui-skeleton-height: #{rem(list.nth($heights, 2) * 1px)};
+    }
+
+    .notifications__sk--quiet {
+      --ui-skeleton-height: #{rem(list.nth($heights, 3) * 1px)};
+    }
+
+    .notifications__sk--devices {
+      --ui-skeleton-height: #{rem(list.nth($heights, 4) * 1px)};
+    }
+  }
+}
+
+@include notifications-heights(sk.$notifications);
+
+@include coarse {
+  @include notifications-heights(sk.$notifications-coarse);
 }

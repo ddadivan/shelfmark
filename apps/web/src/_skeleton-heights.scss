@@ -205,7 +205,12 @@ $ai: (
   (643, (82, 101, 83, 65, 101, 119, 101), (682, 159, 164, 177, 94)),  // text wraps: row 7 -18, sec 1 -18
   (700, (82, 83, 83, 65, 101, 119, 101), (664, 159, 164, 177, 94)),  // text wraps: row 2 -18, sec 1 -18
   (704, (82, 83, 83, 65, 101, 101, 101), (646, 159, 164, 177, 94)),  // text wraps: row 6 -18, sec 1 -18
-  (714, (82, 83, 83, 65, 83, 101, 101), (628, 159, 164, 177, 94))  // text wraps: row 5 -18, sec 1 -18
+  (714, (82, 83, 83, 65, 83, 101, 101), (628, 159, 164, 177, 94)),  // text wraps: row 5 -18, sec 1 -18
+  (807, (82, 83, 65, 65, 83, 101, 101), (610, 159, 164, 177, 94)),  // text wraps: row 3 -18, sec 1 -18
+  (827, (82, 83, 65, 65, 83, 101, 83), (592, 159, 164, 177, 94)),  // text wraps: row 7 -18, sec 1 -18
+  (1024, (82, 83, 83, 65, 83, 101, 101), (628, 159, 164, 177, 94)),  // text wraps: row 3 +18, row 7 +18, sec 1 +36
+  (1075, (82, 83, 65, 65, 83, 101, 101), (610, 159, 164, 177, 94)),  // text wraps: row 3 -18, sec 1 -18
+  (1095, (82, 83, 65, 65, 83, 101, 83), (592, 159, 164, 177, 94))  // text wraps: row 7 -18, sec 1 -18
 );
 
 // Settings > AI, touch.
@@ -257,10 +262,10 @@ $ai-coarse: (
 // 124px). Windows of the tablet's 2 and 3 columns and of the desktop's 3 (the desktop's start 14px
 // earlier with a touch screen: the scrollbar's room). `@include revisit-card-body using ($px) { ... }`.
 // prettier-ignore
-$revisit-narrow: ((528, 588), (800, 870), (1066, 1144));
+$revisit-narrow: ((528, 581), (800, 879), (1068, 1147));
 
 // prettier-ignore
-$revisit-narrow-coarse: ((528, 588), (800, 870), (1052, 1134));
+$revisit-narrow-coarse: ((528, 581), (800, 879), (1056, 1135));
 
 @mixin revisit-card-body {
   @content (112px);

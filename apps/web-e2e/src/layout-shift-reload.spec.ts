@@ -1,54 +1,53 @@
-import { type CDPSession, type Page } from '@playwright/test';
+import { type Page } from '@playwright/test';
 import { E2E_TAG } from './models/e2e-tag.const';
 import { MOCK_LINKS_SCENARIO } from './models/mock-links-scenario.const';
 import { seedAi } from './support/ai';
 import { switchView, type LibraryView } from './support/library-toolbar';
+import { observeLayoutShifts, takeShiftTotal } from './support/layout-shift-observer';
+import {
+  anchorMoves,
+  holdAppBundle,
+  holdMockData,
+  LOAD_PHASE,
+  releaseMockData,
+  seedSessionHint,
+  settledAnchors,
+  type Anchor,
+} from './support/load-phases';
 import { seedSession } from './support/mock-session';
+import { silenceReminders } from './support/reminders';
 import { settled } from './support/settled';
 import { openSidebar } from './support/sidebar';
 import { expect, test } from './support/test';
 
 /**
  * Reload guard for the boot overlay and the in-app skeletons (apps/web/CLAUDE.md, "Skeletons and
- * the boot overlay"): after a warm visit (which stores the view, the Tidy entry, the folder shape,
- * ...) the page is reloaded with a slowed-down CPU, so the boot overlay and the loading skeleton
- * stay up long enough to be seen. Two things are checked:
+ * the boot overlay"). A warm visit stores what the next load reads (the view, the Tidy entry, the
+ * folder shape, ...); then the load is taken apart on purpose (`support/load-phases.ts`), with no
+ * slowed-down CPU and no timing:
  *
- * 1. Layout Shift: the `layout-shift` entries of the reload add up to at most `CLS_BUDGET`. They
- *    catch moves inside the app (a part that arrives late and pushes the rest down).
- * 2. Anchors: the overlay is `position: fixed` and the skeleton nodes are replaced by the real ones,
- *    and neither is a layout shift to the browser. So the top of a few boxes of the page (the first
- *    card, a heading, a section) is read on every frame, and it must be the same in the overlay,
- *    in the skeleton and on the loaded page.
+ * 1. boot overlay: the app's scripts are held, so only `index.html`'s overlay is on screen,
+ * 2. in-app skeleton: the mock APIs are held (1000 times slower), so the loading state stays up,
+ * 3. page: the hold is lifted and the page reloaded.
+ *
+ * The overlay is `position: fixed` and the skeleton nodes are replaced by the real ones, so the
+ * browser reports none of those moves as a layout shift. The test reads the top (and, for the tail
+ * of a page, the bottom) of a few boxes in each phase, unrounded, and they must not differ by more
+ * than `ANCHOR_TOLERANCE_PX` between neighbouring phases, nor between the first and the last.
+ * The `layout-shift` entries of the last load add up to at most `CLS_BUDGET`: they catch moves
+ * inside the app (a part that arrives late and pushes the rest down). Reduced motion is emulated,
+ * so no enter animation moves a box while it is read.
  */
 
-/** Measured at most 0.005 on the current code. A missing 76px Tidy row or 32px crumbs adds 0.02+. */
-const CLS_BUDGET = 0.01;
-/** Rounding of a box edge. */
+/** A missing 76px Tidy row or 32px crumbs adds 0.02 and more; the page's own settling adds none. */
+const CLS_BUDGET = 0.008;
+/** Same box in two phases: rounding of the layout engine (1/64 px) and a text bar's centring. */
 const ANCHOR_TOLERANCE_PX = 1;
-/** A slowed-down reload of the dev server takes seconds. */
 const LOAD_MS = 30_000;
-const CPU_SLOWDOWN = 6;
 // Mirrors the demo library's folder name (DEMO_SEED_FOLDERS in apps/web, mock links scenario `showcase`).
 const WORK_FOLDER = 'Work';
 /** The first visit shows a card or a row of a feed, or the page's own `ready` box. */
 const FIRST_VISIT_READY = 'app-link-card, app-link-row';
-
-/** One box that must stay where it is from the boot overlay through the loading skeleton to the page. */
-interface Anchor {
-  /** Selector of the box inside the boot overlay (`[data-app-skeleton]`). */
-  boot: string;
-  /** Selector of the box in the app: the in-app skeleton or the loaded page (whichever is there). */
-  app: string;
-  /** Which visible match to take (default the first). */
-  nth?: number;
-}
-
-interface Sample {
-  boot: boolean;
-  /** Top edge of every anchor in this frame, null while the anchor is not drawn. */
-  tops: Array<number | null>;
-}
 
 interface RouteCase {
   name: string;
@@ -62,9 +61,9 @@ interface RouteCase {
   ai?: boolean;
 }
 
-const CARD: Anchor = { boot: '.boot__card', app: '.ui-skeleton__card, app-link-card' };
-const LIST_ROW: Anchor = { boot: '.boot__row', app: '.rows-sk__row, app-link-row' };
-const HEADLINE: Anchor = { boot: '.boot__hl', app: '.rows-sk__headline, app-link-row' };
+const CARD: Anchor = { boot: '.boot__card', app: '.ui-skeleton__card, .ui-card' };
+const LIST_ROW: Anchor = { boot: '.boot__row', app: '.rows-sk__row, .ui-list-item' };
+const HEADLINE: Anchor = { boot: '.boot__hl', app: '.rows-sk__headline, .ui-list-item' };
 
 function feed(view: LibraryView): RouteCase['warm'] {
   return async (page) => {
@@ -72,7 +71,8 @@ function feed(view: LibraryView): RouteCase['warm'] {
   };
 }
 
-function settingsPage(section: string, ai = false): RouteCase {
+/** A settings page: the title, then the tops of its first `sections` sections, the last with its bottom. */
+function settingsPage(section: string, sections: number, ai = false): RouteCase {
   return {
     name: `settings ${section}`,
     path: `/settings/${section}`,
@@ -80,12 +80,12 @@ function settingsPage(section: string, ai = false): RouteCase {
     ai,
     anchors: [
       { boot: '.boot__g-title', app: '.settings-header__title' },
-      { boot: '.boot__s-section', app: 'ui-settings-section, .ai-settings__sk-section' },
-      // Settings › AI draws blocks (not sections) for what is under the switch while it loads.
-      ...[1, 2, 3, 4].slice(0, ai ? 4 : 2).map((nth) => ({
+      // Settings › AI and Notifications draw blocks (not sections) for what the answer adds while it loads.
+      ...Array.from({ length: sections }, (_, nth) => ({
         boot: '.boot__s-section',
-        app: 'ui-settings-section, .ai-settings__sk-section',
+        app: 'ui-settings-section, .ai-settings__sk-section, .notifications__sk',
         nth,
+        tail: nth === sections - 1,
       })),
     ],
   };
@@ -150,7 +150,7 @@ const ROUTES: RouteCase[] = [
     anchors: [
       { boot: '.boot__recent-title', app: '.recent-page__title' },
       { boot: '.boot__tools', app: '.recent-history__tools' },
-      { boot: '.boot__hgroup', app: 'ui-history-group' },
+      { boot: '.boot__hgroup', app: 'ui-history-group, .recent-history__sk-group' },
     ],
   },
   {
@@ -172,129 +172,102 @@ const ROUTES: RouteCase[] = [
       { boot: '.boot__rv-group', app: '.revisit__group', nth: 2 },
     ],
   },
-  settingsPage('account'),
-  settingsPage('appearance'),
-  settingsPage('library'),
-  settingsPage('ai', true),
+  settingsPage('account', 4),
+  settingsPage('appearance', 3),
+  // The Rules section holds the account's rules: its height is data, so the anchors stop above it.
+  settingsPage('library', 2),
+  settingsPage('notifications', 4),
+  settingsPage('ai', 4, true),
 ];
 
-/**
- * Starts recording before the page runs: every `layout-shift` entry, and on each animation frame
- * the top of the anchors in the boot overlay or the app (a frame is kept when something moved).
- * String script: this project has no DOM lib, and the code runs in the browser anyway.
- */
-async function record(page: Page, anchors: Anchor[]): Promise<void> {
-  await page.addInitScript(`(() => {
-    const anchors = ${JSON.stringify(anchors)};
-    window.__shifts = [];
-    window.__samples = [];
-    new PerformanceObserver((list) => {
-      for (const entry of list.getEntries()) window.__shifts.push(entry.value);
-    }).observe({ type: 'layout-shift', buffered: true });
-    const visible = (el) => {
-      const box = el.getBoundingClientRect();
-      return box.width > 0 && box.height > 0 && getComputedStyle(el).visibility !== 'hidden';
-    };
-    let last = '';
-    const tick = () => {
-      const overlay = document.querySelector('[data-app-skeleton]');
-      const boot = !!overlay && getComputedStyle(overlay).display !== 'none';
-      const root = boot ? overlay : document.querySelector('main');
-      const tops = anchors.map((anchor) => {
-        if (!root) return null;
-        const found = [...root.querySelectorAll(boot ? anchor.boot : anchor.app)].filter(visible);
-        const el = found[anchor.nth ?? 0];
-        return el ? Math.round(el.getBoundingClientRect().top) : null;
-      });
-      const key = boot + ':' + tops.join(',');
-      if (key !== last) {
-        last = key;
-        window.__samples.push({ boot, tops });
-      }
-      requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  })();`);
-}
-
-async function slowDown(cdp: CDPSession | null, rate: number): Promise<void> {
-  await cdp?.send('Emulation.setCPUThrottlingRate', { rate });
-}
-
-/** Where an anchor moved between two frames where it was drawn, or null when it never moved. */
-function firstMove(samples: Sample[], index: number): string | null {
-  let previous: { top: number; boot: boolean } | null = null;
-  for (const sample of samples) {
-    const top = sample.tops[index];
-    if (top === null || top === undefined) {
-      continue;
-    }
-    if (previous && Math.abs(top - previous.top) > ANCHOR_TOLERANCE_PX) {
-      const from = previous.boot ? 'boot overlay' : 'app';
-      return `${previous.top}px (${from}) -> ${top}px (${sample.boot ? 'boot overlay' : 'app'})`;
-    }
-    previous = { top, boot: sample.boot };
-  }
-  return null;
-}
-
-/** Warms the route up, reloads it with a slowed-down CPU and checks the anchors and the CLS. */
-async function expectStableReload(page: Page, route: RouteCase): Promise<void> {
+/** Warms the route up, then measures the overlay, the in-app skeleton and the loaded page. */
+async function expectStableLoad(page: Page, route: RouteCase): Promise<void> {
   // The demo library: a due and an upcoming reminder, links saved this week (the pages the
-  // skeletons were measured on). A reload keeps it (session storage), the toast stays quiet.
+  // skeletons were measured on). A reload keeps it (session storage).
   await page.addInitScript(
     ([key, value]) => sessionStorage.setItem(key, value),
     [MOCK_LINKS_SCENARIO.key, MOCK_LINKS_SCENARIO.showcase],
   );
-  await page.addInitScript(`localStorage.setItem('sm-reminders-seen', '9999-12-31T00:00:00.000Z')`);
+  await silenceReminders(page);
   await seedSession(page);
   if (route.ai) {
     await seedAi(page);
   }
-  await record(page, route.anchors);
+  await observeLayoutShifts(page);
 
-  await page.goto(route.path);
-  await expect(page.locator(`${FIRST_VISIT_READY}, ${route.ready}`).first()).toBeVisible();
-  await route.warm?.(page);
-  await expect(page.locator(route.ready).first()).toBeVisible();
-  await settled(page);
+  // Only a page that stores something the next load reads (a view, the Tidy entry, a folder's
+  // chips) needs a visit first; the session hint of the others is seeded.
+  if (route.warm) {
+    await test.step('warm visit', async () => {
+      await page.goto(route.path);
+      await expect(page.locator(`${FIRST_VISIT_READY}, ${route.ready}`).first()).toBeVisible({
+        timeout: LOAD_MS,
+      });
+      await route.warm?.(page);
+      await expect(page.locator(route.ready).first()).toBeVisible({ timeout: LOAD_MS });
+      // A soft navigation of the app (a view switch) can replace the document context once.
+      await expect(() => settled(page)).toPass();
+    });
+  } else {
+    await seedSessionHint(page);
+  }
 
-  const cdp = await page.context().newCDPSession(page);
-  await slowDown(cdp, CPU_SLOWDOWN);
+  const releaseBundle = await holdAppBundle(page);
+  await holdMockData(page);
+  await page.goto(route.path, { waitUntil: 'commit' });
+  const boot = await test.step(LOAD_PHASE.Boot, async () => {
+    await expect(page.locator('[data-app-skeleton]')).toBeVisible();
+    return settledAnchors(page, route.anchors, LOAD_PHASE.Boot, LOAD_MS);
+  });
+
+  releaseBundle();
+  const skeleton = await test.step(LOAD_PHASE.Skeleton, async () => {
+    // The overlay leaves once the shell is drawn; the page's data is still out.
+    await expect(page.locator('[data-app-skeleton]')).toHaveCount(0, { timeout: LOAD_MS });
+    return settledAnchors(page, route.anchors, LOAD_PHASE.Skeleton, LOAD_MS);
+  });
+
+  await releaseMockData(page);
   await page.reload();
-  await expect(page.locator(route.ready).first()).toBeVisible({ timeout: LOAD_MS });
-  await expect(page.locator('ui-skeleton, app-library-rows-skeleton')).toHaveCount(0, {
-    timeout: LOAD_MS,
+  const loaded = await test.step(LOAD_PHASE.Page, async () => {
+    await expect(page.locator(route.ready).first()).toBeVisible({ timeout: LOAD_MS });
+    await expect(page.locator('ui-skeleton, app-library-rows-skeleton')).toHaveCount(0, {
+      timeout: LOAD_MS,
+    });
+    await expect(() => settled(page)).toPass();
+    return settledAnchors(page, route.anchors, LOAD_PHASE.Page, LOAD_MS);
   });
-  await slowDown(cdp, 1);
-  // Late shifts (fonts, enter animations) are in once the page has settled.
-  await settled(page);
 
-  const samples = await page.evaluate<Sample[]>('window.__samples');
-  const shifts = await page.evaluate<number[]>('window.__shifts');
-  const cls = shifts.reduce((sum, value) => sum + value, 0);
-  // The overlay was on screen (else the anchors below prove nothing).
   expect(
-    samples.some((sample) => sample.boot),
-    'the boot overlay showed during the reload',
-  ).toBe(true);
-  route.anchors.forEach((anchor, index) => {
-    expect(firstMove(samples, index), `${anchor.app} nth ${anchor.nth ?? 0} moved`).toBeNull();
-  });
-  expect(cls, 'cumulative layout shift of the reload').toBeLessThanOrEqual(CLS_BUDGET);
+    anchorMoves(
+      route.anchors,
+      [
+        { phase: LOAD_PHASE.Boot, boxes: boot },
+        { phase: LOAD_PHASE.Skeleton, boxes: skeleton },
+        { phase: LOAD_PHASE.Page, boxes: loaded },
+      ],
+      ANCHOR_TOLERANCE_PX,
+    ),
+    'boxes that moved between the overlay, the skeleton and the page',
+  ).toEqual([]);
+  expect(await takeShiftTotal(page), 'layout shift score of the last load').toBeLessThanOrEqual(
+    CLS_BUDGET,
+  );
 }
 
 test.describe('no layout shift on reload (mock API)', () => {
   test.skip(!!process.env['BASE_URL'], 'deployed builds have no mock APIs');
-  // The slowed-down reload is Chromium only (CDP); every project here runs Chromium.
-  test.skip(({ browserName }) => browserName !== 'chromium', 'CPU throttling needs CDP');
+
+  test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+  });
 
   for (const route of ROUTES) {
     test(
-      `${route.name} keeps its place and adds no layout shift when reloaded`,
+      `${route.name} keeps its place and adds no layout shift when it loads`,
       { tag: E2E_TAG.Mobile },
       async ({ page }) => {
-        await expectStableReload(page, route);
+        await expectStableLoad(page, route);
       },
     );
   }

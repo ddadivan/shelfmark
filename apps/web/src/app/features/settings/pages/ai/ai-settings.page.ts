@@ -100,7 +100,10 @@ export default class AiSettingsPage {
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
   private readonly auth = inject(AuthStore);
-  /** The demo is not offered the older-links row of the usage section (the skeleton's room for it). */
+  /**
+   * The demo is not offered the older-links row of the usage section (the skeleton's room for it).
+   * The route is `authOnly`, so the user is set here; `false` only covers the frame after a sign-out.
+   */
   protected readonly isDemo = computed(() => this.auth.user()?.isDemo ?? false);
 
   protected readonly BUTTON_SIZE = BUTTON_SIZE;

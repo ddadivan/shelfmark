@@ -31,6 +31,11 @@
 
   flex: 0 1 rem(260px);
 
+  // Touch: the search field is a 44px target.
+  @include coarse {
+    --ui-skeleton-height: #{rem(44px)};
+  }
+
   @include phone {
     flex-basis: 100%;
   }
@@ -53,6 +58,11 @@
   --ui-skeleton-radius: var(--radius-full);
 
   flex: 0 1 rem(320px);
+
+  // Touch: the saved views are 44px targets.
+  @include coarse {
+    --ui-skeleton-height: #{rem(44px)};
+  }
 }
 
 .recent-history__sk-search {
@@ -60,6 +70,11 @@
   --ui-skeleton-radius: var(--radius-full);
 
   flex: 0 1 rem(260px);
+
+  // Touch: the search field is a 44px target.
+  @include coarse {
+    --ui-skeleton-height: #{rem(44px)};
+  }
 
   @include phone {
     flex-basis: 100%;
