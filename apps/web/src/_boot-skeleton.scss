@@ -468,6 +468,11 @@
   // Phone: the 8px gap, the 44px control row (picker and tools) and 12px above the feed.
   @include phone {
     margin-block-end: calc(#{rem(32px)} + var(--boot-room, 0rem));
+
+    // Touch: the control row is 44px (the touch targets), 12px more.
+    @include coarse {
+      margin-block-end: calc(#{rem(44px)} + var(--boot-room, 0rem));
+    }
   }
 
   @include desktop {
@@ -507,6 +512,11 @@
 :root[data-boot-tidy] {
   @include phone {
     --boot-room: #{rem(76px)};
+
+    // Touch: the button and the tools row are 44px, 12px more each.
+    @include coarse {
+      --boot-room: #{rem(100px)};
+    }
   }
 }
 
@@ -515,6 +525,20 @@
 
   @include phone {
     --boot-room: #{rem(12px)};
+  }
+
+  // Touch: the heading row holds the 44px actions button, as the title row of the other pages does
+  // on a tablet (no extra room), 4px more than the 40px tile on a phone.
+  @include tablet {
+    @include coarse {
+      --boot-room: 0rem;
+    }
+  }
+
+  @include phone {
+    @include coarse {
+      --boot-room: #{rem(16px)};
+    }
   }
 }
 
@@ -985,12 +1009,21 @@
   align-items: flex-end;
   block-size: rem(30px);
   margin-block-end: calc(var(--space-2) * -1);
+
+  // The title is 22 / 28 below 64em.
+  @include compact {
+    block-size: rem(28px);
+  }
 }
 
 .boot__today-title {
   flex: none;
   width: rem(64px);
   height: rem(30px);
+
+  @include compact {
+    height: rem(28px);
+  }
 }
 
 .boot__today-date {
@@ -1270,10 +1303,43 @@
   margin-block-end: rem(20px);
 }
 
+// The Opened / Forgotten switch (199 x 32) and the ghost buttons Pause and Clear history (40px high:
+// a thin bar in the button's padding): they wrap under each other on a phone, 88px with two rows.
+.boot__recent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
 .boot__recent-switch {
-  width: rem(176px);
+  width: rem(199px);
   height: rem(32px);
   border-radius: var(--radius-full);
+
+  // Touch: the switch is 48px high.
+  @include coarse {
+    height: rem(48px);
+  }
+}
+
+.boot__recent-button {
+  height: rem(14px);
+  margin-block: rem(13px);
+  margin-inline: var(--space-4);
+
+  // Touch: the ghost buttons are 44px high.
+  @include coarse {
+    margin-block: rem(15px);
+  }
+}
+
+.boot__recent-button--pause {
+  width: rem(86px);
+}
+
+.boot__recent-button--clear {
+  width: rem(84px);
 }
 
 .boot__recent-body {
@@ -1294,12 +1360,21 @@
   flex: 0 1 rem(320px);
   height: rem(28px);
   border-radius: var(--radius-full);
+
+  // Touch: the saved views and the search field are 44px targets.
+  @include coarse {
+    height: rem(44px);
+  }
 }
 
 .boot__tools-search {
   flex: 0 1 rem(260px);
   height: rem(40px);
   border-radius: var(--radius-full);
+
+  @include coarse {
+    height: rem(44px);
+  }
 
   @include phone {
     flex-basis: 100%;
@@ -1535,6 +1610,11 @@
 
   @include compact {
     padding-block-start: rem(16px);
+
+    // Touch: the heading row holds the 44px Add button, its title sits 2px lower.
+    @include coarse {
+      padding-block-start: rem(18px);
+    }
   }
 }
 
@@ -1750,6 +1830,11 @@
 
   @include phone {
     display: flex;
+
+    // Touch: the back button is a 44px target.
+    @include coarse {
+      block-size: rem(44px);
+    }
   }
 }
 
@@ -1891,6 +1976,65 @@ $boot-settings-phone: (
   ),
 );
 
+// A phone with a touch screen (`pointer: coarse`): 44px targets make some sections taller; the rest
+// is the phone's.
+$boot-settings-phone-coarse: (
+  'appearance': (
+    300,
+    416,
+    223,
+  ),
+  'library': (
+    781,
+    219,
+    211,
+    112,
+    283,
+  ),
+  'ai': (
+    924,
+    255,
+    82,
+    273,
+    172,
+  ),
+  'notifications': (
+    266,
+    177,
+    112,
+    98,
+  ),
+);
+
+// A tablet with a touch screen: the same, a little taller.
+$boot-settings-tablet-coarse: (
+  'appearance': (
+    226,
+    248,
+    167,
+  ),
+  'library': (
+    525,
+    163,
+    151,
+    98,
+    171,
+  ),
+  'ai': (
+    628,
+    163,
+    82,
+    181,
+    98,
+  ),
+  'notifications': (
+    198,
+    159,
+    94,
+    98,
+  ),
+);
+
 @mixin boot-settings-heights($heights-by-variant) {
   @each $variant, $heights in $heights-by-variant {
     @for $i from 1 through list.length($heights) {
@@ -1925,10 +2069,18 @@ $boot-settings-phone: (
 
 @include tablet {
   @include boot-settings-heights($boot-settings-tablet);
+
+  @include coarse {
+    @include boot-settings-heights($boot-settings-tablet-coarse);
+  }
 }
 
 @include phone {
   @include boot-settings-heights($boot-settings-phone);
+
+  @include coarse {
+    @include boot-settings-heights($boot-settings-phone-coarse);
+  }
 }
 
 // The header of the page (`app-settings-page-header`): the title and the description, 54px on a
@@ -1958,6 +2110,17 @@ $boot-settings-phone: (
 :root[data-boot-page='settings'][data-boot-settings='notifications'] .boot__g-head {
   @include phone {
     block-size: rem(82px);
+  }
+}
+
+// A real account's AI usage holds the "AI hasn't read N older links" row too (164px; 200px on a phone),
+// the demo's is the 82px count and meter.
+:root[data-boot-page='settings'][data-boot-settings='ai']:not([data-boot-demo])
+  .boot__s-section:nth-child(3) {
+  block-size: rem(164px);
+
+  @include phone {
+    block-size: rem(200px);
   }
 }
 
@@ -2252,6 +2415,11 @@ $boot-settings-phone: (
 
 .boot__revisit .boot__g-head {
   min-block-size: rem(56px);
+
+  // The lead wraps onto two lines on a phone (22px more).
+  @include phone {
+    min-block-size: rem(78px);
+  }
 }
 
 .boot__rv-group {
@@ -2338,6 +2506,10 @@ $boot-settings-phone: (
   align-items: center;
   block-size: rem(22px);
   margin-block-end: var(--space-1);
+
+  @include phone {
+    block-size: rem(44px);
+  }
 }
 
 .boot__rv-lead-bar {
@@ -2355,6 +2527,26 @@ $boot-settings-phone: (
   height: rem(324px);
   background: var(--fill);
   border-radius: var(--radius-card);
+
+  // A phone: one column of five 358px cards (370px on a touch screen).
+  @include phone {
+    height: rem(358px);
+
+    @include coarse {
+      height: rem(370px);
+    }
+
+    &:nth-child(n + 6) {
+      display: none;
+    }
+  }
+}
+
+// The Due row wraps its text on a phone: 83px, not 68px.
+.boot__rv-group:first-of-type .boot__rv-row {
+  @include phone {
+    min-block-size: rem(83px);
+  }
 }
 
 // Ask (ask.page): the conversations card and the conversation, the question box at the bottom.

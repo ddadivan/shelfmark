@@ -10,6 +10,11 @@
   align-items: center;
 
   // A word moves to the next line whole instead of breaking letter by letter beside the tile.
+  // Touch: the row holds the 44px actions button, taller than the 40px tile (the loading row too).
+  @include coarse {
+    min-block-size: rem(44px);
+  }
+
   > .library__title {
     overflow-wrap: break-word;
   }

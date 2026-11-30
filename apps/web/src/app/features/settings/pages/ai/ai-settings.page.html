@@ -118,6 +118,7 @@
 />
 <ui-skeleton
   class="ai-settings__sk-section ai-settings__sk-section--usage"
+  [class.ai-settings__sk-section--backfill]="!isDemo()"
   aria-hidden="true"
   [shape]="SKELETON_SHAPE.Block"
 />

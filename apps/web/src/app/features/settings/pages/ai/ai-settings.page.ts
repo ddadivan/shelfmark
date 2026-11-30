@@ -1,3 +1,4 @@
+import { AuthStore } from '../../../../core/auth/auth.store';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -98,6 +99,9 @@ export default class AiSettingsPage {
   private readonly transloco = inject(TranslocoService);
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
+  private readonly auth = inject(AuthStore);
+  /** The demo is not offered the older-links row of the usage section (the skeleton's room for it). */
+  protected readonly isDemo = computed(() => this.auth.user()?.isDemo ?? false);
 
   protected readonly BUTTON_SIZE = BUTTON_SIZE;
   protected readonly BUTTON_VARIANT = BUTTON_VARIANT;

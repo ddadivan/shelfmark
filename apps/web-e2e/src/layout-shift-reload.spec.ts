@@ -5,7 +5,7 @@ import { seedAi } from './support/ai';
 import { switchView, type LibraryView } from './support/library-toolbar';
 import { seedSession } from './support/mock-session';
 import { settled } from './support/settled';
-import { isPhone, openSidebar } from './support/sidebar';
+import { openSidebar } from './support/sidebar';
 import { expect, test } from './support/test';
 
 /**
@@ -60,8 +60,6 @@ interface RouteCase {
   anchors: Anchor[];
   /** Mock account's AI on (Settings › AI draws its sections, Unsorted its Tidy row, only then). */
   ai?: boolean;
-  /** Known gap of the boot overlay at phone width (a bug to fix, not a budget to widen): skips the phone run. */
-  phoneGap?: string;
 }
 
 const CARD: Anchor = { boot: '.boot__card', app: '.ui-skeleton__card, app-link-card' };
@@ -82,15 +80,13 @@ function settingsPage(section: string, ai = false): RouteCase {
     ai,
     anchors: [
       { boot: '.boot__g-title', app: '.settings-header__title' },
-      { boot: '.boot__s-section', app: 'ui-settings-section' },
-      // Settings › AI draws one block for the sections under the switch while it loads, so only the
-      // first section is comparable there.
-      ...(ai
-        ? []
-        : [
-            { boot: '.boot__s-section', app: 'ui-settings-section', nth: 1 },
-            { boot: '.boot__s-section', app: 'ui-settings-section', nth: 2 },
-          ]),
+      { boot: '.boot__s-section', app: 'ui-settings-section, .ai-settings__sk-section' },
+      // Settings › AI draws blocks (not sections) for what is under the switch while it loads.
+      ...[1, 2, 3, 4].slice(0, ai ? 4 : 2).map((nth) => ({
+        boot: '.boot__s-section',
+        app: 'ui-settings-section, .ai-settings__sk-section',
+        nth,
+      })),
     ],
   };
 }
@@ -140,7 +136,6 @@ const ROUTES: RouteCase[] = [
   {
     name: 'today',
     path: '/today',
-    phoneGap: 'Back to these starts 2px lower in the app than in the boot overlay at 360px',
     ready: '.today-section',
     anchors: [
       { boot: '.boot__today-title', app: '.today__title' },
@@ -151,8 +146,6 @@ const ROUTES: RouteCase[] = [
   {
     name: 'recent',
     path: '/recent',
-    phoneGap:
-      'the overlay has no second row for Clear history: the filter row is 202px in it, 258px in the app at 360px',
     ready: 'app-link-history-row',
     anchors: [
       { boot: '.boot__recent-title', app: '.recent-page__title' },
@@ -171,8 +164,6 @@ const ROUTES: RouteCase[] = [
   {
     name: 'revisit',
     path: '/revisit',
-    phoneGap:
-      'the lead wraps in the app: the first group is 160px in the overlay, 182px in the app at 360px',
     ready: '.revisit__group',
     anchors: [
       { boot: '.boot__g-title', app: '.revisit__title' },
@@ -297,36 +288,14 @@ test.describe('no layout shift on reload (mock API)', () => {
   test.skip(!!process.env['BASE_URL'], 'deployed builds have no mock APIs');
   // The slowed-down reload is Chromium only (CDP); every project here runs Chromium.
   test.skip(({ browserName }) => browserName !== 'chromium', 'CPU throttling needs CDP');
-  // The phone project's width with a mouse and a fine pointer: on a coarse pointer the boot overlay
-  // is 12px short of the app on the phone pages (see the fixme below), which is not what the
-  // routes here are about.
-  test.use({ hasTouch: false, isMobile: false });
 
   for (const route of ROUTES) {
     test(
       `${route.name} keeps its place and adds no layout shift when reloaded`,
       { tag: E2E_TAG.Phone },
       async ({ page }) => {
-        test.fixme(!!route.phoneGap && isPhone(page), route.phoneGap);
         await expectStableReload(page, route);
       },
     );
   }
-});
-
-test.describe('no layout shift on reload with a touch screen (mock API)', () => {
-  test.skip(!!process.env['BASE_URL'], 'deployed builds have no mock APIs');
-  test.skip(({ browserName }) => browserName !== 'chromium', 'CPU throttling needs CDP');
-
-  test(
-    'all links keeps its place on a coarse pointer',
-    { tag: E2E_TAG.Phone },
-    async ({ page }) => {
-      // Known bug: with `pointer: coarse` the boot overlay draws the first card at 176px and the
-      // app at 188px (360px wide), 12px lower on every phone page (settings titles 56 -> 68 too).
-      // Remove the fixme once the overlay's top bar follows the touch sizes.
-      test.fixme(true, 'boot overlay is 12px short of the app on a coarse pointer');
-      await expectStableReload(page, ROUTES[0]);
-    },
-  );
 });

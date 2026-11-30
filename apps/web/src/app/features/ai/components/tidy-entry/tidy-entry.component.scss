@@ -16,4 +16,9 @@
   inline-size: rem(224px);
   max-inline-size: 100%;
   block-size: var(--control-sm);
+
+  // Touch: the real button is a 44px target.
+  @include coarse {
+    block-size: rem(44px);
+  }
 }

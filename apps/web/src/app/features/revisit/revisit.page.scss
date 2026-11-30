@@ -238,12 +238,37 @@
   align-items: center;
   block-size: rem(22px);
   margin-block-end: var(--space-1);
+
+  // The lead wraps onto two lines on a phone.
+  @include phone {
+    block-size: rem(44px);
+  }
 }
 
 // The loaded cards are 324px tall: the skeleton card is a little taller (it always draws a tag
 // row), so the rows are fixed and clip it.
 .revisit__cards--loading {
   grid-auto-rows: rem(324px);
+
+  // A phone: one column of five cards, each 358px (the card is 328px wide, a 246px picture).
+  @include phone {
+    grid-auto-rows: rem(358px);
+    max-block-size: calc(#{rem(358px)} * 5 + var(--space-4) * 4);
+    overflow: hidden;
+
+    // Touch: the card is 370px.
+    @include coarse {
+      grid-auto-rows: rem(370px);
+      max-block-size: calc(#{rem(370px)} * 5 + var(--space-4) * 4);
+    }
+  }
+}
+
+// The Due row wraps its text on a phone: 83px, not 68px (the demo's row).
+.revisit__group:first-child .revisit__sk-row {
+  @include phone {
+    min-block-size: rem(83px);
+  }
 }
 
 // Recently opened has its "see all" button in the heading line (32px).
