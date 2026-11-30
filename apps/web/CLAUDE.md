@@ -69,8 +69,10 @@ npx nx test web [--configuration=coverage]
 npx nx run web:typecheck              # ngc, includes template checks
 npx nx lint web
 npx playwright install chromium       # once per machine
-npx nx e2e web-e2e                    # desktop, tablet and phone; E2E_PORT=4210 npx nx e2e web-e2e if 4200 is busy
-CI=1 npx nx e2e web-e2e               # CI mode: serves the production build, retries 2
+npx nx e2e web-e2e                    # desktop, tablet and phone against the e2e build (production + mock APIs, built once, served as static files); E2E_PORT=4210 if 4200 is busy
+E2E_DEV_SERVER=true npx nx e2e web-e2e # the dev server instead (hot reload while writing a spec; slow first loads)
+E2E_WORKERS=4 npx nx e2e web-e2e      # workers: a number or a percentage, default 200% (a test mostly waits)
+CI=1 npx nx e2e web-e2e               # CI mode: retries 1, flaky reporter
 ```
 
 ## Tests
@@ -80,6 +82,7 @@ CI=1 npx nx e2e web-e2e               # CI mode: serves the production build, re
 - Static checks of repo files that need no browser are Vitest specs: `src/config-checks/` (manifest, index.html, ngsw config, theme colours; read with `src/testing/read-repo-file.ts`) and `libs/web/csp/src/deploy-config.spec.ts` (vercel.json, middleware.ts, SETUP.md), not e2e tests.
 - Visual regression screenshots of the key screens: `apps/web-e2e/visual/` (`npm run e2e:visual`); baselines come from CI, see its [README](../web-e2e/visual/README.md) for review and update.
 - e2e in `apps/web-e2e` runs on the `desktop`, `tablet` (820 x 1180, touch, #316) and `phone` (360px) projects. `isCompact(page)` (below 64em) picks the mobile-shell path (tab bar, Library / Tags / You pages), `isPhone(page)` (below 40em) only small-screen details (bottom-sheet dialogs, the one Options menu).
+- e2e speed (Nov 30): `playwright.config.mts` serves the e2e build locally too, runs with `reducedMotion: 'reduce'` (a spec about motion calls `page.emulateMedia({ reducedMotion: 'no-preference' })` before `goto`), 200% workers, a 10 s expect limit and a 60 s test timeout. `support/test.ts` sets the mock APIs' latency to a tenth (`sm-mock-latency-scale` 0.1, any positive number is accepted) except in the loading-state specs (`layout-shift`, `skeleton`, `overlay-close-shift`; others use `test.use({ mockLatencyScale: 1 })`). After a full page load wait with `APP_LOAD_WAIT` (`support/app-load.ts`). A test that loops over widths is one test per width. Measured on the 4-core box: a test costs about 3 CPU seconds (a cold app start in a fresh Chromium context is about 1.5 of them), so the suite is CPU bound; CI shards it.
 - Tags pick what the touch projects run (ADR 0043): `desktop` runs every e2e test, `tablet` only tests tagged `@mobile` or `@tablet`, `phone` only `@mobile` or `@phone`. Tag with the `E2E_TAG` constant (`apps/web-e2e/src/models/e2e-tag.const.ts`): `test('…', { tag: E2E_TAG.Phone }, …)` or on a `test.describe`. `@phone`: the path exists only below 64em or with touch (tab bar, sheets, long press, swipe, You tab), or it is a core journey whose UI differs in the mobile shell. `@mobile`: the tablet layout matters too. A test that sets its own viewport is not tagged (it would only repeat the desktop run), unless it needs the touch device and skips on desktop: then it gets `@phone` and runs once. A test that branches on `isCompact` / `isPhone` / `hasTouch` needs a tag, or its compact branch never runs. Remove an e2e test only when a unit or component spec covers the same behaviour, and name that spec in the PR.
 
 ## Official Angular AI config

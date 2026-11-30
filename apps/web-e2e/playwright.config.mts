@@ -8,7 +8,8 @@ import type { E2eTag } from './src/models/e2e-tag.type.ts';
 
 const isCI = !!process.env['CI'];
 // Twice the cores (`E2E_WORKERS` overrides, a number or a percentage such as 100%).
-const WORKERS = process.env['E2E_WORKERS'] ?? '200%';
+const WORKERS_SETTING = process.env['E2E_WORKERS'] ?? '200%';
+const WORKERS = /^\d+$/u.test(WORKERS_SETTING) ? Number(WORKERS_SETTING) : WORKERS_SETTING;
 const port = process.env['E2E_PORT'] ?? '4200';
 const origin = `http://localhost:${port}`;
 const deployedUrl = process.env['BASE_URL'];
