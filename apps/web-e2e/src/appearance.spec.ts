@@ -346,6 +346,8 @@ test.describe('appearance: custom theme and animations (mock API)', () => {
   });
 
   test('Animations: Reduced removes the card and list morph', async ({ page }, testInfo) => {
+    // The suite runs with reduced motion; this test is about the motion.
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     test.skip(testInfo.project.name === E2E_PROJECT.Phone, 'the morph is checked on desktop');
     await page.addInitScript(`(() => {
       const start = document.startViewTransition?.bind(document);
@@ -383,11 +385,14 @@ test.describe('appearance: custom theme and animations (mock API)', () => {
   test('Animations: Reduced stills the landing even when the device allows motion', async ({
     page,
   }) => {
+    // The suite runs with reduced motion; this test is about the motion.
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     await openAppearance(page);
     await pick(page, 'Animations', 'Reduced');
     // As a guest (session gone): the landing reads the remembered setting on the first paint.
     await page.evaluate(`localStorage.removeItem('sm-mock-session')`);
     const guest = await page.context().newPage();
+    await guest.emulateMedia({ reducedMotion: 'no-preference' });
     await guest.goto('/');
     expect(await guest.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches")).toBe(
       false,

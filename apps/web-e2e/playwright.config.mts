@@ -7,6 +7,8 @@ import { E2E_TAG } from './src/models/e2e-tag.const.ts';
 import type { E2eTag } from './src/models/e2e-tag.type.ts';
 
 const isCI = !!process.env['CI'];
+// Twice the cores (`E2E_WORKERS` overrides, a number or a percentage such as 100%).
+const WORKERS = process.env['E2E_WORKERS'] ?? '200%';
 const port = process.env['E2E_PORT'] ?? '4200';
 const origin = `http://localhost:${port}`;
 const deployedUrl = process.env['BASE_URL'];
@@ -15,9 +17,14 @@ const baseURL = deployedUrl || getReadyUrl(origin);
 // dist/apps/web-e2e-build (#362): `web:serve-prebuilt` then serves it as it is, without a build.
 const prebuilt = process.env['E2E_PREBUILT'] === 'true';
 
-/** The local dev server; on CI the `e2e` build (production plus the hidden /__e2e/csp page). */
+/**
+ * The `e2e` build (production plus the hidden /__e2e/csp page) served as static files, on CI and
+ * locally: the tests then measure what ships, and a page needs a fraction of the dev server's
+ * module requests to start. `E2E_DEV_SERVER=true` serves the dev build instead (hot reload while
+ * writing a spec; its first loads are slow, so run few workers).
+ */
 function serveCommand(): string {
-  if (!isCI) return `npx nx run web:serve --port=${port}`;
+  if (process.env['E2E_DEV_SERVER'] === 'true') return `npx nx run web:serve --port=${port}`;
   return `npx nx run web:${prebuilt ? 'serve-prebuilt' : 'serve-static:e2e'} --port=${port}`;
 }
 
@@ -40,12 +47,21 @@ export default defineConfig({
   // the cost of a real failure.
   retries: isCI ? 1 : 0,
   // The Nx preset runs one worker on CI, so ~350 tests (desktop + phone) ran one by one for about
-  // 10 minutes. GitHub's ubuntu-latest runner has 4 vCPUs; the specs are `fullyParallel` and keep
-  // no shared state (the static server only serves files), so they run in parallel there too.
-  workers: isCI ? 4 : undefined,
+  // 10 minutes. The specs are `fullyParallel` and keep no shared state (the static server only
+  // serves files). A test spends most of its time waiting (mock latency, a page load, a repaint),
+  // not computing: measured on a 4-core box, four workers used about 15% of the CPU, so more
+  // workers than cores shorten the run (a worker is one Chromium, a few hundred MB).
+  workers: WORKERS,
+  // An assertion waits for its condition and returns as soon as it holds, so the longer limit costs
+  // nothing on a green run; with a worker per half core, a first paint can take longer than 5 s.
+  expect: { timeout: 10_000 },
   use: {
     baseURL,
     trace: 'on-first-retry',
+    // The app skips its animations under `prefers-reduced-motion`, so no test waits for a morph or
+    // an enter transition it does not check. A spec about motion turns it back on with
+    // `test.use({ reducedMotion: 'no-preference' })`.
+    reducedMotion: 'reduce',
     // CI serves the production build, which registers the Angular service worker. On a localhost
     // scope the worker prefetches the whole app (every chunk) before it answers any fetch, so a
     // lazy chunk asked for during the first seconds (the shell after a sign-in click, a landing

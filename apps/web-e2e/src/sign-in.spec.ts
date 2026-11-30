@@ -66,6 +66,8 @@ test.describe('sign-in flow (mock auth)', () => {
   test('on a desktop the glass card is centred and fourteen cards drift in the side lanes', async ({
     page,
   }) => {
+    // The suite runs with reduced motion; this test is about the motion.
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/sign-in');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
@@ -122,6 +124,8 @@ test.describe('sign-in flow (mock auth)', () => {
   test('the cards fly in on every visit while the sign-in card is there at once', async ({
     page,
   }) => {
+    // The suite runs with reduced motion; this test is about the motion.
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.setViewportSize({ width: 1440, height: 900 });
     for (const visit of [1, 2]) {
       await page.goto('/sign-in');
@@ -233,6 +237,8 @@ test.describe('sign-in flow (mock auth)', () => {
   test('with a mouse the cards lean toward the pointer while they keep drifting', async ({
     page,
   }) => {
+    // The suite runs with reduced motion; this test is about the motion.
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     test.skip(isCompact(page), 'the phone project is touch: no hover, no tilt');
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/sign-in');

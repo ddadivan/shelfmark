@@ -157,6 +157,8 @@ test.describe('landing', () => {
     test(`the app preview and the deferred sections shift nothing at ${width}px`, async ({
       page,
     }) => {
+      // The suite runs with reduced motion; this test is about the motion.
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
       await page.setViewportSize({ width, height: 900 });
       // Plain scripts (as elsewhere in this suite): the e2e project has no DOM typings.
       await page.addInitScript(`
@@ -290,6 +292,8 @@ test.describe('landing scenes and reveals', () => {
   });
 
   test('the scattered notes drift on, and stand still under reduced motion', async ({ page }) => {
+    // The suite runs with reduced motion; this test is about the motion.
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('/');
     const shelf = page.getByRole('region', { name: 'The same links, before and after' });
     await shelf.scrollIntoViewIfNeeded();
@@ -318,6 +322,8 @@ test.describe('landing app preview motion', () => {
   test('the cards land, the toast slides in, then the preview cycles through its frames', async ({
     page,
   }) => {
+    // The suite runs with reduced motion; this test is about the motion.
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('/');
     await expect(preview(page).locator('.stage__item').first()).toBeVisible();
 

@@ -108,6 +108,8 @@ test.describe('onboarding (mock API)', () => {
   });
 
   test('motion is on by default: the step slides in', async ({ page }) => {
+    // The suite runs with reduced motion; this test is about the motion.
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     await seedSession(page, NEW_USER);
     await page.goto('/links');
     await expect(page.getByRole('dialog', { name: FIRST_TITLE })).toBeVisible();
