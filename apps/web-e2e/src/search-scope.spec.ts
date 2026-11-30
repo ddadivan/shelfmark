@@ -5,6 +5,9 @@ import { seedSession } from './support/mock-session';
 // Mirrors the contract mock link in no folder (libs/shared/contracts/src/testing).
 const OTHER_LINK = 'Simple pasta';
 const OTHER_WORD = 'pasta';
+// A word of the links directly in the Reading folder ("Saved article N"; the "signals" link sits
+// in its subfolder, so a search for it in Reading finds nothing).
+const MATCH_WORD = 'article';
 
 // The header search filters the feed on screen: inside a folder it is limited to it, the field
 // says so with a chip, and the chip's × repeats the search in all links.
@@ -52,8 +55,8 @@ test.describe('search scope (mock API)', () => {
     await page.goto(`/folders/${MOCK_FIXTURE.readingId}`);
     await page
       .getByRole('combobox', { name: `Search in ${MOCK_FIXTURE.readingName}` })
-      .fill('signals');
-    await expect(page).toHaveURL(/\?q=signals$/);
+      .fill(MATCH_WORD);
+    await expect(page).toHaveURL(new RegExp(`\\?q=${MATCH_WORD}$`));
     await expect(page.locator('ui-card').first()).toBeVisible();
 
     await page
@@ -62,7 +65,7 @@ test.describe('search scope (mock API)', () => {
       .first()
       .click();
 
-    await expect(page).toHaveURL(/\/links\?q=signals$/);
+    await expect(page).toHaveURL(new RegExp(`/links\\?q=${MATCH_WORD}$`));
     await expect(page.locator('ui-card').first()).toBeVisible();
     await expect(page.locator('app-header-search ui-chip')).toHaveCount(0);
   });
