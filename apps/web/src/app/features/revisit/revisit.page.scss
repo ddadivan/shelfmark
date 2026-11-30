@@ -1,4 +1,5 @@
 @use 'ui' as *;
+@use '../../../skeleton-heights' as sk;
 
 // Shelf Revisit: one centred column (880px), groups 24px apart, each a 18px heading with a muted
 // count, rows in a hairline panel, the forgotten links as cards.
@@ -257,29 +258,8 @@
 // columns of 800 to 870px and of 1066 to 1144px, the two of 528 to 588px) the title wraps and the
 // body is 148px (172px on touch).
 .revisit__cards--loading {
-  --ui-skeleton-card-body-height: #{rem(112px)};
-
-  @include coarse {
-    --ui-skeleton-card-body-height: #{rem(124px)};
-  }
-
-  @media (33em <= width < 36.8em), (50em <= width < 54.4em), (66.6em <= width < 71.5em) {
-    --ui-skeleton-card-body-height: #{rem(148px)};
-
-    @include coarse {
-      --ui-skeleton-card-body-height: #{rem(172px)};
-    }
-  }
-
-  // The scrollbar's room moves the desktop's range by about 15px with a touch screen.
-  @include coarse {
-    @media (65.7em <= width < 66.6em) {
-      --ui-skeleton-card-body-height: #{rem(172px)};
-    }
-
-    @media (70.9em <= width < 71.5em) {
-      --ui-skeleton-card-body-height: #{rem(124px)};
-    }
+  @include sk.revisit-card-body using ($body) {
+    --ui-skeleton-card-body-height: #{rem($body)};
   }
 }
 

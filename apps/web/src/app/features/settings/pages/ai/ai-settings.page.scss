@@ -1,6 +1,6 @@
 @use 'sass:list';
-@use 'sass:math';
 @use 'ui' as *;
+@use '../../../../../skeleton-heights' as sk;
 @use '../../settings-page' as *;
 @include settings-page;
 
@@ -27,73 +27,38 @@
   border-block-start: 1px solid var(--border);
 }
 
-// Measured on the loaded rows after the switch (tablet, then the desktop's two shorter ones, then the phone).
-$ai-row-heights: 83, 83, 65, 83, 101, 101;
-$ai-row-heights-phone: 93, 93, 45, 155, 169, 167;
-$ai-row-heights-phone-coarse: 105, 105, 45, 155, 169, 179;
+// The skeleton rows and blocks follow the loaded page's heights at every width, from the table
+// shared with the boot overlay (`_skeleton-heights.scss`): the six rows after the switch's own, and
+// the heights of the sections below.
+@mixin ai-heights($table) {
+  @include sk.each-width-range($table) using ($rows, $row) {
+    $sections: list.nth($row, 3);
 
-@for $index from 1 through list.length($ai-row-heights) {
-  .ai-settings__sk-row:nth-of-type(#{$index}) {
-    block-size: rem(list.nth($ai-row-heights, $index) * 1px);
-  }
-}
-
-// The rows' text wraps differently as the column widens (the loaded heights, measured per width in
-// px: the tablet's 716 to 807 and the 1024 to 1075 window with its sidebar are the rows above): min
-// width, max width and the six heights. With a touch screen the second row is 73px where it is 65px,
-// and the desktop's ranges start 12px earlier (the scrollbar's room).
-$ai-row-ranges: (
-  (640, 643, (101, 83, 65, 101, 119, 119)),
-  (644, 699, (101, 83, 65, 101, 119, 101)),
-  (700, 703, (83, 83, 65, 101, 119, 101)),
-  (704, 715, (83, 83, 65, 101, 101, 101)),
-  (808, 827, (83, 65, 65, 83, 101, 101)),
-  (828, 1023, (83, 65, 65, 83, 101, 83)),
-  (1076, 1095, (83, 65, 65, 83, 101, 101)),
-  (1096, 9999, (83, 65, 65, 83, 101, 83))
-);
-$ai-row-ranges-coarse: (
-  (808, 827, (83, 73, 65, 83, 101, 101)),
-  (828, 1023, (83, 73, 65, 83, 101, 83)),
-  (1064, 1083, (83, 73, 65, 83, 101, 101)),
-  (1084, 9999, (83, 73, 65, 83, 101, 83))
-);
-
-@mixin ai-row-ranges($ranges) {
-  @each $range in $ranges {
-    $heights: list.nth($range, 3);
-
-    @media (width >= #{math.div(list.nth($range, 1), 16)}em) and (width <= #{math.div(list.nth($range, 2), 16)}em) {
-      @for $index from 1 through 6 {
-        .ai-settings__sk-row:nth-of-type(#{$index}) {
-          block-size: rem(list.nth($heights, $index) * 1px);
-        }
+    @for $index from 1 through 6 {
+      .ai-settings__sk-row:nth-of-type(#{$index}) {
+        block-size: rem(list.nth($rows, $index + 1) * 1px);
       }
+    }
+
+    .ai-settings__sk-section--sent {
+      --ui-skeleton-height: #{rem(list.nth($sections, 2) * 1px)};
+    }
+
+    // A real account is offered "AI hasn't read N older links" under the count; the demo is not.
+    .ai-settings__sk-section--usage.ai-settings__sk-section--backfill {
+      --ui-skeleton-height: #{rem(list.nth($sections, 3) * 1px)};
+    }
+
+    .ai-settings__sk-section--data {
+      --ui-skeleton-height: #{rem(list.nth($sections, 4) * 1px)};
     }
   }
 }
 
-@include ai-row-ranges($ai-row-ranges);
+@include ai-heights(sk.$ai);
 
 @include coarse {
-  @include ai-row-ranges($ai-row-ranges-coarse);
-}
-
-@include phone {
-  @for $index from 1 through list.length($ai-row-heights-phone) {
-    .ai-settings__sk-row:nth-of-type(#{$index}) {
-      block-size: rem(list.nth($ai-row-heights-phone, $index) * 1px);
-    }
-  }
-
-  // Touch targets of 44px.
-  @include coarse {
-    @for $index from 1 through list.length($ai-row-heights-phone-coarse) {
-      .ai-settings__sk-row:nth-of-type(#{$index}) {
-        block-size: rem(list.nth($ai-row-heights-phone-coarse, $index) * 1px);
-      }
-    }
-  }
+  @include ai-heights(sk.$ai-coarse);
 }
 
 .ai-settings__sk-title {
@@ -107,53 +72,11 @@ $ai-row-ranges-coarse: (
 }
 
 // The sections below the features while the settings load: panels of the loaded sections' heights
-// (title included): what is sent 159px, usage 82px (164px with the older-links row of a real account), your data 177px (251, 82 or 200 and 261px on a phone).
+// (title included), set by `ai-heights` above; the demo's usage is the count and meter (82px).
 .ai-settings__sk-section {
   --ui-skeleton-radius: var(--radius-lg);
 }
 
-.ai-settings__sk-section--sent {
-  --ui-skeleton-height: #{rem(159px)};
-
-  @include coarse {
-    --ui-skeleton-height: #{rem(163px)};
-  }
-
-  @include phone {
-    --ui-skeleton-height: #{rem(251px)};
-
-    @include coarse {
-      --ui-skeleton-height: #{rem(255px)};
-    }
-  }
-}
-
 .ai-settings__sk-section--usage {
   --ui-skeleton-height: #{rem(82px)};
-}
-
-// A real account is offered "AI hasn't read N older links" (a row of 82px, 118px on a phone) under
-// the count; the demo is not.
-.ai-settings__sk-section--usage.ai-settings__sk-section--backfill {
-  --ui-skeleton-height: #{rem(164px)};
-
-  @include phone {
-    --ui-skeleton-height: #{rem(200px)};
-  }
-}
-
-.ai-settings__sk-section--data {
-  --ui-skeleton-height: #{rem(177px)};
-
-  @include coarse {
-    --ui-skeleton-height: #{rem(181px)};
-  }
-
-  @include phone {
-    --ui-skeleton-height: #{rem(261px)};
-
-    @include coarse {
-      --ui-skeleton-height: #{rem(273px)};
-    }
-  }
 }

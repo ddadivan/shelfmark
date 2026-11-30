@@ -1,0 +1,283 @@
+// Heights of the loading placeholders that change with the width: one source for the boot overlay
+// (`_boot-skeleton.scss`, drawn by `index.html`) and the in-app skeletons (`ai-settings.page.scss`,
+// `revisit.page.scss`).
+
+// Why: the real pages' sections hold text that wraps, so their heights step with the width; a
+// placeholder with one height per breakpoint shifts the page when it arrives at the widths in
+// between. Every row of a table is `(min width in px, heights)` and holds from that width up to the
+// next row's (half-open, so a fractional width has no gap). A `null` row ends the table (the
+// overlay's per-breakpoint tables take over); `null` among the heights leaves that box to a rule
+// elsewhere. A row starts where a line of text wraps (a title, a description, a note).
+
+// How they were measured: the loaded page of the mock demo (an account with `isDemo`; the AI tables
+// are a real mock account with AI on), English, a window 360 to 1300px wide changed one pixel at a
+// time, `ui-settings-row` and `ui-settings-section` heights read from the DOM, with a mouse (fine)
+// and with a touch screen (`hasTouch`, `isMobile`: coarse). To measure a page again (after a change
+// to its layout or copy) and print the rows of its table:
+//   node apps/web-e2e/skeleton-heights/measure.mts <page> <fine|coarse> [demo]
+// To check the tables against the real pages (the window is set to each row's edge and the overlay,
+// the in-app skeleton and the page are compared):
+//   E2E_PORT=4200 npx nx e2e web-e2e -- src/skeleton-width-drift.spec.ts --project=desktop
+
+@use 'sass:list';
+@use 'sass:math';
+
+/// `px` as `em` (media queries are in em).
+@function -em($px) {
+  @return math.div($px, 16) * 1em;
+}
+
+/// The media query of row `$i` of `$table`: from its width up to the next row's (half-open); the last
+/// row, when it has heights, is open-ended. A `null` row only ends the table.
+///
+/// Usage: `@include each-width-range($table) using ($heights, $row) { ... }`.
+@mixin each-width-range($table) {
+  $count: list.length($table);
+
+  @for $i from 1 through $count {
+    $row: list.nth($table, $i);
+    $heights: list.nth($row, 2);
+
+    @if $heights {
+      $min: list.nth($row, 1);
+
+      @if $i < $count {
+        $max: list.nth(list.nth($table, $i + 1), 1);
+
+        @media (width >= #{-em($min)}) and (width < #{-em($max)}) {
+          @content ($heights, $row);
+        }
+      } @else {
+        @media (width >= #{-em($min)}) {
+          @content ($heights, $row);
+        }
+      }
+    }
+  }
+}
+
+// Settings > Library, fine pointer: min width, heights of the five sections (title row included).
+// prettier-ignore
+$library: (
+  (360, (745, 215, 199, 112, 255)),  // the narrowest window
+  (373, (727, 215, 199, 112, 255)),  // text wraps: section 1 -18
+  (379, (727, 215, 199, 112, 207)),  // text wraps: section 5 -48
+  (384, (727, 215, 183, 112, 207)),  // text wraps: section 3 -16
+  (388, (727, 177, 183, 112, 207)),  // text wraps: section 2 -38
+  (400, (711, 177, 183, 112, 207)),  // text wraps: section 1 -16
+  (405, (673, 177, 183, 112, 207)),  // text wraps: section 1 -38
+  (420, (673, 177, 155, 112, 207)),  // text wraps: section 3 -28
+  (435, (673, 159, 155, 112, 207)),  // text wraps: section 2 -18
+  (453, (637, 159, 155, 112, 207)),  // text wraps: section 1 -36
+  (456, (637, 159, 155, 94, 207)),  // text wraps: section 4 -18
+  (500, (637, 159, 139, 94, 207)),  // text wraps: section 3 -16
+  (507, (637, 159, 139, 94, 159)),  // text wraps: section 5 -48
+  (514, (619, 159, 139, 94, 159)),  // text wraps: section 1 -18
+  (550, (601, 159, 139, 94, 159)),  // text wraps: section 1 -18
+  (616, (545, 159, 139, 94, 159)),  // text wraps: section 1 -56
+  (634, (497, 159, 139, 94, 159)),  // text wraps: section 1 -48
+  (640, (545, 159, 139, 94, 159)),  // text wraps: section 1 +48
+  (650, null)
+);
+
+// Settings > Library, touch.
+// prettier-ignore
+$library-coarse: (
+  (360, (781, 219, 211, 112, 283)),  // the narrowest window
+  (373, (763, 219, 211, 112, 283)),  // text wraps: section 1 -18
+  (379, (763, 219, 211, 112, 227)),  // text wraps: section 5 -56
+  (384, (763, 219, 195, 112, 227)),  // text wraps: section 3 -16
+  (388, (763, 177, 195, 112, 227)),  // text wraps: section 2 -42
+  (400, (747, 177, 195, 112, 227)),  // text wraps: section 1 -16
+  (405, (705, 177, 195, 112, 227)),  // text wraps: section 1 -42
+  (420, (705, 177, 155, 112, 227)),  // text wraps: section 3 -40
+  (435, (705, 163, 155, 112, 227)),  // text wraps: section 2 -14
+  (453, (669, 163, 155, 112, 227)),  // text wraps: section 1 -36
+  (456, (669, 163, 155, 98, 227)),  // text wraps: section 4 -14
+  (500, (669, 163, 151, 98, 227)),  // text wraps: section 3 -4
+  (507, (669, 163, 151, 98, 171)),  // text wraps: section 5 -56
+  (514, (655, 163, 151, 98, 171)),  // text wraps: section 1 -14
+  (550, (637, 163, 151, 98, 171)),  // text wraps: section 1 -18
+  (616, (581, 163, 151, 98, 171)),  // text wraps: section 1 -56
+  (634, (525, 163, 151, 98, 171)),  // text wraps: section 1 -56
+  (640, (581, 163, 151, 98, 171)),  // text wraps: section 1 +56
+  (650, null)
+);
+
+// Settings > Account (the connected accounts, the third, are left to the account kind: demo 70, real 90). Touch is the same.
+// prettier-ignore
+$account: (
+  (360, (110, 726, null, 158)),  // the narrowest window
+  (373, (110, 726, null, 112)),  // text wraps: section 4 -46
+  (409, (110, 726, null, 102)),  // text wraps: section 4 -10
+  (640, null)
+);
+
+// Settings > Appearance, fine pointer.
+// prettier-ignore
+$appearance: (
+  (360, (292, 368, 207)),  // the narrowest window
+  (408, (274, 368, 207)),  // text wraps: section 1 -18
+  (454, (240, 368, 207)),  // text wraps: section 1 -34
+  (494, (240, 320, 207)),  // text wraps: section 2 -48
+  (522, (240, 290, 207)),  // text wraps: section 2 -30
+  (524, (240, 290, 177)),  // text wraps: section 3 -30
+  (533, (240, 272, 177)),  // text wraps: section 2 -18
+  (598, (222, 272, 177)),  // text wraps: section 1 -18
+  (617, (222, 272, 159)),  // text wraps: section 3 -18
+  (680, null)
+);
+
+// Settings > Appearance, touch.
+// prettier-ignore
+$appearance-coarse: (
+  (360, (300, 416, 223)),  // the narrowest window
+  (408, (282, 416, 223)),  // text wraps: section 1 -18
+  (486, (240, 416, 223)),  // text wraps: section 1 -42
+  (494, (240, 360, 223)),  // text wraps: section 2 -56
+  (522, (240, 314, 223)),  // text wraps: section 2 -46
+  (524, (240, 314, 177)),  // text wraps: section 3 -46
+  (533, (240, 304, 177)),  // text wraps: section 2 -10
+  (617, (240, 304, 167)),  // text wraps: section 3 -10
+  (630, (226, 304, 167)),  // text wraps: section 1 -14
+  (640, (240, 304, 167)),  // text wraps: section 1 +14
+  (646, (226, 304, 167)),  // text wraps: section 1 -14
+  (680, null)
+);
+
+// Settings > Notifications, fine pointer.
+// prettier-ignore
+$notifications: (
+  (360, (266, 177, 112, 94)),  // the narrowest window
+  (387, (242, 177, 112, 94)),  // text wraps: section 1 -24
+  (402, (220, 177, 112, 94)),  // text wraps: section 1 -22
+  (430, (220, 159, 112, 94)),  // text wraps: section 2 -18
+  (444, (198, 159, 112, 94)),  // text wraps: section 1 -22
+  (445, (198, 159, 94, 94)),  // text wraps: section 3 -18
+  (640, null)
+);
+
+// Settings > Notifications, touch.
+// prettier-ignore
+$notifications-coarse: (
+  (360, (266, 177, 112, 98)),  // the narrowest window
+  (387, (242, 177, 112, 98)),  // text wraps: section 1 -24
+  (402, (220, 177, 112, 98)),  // text wraps: section 1 -22
+  (430, (220, 159, 112, 98)),  // text wraps: section 2 -18
+  (444, (198, 159, 112, 98)),  // text wraps: section 1 -22
+  (445, (198, 159, 98, 98)),  // text wraps: section 3 -14
+  (640, null)
+);
+
+// Settings > AI, fine pointer, a real account: min width, the seven rows of the first section (the first is real, six are the skeleton's), then the heights of the five sections (first, what is sent, usage, your data, the last). The demo has no older-links row: its usage section is `$ai-usage-demo`.
+// prettier-ignore
+$ai: (
+  (360, (136, 93, 93, 45, 155, 169, 167), (888, 251, 200, 261, 160)),  // the narrowest window
+  (364, (136, 93, 93, 45, 155, 169, 167), (888, 251, 200, 261, 112)),  // text wraps: sec 5 -48
+  (380, (136, 57, 57, 45, 137, 169, 167), (798, 251, 200, 261, 112)),  // text wraps: row 2 -36, row 3 -36, row 5 -18, sec 1 -90
+  (387, (136, 57, 57, 45, 137, 169, 167), (798, 251, 200, 243, 112)),  // text wraps: sec 4 -18
+  (395, (136, 57, 57, 45, 137, 169, 167), (798, 251, 200, 231, 112)),  // text wraps: sec 4 -12
+  (403, (136, 57, 57, 45, 137, 151, 167), (780, 233, 200, 231, 112)),  // text wraps: row 6 -18, sec 1 -18, sec 2 -18
+  (404, (118, 57, 57, 45, 137, 151, 167), (762, 233, 200, 231, 112)),  // text wraps: row 1 -18, sec 1 -18
+  (415, (118, 57, 57, 45, 137, 151, 167), (762, 233, 200, 213, 112)),  // text wraps: sec 4 -18
+  (422, (118, 57, 57, 45, 137, 151, 167), (762, 233, 182, 213, 112)),  // text wraps: sec 3 -18
+  (433, (118, 57, 57, 45, 119, 151, 167), (744, 233, 182, 213, 112)),  // text wraps: row 5 -18, sec 1 -18
+  (436, (118, 57, 57, 45, 119, 151, 149), (726, 233, 182, 213, 112)),  // text wraps: row 7 -18, sec 1 -18
+  (443, (118, 57, 57, 45, 119, 191, 149), (766, 233, 182, 213, 112)),  // text wraps: row 6 +40, sec 1 +40
+  (444, (118, 57, 57, 45, 119, 173, 149), (748, 233, 182, 213, 112)),  // text wraps: row 6 -18, sec 1 -18
+  (455, (118, 57, 57, 45, 119, 173, 155), (754, 233, 182, 213, 112)),  // text wraps: row 7 +6, sec 1 +6
+  (474, (100, 57, 57, 45, 119, 155, 155), (718, 233, 182, 213, 112)),  // text wraps: row 1 -18, row 6 -18, sec 1 -36
+  (476, (100, 57, 57, 45, 119, 155, 155), (718, 195, 182, 213, 112)),  // text wraps: sec 2 -38
+  (477, (100, 57, 57, 45, 119, 155, 155), (718, 195, 182, 195, 112)),  // text wraps: sec 4 -18
+  (486, (100, 57, 57, 45, 119, 155, 137), (700, 195, 182, 195, 112)),  // text wraps: row 7 -18, sec 1 -18
+  (490, (100, 57, 57, 45, 119, 155, 137), (700, 195, 182, 195, 94)),  // text wraps: sec 5 -18
+  (518, (100, 57, 57, 45, 119, 155, 137), (700, 195, 182, 177, 94)),  // text wraps: sec 4 -18
+  (523, (100, 57, 57, 45, 101, 137, 137), (664, 195, 182, 177, 94)),  // text wraps: row 5 -18, row 6 -18, sec 1 -36
+  (543, (100, 57, 57, 45, 101, 137, 119), (646, 195, 182, 177, 94)),  // text wraps: row 7 -18, sec 1 -18
+  (556, (100, 57, 57, 45, 101, 137, 119), (646, 195, 164, 177, 94)),  // text wraps: sec 3 -18
+  (561, (100, 57, 57, 45, 101, 137, 119), (646, 177, 164, 177, 94)),  // text wraps: sec 2 -18
+  (582, (100, 57, 57, 45, 101, 119, 119), (628, 177, 164, 177, 94)),  // text wraps: row 6 -18, sec 1 -18
+  (615, (100, 57, 57, 45, 101, 119, 119), (628, 159, 164, 177, 94)),  // text wraps: sec 2 -18
+  (626, (82, 57, 57, 45, 101, 119, 119), (610, 159, 164, 177, 94)),  // text wraps: row 1 -18, sec 1 -18
+  (627, (82, 57, 57, 45, 101, 119, 101), (592, 159, 164, 177, 94)),  // text wraps: row 7 -18, sec 1 -18
+  (640, (100, 101, 83, 65, 101, 119, 119), (718, 159, 164, 177, 94)),  // text wraps: row 1 +18, row 2 +44, row 3 +26, row 4 +20, row 7 +18, sec 1 +126
+  (642, (82, 101, 83, 65, 101, 119, 119), (700, 159, 164, 177, 94)),  // text wraps: row 1 -18, sec 1 -18
+  (643, (82, 101, 83, 65, 101, 119, 101), (682, 159, 164, 177, 94)),  // text wraps: row 7 -18, sec 1 -18
+  (700, (82, 83, 83, 65, 101, 119, 101), (664, 159, 164, 177, 94)),  // text wraps: row 2 -18, sec 1 -18
+  (704, (82, 83, 83, 65, 101, 101, 101), (646, 159, 164, 177, 94)),  // text wraps: row 6 -18, sec 1 -18
+  (714, (82, 83, 83, 65, 83, 101, 101), (628, 159, 164, 177, 94))  // text wraps: row 5 -18, sec 1 -18
+);
+
+// Settings > AI, touch.
+// prettier-ignore
+$ai-coarse: (
+  (360, (136, 105, 105, 45, 155, 169, 179), (924, 255, 200, 273, 172)),  // the narrowest window
+  (364, (136, 105, 105, 45, 155, 169, 179), (924, 255, 200, 273, 112)),  // text wraps: sec 5 -60
+  (380, (136, 69, 69, 45, 137, 169, 179), (834, 255, 200, 273, 112)),  // text wraps: row 2 -36, row 3 -36, row 5 -18, sec 1 -90
+  (387, (136, 69, 69, 45, 137, 169, 179), (834, 255, 200, 255, 112)),  // text wraps: sec 4 -18
+  (395, (136, 69, 69, 45, 137, 169, 179), (834, 255, 200, 231, 112)),  // text wraps: sec 4 -24
+  (403, (136, 69, 69, 45, 137, 151, 179), (816, 237, 200, 231, 112)),  // text wraps: row 6 -18, sec 1 -18, sec 2 -18
+  (404, (118, 69, 69, 45, 137, 151, 179), (798, 237, 200, 231, 112)),  // text wraps: row 1 -18, sec 1 -18
+  (415, (118, 69, 69, 45, 137, 151, 179), (798, 237, 200, 213, 112)),  // text wraps: sec 4 -18
+  (422, (118, 69, 69, 45, 137, 151, 179), (798, 237, 182, 213, 112)),  // text wraps: sec 3 -18
+  (433, (118, 69, 69, 45, 119, 151, 179), (780, 237, 182, 213, 112)),  // text wraps: row 5 -18, sec 1 -18
+  (436, (118, 69, 69, 45, 119, 151, 161), (762, 237, 182, 213, 112)),  // text wraps: row 7 -18, sec 1 -18
+  (443, (118, 69, 69, 45, 119, 191, 161), (802, 237, 182, 213, 112)),  // text wraps: row 6 +40, sec 1 +40
+  (444, (118, 69, 69, 45, 119, 173, 161), (784, 237, 182, 213, 112)),  // text wraps: row 6 -18, sec 1 -18
+  (455, (118, 69, 69, 45, 119, 173, 155), (778, 237, 182, 213, 112)),  // text wraps: row 7 -6, sec 1 -6
+  (474, (100, 69, 69, 45, 119, 155, 155), (742, 237, 182, 213, 112)),  // text wraps: row 1 -18, row 6 -18, sec 1 -36
+  (476, (100, 69, 69, 45, 119, 155, 155), (742, 195, 182, 213, 112)),  // text wraps: sec 2 -42
+  (477, (100, 69, 69, 45, 119, 155, 155), (742, 195, 182, 199, 112)),  // text wraps: sec 4 -14
+  (486, (100, 69, 69, 45, 119, 155, 137), (724, 195, 182, 199, 112)),  // text wraps: row 7 -18, sec 1 -18
+  (490, (100, 69, 69, 45, 119, 155, 137), (724, 195, 182, 199, 98)),  // text wraps: sec 5 -14
+  (518, (100, 69, 69, 45, 119, 155, 137), (724, 195, 182, 181, 98)),  // text wraps: sec 4 -18
+  (523, (100, 69, 69, 45, 101, 137, 137), (688, 195, 182, 181, 98)),  // text wraps: row 5 -18, row 6 -18, sec 1 -36
+  (543, (100, 69, 69, 45, 101, 137, 119), (670, 195, 182, 181, 98)),  // text wraps: row 7 -18, sec 1 -18
+  (556, (100, 69, 69, 45, 101, 137, 119), (670, 195, 164, 181, 98)),  // text wraps: sec 3 -18
+  (561, (100, 69, 69, 45, 101, 137, 119), (670, 177, 164, 181, 98)),  // text wraps: sec 2 -18
+  (582, (100, 69, 69, 45, 101, 119, 119), (652, 177, 164, 181, 98)),  // text wraps: row 6 -18, sec 1 -18
+  (615, (100, 69, 69, 45, 101, 119, 119), (652, 163, 164, 181, 98)),  // text wraps: sec 2 -14
+  (626, (82, 69, 69, 45, 101, 119, 119), (634, 163, 164, 181, 98)),  // text wraps: row 1 -18, sec 1 -18
+  (627, (82, 69, 69, 45, 101, 119, 101), (616, 163, 164, 181, 98)),  // text wraps: row 7 -18, sec 1 -18
+  (640, (100, 101, 83, 65, 101, 119, 119), (718, 163, 164, 181, 98)),  // text wraps: row 1 +18, row 2 +32, row 3 +14, row 4 +20, row 7 +18, sec 1 +102
+  (642, (82, 101, 83, 65, 101, 119, 119), (700, 163, 164, 181, 98)),  // text wraps: row 1 -18, sec 1 -18
+  (643, (82, 101, 83, 65, 101, 119, 101), (682, 163, 164, 181, 98)),  // text wraps: row 7 -18, sec 1 -18
+  (700, (82, 83, 83, 65, 101, 119, 101), (664, 163, 164, 181, 98)),  // text wraps: row 2 -18, sec 1 -18
+  (704, (82, 83, 83, 65, 101, 101, 101), (646, 163, 164, 181, 98)),  // text wraps: row 6 -18, sec 1 -18
+  (714, (82, 83, 83, 65, 83, 101, 101), (628, 163, 164, 181, 98)),  // text wraps: row 5 -18, sec 1 -18
+  (807, (82, 83, 73, 65, 83, 101, 101), (618, 163, 164, 181, 98)),  // text wraps: row 3 -10, sec 1 -10
+  (827, (82, 83, 73, 65, 83, 101, 83), (600, 163, 164, 181, 98)),  // text wraps: row 7 -18, sec 1 -18
+  (1024, (82, 83, 83, 65, 83, 101, 101), (628, 163, 164, 181, 98)),  // text wraps: row 3 +10, row 7 +18, sec 1 +28
+  (1063, (82, 83, 73, 65, 83, 101, 101), (618, 163, 164, 181, 98)),  // text wraps: row 3 -10, sec 1 -10
+  (1083, (82, 83, 73, 65, 83, 101, 83), (600, 163, 164, 181, 98))  // text wraps: row 7 -18, sec 1 -18
+);
+
+// Revisit: a card is its 4:3 picture and a body; where the column is narrow (under about 264px) the
+// title wraps and the body is taller (148px, 172px with a touch screen) than in a wide one (112px,
+// 124px). Windows of the tablet's 2 and 3 columns and of the desktop's 3 (the desktop's start 14px
+// earlier with a touch screen: the scrollbar's room). `@include revisit-card-body using ($px) { ... }`.
+// prettier-ignore
+$revisit-narrow: ((528, 588), (800, 870), (1066, 1144));
+
+// prettier-ignore
+$revisit-narrow-coarse: ((528, 588), (800, 870), (1052, 1134));
+
+@mixin revisit-card-body {
+  @content (112px);
+
+  @each $range in $revisit-narrow {
+    @media (width >= #{-em(list.nth($range, 1))}) and (width < #{-em(list.nth($range, 2))}) {
+      @content (148px);
+    }
+  }
+
+  @media (pointer: coarse) {
+    @content (124px);
+
+    @each $range in $revisit-narrow-coarse {
+      @media (width >= #{-em(list.nth($range, 1))}) and (width < #{-em(list.nth($range, 2))}) {
+        @content (172px);
+      }
+    }
+  }
+}
