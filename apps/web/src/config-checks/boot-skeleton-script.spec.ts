@@ -346,4 +346,36 @@ describe('boot-skeleton.js and the card preview setting', () => {
       expect(attributes['data-card-preview']).toBeUndefined();
     }
   });
+
+  it('copies the card parts that are switched off (site, notes, tags) and nothing for the defaults', () => {
+    const off = runBootScript({
+      path: '/links',
+      storage: {
+        ...SIGNED_IN,
+        [STORAGE_KEY.Layout]: JSON.stringify({
+          cardSite: false,
+          cardNotes: false,
+          cardTags: false,
+        }),
+      },
+    });
+    expect(off.attributes['data-card-site']).toBe('off');
+    expect(off.attributes['data-card-notes']).toBe('off');
+    expect(off.attributes['data-card-tags']).toBe('off');
+    const on = runBootScript({
+      path: '/links',
+      storage: {
+        ...SIGNED_IN,
+        [STORAGE_KEY.Layout]: JSON.stringify({ cardSite: true, cardNotes: true, cardTags: true }),
+      },
+    });
+    expect(on.attributes['data-card-site']).toBeUndefined();
+    expect(on.attributes['data-card-tags']).toBeUndefined();
+    const some = runBootScript({
+      path: '/links',
+      storage: { ...SIGNED_IN, [STORAGE_KEY.Layout]: JSON.stringify({ cardTags: false }) },
+    });
+    expect(some.attributes['data-card-tags']).toBe('off');
+    expect(some.attributes['data-card-site']).toBeUndefined();
+  });
 });

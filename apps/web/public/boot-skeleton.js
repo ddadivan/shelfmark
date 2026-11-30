@@ -67,7 +67,7 @@
     if (left) left.remove();
   }, MAX_MS);
 
-  /** `data-text-size`, `data-font`, `data-density` and `data-card-preview` from the stored layout (the defaults leave them out). */
+  /** `data-text-size`, `data-font`, `data-density`, `data-card-preview` and the card parts (`data-card-site|notes|tags`) from the stored layout (the defaults leave them out). */
   function layout() {
     try {
       const stored = JSON.parse(localStorage.getItem(LAYOUT_KEY) || 'null');
@@ -82,6 +82,10 @@
       if (stored.cardPreview === 'small' || stored.cardPreview === 'off') {
         root.setAttribute('data-card-preview', stored.cardPreview); // CARD_PREVIEW (large is the default)
       }
+      // The card parts that can be switched off (`LAYOUT_ATTRIBUTE.CardSite|CardNotes|CardTags`, `off`).
+      if (stored.cardSite === false) root.setAttribute('data-card-site', 'off');
+      if (stored.cardNotes === false) root.setAttribute('data-card-notes', 'off');
+      if (stored.cardTags === false) root.setAttribute('data-card-tags', 'off');
     } catch {
       // Storage blocked or broken JSON: the defaults.
     }

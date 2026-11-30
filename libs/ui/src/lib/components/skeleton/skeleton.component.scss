@@ -88,6 +88,12 @@
   display: none;
 }
 
+// Show site and Show tags off (`data-card-site|tags` on an ancestor, as the link card): those rows go.
+:host-context([data-card-site='off']) .ui-skeleton__card-source,
+:host-context([data-card-tags='off']) .ui-skeleton__card-tags {
+  display: none;
+}
+
 .ui-skeleton__card-body {
   @include card-body;
 }

@@ -658,6 +658,14 @@
   display: none;
 }
 
+// Show site and Show tags off (`html[data-card-site|tags='off']`): the source row and the tag row are
+// left out of the card, as `link-card` hides them. Notes have no row here: the card's description
+// is content the placeholder does not draw. List and Headlines rows have no such parts.
+:root[data-card-site='off'] .boot__card-row--source,
+:root[data-card-tags='off'] .boot__card-row--tags {
+  display: none;
+}
+
 .boot__card-body {
   display: flex;
   flex-direction: column;
