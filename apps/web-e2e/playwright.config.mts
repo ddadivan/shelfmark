@@ -55,6 +55,9 @@ export default defineConfig({
   // An assertion waits for its condition and returns as soon as it holds, so the longer limit costs
   // nothing on a green run; with a worker per half core, a first paint can take longer than 5 s.
   expect: { timeout: 10_000 },
+  // A test that is slow on a busy runner (a long click-through) fails on its own pace, not on a
+  // 30 s default meant for a quiet one; a hung test still fails, after a minute.
+  timeout: 60_000,
   use: {
     baseURL,
     trace: 'on-first-retry',

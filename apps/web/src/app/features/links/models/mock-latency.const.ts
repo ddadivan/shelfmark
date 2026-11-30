@@ -1,10 +1,10 @@
 import { MOCK_LATENCY_SCALE_STORAGE_KEY } from './mock-latency-scale-storage-key.const';
 
-/** The stored latency multiplier (1 when absent, blocked or not a number from 1 up). */
+/** The stored latency multiplier (1 when absent, blocked or not a positive number). */
 function latencyScale(): number {
   try {
     const stored = Number(globalThis.localStorage?.getItem(MOCK_LATENCY_SCALE_STORAGE_KEY));
-    return Number.isFinite(stored) && stored >= 1 ? stored : 1;
+    return Number.isFinite(stored) && stored > 0 ? stored : 1;
   } catch {
     return 1;
   }

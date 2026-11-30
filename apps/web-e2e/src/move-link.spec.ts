@@ -59,7 +59,8 @@ test.describe('move a link to a folder (mock API)', () => {
     const picker = await openMovePicker(page, 'ui-list-item');
     await folderOption(picker, READING).click();
 
-    await expect(page.getByText(PASTA, { exact: true })).toHaveCount(0);
+    // The row left the list (the toast names the link too, so look at the rows only).
+    await expect(page.locator('ui-list-item').filter({ hasText: PASTA })).toHaveCount(0);
     await expect(page.getByRole('status').filter({ hasText: `Moved to ${READING}` })).toBeVisible();
   });
 
