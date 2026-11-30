@@ -81,6 +81,12 @@
   @media (width < 46.375em) {
     block-size: rem(40px);
   }
+
+  // From 517px to 525px the text still fits on one line (460px) while the button is under it.
+  @media (32.3125em <= width < 32.875em) {
+    flex-basis: rem(457px);
+    block-size: rem(20px);
+  }
 }
 
 .boot__banner-button {
@@ -2065,7 +2071,7 @@ $boot-settings-tablet-coarse: (
   'notifications': (
     198,
     159,
-    94,
+    98,
     98,
   ),
 );
@@ -2150,6 +2156,219 @@ $boot-settings-tablet-coarse: (
   @include phone {
     block-size: rem(82px);
   }
+}
+
+// Settings > Library: the sections' heights change with the width on a phone and up to 650px as their
+// text wraps (measured on the loaded demo page, one pixel at a time): min width, max width and the
+// heights of the five sections (title row included). With a touch screen the list is its own.
+$boot-library-ranges: (
+  (360, 372, (745, 215, 199, 112, 255)),
+  (373, 378, (727, 215, 199, 112, 255)),
+  (379, 383, (727, 215, 199, 112, 207)),
+  (384, 387, (727, 215, 183, 112, 207)),
+  (388, 399, (727, 177, 183, 112, 207)),
+  (400, 404, (711, 177, 183, 112, 207)),
+  (405, 419, (673, 177, 183, 112, 207)),
+  (420, 434, (673, 177, 155, 112, 207)),
+  (435, 452, (673, 159, 155, 112, 207)),
+  (453, 455, (637, 159, 155, 112, 207)),
+  (456, 499, (637, 159, 155, 94, 207)),
+  (500, 506, (637, 159, 139, 94, 207)),
+  (507, 513, (637, 159, 139, 94, 159)),
+  (514, 549, (619, 159, 139, 94, 159)),
+  (550, 615, (601, 159, 139, 94, 159)),
+  (616, 633, (545, 159, 139, 94, 159)),
+  (634, 639, (497, 159, 139, 94, 159)),
+  (640, 649, (545, 159, 139, 94, 159))
+);
+$boot-library-ranges-coarse: (
+  (360, 372, (781, 219, 211, 112, 283)),
+  (373, 378, (763, 219, 211, 112, 283)),
+  (379, 383, (763, 219, 211, 112, 227)),
+  (384, 387, (763, 219, 195, 112, 227)),
+  (388, 399, (763, 177, 195, 112, 227)),
+  (400, 404, (747, 177, 195, 112, 227)),
+  (405, 419, (705, 177, 195, 112, 227)),
+  (420, 434, (705, 177, 155, 112, 227)),
+  (435, 452, (705, 163, 155, 112, 227)),
+  (453, 455, (669, 163, 155, 112, 227)),
+  (456, 499, (669, 163, 155, 98, 227)),
+  (500, 506, (669, 163, 151, 98, 227)),
+  (507, 513, (669, 163, 151, 98, 171)),
+  (514, 549, (655, 163, 151, 98, 171)),
+  (550, 615, (637, 163, 151, 98, 171)),
+  (616, 633, (581, 163, 151, 98, 171)),
+  (634, 639, (525, 163, 151, 98, 171)),
+  (640, 649, (581, 163, 151, 98, 171))
+);
+
+@mixin boot-library-ranges($ranges) {
+  @each $range in $ranges {
+    $heights: list.nth($range, 3);
+
+    @media (width >= #{math.div(list.nth($range, 1), 16)}em) and (width <= #{math.div(list.nth($range, 2), 16)}em) {
+      @for $i from 1 through 5 {
+        :root[data-boot-page='settings'][data-boot-settings='library']
+          .boot__s-section:nth-child(#{$i}) {
+          block-size: rem(list.nth($heights, $i) * 1px);
+        }
+      }
+    }
+  }
+}
+
+@include boot-library-ranges($boot-library-ranges);
+
+@include coarse {
+  @include boot-library-ranges($boot-library-ranges-coarse);
+}
+
+// The same for the other settings pages whose sections change height with the width as the text wraps
+// (measured on the loaded demo pages, one pixel at a time, 360 to 720px; a section of 0 is left to
+// the tables above: Account's connected accounts depend on the account kind; AI is below 640px,
+// its first section has the ranges below). Per page and pointer: min width, max width, heights.
+$boot-account-ranges: (
+  (360, 372, (110, 726, 0, 158)),
+  (373, 408, (110, 726, 0, 112)),
+  (409, 639, (110, 726, 0, 102)),
+  (640, 720, (110, 528, 0, 102))
+);
+$boot-account-ranges-coarse: (
+  (360, 372, (110, 726, 0, 158)),
+  (373, 408, (110, 726, 0, 112)),
+  (409, 639, (110, 726, 0, 102)),
+  (640, 720, (110, 528, 0, 102))
+);
+$boot-appearance-ranges: (
+  (360, 407, (292, 368, 207)),
+  (408, 453, (274, 368, 207)),
+  (454, 493, (240, 368, 207)),
+  (494, 521, (240, 320, 207)),
+  (522, 523, (240, 290, 207)),
+  (524, 532, (240, 290, 177)),
+  (533, 597, (240, 272, 177)),
+  (598, 616, (222, 272, 177)),
+  (617, 679, (222, 272, 159)),
+  (680, 720, (222, 224, 159))
+);
+$boot-appearance-ranges-coarse: (
+  (360, 407, (300, 416, 223)),
+  (408, 485, (282, 416, 223)),
+  (486, 493, (240, 416, 223)),
+  (494, 521, (240, 360, 223)),
+  (522, 523, (240, 314, 223)),
+  (524, 532, (240, 314, 177)),
+  (533, 616, (240, 304, 177)),
+  (617, 629, (240, 304, 167)),
+  (630, 639, (226, 304, 167)),
+  (640, 645, (240, 304, 167)),
+  (646, 679, (226, 304, 167)),
+  (680, 720, (226, 248, 167))
+);
+$boot-notifications-ranges: (
+  (360, 386, (266, 177, 112, 94)),
+  (387, 401, (242, 177, 112, 94)),
+  (402, 429, (220, 177, 112, 94)),
+  (430, 443, (220, 159, 112, 94)),
+  (444, 444, (198, 159, 112, 94)),
+  (445, 720, (198, 159, 94, 94))
+);
+$boot-notifications-ranges-coarse: (
+  (360, 386, (266, 177, 112, 98)),
+  (387, 401, (242, 177, 112, 98)),
+  (402, 429, (220, 177, 112, 98)),
+  (430, 443, (220, 159, 112, 98)),
+  (444, 444, (198, 159, 112, 98)),
+  (445, 720, (198, 159, 98, 98))
+);
+$boot-ai-ranges: (
+  (360, 363, (888, 251, 82, 261, 160)),
+  (364, 379, (888, 251, 82, 261, 112)),
+  (380, 386, (798, 251, 82, 261, 112)),
+  (387, 394, (798, 251, 82, 243, 112)),
+  (395, 402, (798, 251, 82, 231, 112)),
+  (403, 403, (780, 233, 82, 231, 112)),
+  (404, 414, (762, 233, 82, 231, 112)),
+  (415, 432, (762, 233, 82, 213, 112)),
+  (433, 435, (744, 233, 82, 213, 112)),
+  (436, 454, (726, 233, 82, 213, 112)),
+  (455, 461, (732, 233, 82, 213, 112)),
+  (462, 462, (772, 233, 82, 213, 112)),
+  (463, 473, (754, 233, 82, 213, 112)),
+  (474, 475, (736, 233, 82, 213, 112)),
+  (476, 476, (736, 195, 82, 213, 112)),
+  (477, 485, (736, 195, 82, 195, 112)),
+  (486, 489, (718, 195, 82, 195, 112)),
+  (490, 492, (718, 195, 82, 195, 94)),
+  (493, 517, (700, 195, 82, 195, 94)),
+  (518, 522, (700, 195, 82, 177, 94)),
+  (523, 541, (682, 195, 82, 177, 94)),
+  (542, 542, (664, 195, 82, 177, 94)),
+  (543, 560, (646, 195, 82, 177, 94)),
+  (561, 600, (646, 177, 82, 177, 94)),
+  (601, 614, (628, 177, 82, 177, 94)),
+  (615, 625, (628, 159, 82, 177, 94)),
+  (626, 626, (610, 159, 82, 177, 94)),
+  (627, 639, (592, 159, 82, 177, 94))
+);
+$boot-ai-ranges-coarse: (
+  (360, 363, (924, 255, 82, 273, 172)),
+  (364, 379, (924, 255, 82, 273, 112)),
+  (380, 386, (834, 255, 82, 273, 112)),
+  (387, 394, (834, 255, 82, 255, 112)),
+  (395, 402, (834, 255, 82, 231, 112)),
+  (403, 403, (816, 237, 82, 231, 112)),
+  (404, 414, (798, 237, 82, 231, 112)),
+  (415, 432, (798, 237, 82, 213, 112)),
+  (433, 435, (780, 237, 82, 213, 112)),
+  (436, 454, (762, 237, 82, 213, 112)),
+  (455, 461, (756, 237, 82, 213, 112)),
+  (462, 462, (796, 237, 82, 213, 112)),
+  (463, 473, (778, 237, 82, 213, 112)),
+  (474, 475, (760, 237, 82, 213, 112)),
+  (476, 476, (760, 195, 82, 213, 112)),
+  (477, 485, (760, 195, 82, 199, 112)),
+  (486, 489, (742, 195, 82, 199, 112)),
+  (490, 492, (742, 195, 82, 199, 98)),
+  (493, 517, (724, 195, 82, 199, 98)),
+  (518, 522, (724, 195, 82, 181, 98)),
+  (523, 541, (706, 195, 82, 181, 98)),
+  (542, 542, (688, 195, 82, 181, 98)),
+  (543, 560, (670, 195, 82, 181, 98)),
+  (561, 600, (670, 177, 82, 181, 98)),
+  (601, 614, (652, 177, 82, 181, 98)),
+  (615, 625, (652, 163, 82, 181, 98)),
+  (626, 626, (634, 163, 82, 181, 98)),
+  (627, 639, (616, 163, 82, 181, 98))
+);
+
+@mixin boot-section-ranges($variant, $ranges) {
+  @each $range in $ranges {
+    $heights: list.nth($range, 3);
+
+    @media (width >= #{math.div(list.nth($range, 1), 16)}em) and (width <= #{math.div(list.nth($range, 2), 16)}em) {
+      @for $i from 1 through list.length($heights) {
+        @if list.nth($heights, $i) > 0 {
+          :root[data-boot-page='settings'][data-boot-settings='#{$variant}']
+            .boot__s-section:nth-child(#{$i}) {
+            block-size: rem(list.nth($heights, $i) * 1px);
+          }
+        }
+      }
+    }
+  }
+}
+
+@include boot-section-ranges('account', $boot-account-ranges);
+@include boot-section-ranges('appearance', $boot-appearance-ranges);
+@include boot-section-ranges('notifications', $boot-notifications-ranges);
+@include boot-section-ranges('ai', $boot-ai-ranges);
+
+@include coarse {
+  @include boot-section-ranges('account', $boot-account-ranges-coarse);
+  @include boot-section-ranges('appearance', $boot-appearance-ranges-coarse);
+  @include boot-section-ranges('notifications', $boot-notifications-ranges-coarse);
+  @include boot-section-ranges('ai', $boot-ai-ranges-coarse);
 }
 
 // Settings > AI: the first section (the switch and six rows) changes height with the width as the rows'
