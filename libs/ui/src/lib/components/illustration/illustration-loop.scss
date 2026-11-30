@@ -1,2 +1,2 @@
 @use './illustration-modes' as *;
-@include illustration-mode('loop');
+@include illustration-mode('loop', $to: 9);

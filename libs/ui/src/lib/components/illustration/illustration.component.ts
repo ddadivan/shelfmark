@@ -36,6 +36,7 @@ import { ILLUSTRATION_MOTION } from './models/illustration-motion.const';
     './illustration.component.scss',
     './illustration-once.scss',
     './illustration-loop.scss',
+    './illustration-loop-more.scss',
   ],
 })
 export class IllustrationComponent {

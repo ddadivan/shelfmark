@@ -58,7 +58,7 @@ let nextId = 0;
     '[class.ui-list-item--reveal]': 'reveal()',
   },
   templateUrl: './list-item.component.html',
-  styleUrl: './list-item.component.scss',
+  styleUrls: ['./list-item.component.scss', './list-item-headline.scss'],
 })
 export class ListItemComponent {
   protected readonly ICON_SIZE = ICON_SIZE;

@@ -1,3 +1,4 @@
+@use 'sass:list';
 @use 'sass:map';
 @use '../../../styles/ui' as *;
 
@@ -7,10 +8,14 @@
 // every animation, whatever the mode. While the scene is off screen or the tab is hidden the
 // component sets `ui-illustration--paused`, which only pauses the clock (the scene keeps its place).
 // Each mode has its own sheet (`illustration-once.scss`, `illustration-loop.scss`) that includes
-// `illustration-mode`.
-@mixin illustration-mode($mode) {
+// `illustration-mode`. `loop` is long (one pair of rules per part), so it is written as two sheets
+// that each take a share of the parts (`$from` to `$to`, 1-based positions in the parts map), to stay
+// under the component style budget.
+@mixin illustration-mode($mode, $from: 1, $to: 9999) {
   @each $part, $config in $illustration-parts {
-    @if $mode == 'loop' or map.get($config, 'once') {
+    $position: list.index(map.keys($illustration-parts), $part);
+
+    @if $position >= $from and $position <= $to and ($mode == 'loop' or map.get($config, 'once')) {
       $iterations: if($mode == 'loop', infinite, 1);
       $fill: if($mode == 'loop', null, both);
       $direction: map.get($config, 'direction');
