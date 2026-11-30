@@ -263,7 +263,7 @@ test.describe('select links and bulk actions (mock API)', () => {
       { width: 1024, height: 768 },
       { width: 1280, height: 600 },
     ]) {
-      test(`the bar floats 16px above the sidebar's bottom line at ${size.width}x${size.height} (#352)`, async ({
+      test(`the bar floats 40px above the sidebar's bottom line at ${size.width}x${size.height} (#352)`, async ({
         page,
       }) => {
         await page.setViewportSize(size);
@@ -276,8 +276,10 @@ test.describe('select links and bulk actions (mock API)', () => {
           return (box?.y ?? 0) + (box?.height ?? 0);
         };
         const sidebarBottom = await bottom(page.locator('.shell__sidebar'));
+        // 16px of the bar's own offset plus the 24px of visible end padding of the feed's scroll
+        // area (author, Nov 27: room under the last row, the bar centred in it).
         expect(
-          Math.abs(sidebarBottom - (await bottom(page.locator('ui-bulk-bar'))) - 16),
+          Math.abs(sidebarBottom - (await bottom(page.locator('ui-bulk-bar'))) - 40),
         ).toBeLessThanOrEqual(1);
 
         // The last row stays reachable: at the end of the feed (every page loaded) it ends above the bar.

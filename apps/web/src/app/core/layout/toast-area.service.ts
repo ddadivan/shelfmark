@@ -115,7 +115,11 @@ export class ToastAreaService {
     return this.root.ownerDocument.defaultView?.innerHeight ?? this.root.clientHeight;
   }
 
-  /** The client box of the area (without its scrollbar) is what a centred child centres on. */
+  /**
+   * The content box of the area (inside its border, scrollbar and padding) is what a centred child
+   * centres on: the bulk bar is centred in it, so the toasts must be too (the feed has more
+   * padding at its end than at its start).
+   */
   private apply(area: HTMLElement): void {
     // A hidden area (the list of a full screen preview) has no box: centre on the window.
     if (area.clientWidth === 0) {
@@ -123,8 +127,11 @@ export class ToastAreaService {
       this.root.style.removeProperty(INSET_END);
       return;
     }
-    const left = area.getBoundingClientRect().left + area.clientLeft;
-    const right = this.root.clientWidth - (left + area.clientWidth);
+    const style = getComputedStyle(area);
+    const paddingStart = parseFloat(style.paddingLeft) || 0;
+    const paddingEnd = parseFloat(style.paddingRight) || 0;
+    const left = area.getBoundingClientRect().left + area.clientLeft + paddingStart;
+    const right = this.root.clientWidth - (left + area.clientWidth - paddingStart - paddingEnd);
     this.root.style.setProperty(INSET_START, `${Math.max(0, left)}px`);
     this.root.style.setProperty(INSET_END, `${Math.max(0, right)}px`);
   }

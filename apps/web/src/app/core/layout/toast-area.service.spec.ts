@@ -57,6 +57,18 @@ describe('ToastAreaService (#352)', () => {
     expect(document.documentElement.style.getPropertyValue(START)).toBe('296px');
   });
 
+  it('centres on the content box of a padded area, where the bulk bar is centred', () => {
+    const padded = area(296, 1120);
+    padded.style.paddingLeft = '4px';
+    padded.style.paddingRight = '8px';
+    document.body.append(padded);
+    TestBed.inject(ToastAreaService).register(padded);
+    TestBed.tick();
+    expect(document.documentElement.style.getPropertyValue(START)).toBe('300px');
+    expect(document.documentElement.style.getPropertyValue(END)).toBe('32px');
+    padded.remove();
+  });
+
   it('leaves the toasts on the window centre without the sidebar', () => {
     desktop.set(false);
     TestBed.inject(ToastAreaService).register(area(296, 1120));
