@@ -1,0 +1,41 @@
+@use 'ui' as *;
+
+// The loading cards: as many as a tall screen needs; whatever runs past the viewport is cut, so the
+// page does not scroll over placeholders.
+.library__grid--skeleton {
+  max-block-size: 100dvh;
+  overflow: hidden;
+
+  // Rows of their cards' own height: the cap must clip rows, not squeeze them.
+  grid-auto-rows: max-content;
+
+  // The loaded masonry's columns and gaps, so the placeholders stand where the cards will.
+  gap: clamp(0.75rem, calc(var(--library-column, 13.75rem) * 0.1), 1.75rem);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--library-column, 13.75rem)), 1fr));
+
+  @include phone {
+    gap: var(--space-3);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+// A folder page before the folder list has answered: the heading's tile and title as bars of the
+// loaded sizes (the 40px tile, the title's line box). The title bar is short enough for the count
+// bar to stay on its line at 360px (40 + 12 + 112 + 12 + 120 of 328), as the loaded heading does.
+.library__folder-sk {
+  --ui-skeleton-width: #{rem(40px)};
+  --ui-skeleton-height: #{rem(40px)};
+  --ui-skeleton-radius: var(--radius-md);
+
+  flex: none;
+}
+
+.library__title--loading {
+  display: flex;
+  align-items: center;
+}
+
+.library__title-sk {
+  --ui-skeleton-width: #{rem(112px)};
+  --ui-skeleton-height: #{rem(20px)};
+}

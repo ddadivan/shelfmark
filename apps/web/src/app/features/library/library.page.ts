@@ -186,6 +186,7 @@ const LABELLED_TOOLS_BELOW_QUERY = '(width < 100em)';
     './library-selection.scss',
     './library-preview.scss',
     './library-split.scss',
+    './library-skeleton.scss',
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: provideLibraryPage(),
