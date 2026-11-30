@@ -1,6 +1,7 @@
 import { type Page } from '@playwright/test';
 import { expect, test } from './support/test';
 import { MOCK_LINKS_SCENARIO } from './models/mock-links-scenario.const';
+import { APP_LOAD_WAIT } from './support/app-load';
 import { seedSession } from './support/mock-session';
 import { switchView } from './support/library-toolbar';
 import { isCompact } from './support/sidebar';
@@ -19,7 +20,7 @@ test.describe('links feed (mock API)', () => {
 
   async function openFeed(page: Page, path = '/links') {
     await page.goto(path);
-    await expect(page.locator('ui-card').first()).toBeVisible();
+    await expect(page.locator('ui-card').first()).toBeVisible(APP_LOAD_WAIT);
   }
 
   async function firstTitle(page: Page): Promise<string> {
@@ -29,14 +30,15 @@ test.describe('links feed (mock API)', () => {
   // The Cards grid's minimum card width is the Grid size step (default 4: 14.5rem, Shelf View menu),
   // so the cards fold without squeezing. The feed is centred and capped at 150rem; side padding and the sidebar eat
   // into the content width, so the columns are the ones the window leaves.
-  test('at 1280, 1920 and 2560px the grid folds cards no narrower than its minimum width', async ({
-    page,
-  }) => {
-    for (const viewport of [
-      { width: 1280, height: 800, min: 14.5 },
-      { width: 1920, height: 1080, min: 14.5 },
-      { width: 2560, height: 1440, min: 14.5 },
-    ]) {
+  // One test per width: each has its own time budget and page load.
+  for (const viewport of [
+    { width: 1280, height: 800, min: 14.5 },
+    { width: 1920, height: 1080, min: 14.5 },
+    { width: 2560, height: 1440, min: 14.5 },
+  ]) {
+    test(`at ${viewport.width}px the grid folds cards no narrower than its minimum width`, async ({
+      page,
+    }) => {
       test.skip(isCompact(page), 'the desktop grid');
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       await openFeed(page);
@@ -64,8 +66,8 @@ test.describe('links feed (mock API)', () => {
       expect(card).toBeGreaterThanOrEqual(viewport.min * rem - 0.5);
       // Equal heights in a row.
       expect(new Set(row.map((h) => Math.round(h))).size).toBe(1);
-    }
-  });
+    });
+  }
 
   test('hovering a card reveals the ⋯ button, and the star is always there', async ({
     page,

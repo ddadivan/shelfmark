@@ -1,6 +1,7 @@
 import { type Page } from '@playwright/test';
 import { expect, test } from './support/test';
 import { seedSession, signOutFromUi } from './support/mock-session';
+import { APP_LOAD_WAIT } from './support/app-load';
 import { openCardMenu } from './support/card-menu';
 
 // Mirror MOCK_LINKS ("Simple pasta"); the e2e project cannot import from libs/shared/contracts.
@@ -24,9 +25,14 @@ test.describe('sync between browser tabs (mock API)', () => {
 
   test('a link deleted in one tab disappears from the other', async ({ page }) => {
     await page.goto('/links');
+    await expect(page.getByRole('heading', { name: PASTA, exact: true })).toBeVisible(
+      APP_LOAD_WAIT,
+    );
     const other = await secondTab(page);
     await other.goto('/links');
-    await expect(other.getByRole('heading', { name: PASTA, exact: true })).toBeVisible();
+    await expect(other.getByRole('heading', { name: PASTA, exact: true })).toBeVisible(
+      APP_LOAD_WAIT,
+    );
 
     await openCardMenu(page.locator('ui-card').filter({ hasText: PASTA }));
     await page.getByRole('menuitem', { name: 'Delete' }).click();
@@ -62,7 +68,7 @@ test.describe('sync between browser tabs (mock API)', () => {
     await page.goto('/settings/appearance');
     const other = await secondTab(page);
     await other.goto('/links');
-    await expect(other.locator('ui-card').first()).toBeVisible();
+    await expect(other.locator('ui-card').first()).toBeVisible(APP_LOAD_WAIT);
 
     await page.getByRole('radio', { name: 'Dark' }).check({ force: true });
     await expect(other.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -75,7 +81,9 @@ test.describe('sync between browser tabs (mock API)', () => {
     await page.goto('/links');
     const other = await secondTab(page);
     await other.goto('/links');
-    await expect(other.getByRole('heading', { name: PASTA, exact: true })).toBeVisible();
+    await expect(other.getByRole('heading', { name: PASTA, exact: true })).toBeVisible(
+      APP_LOAD_WAIT,
+    );
 
     await signOutFromUi(page);
 

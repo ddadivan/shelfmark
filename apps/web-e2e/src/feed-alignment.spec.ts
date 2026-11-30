@@ -1,5 +1,6 @@
 import { type Locator, type Page } from '@playwright/test';
 import { switchView } from './support/library-toolbar';
+import { APP_LOAD_WAIT } from './support/app-load';
 import { seedSession } from './support/mock-session';
 import { settled } from './support/settled';
 import { isCompact } from './support/sidebar';
@@ -31,17 +32,19 @@ test.describe('feed alignment (mock API)', () => {
   test.skip(!!process.env['BASE_URL'], 'deployed builds have no mock APIs');
   test.skip(({ isMobile }) => isMobile, 'desktop: the feed is its own scroll area');
 
-  test("cards and rows end on the header's right edge at 1024, 1280, 1440 and 1920px, short or long", async ({
-    page,
-  }) => {
-    for (const width of [1024, 1280, 1440, 1920]) {
+  // One test per width: each has its own time budget (four widths with three page loads each used
+  // up the 30 s of a single test on a busy machine).
+  for (const width of [1024, 1280, 1440, 1920]) {
+    test(`cards and rows end on the header's right edge at ${width}px, short or long`, async ({
+      page,
+    }) => {
       await page.setViewportSize({ width, height: 900 });
       await seedSession(page);
       test.skip(isCompact(page), 'the mobile shell has no feed scroll area');
 
       // A short feed (no scrollbar) and the long one: same edge, same x.
       await page.goto(ANGULAR_FOLDER);
-      await expect(page.locator('ui-card').first()).toBeVisible();
+      await expect(page.locator('ui-card').first()).toBeVisible(APP_LOAD_WAIT);
       await settled(page);
       expect(await overflows(page)).toBe(false);
       const header = page.locator('.library__toolbar');
@@ -51,7 +54,7 @@ test.describe('feed alignment (mock API)', () => {
       expect(Math.abs((await right(grid)) - (await right(header)))).toBeLessThanOrEqual(1);
 
       await page.goto('/links');
-      await expect(page.locator('ui-card').first()).toBeVisible();
+      await expect(page.locator('ui-card').first()).toBeVisible(APP_LOAD_WAIT);
       await settled(page);
       expect(await overflows(page)).toBe(true);
       expect(
@@ -66,11 +69,8 @@ test.describe('feed alignment (mock API)', () => {
       expect(
         Math.abs((await feedRight(page, 'ui-list-item')) - (await right(header))),
       ).toBeLessThanOrEqual(1);
-
-      // The next width starts from cards again: forget the view this feed remembers.
-      await page.evaluate("localStorage.removeItem('sm-feed-memory')");
-    }
-  });
+    });
+  }
 
   test('the bulk bar and its toast stay centred on the cards', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
