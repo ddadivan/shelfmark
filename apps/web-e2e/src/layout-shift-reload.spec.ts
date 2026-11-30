@@ -292,7 +292,7 @@ test.describe('no layout shift on reload (mock API)', () => {
   for (const route of ROUTES) {
     test(
       `${route.name} keeps its place and adds no layout shift when reloaded`,
-      { tag: E2E_TAG.Phone },
+      { tag: E2E_TAG.Mobile },
       async ({ page }) => {
         await expectStableReload(page, route);
       },

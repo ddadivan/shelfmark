@@ -82,7 +82,7 @@ export default class RevisitPage {
     readonly cards: number;
   }[] = [
     { rowList: [0], cards: 0 },
-    { rowList: [], cards: 6 },
+    { rowList: [], cards: 5 },
     { rowList: [0, 1, 2, 3, 4], cards: 0 },
   ];
   protected readonly pluralKey = pluralKey;

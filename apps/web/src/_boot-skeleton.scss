@@ -461,7 +461,7 @@
     margin-block-end: calc(#{rem(48px)} + var(--boot-room, 0rem));
 
     @include coarse {
-      margin-block-end: calc(#{rem(72px)} + var(--boot-room, 0rem));
+      margin-block-end: calc(#{rem(68px)} + var(--boot-room, 0rem));
     }
   }
 
@@ -2006,6 +2006,41 @@ $boot-settings-phone-coarse: (
   ),
 );
 
+// A desktop-wide window with a touch screen.
+$boot-settings-desktop-coarse: (
+  'account': (
+    110,
+    528,
+    90,
+    98,
+  ),
+  'appearance': (
+    226,
+    248,
+    167,
+  ),
+  'library': (
+    525,
+    232,
+    151,
+    98,
+    171,
+  ),
+  'ai': (
+    628,
+    163,
+    82,
+    181,
+    98,
+  ),
+  'notifications': (
+    198,
+    159,
+    98,
+    98,
+  ),
+);
+
 // A tablet with a touch screen: the same, a little taller.
 $boot-settings-tablet-coarse: (
   'appearance': (
@@ -2065,6 +2100,10 @@ $boot-settings-tablet-coarse: (
 
 @include desktop {
   @include boot-settings-heights($boot-settings-desktop);
+
+  @include coarse {
+    @include boot-settings-heights($boot-settings-desktop-coarse);
+  }
 }
 
 @include tablet {
@@ -2111,6 +2150,45 @@ $boot-settings-tablet-coarse: (
   @include phone {
     block-size: rem(82px);
   }
+}
+
+// Settings > AI: the first section (the switch and six rows) changes height with the width as the rows'
+// text wraps (the in-app skeleton's rows, `ai-settings.page.scss`): its height, title row included, per
+// range in px of width; with a touch screen the second row is 8px taller and the desktop ranges start
+// 12px earlier.
+$boot-ai-first: (
+  (640, 643, 700),
+  (644, 699, 682),
+  (700, 703, 664),
+  (704, 715, 646),
+  (808, 827, 610),
+  (828, 1023, 592),
+  (1024, 1075, 628),
+  (1076, 1095, 610),
+  (1096, 9999, 592)
+);
+$boot-ai-first-coarse: (
+  (808, 827, 618),
+  (828, 1023, 600),
+  (1024, 1063, 628),
+  (1064, 1083, 618),
+  (1084, 9999, 600)
+);
+
+@mixin boot-ai-first($ranges) {
+  @each $range in $ranges {
+    @media (width >= #{math.div(list.nth($range, 1), 16)}em) and (width <= #{math.div(list.nth($range, 2), 16)}em) {
+      :root[data-boot-page='settings'][data-boot-settings='ai'] .boot__s-section:nth-child(1) {
+        block-size: rem(list.nth($range, 3) * 1px);
+      }
+    }
+  }
+}
+
+@include boot-ai-first($boot-ai-first);
+
+@include coarse {
+  @include boot-ai-first($boot-ai-first-coarse);
 }
 
 // A real account's AI usage holds the "AI hasn't read N older links" row too (164px; 200px on a phone),
@@ -2416,8 +2494,8 @@ $boot-settings-tablet-coarse: (
 .boot__revisit .boot__g-head {
   min-block-size: rem(56px);
 
-  // The lead wraps onto two lines on a phone (22px more).
-  @include phone {
+  // The lead wraps onto two lines below about 460px (22px more).
+  @media (width < 28.75em) {
     min-block-size: rem(78px);
   }
 }
@@ -2507,7 +2585,8 @@ $boot-settings-tablet-coarse: (
   block-size: rem(22px);
   margin-block-end: var(--space-1);
 
-  @include phone {
+  // Two lines below about 430px.
+  @media (width < 27em) {
     block-size: rem(44px);
   }
 }
@@ -2524,27 +2603,53 @@ $boot-settings-tablet-coarse: (
 }
 
 .boot__rv-card {
-  height: rem(324px);
+  display: flex;
+  flex-direction: column;
   background: var(--fill);
   border-radius: var(--radius-card);
 
-  // A phone: one column of five 358px cards (370px on a touch screen).
-  @include phone {
-    height: rem(358px);
+  // A card is its 4:3 picture plus a 112px body (124px on a touch screen): as tall as its column
+  // makes it, as the loaded card; five of them.
+  &::before {
+    display: block;
+    content: '';
+    aspect-ratio: 4 / 3;
+  }
+
+  padding-block-end: rem(112px);
+
+  @include coarse {
+    padding-block-end: rem(124px);
+  }
+
+  // In a narrow column (under about 264px) the title wraps: 148px, 172px on touch (as the page's).
+  @media (33em <= width < 36.8em), (50em <= width < 54.4em), (66.6em <= width < 71.5em) {
+    padding-block-end: rem(148px);
 
     @include coarse {
-      height: rem(370px);
+      padding-block-end: rem(172px);
+    }
+  }
+
+  // The scrollbar's room moves the desktop's range by about 15px with a touch screen.
+  @include coarse {
+    @media (65.7em <= width < 66.6em) {
+      padding-block-end: rem(172px);
     }
 
-    &:nth-child(n + 6) {
-      display: none;
+    @media (70.9em <= width < 71.5em) {
+      padding-block-end: rem(124px);
     }
+  }
+
+  &:nth-child(n + 6) {
+    display: none;
   }
 }
 
-// The Due row wraps its text on a phone: 83px, not 68px.
+// The Due row wraps its text below about 380px: 83px, not 68px.
 .boot__rv-group:first-of-type .boot__rv-row {
-  @include phone {
+  @media (width < 23.75em) {
     min-block-size: rem(83px);
   }
 }

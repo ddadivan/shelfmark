@@ -1,4 +1,5 @@
 @use 'sass:list';
+@use 'sass:math';
 @use 'ui' as *;
 @use '../../settings-page' as *;
 @include settings-page;
@@ -37,15 +38,45 @@ $ai-row-heights-phone-coarse: 105, 105, 45, 155, 169, 179;
   }
 }
 
-// The desktop's second and last rows are shorter than the tablet's (one line less, two lines less).
-@include desktop {
-  .ai-settings__sk-row:nth-of-type(2) {
-    block-size: rem(65px);
-  }
+// The rows' text wraps differently as the column widens (the loaded heights, measured per width in
+// px: the tablet's 716 to 807 and the 1024 to 1075 window with its sidebar are the rows above): min
+// width, max width and the six heights. With a touch screen the second row is 73px where it is 65px,
+// and the desktop's ranges start 12px earlier (the scrollbar's room).
+$ai-row-ranges: (
+  (640, 643, (101, 83, 65, 101, 119, 119)),
+  (644, 699, (101, 83, 65, 101, 119, 101)),
+  (700, 703, (83, 83, 65, 101, 119, 101)),
+  (704, 715, (83, 83, 65, 101, 101, 101)),
+  (808, 827, (83, 65, 65, 83, 101, 101)),
+  (828, 1023, (83, 65, 65, 83, 101, 83)),
+  (1076, 1095, (83, 65, 65, 83, 101, 101)),
+  (1096, 9999, (83, 65, 65, 83, 101, 83))
+);
+$ai-row-ranges-coarse: (
+  (808, 827, (83, 73, 65, 83, 101, 101)),
+  (828, 1023, (83, 73, 65, 83, 101, 83)),
+  (1064, 1083, (83, 73, 65, 83, 101, 101)),
+  (1084, 9999, (83, 73, 65, 83, 101, 83))
+);
 
-  .ai-settings__sk-row:nth-of-type(6) {
-    block-size: rem(83px);
+@mixin ai-row-ranges($ranges) {
+  @each $range in $ranges {
+    $heights: list.nth($range, 3);
+
+    @media (width >= #{math.div(list.nth($range, 1), 16)}em) and (width <= #{math.div(list.nth($range, 2), 16)}em) {
+      @for $index from 1 through 6 {
+        .ai-settings__sk-row:nth-of-type(#{$index}) {
+          block-size: rem(list.nth($heights, $index) * 1px);
+        }
+      }
+    }
   }
+}
+
+@include ai-row-ranges($ai-row-ranges);
+
+@include coarse {
+  @include ai-row-ranges($ai-row-ranges-coarse);
 }
 
 @include phone {
@@ -84,10 +115,8 @@ $ai-row-heights-phone-coarse: 105, 105, 45, 155, 169, 179;
 .ai-settings__sk-section--sent {
   --ui-skeleton-height: #{rem(159px)};
 
-  @include tablet {
-    @include coarse {
-      --ui-skeleton-height: #{rem(163px)};
-    }
+  @include coarse {
+    --ui-skeleton-height: #{rem(163px)};
   }
 
   @include phone {
@@ -116,10 +145,8 @@ $ai-row-heights-phone-coarse: 105, 105, 45, 155, 169, 179;
 .ai-settings__sk-section--data {
   --ui-skeleton-height: #{rem(177px)};
 
-  @include tablet {
-    @include coarse {
-      --ui-skeleton-height: #{rem(181px)};
-    }
+  @include coarse {
+    --ui-skeleton-height: #{rem(181px)};
   }
 
   @include phone {

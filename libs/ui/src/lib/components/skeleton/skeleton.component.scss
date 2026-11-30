@@ -96,6 +96,11 @@
 
 .ui-skeleton__card-body {
   @include card-body;
+
+  // A page that knows its card's body height (a card of fixed content, as Revisit's) sets it, so the
+  // placeholder is as tall as the card at every width (the preview's 4:3 is the other part).
+  block-size: var(--ui-skeleton-card-body-height, auto);
+  overflow: hidden;
 }
 
 .ui-skeleton__card .ui-skeleton__title {

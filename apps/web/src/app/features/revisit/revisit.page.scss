@@ -31,6 +31,12 @@
   min-height: 1lh;
   margin: var(--space-1) 0 0;
   color: var(--text-muted);
+
+  // The count line wraps onto two lines below about 460px, the shorter "nothing waiting" line of the
+  // loading state does not: keep both lines so the groups below stay.
+  @media (width < 28.75em) {
+    min-height: 2lh;
+  }
 }
 
 .revisit__group {
@@ -239,34 +245,47 @@
   block-size: rem(22px);
   margin-block-end: var(--space-1);
 
-  // The lead wraps onto two lines on a phone.
-  @include phone {
+  // The lead wraps onto two lines below about 430px.
+  @media (width < 27em) {
     block-size: rem(44px);
   }
 }
 
-// The loaded cards are 324px tall: the skeleton card is a little taller (it always draws a tag
-// row), so the rows are fixed and clip it.
+// A loaded card is its 4:3 picture plus a body of 112px (124px on a touch screen), so it is as tall
+// as the column is wide allows (319px at 276px wide, 376px at 352px): the placeholder is the same two
+// parts, five of them (the page shows five). In a narrow column (under about 264px: the three
+// columns of 800 to 870px and of 1066 to 1144px, the two of 528 to 588px) the title wraps and the
+// body is 148px (172px on touch).
 .revisit__cards--loading {
-  grid-auto-rows: rem(324px);
+  --ui-skeleton-card-body-height: #{rem(112px)};
 
-  // A phone: one column of five cards, each 358px (the card is 328px wide, a 246px picture).
-  @include phone {
-    grid-auto-rows: rem(358px);
-    max-block-size: calc(#{rem(358px)} * 5 + var(--space-4) * 4);
-    overflow: hidden;
+  @include coarse {
+    --ui-skeleton-card-body-height: #{rem(124px)};
+  }
 
-    // Touch: the card is 370px.
+  @media (33em <= width < 36.8em), (50em <= width < 54.4em), (66.6em <= width < 71.5em) {
+    --ui-skeleton-card-body-height: #{rem(148px)};
+
     @include coarse {
-      grid-auto-rows: rem(370px);
-      max-block-size: calc(#{rem(370px)} * 5 + var(--space-4) * 4);
+      --ui-skeleton-card-body-height: #{rem(172px)};
+    }
+  }
+
+  // The scrollbar's room moves the desktop's range by about 15px with a touch screen.
+  @include coarse {
+    @media (65.7em <= width < 66.6em) {
+      --ui-skeleton-card-body-height: #{rem(172px)};
+    }
+
+    @media (70.9em <= width < 71.5em) {
+      --ui-skeleton-card-body-height: #{rem(124px)};
     }
   }
 }
 
-// The Due row wraps its text on a phone: 83px, not 68px (the demo's row).
+// The Due row wraps its text below about 380px: 83px, not 68px (the demo's row).
 .revisit__group:first-child .revisit__sk-row {
-  @include phone {
+  @media (width < 23.75em) {
     min-block-size: rem(83px);
   }
 }
