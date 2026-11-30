@@ -57,7 +57,7 @@ import { RevisitService } from './services/revisit.service';
   ],
   providers: [RevisitService],
   templateUrl: './revisit.page.html',
-  styleUrl: './revisit.page.scss',
+  styleUrls: ['./revisit.page.scss', './revisit-loading.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export default class RevisitPage {

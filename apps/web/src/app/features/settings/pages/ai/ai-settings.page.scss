@@ -1,6 +1,4 @@
-@use 'sass:list';
 @use 'ui' as *;
-@use '../../../../../skeleton-heights' as sk;
 @use '../../settings-page' as *;
 @include settings-page;
 
@@ -27,38 +25,27 @@
   border-block-start: 1px solid var(--border);
 }
 
-// The skeleton rows and blocks follow the loaded page's heights at every width, from the table
-// shared with the boot overlay (`_skeleton-heights.scss`): the six rows after the switch's own, and
-// the heights of the sections below.
-@mixin ai-heights($table) {
-  @include sk.each-width-range($table) using ($rows, $row) {
-    $sections: list.nth($row, 3);
-
-    @for $index from 1 through 6 {
-      .ai-settings__sk-row:nth-of-type(#{$index}) {
-        block-size: rem(list.nth($rows, $index + 1) * 1px);
-      }
-    }
-
-    .ai-settings__sk-section--sent {
-      --ui-skeleton-height: #{rem(list.nth($sections, 2) * 1px)};
-    }
-
-    // A real account is offered "AI hasn't read N older links" under the count; the demo is not.
-    .ai-settings__sk-section--usage.ai-settings__sk-section--backfill {
-      --ui-skeleton-height: #{rem(list.nth($sections, 3) * 1px)};
-    }
-
-    .ai-settings__sk-section--data {
-      --ui-skeleton-height: #{rem(list.nth($sections, 4) * 1px)};
-    }
+// The skeleton rows and blocks follow the loaded page's heights at every width: the custom properties
+// `--sk-ai-r<n>` (the rows of the first section; the skeleton draws the six after the switch's own)
+// and `--sk-ai-s<n>` (the sections) of `_skeleton-heights.scss`, shared with the boot overlay.
+@for $index from 1 through 6 {
+  .ai-settings__sk-row:nth-of-type(#{$index}) {
+    // stylelint-disable-next-line custom-property-pattern -- built from the row's number
+    block-size: var(--sk-ai-r#{$index + 1}, #{rem(83px)});
   }
 }
 
-@include ai-heights(sk.$ai);
+.ai-settings__sk-section--sent {
+  --ui-skeleton-height: var(--sk-ai-s2, #{rem(159px)});
+}
 
-@include coarse {
-  @include ai-heights(sk.$ai-coarse);
+// A real account is offered "AI hasn't read N older links" under the count; the demo is not.
+.ai-settings__sk-section--usage.ai-settings__sk-section--backfill {
+  --ui-skeleton-height: var(--sk-ai-s3, #{rem(164px)});
+}
+
+.ai-settings__sk-section--data {
+  --ui-skeleton-height: var(--sk-ai-s4, #{rem(177px)});
 }
 
 .ai-settings__sk-title {

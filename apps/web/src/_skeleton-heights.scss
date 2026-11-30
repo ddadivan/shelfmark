@@ -4,10 +4,17 @@
 
 // Why: the real pages' sections hold text that wraps, so their heights step with the width; a
 // placeholder with one height per breakpoint shifts the page when it arrives at the widths in
-// between. Every row of a table is `(min width in px, heights)` and holds from that width up to the
-// next row's (half-open, so a fractional width has no gap). A `null` row ends the table (the
-// overlay's per-breakpoint tables take over); `null` among the heights leaves that box to a rule
-// elsewhere. A row starts where a line of text wraps (a title, a description, a note).
+// between. Every row of a table is `(min width in px, heights)` and holds from that width up; the
+// list is complete from the narrowest window (360px) to the widest (a row at 640px is the tablet's,
+// one at 1024px the desktop's), and a `null` among the heights leaves that box to another rule.
+// A row starts where a line of text wraps (a title, a description, a note); its comment says which
+// box changed and by how much.
+
+//// The tables become custom properties on `:root` (`--sk-<page>-s<n>`, the AI rows `--sk-ai-r<n>`,
+// `--sk-revisit-body`), set once in the global sheet by `emit-height-vars` (`_boot-skeleton.scss`):
+// a row only sets what changed from the one before, since a later `min-width` rule overrides an
+// earlier one, so the whole stylesheet stays small. The boot overlay and the in-app skeletons
+// (`ai-settings.page.scss`, `notifications.page.scss`, `revisit.page.scss`) read the properties.
 
 // How they were measured: the loaded page of the mock demo (an account with `isDemo`; the AI tables
 // are a real mock account with AI on), English, a window 360 to 1300px wide changed one pixel at a
@@ -27,32 +34,52 @@
   @return math.div($px, 16) * 1em;
 }
 
-/// The media query of row `$i` of `$table`: from its width up to the next row's (half-open); the last
-/// row, when it has heights, is open-ended. A `null` row only ends the table.
-///
-/// Usage: `@include each-width-range($table) using ($heights, $row) { ... }`.
-@mixin each-width-range($table) {
-  $count: list.length($table);
+/// Emits the custom properties of a table (see the header): `$groups` names the lists of heights of a
+/// row (`('s')`: `--sk-<page>-s1`, `s2`, ...; the AI table has `('r', 's')`: its rows, then its
+/// sections). A row sets only the heights that differ from the row before; the first sets all.
+/// `$coarse` puts the rules behind `pointer: coarse` (after the fine ones, so they win), and a table
+/// of it sets only what differs from the fine table.
+@mixin emit-height-vars($page, $table, $groups: ('s'), $coarse: false) {
+  $previous: null;
 
-  @for $i from 1 through $count {
+  @for $i from 1 through list.length($table) {
     $row: list.nth($table, $i);
-    $heights: list.nth($row, 2);
+    $declarations: ();
 
-    @if $heights {
-      $min: list.nth($row, 1);
+    @for $g from 1 through list.length($groups) {
+      $heights: list.nth($row, $g + 1);
 
-      @if $i < $count {
-        $max: list.nth(list.nth($table, $i + 1), 1);
+      @for $n from 1 through list.length($heights) {
+        $height: list.nth($heights, $n);
+        $before: if($previous, list.nth(list.nth($previous, $g + 1), $n), null);
 
-        @media (width >= #{-em($min)}) and (width < #{-em($max)}) {
-          @content ($heights, $row);
-        }
-      } @else {
-        @media (width >= #{-em($min)}) {
-          @content ($heights, $row);
+        @if $height and $height != $before {
+          $declarations: list.append(
+            $declarations,
+            ('--sk-#{$page}-#{list.nth($groups, $g)}#{$n}', math.div($height, 16) * 1rem)
+          );
         }
       }
     }
+
+    @if list.length($declarations) > 0 {
+      $min: list.nth($row, 1);
+      $query: if(
+        $coarse,
+        '(pointer: coarse) and (width >= #{-em($min)})',
+        '(width >= #{-em($min)})'
+      );
+
+      @media #{$query} {
+        :root {
+          @each $pair in $declarations {
+            #{list.nth($pair, 1)}: #{list.nth($pair, 2)};
+          }
+        }
+      }
+    }
+
+    $previous: $row;
   }
 }
 
@@ -77,7 +104,8 @@ $library: (
   (616, (545, 159, 139, 94, 159)),  // text wraps: section 1 -56
   (634, (497, 159, 139, 94, 159)),  // text wraps: section 1 -48
   (640, (545, 159, 139, 94, 159)),  // text wraps: section 1 +48
-  (650, null)
+  (650, (497, 159, 139, 94, 159)),  // tablet (640px)
+  (1024, (497, 224, 139, 94, 159))  // desktop (1024px)
 );
 
 // Settings > Library, touch.
@@ -101,19 +129,28 @@ $library-coarse: (
   (616, (581, 163, 151, 98, 171)),  // text wraps: section 1 -56
   (634, (525, 163, 151, 98, 171)),  // text wraps: section 1 -56
   (640, (581, 163, 151, 98, 171)),  // text wraps: section 1 +56
-  (650, null)
+  (650, (525, 163, 151, 98, 171)),  // tablet (650px)
+  (1024, (525, 232, 151, 98, 171))  // desktop (1024px)
 );
 
-// Settings > Account (the connected accounts, the third, are left to the account kind: demo 70, real 90). Touch is the same.
+// Settings > Account (the connected accounts, the third, depend on the account kind: left out).
 // prettier-ignore
 $account: (
   (360, (110, 726, null, 158)),  // the narrowest window
   (373, (110, 726, null, 112)),  // text wraps: section 4 -46
   (409, (110, 726, null, 102)),  // text wraps: section 4 -10
-  (640, null)
+  (640, (110, 528, null, 102)),  // tablet (640px)
+  (1024, (110, 528, null, 94))  // desktop (1024px)
 );
 
 // Settings > Appearance, fine pointer.
+// prettier-ignore
+// Settings > Account, touch: only where it differs from the mouse's table (`null`: the same).
+// prettier-ignore
+$account-coarse: (
+  (1024, (null, null, null, 98)),  // desktop (1024px)
+);
+
 // prettier-ignore
 $appearance: (
   (360, (292, 368, 207)),  // the narrowest window
@@ -125,7 +162,7 @@ $appearance: (
   (533, (240, 272, 177)),  // text wraps: section 2 -18
   (598, (222, 272, 177)),  // text wraps: section 1 -18
   (617, (222, 272, 159)),  // text wraps: section 3 -18
-  (680, null)
+  (680, (222, 224, 159))  // tablet and desktop (680px)
 );
 
 // Settings > Appearance, touch.
@@ -142,7 +179,7 @@ $appearance-coarse: (
   (630, (226, 304, 167)),  // text wraps: section 1 -14
   (640, (240, 304, 167)),  // text wraps: section 1 +14
   (646, (226, 304, 167)),  // text wraps: section 1 -14
-  (680, null)
+  (680, (226, 248, 167))  // tablet and desktop (680px)
 );
 
 // Settings > Notifications, fine pointer.
@@ -153,8 +190,7 @@ $notifications: (
   (402, (220, 177, 112, 94)),  // text wraps: section 1 -22
   (430, (220, 159, 112, 94)),  // text wraps: section 2 -18
   (444, (198, 159, 112, 94)),  // text wraps: section 1 -22
-  (445, (198, 159, 94, 94)),  // text wraps: section 3 -18
-  (640, null)
+  (445, (198, 159, 94, 94))  // text wraps: section 3 -18
 );
 
 // Settings > Notifications, touch.
@@ -165,8 +201,7 @@ $notifications-coarse: (
   (402, (220, 177, 112, 98)),  // text wraps: section 1 -22
   (430, (220, 159, 112, 98)),  // text wraps: section 2 -18
   (444, (198, 159, 112, 98)),  // text wraps: section 1 -22
-  (445, (198, 159, 98, 98)),  // text wraps: section 3 -14
-  (640, null)
+  (445, (198, 159, 98, 98))  // text wraps: section 3 -14
 );
 
 // Settings > AI, fine pointer, a real account: min width, the seven rows of the first section (the first is real, six are the skeleton's), then the heights of the five sections (first, what is sent, usage, your data, the last). The demo has no older-links row: its usage section is `$ai-usage-demo`.
@@ -257,32 +292,28 @@ $ai-coarse: (
   (1083, (82, 83, 73, 65, 83, 101, 83), (600, 163, 164, 181, 98))  // text wraps: row 7 -18, sec 1 -18
 );
 
-// Revisit: a card is its 4:3 picture and a body; where the column is narrow (under about 264px) the
-// title wraps and the body is taller (148px, 172px with a touch screen) than in a wide one (112px,
-// 124px). Windows of the tablet's 2 and 3 columns and of the desktop's 3 (the desktop's start 14px
-// earlier with a touch screen: the scrollbar's room). `@include revisit-card-body using ($px) { ... }`.
+// Revisit: a card is its 4:3 picture and a body (`--sk-revisit-body`). Where the column is narrow (under
+// about 264px) the title wraps and the body is taller (148px, 172px with a touch screen) than in a
+// wide one (112px, 124px): the windows of the tablet's 2 and 3 columns and of the desktop's 3 (the
+// desktop's start earlier with a touch screen: the scrollbar's room).
 // prettier-ignore
-$revisit-narrow: ((528, 581), (800, 879), (1068, 1147));
+$revisit-body: (
+  (360, (112)),
+  (528, (148)),  // two columns, the title wraps
+  (581, (112)),
+  (800, (148)),  // three columns
+  (879, (112)),
+  (1068, (148)),  // three columns beside the sidebar
+  (1147, (112))
+);
 
 // prettier-ignore
-$revisit-narrow-coarse: ((528, 581), (800, 879), (1056, 1135));
-
-@mixin revisit-card-body {
-  @content (112px);
-
-  @each $range in $revisit-narrow {
-    @media (width >= #{-em(list.nth($range, 1))}) and (width < #{-em(list.nth($range, 2))}) {
-      @content (148px);
-    }
-  }
-
-  @media (pointer: coarse) {
-    @content (124px);
-
-    @each $range in $revisit-narrow-coarse {
-      @media (width >= #{-em(list.nth($range, 1))}) and (width < #{-em(list.nth($range, 2))}) {
-        @content (172px);
-      }
-    }
-  }
-}
+$revisit-body-coarse: (
+  (360, (124)),
+  (528, (172)),
+  (581, (124)),
+  (800, (172)),
+  (879, (124)),
+  (1056, (172)),
+  (1135, (124))
+);

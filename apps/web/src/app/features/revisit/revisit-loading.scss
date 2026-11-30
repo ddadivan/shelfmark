@@ -1,0 +1,104 @@
+@use 'ui' as *;
+
+// The loading state of the page (a second sheet, so each stays under the style budget).
+// The loading page: the groups at the loaded page's own spacing.
+.revisit__skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+// The group heading (18px, 1.25): a short bar centred in its line.
+.revisit__sk-heading {
+  --ui-skeleton-width: #{rem(96px)};
+  --ui-skeleton-height: #{rem(14px)};
+
+  display: flex;
+  align-items: center;
+  block-size: calc(var(--font-size-section) * 1.25);
+}
+
+// A row of the loading panel: the list item's own padding, the 72 x 48 picture, two bars and the
+// trailing button (68px, the loaded row).
+.revisit__sk-row {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--density-row-padding);
+}
+
+.revisit__sk-thumb {
+  --ui-skeleton-width: #{rem(72px)};
+  --ui-skeleton-height: #{rem(48px)};
+  --ui-skeleton-radius: var(--radius-sm);
+
+  flex: none;
+
+  @include phone {
+    --ui-skeleton-width: #{rem(48px)};
+  }
+}
+
+.revisit__sk-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.revisit__sk-title {
+  --ui-skeleton-width: 45%;
+  --ui-skeleton-height: #{rem(14px)};
+}
+
+.revisit__sk-meta {
+  --ui-skeleton-width: 25%;
+  --ui-skeleton-height: #{rem(10px)};
+}
+
+.revisit__sk-trail {
+  --ui-skeleton-width: #{rem(72px)};
+  --ui-skeleton-height: #{rem(32px)};
+  --ui-skeleton-radius: var(--radius-full);
+
+  flex: none;
+}
+
+// The lead under the Forgotten heading (14 / 22, 4px under it).
+.revisit__sk-lead {
+  --ui-skeleton-width: 55%;
+  --ui-skeleton-height: #{rem(12px)};
+
+  display: flex;
+  align-items: center;
+  block-size: rem(22px);
+  margin-block-end: var(--space-1);
+
+  // The lead wraps onto two lines below about 430px.
+  @media (width < 27em) {
+    block-size: rem(44px);
+  }
+}
+
+// A loaded card is its 4:3 picture plus a body of 112px (124px on a touch screen), so it is as tall
+// as the column is wide allows (319px at 276px wide, 376px at 352px): the placeholder is the same two
+// parts, five of them (the page shows five). In a narrow column (under about 264px: the three
+// columns of 800 to 870px and of 1066 to 1144px, the two of 528 to 588px) the title wraps and the
+// body is 148px (172px on touch).
+.revisit__cards--loading {
+  // The card's body below its 4:3 picture, by width (`_skeleton-heights.scss`).
+  --ui-skeleton-card-body-height: var(--sk-revisit-b1, #{rem(112px)});
+}
+
+// The Due row wraps its text below about 380px: 83px, not 68px (the demo's row).
+.revisit__group:first-child .revisit__sk-row {
+  @media (width < 23.75em) {
+    min-block-size: rem(83px);
+  }
+}
+
+// Recently opened has its "see all" button in the heading line (32px).
+.revisit__group:last-child .revisit__sk-heading {
+  block-size: rem(32px);
+}

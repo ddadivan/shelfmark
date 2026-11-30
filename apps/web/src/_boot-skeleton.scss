@@ -1856,192 +1856,77 @@
 }
 
 // Settings pages with their own layout (`html[data-boot-settings]`, set by `public/boot-skeleton.js`):
-// Account, Appearance, Library, AI, Notifications and AI > Connect. Measured on the loaded pages in the
-// demo (the heights of `ui-settings-section`, title row included), at 1440px, 768px and 360px; the
-// header's own height (the title and its description, two or three lines on a phone) comes first, then
-// the sections 24px apart. A section is a title bar and a panel with up to four rows, clipped to the
-// section's height; the sections beyond the list are not drawn. The panels of the loaded pages hold
-// more than rows (the shelf's chart, the theme picker): their height is what is kept, not their look.
-$boot-settings-desktop: (
-  'account': (
-    110,
-    528,
-    94,
-    94,
-  ),
-  'appearance': (
-    222,
-    224,
-    159,
-  ),
-  'library': (
-    497,
-    224,
-    139,
-    94,
-    159,
-  ),
-  'notifications': (
-    198,
-    159,
-    94,
-    94,
-  ),
-  'ai-connect': (
-    43,
-    90,
-    40,
-    250,
-    177,
-  ),
-);
-$boot-settings-tablet: (
-  'account': (
-    110,
-    528,
-    94,
-    102,
-  ),
-  'appearance': (
-    222,
-    224,
-    159,
-  ),
-  'library': (
-    497,
-    159,
-    139,
-    94,
-    159,
-  ),
-  'notifications': (
-    198,
-    159,
-    94,
-    94,
-  ),
-  'ai-connect': (
-    43,
-    90,
-    40,
-    250,
-    177,
-  ),
-);
-$boot-settings-phone: (
-  'account': (
-    110,
-    726,
-    94,
-    158,
-  ),
-  'appearance': (
-    292,
-    368,
-    207,
-  ),
-  'library': (
-    745,
-    215,
-    199,
-    112,
-    255,
-  ),
-  'notifications': (
-    266,
-    177,
-    112,
-    94,
-  ),
-  'ai-connect': (
-    63,
-    90,
-    40,
-    250,
-    177,
-  ),
+// Account, Appearance, Library, AI, Notifications and AI > Connect. The heights of the first five change
+// with the width as their text wraps: they are the custom properties `--sk-<page>-s<n>` of
+// `_skeleton-heights.scss` (set once by `emit-height-vars` below), one section per property, and
+// the sections beyond the page's own are not drawn. A section is a title bar and a panel with up to
+// four rows, clipped to the section's height. The panels of the loaded pages hold more than rows (the
+// shelf's chart, the theme picker): their height is what is kept, not their look.
+@include sk.emit-height-vars('library', sk.$library);
+@include sk.emit-height-vars('library', sk.$library-coarse, $coarse: true);
+@include sk.emit-height-vars('account', sk.$account);
+@include sk.emit-height-vars('account', sk.$account-coarse, $coarse: true);
+@include sk.emit-height-vars('appearance', sk.$appearance);
+@include sk.emit-height-vars('appearance', sk.$appearance-coarse, $coarse: true);
+@include sk.emit-height-vars('notifications', sk.$notifications);
+@include sk.emit-height-vars('notifications', sk.$notifications-coarse, $coarse: true);
+@include sk.emit-height-vars('ai', sk.$ai, ('r', 's'));
+@include sk.emit-height-vars('ai', sk.$ai-coarse, ('r', 's'), true);
+@include sk.emit-height-vars('revisit', sk.$revisit-body, ('b'));
+@include sk.emit-height-vars('revisit', sk.$revisit-body-coarse, ('b'), true);
+
+// How many sections each page draws, and the property of each.
+$boot-settings-sections: (
+  'library': 5,
+  'account': 4,
+  'appearance': 3,
+  'notifications': 4,
+  'ai': 5,
 );
 
-// A phone with a touch screen (`pointer: coarse`): 44px targets make some sections taller; the rest
-// is the phone's.
-$boot-settings-phone-coarse: (
-  'appearance': (
-    300,
-    416,
-    223,
-  ),
-  'library': (
-    781,
-    219,
-    211,
-    112,
-    283,
-  ),
-  'notifications': (
-    266,
-    177,
-    112,
-    98,
-  ),
-);
+@each $page, $count in $boot-settings-sections {
+  :root[data-boot-page='settings'][data-boot-settings='#{$page}']
+    .boot__s-section:nth-child(-n + #{$count}) {
+    display: flex;
+  }
 
-// A desktop-wide window with a touch screen.
-$boot-settings-desktop-coarse: (
-  'account': (
-    110,
-    528,
-    94,
-    98,
-  ),
-  'appearance': (
-    226,
-    248,
-    167,
-  ),
-  'library': (
-    525,
-    232,
-    151,
-    98,
-    171,
-  ),
-  'notifications': (
-    198,
-    159,
-    98,
-    98,
-  ),
-);
-
-// A tablet with a touch screen: the same, a little taller.
-$boot-settings-tablet-coarse: (
-  'appearance': (
-    226,
-    248,
-    167,
-  ),
-  'library': (
-    525,
-    163,
-    151,
-    98,
-    171,
-  ),
-  'notifications': (
-    198,
-    159,
-    98,
-    98,
-  ),
-);
-
-@mixin boot-settings-heights($heights-by-variant) {
-  @each $variant, $heights in $heights-by-variant {
-    @for $i from 1 through list.length($heights) {
-      :root[data-boot-settings='#{$variant}'] .boot__s-section:nth-child(#{$i}) {
-        display: flex;
-        block-size: rem(list.nth($heights, $i) * 1px);
+  @for $i from 1 through $count {
+    // Account's third section has no table (below).
+    @if not($page == 'account' and $i == 3) {
+      :root[data-boot-page='settings'][data-boot-settings='#{$page}']
+        .boot__s-section:nth-child(#{$i}) {
+        block-size: var(--sk-#{$page}-s#{$i});
       }
+    }
+  }
+}
+
+// Account's connected accounts depend on the account kind: a real account's one row (the section is
+// 94px), the demo's one line (70px). The demo's AI usage is the 82px count and meter.
+:root[data-boot-settings='account'] .boot__s-section:nth-child(3) {
+  block-size: rem(94px);
+}
+
+:root[data-boot-demo][data-boot-settings='account'] .boot__s-section:nth-child(3) {
+  block-size: rem(70px);
+}
+
+:root[data-boot-page='settings'][data-boot-settings='ai'][data-boot-demo]
+  .boot__s-section:nth-child(3) {
+  block-size: rem(82px);
+}
+
+// AI > Connect an assistant (measured at 1440px, 768px and 360px; the same with a touch screen):
+// the lead, then the notice (demo) or the tokens, the Create button and the how-to sections.
+$boot-settings-connect-desktop: (43, 90, 40, 250, 177);
+$boot-settings-connect-tablet: (43, 90, 40, 250, 177);
+$boot-settings-connect-phone: (63, 90, 40, 250, 177);
+
+@mixin boot-settings-connect($heights) {
+  @for $i from 1 through list.length($heights) {
+    :root[data-boot-settings='ai-connect'] .boot__s-section:nth-child(#{$i}) {
+      display: flex;
+      block-size: rem(list.nth($heights, $i) * 1px);
     }
   }
 }
@@ -2064,27 +1949,15 @@ $boot-settings-tablet-coarse: (
 }
 
 @include desktop {
-  @include boot-settings-heights($boot-settings-desktop);
-
-  @include coarse {
-    @include boot-settings-heights($boot-settings-desktop-coarse);
-  }
+  @include boot-settings-connect($boot-settings-connect-desktop);
 }
 
 @include tablet {
-  @include boot-settings-heights($boot-settings-tablet);
-
-  @include coarse {
-    @include boot-settings-heights($boot-settings-tablet-coarse);
-  }
+  @include boot-settings-connect($boot-settings-connect-tablet);
 }
 
 @include phone {
-  @include boot-settings-heights($boot-settings-phone);
-
-  @include coarse {
-    @include boot-settings-heights($boot-settings-phone-coarse);
-  }
+  @include boot-settings-connect($boot-settings-connect-phone);
 }
 
 // The header of the page (`app-settings-page-header`): the title and the description, 54px on a
@@ -2115,59 +1988,6 @@ $boot-settings-tablet-coarse: (
   @include phone {
     block-size: rem(82px);
   }
-}
-
-// The sections' heights change with the width as their text wraps (tables in `_skeleton-heights.scss`,
-// shared with the in-app skeletons): per page, a phone's 360 to 640px and a little more, then the
-// breakpoint tables above take over. With a touch screen the touch table, where it differs.
-@mixin boot-section-heights($variant, $table) {
-  @include sk.each-width-range($table) using ($heights, $row) {
-    @for $i from 1 through list.length($heights) {
-      @if list.nth($heights, $i) {
-        :root[data-boot-page='settings'][data-boot-settings='#{$variant}']
-          .boot__s-section:nth-child(#{$i}) {
-          display: flex;
-          block-size: rem(list.nth($heights, $i) * 1px);
-        }
-      }
-    }
-  }
-}
-
-// Settings > AI: the first section (the switch and six rows), what is sent, usage, your data and the
-// last, from the table of the real account; the demo has no older-links row in its usage.
-@mixin boot-ai-heights($table) {
-  @include sk.each-width-range($table) using ($rows, $row) {
-    @include boot-section-heights-of(list.nth($row, 3));
-  }
-}
-
-@mixin boot-section-heights-of($heights) {
-  @for $i from 1 through list.length($heights) {
-    :root[data-boot-page='settings'][data-boot-settings='ai'] .boot__s-section:nth-child(#{$i}) {
-      display: flex;
-      block-size: rem(list.nth($heights, $i) * 1px);
-    }
-  }
-}
-
-@include boot-section-heights('library', sk.$library);
-@include boot-section-heights('account', sk.$account);
-@include boot-section-heights('appearance', sk.$appearance);
-@include boot-section-heights('notifications', sk.$notifications);
-@include boot-ai-heights(sk.$ai);
-
-@include coarse {
-  @include boot-section-heights('library', sk.$library-coarse);
-  @include boot-section-heights('appearance', sk.$appearance-coarse);
-  @include boot-section-heights('notifications', sk.$notifications-coarse);
-  @include boot-ai-heights(sk.$ai-coarse);
-}
-
-// The demo's usage is the 82px count and meter.
-:root[data-boot-page='settings'][data-boot-settings='ai'][data-boot-demo]
-  .boot__s-section:nth-child(3) {
-  block-size: rem(82px);
 }
 
 // Demo account: no linked sign-in provider, so the connected accounts hold one line, not a row.
@@ -2577,10 +2397,8 @@ $boot-settings-tablet-coarse: (
   border-radius: var(--radius-card);
 
   // A card is its 4:3 picture plus a body (112px; taller where the title wraps and on touch, the
-  // shared `revisit-card-body` ranges): as tall as its column makes it, as the loaded card.
-  @include sk.revisit-card-body using ($body) {
-    padding-block-end: $body;
-  }
+  // `--sk-revisit-b1` of `_skeleton-heights.scss`): as tall as its column makes it, as the loaded card.
+  padding-block-end: var(--sk-revisit-b1, #{rem(112px)});
 
   // Five of them (the page shows five).
   &:nth-child(n + 6) {
