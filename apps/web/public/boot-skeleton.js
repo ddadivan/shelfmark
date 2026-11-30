@@ -28,8 +28,15 @@
   // count of a folder (`FolderShapeCache`: JSON of folder id to count).
   const TIDY_KEY = 'sm-tidy-entry'; // STORAGE_KEY.TidyEntry
   const FOLDER_SHAPE_KEY = 'sm-folder-shape'; // STORAGE_KEY.FolderShape
+  // The subfolder chips drawn at most (`FOLDER_SHAPE_SLOTS_MAX`; the markup holds that many).
+  const SUBFOLDER_SLOTS_MAX = 9;
+  // A stored JSON value longer than this is not read (a broken or hostile key never stalls the first paint).
+  const JSON_MAX_LENGTH = 65536;
   const root = document.documentElement;
-  const path = location.pathname.replace(/(.)\/$/, '$1');
+  let path = location.pathname.replace(/(.)\/$/, '$1');
+  // `/library` is the phone's Library tab; a desktop window is sent on to the all-links feed
+  // (`PhoneLibraryPage`), so it shows that feed's placeholder, its extension banner and its views.
+  if (path === '/library' && matchMedia(DESKTOP_QUERY).matches) path = '/links';
   // Pages a guest can be on: the hint (a session that may have ended) is not trusted there.
   const guestPage = /^\/(sign-in|about|privacy|changelog|help(\/.*)?|c\/.*)$/.test(path);
   let show = path === '/demo';
@@ -67,10 +74,26 @@
     if (left) left.remove();
   }, MAX_MS);
 
+  /** The stored JSON of `key` (the fallback when absent or over `JSON_MAX_LENGTH`); throws on broken JSON. */
+  function readJson(key, fallback) {
+    const raw = localStorage.getItem(key);
+    if (!raw || raw.length > JSON_MAX_LENGTH) return fallback;
+    return JSON.parse(raw);
+  }
+
+  /** `decodeURIComponent`, or null for a malformed escape (`%E0%A4%A`). */
+  function decode(part) {
+    try {
+      return decodeURIComponent(part);
+    } catch {
+      return null;
+    }
+  }
+
   /** `data-text-size`, `data-font`, `data-density`, `data-card-preview` and the card parts (`data-card-site|notes|tags`) from the stored layout (the defaults leave them out). */
   function layout() {
     try {
-      const stored = JSON.parse(localStorage.getItem(LAYOUT_KEY) || 'null');
+      const stored = readJson(LAYOUT_KEY, null);
       if (!stored || typeof stored !== 'object') return;
       if (['s', 'l', 'xl'].indexOf(stored.textSize) !== -1) {
         root.setAttribute('data-text-size', stored.textSize); // TEXT_SIZE
@@ -104,8 +127,8 @@
     // The Web Share Target (`/share?url=`) is signed in only: a guest is sent to sign-in, so the hint holds.
     if (path === '/share') return 'share';
     if (path === '/unsorted/tidy') return 'tidy';
-    // `/library` is the phone's Library tab; a desktop window is sent on to the feed.
-    if (path === '/library') return matchMedia(DESKTOP_QUERY).matches ? null : 'library-tab';
+    // `/library` is the phone's Library tab (a desktop window was turned into `/links` above).
+    if (path === '/library') return 'library-tab';
     if (/^\/settings(\/.*)?$/.test(path)) return 'settings';
     if (/^\/admin(\/.*)?$/.test(path)) return 'reminders';
     return null;
@@ -130,7 +153,8 @@
     if (path === '/' || path === '/demo' || path === '/links') return 'all';
     if (path === '/unsorted' || path === '/favorites') return path.slice(1);
     const folder = /^\/folders\/([^/]+)$/.exec(path);
-    return folder ? 'folder:' + decodeURIComponent(folder[1]) : null;
+    const id = folder ? decode(folder[1]) : null;
+    return id === null ? null : 'folder:' + id;
   }
 
   /**
@@ -144,7 +168,7 @@
     let view = null;
     let step = GRID_STEP_DEFAULT;
     try {
-      const memory = JSON.parse(localStorage.getItem(FEED_MEMORY_KEY) || '{}');
+      const memory = readJson(FEED_MEMORY_KEY, {});
       const entry = memory && typeof memory === 'object' ? memory[key] : null;
       if (entry && typeof entry === 'object') {
         if (LIBRARY_VIEWS.indexOf(entry.view) !== -1) view = entry.view;
@@ -182,10 +206,11 @@
       const folder = /^\/folders\/([^/]+)$/.exec(path);
       if (!folder) return;
       root.setAttribute('data-boot-folder', '');
-      const shape = JSON.parse(localStorage.getItem(FOLDER_SHAPE_KEY) || '{}');
-      const count = shape && typeof shape === 'object' ? shape[decodeURIComponent(folder[1])] : 0;
+      const shape = readJson(FOLDER_SHAPE_KEY, {});
+      const id = decode(folder[1]);
+      const count = id !== null && shape && typeof shape === 'object' ? shape[id] : 0;
       if (Number.isInteger(count) && count > 0) {
-        root.setAttribute('data-boot-subfolders', String(Math.min(count, 9)));
+        root.setAttribute('data-boot-subfolders', String(Math.min(count, SUBFOLDER_SLOTS_MAX)));
       }
     } catch {
       // Storage blocked or broken JSON: no room is held.

@@ -5,6 +5,7 @@ import { AuthStore } from '../../../core/auth/auth.store';
 import { LocaleService } from '../../../core/i18n/locale.service';
 import { STORAGE_KEY } from '../../../core/storage/models/storage-key.const';
 import { SafeStorage } from '../../../core/storage/safe-storage.service';
+import { CONNECTED_ACCOUNT_SLOTS_MAX } from '../models/connected-account-slots-max.const';
 import { AUTH_PROVIDER_VIEW } from '../models/auth-provider-view.const';
 import type { ConnectedAccountView } from '../models/connected-account-view.interface';
 import { ME_STATS_API } from '../models/me-stats-api.const';
@@ -119,8 +120,8 @@ export class AccountStatsService {
    * demo with none), so the sections below do not move when the list arrives.
    */
   readonly connectedSlots = computed(() => {
-    if (this.lastConnected !== null && Number.isInteger(this.lastConnected)) {
-      return Math.max(0, Math.min(this.lastConnected, 3));
+    if (this.lastConnected !== null) {
+      return Math.max(0, Math.min(Math.floor(this.lastConnected), CONNECTED_ACCOUNT_SLOTS_MAX));
     }
     return this.auth.user()?.isDemo === true ? 0 : 1;
   });

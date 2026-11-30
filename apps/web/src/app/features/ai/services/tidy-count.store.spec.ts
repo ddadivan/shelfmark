@@ -29,9 +29,22 @@ describe('TidyCountStore', () => {
     await store.load();
     expect(store.total()).toBe(12);
     expect(store.known()).toBe(true);
+    expect(store.failed()).toBe(false);
     api.getTidyCount.mockReturnValue(throwError(() => new Error('down')));
     await store.load();
     expect(store.total()).toBe(12);
+    expect(store.failed()).toBe(true);
+    api.getTidyCount.mockReturnValue(of({ total: 3 }));
+    await store.load();
+    expect(store.failed()).toBe(false);
+  });
+
+  it('has no answer, and says so, when a first read fails', async () => {
+    const { api, store } = await setup();
+    api.getTidyCount.mockReturnValue(throwError(() => new Error('down')));
+    await store.load();
+    expect(store.known()).toBe(false);
+    expect(store.failed()).toBe(true);
   });
 
   it('asks nothing while AI is off', async () => {

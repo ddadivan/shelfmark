@@ -26,6 +26,7 @@ describe('STORAGE_KEY registry', () => {
         'sm-recent-searches',
         'sm-notifications-push-device',
         'sm-tidy-entry',
+        'sm-library-default-view',
         'sm-folder-shape',
         'sm-connected-accounts',
       ].sort(),

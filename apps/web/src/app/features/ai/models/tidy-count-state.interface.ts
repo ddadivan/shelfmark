@@ -6,4 +6,6 @@ export interface TidyCountState {
   wanted: boolean;
   /** The count (or 0 for AI off) is the account's answer, not the empty start: the button's room is settled. */
   known: boolean;
+  /** The last try gave no answer (the settings or the count failed): nothing waits for it any more. */
+  failed: boolean;
 }

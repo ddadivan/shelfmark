@@ -1,11 +1,9 @@
 import { inject, Service } from '@angular/core';
 import { STORAGE_KEY } from '../../../core/storage/models/storage-key.const';
+import { SessionScope } from '../../../core/auth/session-scope.service';
 import { SafeStorage } from '../../../core/storage/safe-storage.service';
-
-/** The folders kept: the most recently seen ones, so the key stays small. */
-const MAX_FOLDERS = 40;
-/** More chips than this are not held: they wrap over rows nobody can predict. */
-const MAX_SLOTS = 9;
+import { FOLDER_SHAPE_FOLDERS_MAX } from '../models/folder-shape-folders-max.const';
+import { FOLDER_SHAPE_SLOTS_MAX } from '../models/folder-shape-slots-max.const';
 
 /**
  * How many subfolders each folder page showed the last time (folder id to count in
@@ -20,9 +18,17 @@ export class FolderShapeCache {
   private readonly storage = inject(SafeStorage);
   private shape = this.read();
 
+  constructor() {
+    // The key is removed with the session (`USER_STORAGE_KEYS`); the copy in memory goes too, so the
+    // next user's first `remember` does not write this user's folders back.
+    inject(SessionScope).onEnd(() => {
+      this.shape = {};
+    });
+  }
+
   /** The subfolder count the folder had last time, 0 when unknown or none (capped). */
   subfolders(folderId: string): number {
-    return Math.min(this.shape[folderId] ?? 0, MAX_SLOTS);
+    return Math.min(this.shape[folderId] ?? 0, FOLDER_SHAPE_SLOTS_MAX);
   }
 
   /** Keeps the count of a folder that was shown with its folder list loaded. */
@@ -36,7 +42,7 @@ export class FolderShapeCache {
       next[folderId] = subfolders;
     }
     const ids = Object.keys(next);
-    for (const old of ids.slice(0, Math.max(0, ids.length - MAX_FOLDERS))) {
+    for (const old of ids.slice(0, Math.max(0, ids.length - FOLDER_SHAPE_FOLDERS_MAX))) {
       delete next[old];
     }
     this.shape = next;

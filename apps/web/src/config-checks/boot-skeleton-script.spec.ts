@@ -3,6 +3,7 @@ import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
 import { EXTENSION_BROWSER_BRAND } from '../app/core/browser-extension/models/extension-browser-brand.const';
 import { OTHER_CHROMIUM_BRAND } from '../app/core/browser-extension/models/other-chromium-brand.const';
+import { FOLDER_SHAPE_SLOTS_MAX } from '../app/features/library/models/folder-shape-slots-max.const';
 import { APP_PATH } from '../app/models/app-path.const';
 import { readRepoFile } from '../testing/read-repo-file';
 
@@ -377,5 +378,49 @@ describe('boot-skeleton.js and the card preview setting', () => {
     });
     expect(some.attributes['data-card-tags']).toBe('off');
     expect(some.attributes['data-card-site']).toBeUndefined();
+  });
+});
+
+describe('boot-skeleton.js and odd input', () => {
+  it('still draws the overlay for a malformed folder address', () => {
+    const run = runBootScript({ path: '/folders/%E0%A4%A', storage: SIGNED_IN });
+    expect(run.attributes['data-boot-skeleton']).toBe('');
+    expect(run.attributes['data-boot-view']).toBeUndefined();
+    expect(run.attributes['data-boot-subfolders']).toBeUndefined();
+  });
+
+  it('draws the all-links feed for /library in a desktop window, the Library tab below it', () => {
+    const storage = {
+      ...SIGNED_IN,
+      [STORAGE_KEY.FeedMemory]: JSON.stringify({ all: { view: 'headlines' } }),
+    };
+    const desktop = runBootScript({ path: '/library', storage });
+    expect(desktop.attributes['data-boot-page']).toBeUndefined();
+    expect(desktop.attributes['data-boot-view']).toBe('headlines');
+    expect(
+      runBootScript({ path: '/library', storage, width: 400 }).attributes['data-boot-page'],
+    ).toBe('library-tab');
+  });
+
+  it('does not read a stored value over 64 KB', () => {
+    const big = JSON.stringify({ all: { view: 'list' }, pad: 'x'.repeat(70000) });
+    const run = runBootScript({
+      path: '/links',
+      storage: { ...SIGNED_IN, [STORAGE_KEY.FeedMemory]: big },
+    });
+    expect(run.attributes['data-boot-skeleton']).toBe('');
+    expect(run.attributes['data-boot-view']).toBe('grid');
+  });
+});
+
+describe('boot-skeleton.js and the caps it repeats', () => {
+  it('draws as many subfolder chips as FolderShapeCache holds', () => {
+    expect(script).toContain(`const SUBFOLDER_SLOTS_MAX = ${FOLDER_SHAPE_SLOTS_MAX};`);
+    const markup = readRepoFile('apps/web/src/index.html');
+    expect(markup.match(/boot__block boot__subfolder"/g)).toHaveLength(FOLDER_SHAPE_SLOTS_MAX);
+    // The stylesheet hides the surplus for 1 to max - 1 chips.
+    expect(readRepoFile('apps/web/src/_boot-skeleton.scss')).toContain(
+      `@for $n from 1 through ${FOLDER_SHAPE_SLOTS_MAX - 1}`,
+    );
   });
 });

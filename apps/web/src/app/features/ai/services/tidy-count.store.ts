@@ -6,7 +6,7 @@ import { AI_API } from '../models/ai-api.const';
 import type { TidyCountState } from '../models/tidy-count-state.interface';
 import { AiSettingsStore } from './ai-settings.store';
 
-const initialState: TidyCountState = { total: 0, wanted: false, known: false };
+const initialState: TidyCountState = { total: 0, wanted: false, known: false, failed: false };
 
 /**
  * How many links Tidy Unsorted would list (`GET /api/ai/tidy/count`, AI-2), for the "Tidy with
@@ -33,17 +33,20 @@ export const TidyCountStore = signalStore(
         patchState(store, { wanted: true });
         if (!settings.isOn()) {
           // Off is an answer only once the settings are in (`load` of the entry waits for them).
-          patchState(store, { total: 0, known: settings.loaded() });
+          patchState(store, { total: 0, known: settings.loaded(), failed: !settings.loaded() });
           return;
         }
         const started = epoch;
         try {
           const { total } = await firstValueFrom(injector.get(AI_API).getTidyCount());
           if (started === epoch) {
-            patchState(store, { total, known: true });
+            patchState(store, { total, known: true, failed: false });
           }
         } catch {
-          // The button keeps the last count; the next load tries again.
+          // The button keeps the last count; the next load tries again. Nothing waits for it meanwhile.
+          if (started === epoch) {
+            patchState(store, { failed: true });
+          }
         }
       },
     };

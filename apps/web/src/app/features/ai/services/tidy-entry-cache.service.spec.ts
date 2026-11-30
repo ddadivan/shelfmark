@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { SessionScope } from '../../../core/auth/session-scope.service';
 import { STORAGE_KEY } from '../../../core/storage/models/storage-key.const';
 import { AiSettingsStore } from './ai-settings.store';
 import { TidyCountStore } from './tidy-count.store';
@@ -9,6 +10,8 @@ describe('TidyEntryCache', () => {
   const isOn = signal(true);
   const total = signal(0);
   const known = signal(false);
+  const failed = signal(false);
+  const loaded = signal(true);
 
   function setup(stored: string | null): TidyEntryCache {
     TestBed.resetTestingModule();
@@ -20,10 +23,12 @@ describe('TidyEntryCache', () => {
     isOn.set(true);
     total.set(0);
     known.set(false);
+    failed.set(false);
+    loaded.set(true);
     TestBed.configureTestingModule({
       providers: [
-        { provide: AiSettingsStore, useValue: { isOn } },
-        { provide: TidyCountStore, useValue: { total, known } },
+        { provide: AiSettingsStore, useValue: { isOn, loaded } },
+        { provide: TidyCountStore, useValue: { total, known, failed } },
       ],
     });
     const cache = TestBed.inject(TidyEntryCache);
@@ -56,5 +61,33 @@ describe('TidyEntryCache', () => {
     isOn.set(false);
     TestBed.tick();
     expect(localStorage.getItem(STORAGE_KEY.TidyEntry)).toBe('0');
+  });
+
+  it('drops the slot when the answer failed, so no bar shimmers for ever', () => {
+    const cache = setup('1');
+    expect(cache.reserve()).toBe(true);
+    failed.set(true);
+    expect(cache.reserve()).toBe(false);
+  });
+
+  it('keeps "off" as soon as the settings say AI is off, without the count or Unsorted', () => {
+    setup('1');
+    isOn.set(false);
+    TestBed.tick();
+    expect(localStorage.getItem(STORAGE_KEY.TidyEntry)).toBe('0');
+    loaded.set(false);
+    localStorage.setItem(STORAGE_KEY.TidyEntry, '1');
+    TestBed.tick();
+    loaded.set(true);
+    isOn.set(true);
+    TestBed.tick();
+    expect(localStorage.getItem(STORAGE_KEY.TidyEntry)).toBe('1');
+  });
+
+  it('forgets what it knew when the session ends', () => {
+    const cache = setup('1');
+    TestBed.inject(SessionScope).end();
+    expect(cache.reserve()).toBe(false);
+    expect(localStorage.getItem(STORAGE_KEY.TidyEntry)).toBeNull();
   });
 });

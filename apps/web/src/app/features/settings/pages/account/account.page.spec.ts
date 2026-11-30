@@ -12,6 +12,7 @@ import {
 import { STORAGE_KEY } from '../../../../core/storage/models/storage-key.const';
 import { LocaleService } from '../../../../core/i18n/locale.service';
 import { ACCOUNT_DELETION_API } from '../../../account-deletion/models/account-deletion-api.const';
+import { CONNECTED_ACCOUNT_SLOTS_MAX } from '../../models/connected-account-slots-max.const';
 import AccountPage from './account.page';
 
 const setup = (user = SETTINGS_TEST_USER, stats = () => of(SETTINGS_TEST_STATS)) =>
@@ -49,6 +50,12 @@ describe('AccountPage', () => {
         rows: 0,
         none: 1,
       });
+    });
+
+    it('holds at most the rows the cap allows', async () => {
+      localStorage.setItem(STORAGE_KEY.ConnectedAccounts, '9');
+      const { root } = await setup(SETTINGS_TEST_USER, () => NEVER);
+      expect(slots(root).rows).toBe(CONNECTED_ACCOUNT_SLOTS_MAX);
     });
 
     it('keeps the count of the accounts it listed for the next visit', async () => {

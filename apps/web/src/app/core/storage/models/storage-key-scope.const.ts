@@ -12,7 +12,7 @@ export const STORAGE_KEY_SCOPE: Readonly<Record<StorageKeyName, StorageScope>> =
   Ui: STORAGE_SCOPE.Device,
   AskWidth: STORAGE_SCOPE.Device,
   FeedMemory: STORAGE_SCOPE.Device,
-  LibraryDefaultView: STORAGE_SCOPE.Device,
+  LibraryDefaultView: STORAGE_SCOPE.User,
   TidyEntry: STORAGE_SCOPE.User,
   FolderShape: STORAGE_SCOPE.User,
   ConnectedAccounts: STORAGE_SCOPE.User,

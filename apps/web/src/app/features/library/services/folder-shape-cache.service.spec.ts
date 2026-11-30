@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { SessionScope } from '../../../core/auth/session-scope.service';
 import { STORAGE_KEY } from '../../../core/storage/models/storage-key.const';
 import { FolderShapeCache } from './folder-shape-cache.service';
 
@@ -46,5 +47,15 @@ describe('FolderShapeCache', () => {
     expect(setup([1, 2]).subfolders('0')).toBe(0);
     expect(setup({ f1: 'x', f2: -1, f3: 1.5 }).subfolders('f1')).toBe(0);
     expect(setup('text').subfolders('f1')).toBe(0);
+  });
+
+  it('forgets the folders in memory and in storage when the session ends', () => {
+    const cache = setup({ f1: 3 });
+    TestBed.inject(SessionScope).end();
+    expect(localStorage.getItem(STORAGE_KEY.FolderShape)).toBeNull();
+    expect(cache.subfolders('f1')).toBe(0);
+    // The next user's first folder does not bring the old map back.
+    cache.remember('g1', 2);
+    expect(stored()).toEqual({ g1: 2 });
   });
 });
