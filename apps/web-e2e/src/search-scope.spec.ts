@@ -22,6 +22,10 @@ test.describe('search scope (mock API)', () => {
     const field = page.getByRole('combobox', { name: `Search in ${MOCK_FIXTURE.readingName}` });
     await expect(field).toBeVisible();
     const chip = page.locator('app-header-search ui-chip');
+    // At rest the placeholder ("Search in Reading") names the scope; the chip shows once the
+    // field has focus or text (the design keeps the resting field quiet).
+    await expect(chip).toHaveCount(0);
+    await field.focus();
     await expect(chip).toContainText(MOCK_FIXTURE.readingName);
 
     await field.fill(OTHER_WORD);
