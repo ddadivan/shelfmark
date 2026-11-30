@@ -6,4 +6,5 @@ export const MOCK_LINKS_SCENARIO = {
   error: 'error',
   pendingImages: 'pending-images',
   previews: 'previews',
+  showcase: 'showcase',
 } as const;
