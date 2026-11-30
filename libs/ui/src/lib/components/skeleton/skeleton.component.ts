@@ -25,6 +25,11 @@ const MAX_COUNT = 50;
  * (preview, two lines, the time at the end; `selectable` adds the checkbox) and reads the row's own
  * `--ui-history-row-preview-width|height`, so it fits a flat group and a card group alike.
  * When the data arrives, the content fades in (200 ms): give `ui-card` / `ui-list-item` `reveal`.
+ *
+ * Hook: `--ui-skeleton-card-body-height` (on the host or an ancestor) fixes the body of a `card` below
+ * its 4:3 preview, so the placeholder is as tall as a card of known content at every column width
+ * (the preview scales with the column, the body does not). Unset, the body is as tall as its rows;
+ * set, the rows are clipped to it.
  */
 @Component({
   selector: 'ui-skeleton',
