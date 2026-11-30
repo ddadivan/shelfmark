@@ -242,7 +242,7 @@ test.describe('appearance: custom theme and animations (mock API)', () => {
   });
 
   test(
-    'own colour: a palette pick turns into the nearest readable shade, a typed one waits for "Use" (#415)',
+    'own colour: an unreadable pick or typed hex keeps its value and waits for "Use" (#415)',
     { tag: E2E_TAG.Phone },
     async ({ page }) => {
       await openAppearance(page);
@@ -263,24 +263,25 @@ test.describe('appearance: custom theme and animations (mock API)', () => {
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
       await page.mouse.down();
       await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.95, { steps: 4 });
-      // While dragging the raw colour is a preview: it cannot be added, no warning flashes.
+      // The pick is never moved to another colour (the handles stay where the person put them):
+      // while dragging, and after the release, an unreadable colour shows the warning and "Add
+      // color" waits, until "Use" takes the nearest readable shade (853f95f4).
       await expect(add).toBeDisabled();
-      await expect(warning).toHaveCount(0);
+      await expect(warning).toBeVisible();
       const raw = await hex.inputValue();
       await page.mouse.up();
 
-      // On release the colour is the nearest readable shade: hex, note, Add enabled, no warning.
-      await expect(hex).not.toHaveValue(raw);
-      const shade = await hex.inputValue();
-      expect(shade).toMatch(/^#[0-9a-f]{6}$/u);
-      await expect(note).toHaveText(`Adjusted to ${shade} so text stays readable.`);
-      await expect(warning).toHaveCount(0);
-      await expect(add).toBeEnabled();
+      await expect(hex).toHaveValue(raw);
+      await expect(note).toBeHidden();
+      await expect(warning).toBeVisible();
+      await expect(add).toBeDisabled();
 
       // A typed unreadable hex keeps its value: the warning, Add disabled, until "Use".
       await hex.fill('#3a3f45');
       await expect(hex).toHaveValue('#3a3f45');
-      await expect(note).toHaveCount(0);
+      // The note now names the shade used on the other base, when it differs (853f95f4).
+      await expect(note).toBeVisible();
+      await expect(note).not.toContainText('#3a3f45');
       await expect(warning).toBeVisible();
       await expect(add).toBeDisabled();
       const use = page.getByRole('button', { name: /^Use #[0-9a-f]{6}$/u });
@@ -295,7 +296,7 @@ test.describe('appearance: custom theme and animations (mock API)', () => {
       await swatch.click();
       await expect(hex).toBeFocused();
       await hex.fill('#fffdf8');
-      await expect(warning).toHaveCount(0);
+      await expect(warning).toBeHidden();
       await expect(add).toBeEnabled();
       await add.dispatchEvent('click');
       expect(await token(page, '--bg')).toBe('#fffdf8');
