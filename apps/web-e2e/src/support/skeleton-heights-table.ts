@@ -63,15 +63,3 @@ export function edgeWidths(rows: readonly TableRow[], from = 360): number[] {
   }
   return [...widths].sort((a, b) => a - b);
 }
-
-/** The ranges `[min, max)` of `$revisit-narrow` (and `-coarse`): where a Revisit card's title wraps. */
-export function narrowRanges(name: 'revisit-narrow' | 'revisit-narrow-coarse'): number[][] {
-  const table = new RegExp(`^\\$${name}: \\((.*)\\);`, 'm').exec(tablesSource());
-  if (!table) {
-    throw new Error(`$${name} not found in ${TABLES_FILE}`);
-  }
-  return [...table[1].matchAll(/\((\d+), (\d+)\)/g)].map((match) => [
-    Number(match[1]),
-    Number(match[2]),
-  ]);
-}

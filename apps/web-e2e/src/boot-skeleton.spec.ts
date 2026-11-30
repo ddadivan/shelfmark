@@ -225,6 +225,12 @@ function expectSameExtension(skeleton: Box | null, app: Box | null): void {
 test.describe('the skeleton keeps the page still when the app takes over (#440, mock API)', () => {
   test.skip(!!process.env['BASE_URL'], 'deployed builds have no mock library');
 
+  // The first card's enter animation is still moving it a pixel or two when it is read on a fast
+  // (production) build: reduced motion leaves the boxes where they end.
+  test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+  });
+
   /** Delays the app bundle, so the skeleton is on screen for a while before the app starts. */
   async function slowBundle(page: Page): Promise<void> {
     await page.route(/\/main[^/]*\.js$/, async (route) => {

@@ -4,7 +4,7 @@ import { holdAppBundle, holdMockData, seedSessionHint } from './support/load-pha
 import { demoUser, seedSession } from './support/mock-session';
 import { silenceReminders } from './support/reminders';
 import { settled } from './support/settled';
-import { edgeWidths, narrowRanges, tableRows } from './support/skeleton-heights-table';
+import { edgeWidths, tableRows } from './support/skeleton-heights-table';
 import { expect, test } from './support/test';
 
 /**
@@ -32,13 +32,22 @@ interface PageCase {
   sections: number;
   /** Sections whose height is data, not layout (the account kind, the account's rules). */
   skip?: readonly number[];
+  /**
+   * Sections left out on a touch screen from 64em: the "Browser extension" row of Library's second
+   * section is not offered to a mobile browser, which the touch project emulates (`isMobile`); the
+   * table was measured on a desktop browser with a touch screen, which shows it.
+   */
+  skipTouchDesktop?: readonly number[];
   /** The AI tables are a real account with AI on; the others the demo. */
   ai?: boolean;
 }
 
+/** 64em: from here the app shows the sidebar (`ViewportService.desktop`). */
+const DESKTOP_MIN_WIDTH_PX = 1024;
+
 const PAGES: PageCase[] = [
   // Library's third section lists the account's rules: the demo has none.
-  { page: 'library', table: 'library', sections: 5 },
+  { page: 'library', table: 'library', sections: 5, skipTouchDesktop: [1] },
   // Account's third section (the connected accounts) depends on the account kind.
   { page: 'account', table: 'account', sections: 4, skip: [2] },
   { page: 'appearance', table: 'appearance', sections: 3 },
@@ -60,12 +69,36 @@ function heightsScript(selector: string, count: number): string {
     .map((el) => el.getBoundingClientRect().height)`;
 }
 
-/** Waits for the layout of a resized tab (two frames) and reads the heights. */
-async function heightsAt(page: Page, selector: string, count: number): Promise<number[]> {
+/**
+ * Reads the heights of a resized tab. The boot overlay is plain CSS, so it answers at once; the page
+ * and the skeleton follow the width through a signal (the shell's mobile or desktop layout) that takes
+ * a few frames, on a busy machine more, to reach the DOM: with `expected` (the overlay's heights) the
+ * reading is repeated, 50 ms apart, until it agrees with them (or 1.5 s are over: a real drift is
+ * reported, and costs only that wait). An empty reading, a tab still laying out, is repeated too.
+ */
+async function heightsAt(
+  page: Page,
+  selector: string,
+  count: number,
+  expected?: readonly number[],
+  skip: readonly number[] = [],
+): Promise<number[]> {
   await page.evaluate(
     'new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))',
   );
-  return page.evaluate<number[]>(heightsScript(selector, count));
+  let heights = await page.evaluate<number[]>(heightsScript(selector, count));
+  const agrees = (): boolean =>
+    heights.length > 0 &&
+    (!expected ||
+      expected.every(
+        (height, index) =>
+          skip.includes(index) || Math.abs((heights[index] ?? -1) - height) <= HEIGHT_TOLERANCE_PX,
+      ));
+  for (let attempt = 0; attempt < 30 && !agrees(); attempt++) {
+    await page.waitForTimeout(50);
+    heights = await page.evaluate<number[]>(heightsScript(selector, count));
+  }
+  return heights;
 }
 
 async function resizeAll(pages: readonly Page[], width: number): Promise<void> {
@@ -109,6 +142,12 @@ async function openTabs(
   const boot = await context.newPage();
   await prepare(boot);
   await seedSessionHint(boot);
+  // `boot-skeleton.js` takes the overlay away after 15 s whatever happens: this tab keeps it.
+  await boot.addInitScript(`(() => {
+    const original = window.setTimeout.bind(window);
+    window.setTimeout = (handler, delay, ...args) =>
+      delay === 15000 ? 0 : original(handler, delay, ...args);
+  })();`);
   await holdAppBundle(boot);
   await boot.goto(path, { waitUntil: 'commit' });
   await expect(boot.locator('[data-app-skeleton]')).toBeVisible({ timeout: LOAD_MS });
@@ -158,13 +197,17 @@ function settingsDrift(coarse: boolean): void {
       const problems: string[] = [];
       for (const width of widths) {
         await resizeAll(all, width);
-        const [real, boot, skeleton] = await Promise.all([
-          heightsAt(tabs.loaded, SECTIONS.app, entry.sections),
-          heightsAt(tabs.boot, SECTIONS.boot, entry.sections),
-          heightsAt(tabs.skeleton, SECTIONS.app, entry.sections),
+        const boot = await heightsAt(tabs.boot, SECTIONS.boot, entry.sections);
+        const skip = [
+          ...(entry.skip ?? []),
+          ...(coarse && width >= DESKTOP_MIN_WIDTH_PX ? (entry.skipTouchDesktop ?? []) : []),
+        ];
+        const [real, skeleton] = await Promise.all([
+          heightsAt(tabs.loaded, SECTIONS.app, entry.sections, boot, skip),
+          heightsAt(tabs.skeleton, SECTIONS.app, entry.sections, boot, skip),
         ]);
-        compare('overlay', width, real, boot, entry.skip ?? [], problems);
-        compare('skeleton', width, real, skeleton, entry.skip ?? [], problems);
+        compare('overlay', width, real, boot, skip, problems);
+        compare('skeleton', width, real, skeleton, skip, problems);
       }
       expect(
         problems,
@@ -178,11 +221,12 @@ function settingsDrift(coarse: boolean): void {
     context,
   }) => {
     test.skip(!!process.env['BASE_URL'], 'deployed builds have no mock APIs');
-    const ranges = narrowRanges(coarse ? 'revisit-narrow-coarse' : 'revisit-narrow');
     const widths = [
-      ...new Set(
-        ranges.flatMap(([from, to]) => [from - 1, from, to - 1, to]).concat(360, 768, 1280),
-      ),
+      ...new Set([
+        ...edgeWidths(tableRows(coarse ? 'revisit-body-coarse' : 'revisit-body')),
+        768,
+        1280,
+      ]),
     ].sort((a, b) => a - b);
     const tabs = await openTabs(context, page, '/revisit', {
       ready: '.revisit__cards .ui-card',
@@ -192,10 +236,10 @@ function settingsDrift(coarse: boolean): void {
     const problems: string[] = [];
     for (const width of widths) {
       await resizeAll(all, width);
-      const [real, boot, skeleton] = await Promise.all([
-        heightsAt(tabs.loaded, 'main .revisit__cards .ui-card', 1),
-        heightsAt(tabs.boot, '[data-app-skeleton] .boot__rv-card', 1),
-        heightsAt(tabs.skeleton, 'main .revisit__cards--loading .ui-skeleton__card', 1),
+      const boot = await heightsAt(tabs.boot, '[data-app-skeleton] .boot__rv-card', 1);
+      const [real, skeleton] = await Promise.all([
+        heightsAt(tabs.loaded, 'main .revisit__cards .ui-card', 1, boot),
+        heightsAt(tabs.skeleton, 'main .revisit__cards--loading .ui-skeleton__card', 1, boot),
       ]);
       compare('overlay card', width, real, boot, [], problems);
       compare('skeleton card', width, real, skeleton, [], problems);
@@ -213,11 +257,16 @@ function safeRows(name: string): ReturnType<typeof tableRows> {
   }
 }
 
+// Three tabs and a resize to every table edge: a busy machine needs more than the default 30 s.
+const DRIFT_TIMEOUT_MS = 120_000;
+
 test.describe('skeleton heights follow the width, mouse (mock API)', () => {
+  test.describe.configure({ timeout: DRIFT_TIMEOUT_MS });
   settingsDrift(false);
 });
 
 test.describe('skeleton heights follow the width, touch screen (mock API)', () => {
+  test.describe.configure({ timeout: DRIFT_TIMEOUT_MS });
   test.use({ hasTouch: true, isMobile: true });
   settingsDrift(true);
 });

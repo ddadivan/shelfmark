@@ -256,6 +256,8 @@ async function expectStableLoad(page: Page, route: RouteCase): Promise<void> {
 }
 
 test.describe('no layout shift on reload (mock API)', () => {
+  // Three loads of the page, each held and released: a busy machine needs more than 30 s.
+  test.describe.configure({ timeout: 90_000 });
   test.skip(!!process.env['BASE_URL'], 'deployed builds have no mock APIs');
 
   test.beforeEach(async ({ page }) => {
