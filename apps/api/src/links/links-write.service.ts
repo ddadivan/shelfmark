@@ -123,6 +123,8 @@ export class LinksWriteService {
           await tx.linkImage.deleteMany({ where: { linkId: id, userId } });
           // Reader: the stored article and the reading progress belong to the old page.
           await tx.linkReaderArticle.deleteMany({ where: { linkId: id, userId } });
+          // The public share names the old page; highlights stay and re-anchor on the next copy.
+          await tx.linkShare.deleteMany({ where: { linkId: id, userId } });
           await tx.readingProgress.deleteMany({ where: { linkId: id, userId } });
           data.faviconSourceUrl = null;
           data.imageSourceUrl = null;

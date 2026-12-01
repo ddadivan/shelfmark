@@ -13,6 +13,8 @@ export const HIGHLIGHT_LIMIT = {
   ListPageMax: 50,
   RevisitCount: 3,
   RevisitMinAgeDays: 30,
+  /** Ids a Revisit request may exclude (the ones shown so far, "Show others" many times). */
+  RevisitExcludeMax: 200,
   /** A link summary quotes at most this many characters of the first passage. */
   SummaryFirstMax: 300,
 } as const;
