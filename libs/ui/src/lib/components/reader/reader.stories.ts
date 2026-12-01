@@ -201,6 +201,30 @@ export const WithHighlights: Story = {
   }),
 };
 
+/**
+ * Highlights in the Sepia and Black Reader themes: their own fill, text and underline colours
+ * (`reader-*-highlight-*`); a plain mark is underlined solid, one with a note dotted and thicker,
+ * the one in focus has the 2px bottom border. Switch the Storybook theme for light and dark.
+ */
+export const HighlightsSepiaAndBlack: Story = {
+  args: { marks: MARKS, notes: NOTES, noteLabel: 'Note' },
+  render: (args) => ({
+    props: {
+      ...args,
+      themes: [READER_THEME.Light, READER_THEME.Sepia, READER_THEME.Dark, READER_THEME.Black],
+    },
+    template: `
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding: 1rem">
+        @for (theme of themes; track theme) {
+          <ui-reader style="block-size: 32rem" [theme]="theme" [site]="site" [faviconLetter]="faviconLetter"
+            [heading]="heading + ' (' + theme + ')'" [meta]="meta" [blocks]="blocks" [marks]="marks"
+            [notes]="notes" [noteLabel]="noteLabel" [newTabLabel]="newTabLabel"
+            [openOriginalLabel]="openOriginalLabel" [tableLabel]="tableLabel" />
+        }
+      </div>`,
+  }),
+};
+
 /** A wide reader (80rem and up): the note hangs in the right margin beside its block. */
 export const MarginNote: Story = {
   ...WithHighlights,

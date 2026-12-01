@@ -109,6 +109,10 @@
   --reader-black-bg: #000;
   --reader-black-text: #d4d4d8;
   --reader-black-muted: #8a8b90;
+  --reader-sepia-highlight-bg: #e4e6c2;
+  --reader-sepia-highlight-line: #5e7a1e;
+  --reader-black-highlight-bg: #1e2a16;
+  --reader-black-highlight-line: #8fbf93;
 
   // Density (#285): Comfortable here; `global.scss` overrides them under [data-density='compact'].
   --density-card-padding: #{rem(10px)} var(--space-3) var(--space-3);

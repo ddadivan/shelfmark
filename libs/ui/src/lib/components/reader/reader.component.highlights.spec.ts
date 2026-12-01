@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axeViolations } from '../../../testing/axe';
+import { compileScss } from '../../../testing/scss';
 import { ReducedMotion } from '../../services/motion';
 import { READER_VIEW_BLOCK } from './models/reader-block-kind.const';
 import type { ReaderMarginNote } from './models/reader-margin-note.interface';
@@ -192,6 +193,46 @@ describe('ui-reader highlights', () => {
       fixture.detectChanges();
       expect(await axeViolations(el)).toEqual([]);
     });
+  });
+
+  describe('mark styles', () => {
+    const marks = compileScss('lib/components/reader/reader-spans/reader-spans.component.scss');
+    const reader = compileScss('lib/components/reader/reader.component.scss');
+    /** The declarations of the first rule whose selector is exactly `selector`. */
+    const rule = (css: string, selector: string): string => {
+      const open = css.indexOf(`${selector} {`);
+      return open < 0 ? '' : css.slice(open, css.indexOf('}', open));
+    };
+
+    it('underlines every mark solid 1px in the line colour, with a rem offset', () => {
+      const body = rule(marks, '.ui-reader-spans__mark');
+      expect(body).toContain(
+        'text-decoration: underline solid 1px var(--ui-reader-mark-line, var(--ai))',
+      );
+      expect(body).toContain('text-underline-offset: 0.25rem');
+    });
+
+    it('draws a mark with a note dotted and 2px thick', () => {
+      const body = rule(marks, '.ui-reader-spans__mark--note');
+      expect(body).toContain('text-decoration-style: dotted');
+      expect(body).toContain('text-decoration-thickness: 2px');
+    });
+
+    it('keeps the active mark on its own solid 2px line', () => {
+      expect(rule(marks, '.ui-reader-spans__mark--active')).toContain(
+        'border-block-end: 2px solid',
+      );
+    });
+
+    it.each(['sepia', 'black'])(
+      'gives the %s theme its own fill, text and line tokens',
+      (theme) => {
+        const body = rule(reader, `:host([data-reader-theme=${theme}])`);
+        expect(body).toContain(`--highlight-bg: var(--reader-${theme}-highlight-bg)`);
+        expect(body).toContain('--highlight-text: var(--text)');
+        expect(body).toContain(`--ui-reader-mark-line: var(--reader-${theme}-highlight-line)`);
+      },
+    );
   });
 
   describe('notes', () => {

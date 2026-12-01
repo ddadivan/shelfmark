@@ -58,6 +58,9 @@
   --surface: var(--reader-sepia-bg);
   --text: var(--reader-sepia-text);
   --text-muted: var(--reader-sepia-muted);
+  --highlight-bg: var(--reader-sepia-highlight-bg);
+  --highlight-text: var(--text);
+  --ui-reader-mark-line: var(--reader-sepia-highlight-line);
   --surface-hover: color-mix(in srgb, var(--text) 6%, var(--surface));
 }
 
@@ -65,6 +68,9 @@
   --surface: var(--reader-black-bg);
   --text: var(--reader-black-text);
   --text-muted: var(--reader-black-muted);
+  --highlight-bg: var(--reader-black-highlight-bg);
+  --highlight-text: var(--text);
+  --ui-reader-mark-line: var(--reader-black-highlight-line);
   --surface-hover: color-mix(in srgb, var(--text) 6%, var(--surface));
 }
 
