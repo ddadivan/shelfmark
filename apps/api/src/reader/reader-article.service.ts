@@ -71,10 +71,10 @@ export class ReaderArticleService {
       // The page cannot be read now (or no longer has an article): keep the older text.
       return { article: outdated.article, savedAt: outdated.savedAt };
     }
-    await this.store(userId, linkId, link.url, outcome);
+    const extractedAt = await this.store(userId, linkId, link.url, outcome);
     return {
       article: outcome.article,
-      savedAt: outcome.article === null ? null : new Date().toISOString(),
+      savedAt: outcome.article === null ? null : extractedAt.toISOString(),
     };
   }
 
@@ -100,22 +100,25 @@ export class ReaderArticleService {
   /**
    * One statement: written only for the user's live link that still has the fetched URL (a URL
    * change meanwhile deleted the old row and must not get it back), replacing an older result.
+   * Answers the stored `extracted_at` (the time of the copy), or now when nothing was written.
    */
   private async store(
     userId: string,
     linkId: string,
     url: string,
     outcome: ReaderFetchOutcome,
-  ): Promise<void> {
+  ): Promise<Date> {
     const json =
       outcome.article === null ? null : JSON.stringify(outcome.article satisfies ReaderArticle);
-    await this.prisma.$executeRaw`
+    const rows = await this.prisma.$queryRaw<{ extracted_at: Date }[]>`
       INSERT INTO link_reader_articles (link_id, user_id, article, failed, extracted_at)
       SELECT l.id, l.user_id, ${json}::jsonb, ${outcome.failed}, now()
       FROM links l
       WHERE l.id = ${linkId}::uuid AND l.user_id = ${userId}::uuid
         AND l.deleted_at IS NULL AND l.url = ${url}
       ON CONFLICT (link_id) DO UPDATE
-        SET article = EXCLUDED.article, failed = EXCLUDED.failed, extracted_at = EXCLUDED.extracted_at`;
+        SET article = EXCLUDED.article, failed = EXCLUDED.failed, extracted_at = EXCLUDED.extracted_at
+      RETURNING extracted_at`;
+    return rows[0]?.extracted_at ?? new Date();
   }
 }

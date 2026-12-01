@@ -90,6 +90,8 @@ describe('GET /api/links/:id/reader', () => {
     expect(first.article?.blocks[0]?.kind).toBe(READER_BLOCK_KIND.Paragraph);
     const row = await storedRow(id);
     expect(row).toMatchObject({ userId: users.owner.userId, failed: false });
+    // `savedAt` is the stored `extracted_at`: the same on the first and the second open.
+    expect(first.savedAt).toBe(row?.extractedAt.toISOString());
     expect(await read(id)).toEqual(first);
     expect(fetch).toHaveBeenCalledTimes(1);
   });
@@ -167,9 +169,10 @@ describe('GET /api/links/:id/reader', () => {
       minutes: 1,
       blocks: [{ kind: 'paragraph', text: 'Old text', items: [], imageUrl: null }],
     };
+    const LEGACY_SAVED_AT = new Date('2026-10-01T08:30:00.000Z');
     const storeLegacy = (linkId: string): Promise<unknown> =>
       t.db.prisma.linkReaderArticle.create({
-        data: { linkId, userId: users.owner.userId, article: legacy, extractedAt: new Date() },
+        data: { linkId, userId: users.owner.userId, article: legacy, extractedAt: LEGACY_SAVED_AT },
       });
 
     it('is extracted again and replaced by the new shape', async () => {
@@ -179,6 +182,9 @@ describe('GET /api/links/:id/reader', () => {
       expect(fetch).toHaveBeenCalledTimes(1);
       expect(result.article?.title).toBe('Slow bread at home');
       expect(result.article?.version).toBe(READER_ARTICLE_VERSION);
+      // The copy was replaced, so the date is the new extraction, not the old copy's.
+      expect(result.savedAt).toBe((await storedRow(id))?.extractedAt.toISOString());
+      expect(result.savedAt).not.toBe(LEGACY_SAVED_AT.toISOString());
       expect(await storedRow(id)).toMatchObject({
         article: expect.objectContaining({ version: READER_ARTICLE_VERSION }),
       });
@@ -193,6 +199,8 @@ describe('GET /api/links/:id/reader', () => {
       const result = await read(id);
       expect(result.article?.title).toBe('Old title');
       expect(result.article?.blocks[0]?.spans[0]?.text).toBe('Old text');
+      // The older copy is kept, so is its date.
+      expect(result.savedAt).toBe(LEGACY_SAVED_AT.toISOString());
       expect(result.article?.version).toBe(READER_ARTICLE_VERSION);
       expect(await storedRow(id)).toMatchObject({
         article: expect.objectContaining({ title: 'Old title' }),
@@ -202,7 +210,9 @@ describe('GET /api/links/:id/reader', () => {
     it('is still read, upgraded, for a video (no request)', async () => {
       const id = await link({ kind: LINK_KIND.Video });
       await storeLegacy(id);
-      expect((await read(id)).article?.title).toBe('Old title');
+      const result = await read(id);
+      expect(result.article?.title).toBe('Old title');
+      expect(result.savedAt).toBe(LEGACY_SAVED_AT.toISOString());
       expect(fetch).not.toHaveBeenCalled();
     });
   });
