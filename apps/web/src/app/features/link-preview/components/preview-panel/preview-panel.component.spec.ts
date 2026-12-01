@@ -1,3 +1,4 @@
+import { provideHighlightsForTest } from '../../../../../testing/highlights-providers';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { UiButtonHarness, UiMenuHarness } from '@shelfmark/ui/testing';
@@ -22,6 +23,7 @@ async function setup(link = PREVIEW_STUB_LINK) {
   TestBed.configureTestingModule({
     providers: [
       provideTranslocoForTest(),
+      ...provideHighlightsForTest(),
       { provide: LinkPreviewService, useValue: stub },
       { provide: PreviewReaderService, useValue: reader },
       { provide: LinkActionsService, useValue: actions },

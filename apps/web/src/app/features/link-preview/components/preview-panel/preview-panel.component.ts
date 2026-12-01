@@ -23,6 +23,10 @@ import { PreviewDetailsComponent } from '../preview-details/preview-details.comp
 import { PreviewMenuComponent } from '../preview-menu/preview-menu.component';
 import { PreviewReaderComponent } from '../preview-reader/preview-reader.component';
 import { ReadingSettingsComponent } from '../reading-settings/reading-settings.component';
+import { NotebookButtonComponent } from '../../../reader/notebook/components/notebook-button/notebook-button.component';
+import { NotebookComponent } from '../../../reader/notebook/components/notebook/notebook.component';
+import type { NotebookSource } from '../../../reader/notebook/models/notebook-source.interface';
+import { NotebookService } from '../../../reader/notebook/services/notebook.service';
 import { PreviewNarrowDirective } from '../../directives/preview-narrow.directive';
 
 /**
@@ -43,6 +47,8 @@ import { PreviewNarrowDirective } from '../../directives/preview-narrow.directiv
     SegmentedControlComponent,
     TooltipDirective,
     TooltipGroupDirective,
+    NotebookButtonComponent,
+    NotebookComponent,
     PreviewBodyComponent,
     PreviewDetailsComponent,
     PreviewMenuComponent,
@@ -57,9 +63,15 @@ import { PreviewNarrowDirective } from '../../directives/preview-narrow.directiv
 export class PreviewPanelComponent {
   protected readonly preview = inject(LinkPreviewService);
   protected readonly reader = inject(PreviewReaderService);
+  protected readonly notebook = inject(NotebookService);
   private readonly transloco = inject(TranslocoService);
   private readonly i18n = toSignal(this.transloco.events$, { initialValue: undefined });
 
+  /** The page the Notebook's highlights belong to (the line of a copied quote). */
+  protected readonly notebookSource = computed<NotebookSource | null>(() => {
+    const link = this.preview.link();
+    return link ? { title: link.title, url: link.url } : null;
+  });
   protected readonly address = computed(() => {
     const link = this.preview.link();
     return link ? linkAddress(link.url) : '';

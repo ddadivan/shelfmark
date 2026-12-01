@@ -1,0 +1,15 @@
+// Shelf `Highlights` board: a 400px column beside the article, a line between them. The page's
+// main row (a grid) puts it in the last column.
+:host {
+  display: none;
+}
+
+:host(.notebook-host--open) {
+  display: flex;
+  min-block-size: 0;
+  border-inline-start: 1px solid var(--border);
+}
+
+.notebook {
+  flex: 1 1 auto;
+}

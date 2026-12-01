@@ -110,6 +110,19 @@
   min-block-size: 0;
 }
 
+// The Notebook (Reader next) sits beside the text from 40em (400px); on a phone it is a sheet.
+.preview-page__main--notebook {
+  @media (width >= 40em) {
+    flex-direction: row;
+  }
+}
+
+.preview-page__notebook {
+  @media (width >= 40em) {
+    flex: 0 0 #{rem(400px)};
+  }
+}
+
 .preview-page__details {
   flex: 0 1 50%;
   border-block-start: 1px solid var(--sep);

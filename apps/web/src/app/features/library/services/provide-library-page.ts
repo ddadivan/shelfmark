@@ -10,6 +10,10 @@ import { SplitFeedStore } from './split-feed.store';
 import { SplitRelatedService } from './split-related.service';
 import { SplitViewService } from './split-view.service';
 import { LinkPreviewService } from '../../link-preview/services/link-preview.service';
+import { HighlightSelectionService } from '../../reader/highlights/services/highlight-selection.service';
+import { HighlightsStore } from '../../reader/highlights/services/highlights.store';
+import { NotebookActionsService } from '../../reader/notebook/services/notebook-actions.service';
+import { NotebookService } from '../../reader/notebook/services/notebook.service';
 import { PreviewReaderService } from '../../link-preview/services/preview-reader.service';
 
 /**
@@ -30,5 +34,9 @@ export function provideLibraryPage(): Provider[] {
     SplitFeedStore,
     LinkPreviewService,
     PreviewReaderService,
+    HighlightsStore,
+    NotebookService,
+    NotebookActionsService,
+    HighlightSelectionService,
   ];
 }

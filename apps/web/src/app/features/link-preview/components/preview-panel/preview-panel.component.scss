@@ -113,6 +113,11 @@
   &--details {
     grid-template-columns: minmax(0, 1fr) #{rem(296px)};
   }
+
+  // The Notebook (Reader next, 400px) takes the column of the details while it is open.
+  &--notebook {
+    grid-template-columns: minmax(0, 1fr) #{rem(400px)};
+  }
 }
 
 .preview-panel__body {

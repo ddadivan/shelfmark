@@ -19,6 +19,7 @@
         <div class="preview-page__row">
           <ng-container [ngTemplateOutlet]="modeSwitch" />
           <ng-container [ngTemplateOutlet]="readingButton" />
+          <ng-container [ngTemplateOutlet]="notebookButton" />
           @if (preview.href()) {
             <ui-button
               variant="secondary"
@@ -41,6 +42,7 @@
         <div class="preview-page__tools">
           <ng-container [ngTemplateOutlet]="modeSwitch" />
           <ng-container [ngTemplateOutlet]="readingButton" />
+          <ng-container [ngTemplateOutlet]="notebookButton" />
           @if (preview.href()) {
             <ui-button
               variant="secondary"
@@ -78,11 +80,17 @@
       <ng-container [ngTemplateOutlet]="closeButton" />
     }
   </header>
-  <div class="preview-page__main">
+  <div
+    class="preview-page__main"
+    [class.preview-page__main--notebook]="reader.reading() && notebook.open() && !viewport.phone()"
+  >
     @if (reader.reading()) {
       <app-preview-reader class="preview-page__body" />
     } @else {
       <app-preview-body class="preview-page__body" />
+    }
+    @if (reader.reading() && notebookSource(); as source) {
+      <app-notebook class="preview-page__notebook" [source]="source" />
     }
     @if (reader.detailsOpen() && preview.link(); as link) {
       <app-preview-details class="preview-page__details" [link]="link" />
@@ -170,6 +178,12 @@
         uiPopoverTriggerHover="false"
       />
     }
+  }
+</ng-template>
+
+<ng-template #notebookButton>
+  @if (reader.reading()) {
+    <app-notebook-button />
   }
 </ng-template>
 
