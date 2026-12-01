@@ -11,13 +11,12 @@ import {
   type FolderShareResponse,
   type UpdateFolderShareRequest,
 } from '@shelfmark/contracts';
-import { hasPrismaCode } from '../common/prisma/has-prisma-code';
-import { PRISMA_ERROR_CODE } from '../common/prisma/prisma-error-code.const';
 import { FoldersService } from '../folders/folders.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { generateShareToken } from './generate-share-token';
 import type { ShareRow } from './models/share-row.interface';
 import { toFolderShareResponse } from './to-folder-share-response';
+import { withTokenRetry } from './with-token-retry';
 
 const SHARE_SELECT = {
   folderId: true,
@@ -25,8 +24,6 @@ const SHARE_SELECT = {
   showNotes: true,
   tokenCreatedAt: true,
 } as const;
-/** A token collision (2^-128 per pair) is retried this many times before the request fails. */
-const TOKEN_ATTEMPTS = 3;
 
 /**
  * The owner side of public collections (#276): read, enable, change, reset and disable the public
@@ -49,7 +46,7 @@ export class FolderSharesService {
   /** Turns the public link on (idempotent: an existing link is returned unchanged). */
   async enable(user: AuthUser, folderId: string): Promise<FolderShareResponse> {
     if (user.isDemo) throw new ForbiddenException(SHARE_ERROR_MESSAGE.DemoUser);
-    return this.withTokenRetry(() =>
+    return withTokenRetry(() =>
       this.prisma.$transaction(async (tx) => {
         await this.folders.lockTree(tx, user.id);
         await this.folders.requireOwned(tx, user.id, folderId);
@@ -89,7 +86,7 @@ export class FolderSharesService {
   /** A new token; the old link answers 404 from the moment this commits. */
   async reset(userId: string, folderId: string): Promise<FolderShareResponse> {
     await this.folders.requireOwned(this.prisma, userId, folderId);
-    return this.withTokenRetry(async () => {
+    return withTokenRetry(async () => {
       const { count } = await this.prisma.folderShare.updateMany({
         where: { folderId, userId },
         data: { token: generateShareToken(), tokenCreatedAt: new Date() },
@@ -110,18 +107,5 @@ export class FolderSharesService {
       where: { folderId, userId },
       select: SHARE_SELECT,
     });
-  }
-
-  /** Runs `write` again when the new token hit the unique index (practically never). */
-  private async withTokenRetry<T>(write: () => Promise<T>): Promise<T> {
-    for (let attempt = 1; ; attempt++) {
-      try {
-        return await write();
-      } catch (error) {
-        if (attempt >= TOKEN_ATTEMPTS || !hasPrismaCode(error, PRISMA_ERROR_CODE.UniqueViolation)) {
-          throw error;
-        }
-      }
-    }
   }
 }
