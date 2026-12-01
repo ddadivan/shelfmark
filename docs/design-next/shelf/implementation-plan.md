@@ -288,3 +288,125 @@ From `06-public.html`, `07-extension.html` and `16-landing.html` (with the DS-sc
 
 - Settings › Appearance has no Cards section and no Live preview (`ui-theme-preview` was removed from `libs/ui`). The Theme group is four tiles: System, Light, Dark, Custom (the "Custom theme › Customize" row is gone). Choosing Custom opens the base, background and corner rows as before.
 - The library View menu (`ui-view-menu` `choice` + `choiceChange`, `LibraryViewMenuComponent`) now holds the card preview image size (Large, Small, Off) and the account-wide "Show site" switch next to the per-feed field switches; both save through `AppearanceSettingsService` (`UserSettingsStore.setAppearance`, `data-card-preview` / `data-card-site` on `<html>`). The View menu is hidden on the phone and beside a preview or in side by side, so there the two settings are not reachable (left as is). "Show notes" and "Show tags" of the old Cards section are gone from the UI; the stored settings and the API are unchanged.
+
+## Reader next (plan, ADR 0063)
+
+Highlights, notes, the Notebook panel (Highlights · Digest · Ask), highlights across the app, shared highlights and one auto-tag pipeline for every way of saving. Approved boards (author, Dec 1, 2026): `Main`, `Highlights`, `Ask`, `Digest`, `DeadLink`, `PhoneSelect`, `PhoneAsk`, `Cards`, `Search`, `AllHighlights`, `Revisit`, `AskShelf`, `ShareDialog`, `SharePage`, `SharePhone` (the Reader next canvas). Data model, anchoring and security: [ADR 0063](../../adr/0063-highlights-and-shared-highlights.md). Existing animations stay; new motion: the Notebook slides in from the right (200 ms), a cited block flashes sage once; neither under reduced motion or the Animations setting.
+
+### Decided by the author, not reopened here
+
+One sage colour (`--highlight-bg`); highlights and notes are the person's own, in the account JSON export, no export UI (Copy per highlight, Copy all); one Notebook panel with tabs; a "Highlights" sidebar entry and page plus the "Has highlights" filter; AI on by default, no new in-app cost caps (existing quotas stay); Reader images stay placeholders (#57); share link rules (picked passages, optional notes, first name on by default, original link, Save to my shelf, never the copy, noindex, revocable, one link per article); received highlights read-only "from <name>"; no direct sending to another user.
+
+### Contracts first (`libs/shared/contracts/src/`)
+
+One type per file, `as const` sets, all exported from `index.ts` by the foundation branch only.
+
+- `reader/` (extend): `ReaderTextSegment` { blockIndex, start, end, path: readonly number[] }, `ReaderText` { text, segments, hash }; functions `readerArticleText(article): ReaderText`, `resolveHighlightAnchor(text: ReaderText, selector: HighlightSelector): HighlightAnchorResult`, `highlightContext(text, start, end): { prefix, suffix }`; `ReaderArticleResponse.savedAt: string | null` (the copy's `extracted_at`, for "You are reading the copy saved on …").
+- `highlights/` (new): `HIGHLIGHT_LIMIT` (TextMax 2000, NoteMax 2000, ContextChars 32, PerLinkMax 300, PerUserMax 20000, ListPageMax 50, RevisitCount 3, RevisitMinAgeDays 30), `HIGHLIGHT_ORIGIN` (own, received) + type, `HIGHLIGHT_ERROR_MESSAGE` (NotFound, Stale, Overlap, NoCopy, ReadOnly, PerLink, PerUser), `HIGHLIGHT_ENDPOINT`, `HighlightSelector` { text, prefix, suffix, startOffset, endOffset, textHash }, `HighlightAnchorResult` { anchored, startOffset, endOffset }, `Highlight` { id, linkId, text, note, origin, fromName, anchored, startOffset, endOffset, blockNumber: number | null, createdAt, updatedAt }, `CreateHighlightRequest` { startOffset, endOffset, text, note? }, `UpdateHighlightRequest` { note: string | null }, `LinkHighlightsResponse` { items: Highlight[] }, `HighlightListQuery` { q?, sort?: HIGHLIGHT_SORT, cursor?, limit? }, `HIGHLIGHT_SORT` (newest, article), `HighlightListItem` (Highlight + `link` { id, title, host, faviconUrl }), `HighlightListResponse` { items, nextCursor }, `HighlightArticleGroup` { link, count, items (first 2) }, `HighlightArticlesResponse` { groups, nextCursor, total, articles }, `HighlightSummaryResponse` { highlights, articles }, `HighlightRevisitResponse` { items: HighlightListItem[] }, `LinkHighlightSummary` { count, first: string | null } (first passage in reading order, at most 300 characters).
+- `shares/` (extend): `LINK_SHARE_LIMIT` (PerUserMax 100), `LinkShareResponse` { enabled, token: string | null, url path, highlightIds, showNotes, showName, updatedAt }, `UpdateLinkShareRequest` { highlightIds: string[], showNotes, showName }, `PublicHighlightsResponse` { sharedBy: string | null, updatedAt, link: { title, url, host, minutes: number | null, faviconPath: string | null }, items: { text, note: string | null }[] }, `SaveSharedHighlightsResponse` { linkId, created: boolean, added: number }, endpoints in `SHARE_ENDPOINT` (`LinkShare`, `PublicHighlights`, `PublicHighlightsFavicon`, `SaveSharedHighlights`).
+- `reader/digest` (new files under `reader/`): `DIGEST_KIND` (key-points, summary, action-steps, terms, questions, goal) + type, `DIGEST_LIMIT` (PointsMax 12, PointMax 500, GoalMax 200), `LinkDigest` { kind, goal, points, quoteIds, source, updatedAt }, `PutLinkDigestRequest`, `DraftDigestRequest` { kind, goal? }, `DraftDigestResponse` { status, digest? }.
+- `ai/` (extend): `ArticleAskRequest` { question, quote?: { text, blockNumber } , history: ArticleAskTurn[] }, `ArticleAskTurn`, article citation event `{ type: 'cite', block: number }` reusing the `AskEvent` stream shape (`ASK_EVENT_TYPE` unchanged where possible), `ARTICLE_ASK_LIMIT` (QuestionMax, QuoteMax 500, HistoryMax 10, ContextCharsMax 40000), `ASK_ACTIVITY.Highlights`.
+- `links/` and `views/`: `LinkResponse.highlights: LinkHighlightSummary | null`, `ListLinksQuery.hasHighlights?: boolean`, `SavedViewQuery.hasHighlights` (read with default `false` for stored rows). These are edits of existing interfaces and belong to the library branch (they force `toLinkResponse`, the web mocks and the views SQL twin to change in the same commit).
+- `export/`: `ExportHighlight`, `ExportLink.highlights`, `ExportLink.digest`, `EXPORT_SCHEMA_VERSION` + 1.
+- `links/` save source (auto-tag branch): `LINK_SAVE_SOURCE` (web, extension, import, mcp, shared) + type.
+
+### API (`apps/api`)
+
+| Route | What | Branch |
+| --- | --- | --- |
+| `GET /api/links/:id/highlights` | the user's highlights of a live own link, reading order, orphaned last | hl-api |
+| `POST /api/links/:id/highlights` | create (server checks the slice, computes prefix / suffix / hash, overlap, caps) 201 | hl-api |
+| `PATCH /api/highlights/:id` | note (own origin only) | hl-api |
+| `DELETE /api/highlights/:id` | remove (own or received), 204; Undo = create again from the client's copy of the selector | hl-api |
+| `GET /api/highlights` | `q`, `sort=newest|article`, keyset cursor; `article` answers `HighlightArticlesResponse` | hl-api |
+| `GET /api/highlights/summary` | counts for the sidebar | hl-api |
+| `GET /api/highlights/revisit?exclude=` | 3 random own highlights older than 30 days of live links, `exclude` = ids shown (Show others) | hl-api |
+| `GET /api/links?hasHighlights=true`, saved views `hasHighlights` | filter, counts SQL twin | hl-library-api |
+| `GET` / `PUT` / `DELETE /api/links/:id/share` | owner share | share-api |
+| `GET /api/public/highlights/:token`, `…/favicon` | public, `PUBLIC_ROUTES` | share-api |
+| `POST /api/shared-highlights/:token/save` | recipient save | share-api |
+| `GET` / `PUT` / `DELETE /api/links/:id/digest`, `POST /api/links/:id/digest/draft` | digest, AI draft counts one Ask question | reader-ai-api |
+| `POST /api/links/:id/ask` | Ask about this article, SSE, `@LongRunning` (added to `LONG_RUNNING_ROUTES`) | reader-ai-api |
+
+Modules: `src/reader/highlights/` inside `ReaderModule` (so `ReaderArticleService` re-anchors in its write transaction without a module cycle; it exports `HighlightsService`); `src/reader/digest/` and `src/reader/ask/` (imports `AiModule` for the registry and `AskUsageService`; `AiModule` must not import `ReaderModule`); `src/shares/link-shares/` (`SharesModule` imports `ReaderModule` and `LinksModule`); Ask your shelf tool in `src/ai/ask/tools/search-highlights.tool.ts` reads `highlights` through Prisma directly (no `ReaderModule` import, the same pattern as the other tools); MCP tool in `src/mcp/tools/get-highlights.tool.ts`.
+
+`ReaderArticleService` write path (hl-api): when the link has highlights, the upsert becomes a transaction: lock the link's highlight rows, resolve each against the new copy, apply the ADR rule (a version upgrade that would orphan an anchored highlight keeps the old copy), write the article and the anchors. `LinksWriteService.update` with a new page also deletes the link's share (`link_shares`), leaving highlights for re-anchoring.
+
+Export (hl-api): JSON `links[].highlights` (text, note, origin, fromName, anchored, createdAt) and `links[].digest`; CSV and HTML unchanged. Account and link deletion cascade. `DELETE /api/ai/data` keeps highlights and digests (the person's text, even an AI-drafted digest they kept).
+
+### Prisma schema and migrations
+
+- Foundation: one migration `20270101120000_highlights` with `highlights`, `link_shares`, `link_share_highlights`, `link_digests`, their composite FKs, CHECKs, indexes and the two trigram GIN indexes (ADR 0063 section 3). Expand-only, no backfill.
+- AI default on: one migration `20270102120000_ai_default_on` (see open question 1): `ai_settings.enabled` default `true`; existing rows with `enabled = false AND enabled_at IS NULL` set to `true`; "a missing row = off" becomes "a missing row = on" in `AiSettingsService` and PROJECT.md 5.8.
+- No other branch touches `schema.prisma`.
+
+### Web (`apps/web`) mapped to boards and `libs/ui`
+
+| Board | Web pieces | `libs/ui` |
+| --- | --- | --- |
+| `Main` | `features/reader/highlights/`: `HighlightsStore` (page-scoped SignalStore per open link: list, create optimistic, Undo toast "Highlight saved · Undo", note edit, remove), `selection-to-range.ts` (DOM selection → canonical offsets through `data-seg` attributes), `preview-reader` wiring; Notebook button with count in the head | `ui-reader`: inputs `marks` (segment ranges, `active`), `notes` (margin notes beside a mark from 80em, inline below on narrower), output `selected` ({ start, end, text, rect }), `flash(blockIndex)`, `scrollToOffset()`; new `ui-selection-toolbar` (floating, anchored to a rect, Highlight / Note / Ask / Copy, arrow keys, Esc) |
+| `Highlights` | `features/reader/notebook/notebook-panel` (desktop right panel 360px, tabs, footer Copy all and Share with highlights), `notebook-highlights` (list, "Not in the current copy" group, item menu Edit note / Copy as quote / Add to digest / Remove), `copy-highlights.ts` (plain text with the source line) | new `ui-tabs` (Angular Aria tabs, counts), new `ui-highlight-card` (quote with the sage bar, note block, meta "Paragraph 5 · Nov 30", "from Sam" label, menu slot); `ui-menu`, `ui-textarea`, `ui-toast` |
+| `PhoneSelect` | phone selection bar (`ui-selection-toolbar` `bar` variant at the bottom, the native callout left alone); Notebook as a sheet | `ui-sheet`, `ui-selection-toolbar` |
+| `Ask`, `PhoneAsk` | `notebook-ask` (`ArticleAskService` over SSE, client-held turns, "About: …" chip from a selection, starter chips, ¶N citations flash the block, answer actions Copy / Add to digest / Save as note, allowance line) | `ui-streaming-answer`, `ui-chip`, `ui-ai-line`, existing composer pattern of Ask |
+| `Digest` | `notebook-digest` (kind chips, Draft with AI / Draft again, editable points, Add point, quotes from highlights with ticks, Save to card, Copy as text) | `ui-chip`, `ui-textarea`, `ui-checkbox`, `ui-button` |
+| `Cards` | card and row highlight line, Headlines marker + count, View menu switch `CARD_FIELD.Highlights` (per-feed fields like Note and Hashtags), phone one line | `ui-card` and `ui-list-item`: a `highlight` slot / inputs (marker icon, 2-line clamp, count hidden for one); new icon `marker` |
+| `Search` | "In your highlights" group (`HighlightsSearchService`, `GET /api/highlights?q=`), match marking bold + underline over the sage, "Has highlights" chip and saved view row | `ui-highlight` gains a `variant` for "match inside a highlight" |
+| `AllHighlights` | `features/highlights/highlights.page` (`/highlights`, `APP_PATH.Highlights`): lead count, By article / Newest first (`ui-segmented-control`), search field, groups with "+N more", sidebar row with count | `ui-highlight-card`, `ui-segmented-control`, `ui-input`, `ui-load-more`, `ui-empty-state` |
+| `Revisit` | `features/revisit/` "From your highlights" group, Show others, Open at this place (`?highlight=<id>` opens Reader and scrolls) | `ui-highlight-card` compact |
+| `AskShelf` | Ask steps show "Looked through your N highlights first"; highlight citations "Open in Highlights" | existing Ask components |
+| `ShareDialog` | `features/reader/share/share-highlights-dialog` (pick passages, Select all, Show my notes, Show my name, link with Copy link, Stop sharing); entries: Notebook footer and the card ⋯ menu | `ui-dialog`, `ui-checkbox`, `ui-switch`, `ui-input` (read-only), `ui-button` |
+| `SharePage`, `SharePhone` | `features/sharing/shared-highlights.page` (`/s/:token`, outside the shell, noindex meta, Read the article, Save to my shelf, saved state "Saved to Unsorted with Sam's 2 highlights · Open"), `PendingSharedSave` (sessionStorage, run once after sign-in) | `ui-logo`, `ui-favicon`, `ui-highlight-card` (`public` look), `ui-button` |
+| `DeadLink` | not in this plan: needs the link status of #397. The seam is `ReaderArticleResponse.savedAt` (foundation); the banner and the card badges come with #397 | — |
+
+Mocks for `npm start`: `MockHighlightsApi`, `MockLinkShareApi`, `MockDigestApi`, `MockArticleAskApi` (in memory, `// MOCK (Shelf):`, the same validation as the API), listed under "Mocked in the Shelf redesign".
+
+### Auto-tag pipeline (one path for every way of saving)
+
+Today: `LinksWriteService.create` (web, extension, Add link, Paste many through batch) applies rules then enqueues the AI job (`AiJobsService.afterCreate`: Suggest = chips, Automatic = fills what the user left empty, never creates a tag, prefers own tags through `parseLinkOutput`); `LinksBatchService` turns rules off for imports and sets `skipAi`. MCP `save_link` is being built on `redesign/shelf-mcp-save` through the shared create path.
+
+Design:
+
+- `LINK_SAVE_SOURCE` in contracts and one pure policy `linkSavePolicy(source)` in `src/links/save/` → `{ rules: 'all' | 'tags-only' | 'off', ai: boolean, folder: 'request' | 'unsorted' }`:
+  - web, extension, mcp: rules all, AI on (the user's Suggest / Automatic modes, `05-settings`);
+  - import: rules tags-only (the file decides the folder), **no AI** (PROJECT.md 5.6 / ADR 0056 cost rule: no AI job on import batches; the optional scoped AI pass of an import stays as it is);
+  - shared (Save to my shelf): Unsorted always, rules tags-only, AI on.
+- `LinksWriteService.create` and `LinksBatchService.create` take `source` instead of the loose `applyRules` / `skipAi` / `importId`-means-rules-off flags (the request flag `applyRules: false` from the web stays, narrowing the policy); the extension sends nothing new (the controller marks `web`; an `X-Shelfmark-Client: extension` hint is not trusted for anything but logs and is not needed).
+- MCP `save_link` calls the same create with `source: mcp`. Order: this branch starts after `redesign/shelf-mcp-save` is merged into `redesign/shelf`, so it edits the merged shared create path rather than a parallel copy.
+- Tests: one table-driven integration spec over all five sources (rule folder / tags, job enqueued or not, Automatic vs Suggest, own tag preferred, AI off = no job), plus the existing import "no AI job" spec kept.
+
+### Branches (each `redesign/shelf-<name>`, from fresh `redesign/shelf`, one dev agent each)
+
+Shared files and who owns them: `libs/shared/contracts/src/index.ts`, `apps/api/prisma/schema.prisma`, `rate-limit.const.ts` and the seven `core/i18n/*.json` namespace stubs: **hl-foundation**; `libs/ui/src/index.ts`: **hl-ui**; `PUBLIC_ROUTES`: **share-api**; `LONG_RUNNING_ROUTES`: **reader-ai-api**; web routes (`app.page-routes.ts`, `app.routes.e2e.ts`): hl-library-web, then share-web (sequenced); `notebook-panel` template: created by hl-reader-web, then one line each from reader-ai-web and share-web (sequenced). A branch that needs a new contract export or ui export after its owner merged opens it in a small follow-up commit on its own branch only while no other open branch edits that file.
+
+| # | Branch | Agent | Depends on | Scope and files | Boards | Tests |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `hl-foundation` | backend-dev | — | all contracts above except the `LinkResponse` / `ListLinksQuery` / `SavedViewQuery` edits and `LINK_SAVE_SOURCE`; `readerArticleText`, `resolveHighlightAnchor`, `highlightContext`; `index.ts`; schema + migration `20270101120000_highlights`; `RATE_LIMIT` presets; i18n namespace stubs (`highlights`, `notebook`, `digest`, `articleAsk`, `sharedHighlights`) in all seven languages; `ReaderArticleResponse.savedAt` filled by `ReaderArticleService` | — | contract unit specs (resolver: exact, moved, duplicated, normalised, orphaned, cross-block; canonical text on the real-page fixtures pinned); `api:db-check`; migration CHECK specs |
+| 2 | `hl-ui` | ui-dev | — (parallel with 1) | `ui-reader` marks / notes / selection / flash; `ui-selection-toolbar`, `ui-tabs`, `ui-highlight-card`; `ui-card` / `ui-list-item` highlight line and headline marker; `ui-highlight` match variant; `marker` icon; stories, a11y, both themes, reduced motion; `libs/ui/src/index.ts` | Main, Highlights, PhoneSelect, Cards (visuals) | unit ≥ 80 %, Storybook interaction tests, DS guard |
+| 3 | `auto-tag` | backend-dev | `redesign/shelf-mcp-save` merged (parallel with 1, 2) | `src/links/save/`, `links-write.service.ts`, `links-batch.service.ts`, `imports.service.ts`, MCP `save_link` call site, `LINK_SAVE_SOURCE` (its own contracts export: only open branch editing `index.ts` at that moment, else wait for 1) | — | table-driven sources spec, isolation unchanged, import no-AI kept, coverage ≥ 80 % |
+| 4 | `hl-api` | backend-dev | 1 | `src/reader/highlights/` (service, controllers, DTOs), re-anchoring in `ReaderArticleService`, `LinksWriteService.update` share delete, lists / search / summary / revisit, export JSON, demo seed (a few highlights on two seed articles) | — | `expectIsolated` for highlights (create, read, update, remove, list, reference via `POST /api/links/:id/highlights` on a foreign link); stale / overlap / no-copy / caps; re-anchor on re-extraction incl. the "keep old copy" rule; export; rate limits |
+| 5 | `ai-default-on` | backend-dev + frontend-dev (small) | 1 (schema) | migration `20270102120000_ai_default_on`, `AiSettingsService` default, settings copy, privacy page text, PROJECT.md 5.8 AI row | — | settings integration spec (new user on, explicit off kept), e2e Settings › AI |
+| 6 | `hl-reader-web` | frontend-dev | 1, 2 (4 for real API; mock meanwhile) | `features/reader/highlights/`, `features/reader/notebook/` (panel, Highlights tab, Digest and Ask tabs as empty placeholders), `preview-reader` and `preview-page` wiring, phone sheet, Copy / Copy all, mock API | Main, Highlights, PhoneSelect | unit (store, selection mapping, copy text), e2e desktop / tablet / phone: select → highlight → note → Undo → remove, orphaned group |
+| 7 | `hl-library-api` | backend-dev | 4 | `LinkResponse.highlights` (one grouped query per page, no N+1), `hasHighlights` on list, saved views DTO + `saved-view-counts.ts` + `parseStoredQuery`, export filter | — | list and views integration specs, isolation (a foreign user's highlights never set `hasHighlights` or the summary), query count spec |
+| 8 | `hl-library-web` | frontend-dev | 2, 7 | card / row / headline line, View menu switch, filter chip and saved view row, search group, `/highlights` page and sidebar row, Revisit group, routes | Cards, Search, AllHighlights, Revisit | unit, e2e three viewports, visual baselines |
+| 9 | `share-api` | backend-dev | 3, 4 | `src/shares/link-shares/` owner + public + save, `PUBLIC_ROUTES` entries, `vercel.json` `/s/*` header, received copies | — | `expectIsolated` for shares (picking a foreign highlight 404, foreign link 404), public shape allow-list spec (no copy, ids, email; notes and name only when on), revoke = 404 at once, trashed link 404, demo 403, cap, save: new / duplicate / repeat / guest 401, received read-only, noindex and no-store headers, rate limits |
+| 10 | `share-web` | frontend-dev | 6, 8 (routes), 9 | share dialog (Notebook footer, card ⋯), `/s/:token` page, pending save after sign-in, "from <name>" rendering | ShareDialog, SharePage, SharePhone | unit, e2e: share → open as guest → sign in → saved with copies; Stop sharing → 404 page |
+| 11 | `reader-ai-api` | backend-dev | 4 | `src/reader/ask/` (article ask SSE, provider `askArticle` + mock, prompt with numbered blocks), `src/reader/digest/` (CRUD, draft with `DIGEST_OUTPUT_SCHEMA`), `LONG_RUNNING_ROUTES`, Ask your shelf `search_highlights` tool + activity, MCP `get_highlights` (after mcp-save merged) | — | isolation for digests and article ask (foreign link 404), quota reserve / refund, citations bounded, no-copy 409, notes only with includeNotes, MCP allow-list, logs carry no text, coverage ≥ 80 % |
+| 12 | `reader-ai-web` | frontend-dev | 6, 11 | Ask tab, Digest tab, phone Ask sheet, Ask your shelf highlight steps | Ask, PhoneAsk, Digest, AskShelf | unit, e2e with the mock (`ai-fail` path, quota line) |
+
+Order and parallelism (at most 4 at a time, Pro plan: 2):
+
+1. Wave 1: **1 hl-foundation**, **2 hl-ui**, **3 auto-tag** (as soon as mcp-save is merged).
+2. Wave 2 (after 1): **4 hl-api**, **5 ai-default-on**, **6 hl-reader-web** (after 2 as well).
+3. Wave 3 (after 4): **7 hl-library-api**, **9 share-api** (after 3), **11 reader-ai-api**.
+4. Wave 4: **8 hl-library-web** (after 7), **12 reader-ai-web** (after 11), then **10 share-web** (after 8 and 12 merged: routes and the Notebook footer).
+
+Later, not in these branches: DeadLink (after #397), highlights in the weekly email (postponed with the email), direct sending to a user.
+
+### Open technical questions (recommendation in brackets)
+
+1. **"AI on by default" for existing accounts:** `ai_settings.enabled` cannot tell "never decided" from "said no to the announcement". [New accounts on; existing rows with `enabled_at IS NULL` and no "No thanks" on the announcement switched on; anyone who turned AI off keeps it off. PROJECT.md 5.8 says opt-in, and the privacy page names the providers: both texts change with branch 5.]
+2. **Free tier allowance vs the boards:** Free has 5 Ask questions a month; the boards show "8 of 20 questions left today", and Ask about the article and Draft with AI count against it. [Keep `AI_QUOTA` as is (author: limits later); the line shows the real allowance.]
+3. **Rules on imports:** ADR 0056 turned rules off for import batches; the auto-tag decision says rules for every way of saving. [Tags only from rules on imports, the file keeps the folder; amend ADR 0056.]
+4. **Digest public link** (`Digest` board, `shelfmark.app/d/…`) next to the highlights share (`/s/…`). [One share per article: the Digest board's link row opens the same share with an extra "Show my digest" switch; no second token kind.]
+5. **"Save to card" (Digest) and "Save as note" (Ask answer):** what they write. [Save to card = store the digest (`link_digests`) and show it in the Link page Details; Save as note = append the answer to the link note after a confirm, never overwrite.]
+6. **"Mark as read" at the end of the article** depends on read / unread (#396). [Out of this plan; until then it sets reading progress to done.]
