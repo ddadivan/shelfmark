@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { THEME, THEME_ATTRIBUTE } from '../../models/theme';
+import { ButtonComponent } from '../button/button.component';
 import { SelectionToolbarComponent } from '../selection-toolbar/selection-toolbar.component';
 import type { SelectionToolbarAnchor } from '../selection-toolbar/models/selection-toolbar-anchor.interface';
 import type { ReaderMarginNote } from './models/reader-margin-note.interface';
@@ -243,8 +244,9 @@ export const SelectionAndToolbar: Story = {
 export const FlashABlock: Story = {
   render: (args) => ({
     props: args,
+    moduleMetadata: { imports: [ButtonComponent] },
     template: `
-      <button type="button" style="margin: 0.5rem 1rem" (click)="reader.flash(3)">Flash the list</button>
+      <ui-button style="margin: 0.5rem 1rem" variant="secondary" size="sm" (click)="reader.flash(3)">Flash the list</ui-button>
       <ui-reader #reader style="block-size: 28rem" [site]="site" [faviconLetter]="faviconLetter"
         [heading]="heading" [meta]="meta" [blocks]="blocks" />`,
   }),
