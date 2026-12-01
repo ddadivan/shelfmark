@@ -44,6 +44,8 @@ import { HttpImportApi } from '../import/http/http-import.api';
 import { IMPORT_API } from '../import/models/import-api.const';
 import { HttpSharesApi } from '../sharing/http/http-shares.api';
 import { SHARES_API } from '../sharing/models/shares-api.const';
+import { HttpHighlightsApi } from '../reader/highlights/http/http-highlights.api';
+import { HIGHLIGHTS_API } from '../reader/highlights/models/highlights-api.const';
 import { HttpReaderApi } from '../reader/http/http-reader.api';
 import { READER_API } from '../reader/models/reader-api.const';
 import { HttpNotificationsApi } from '../notifications/http/http-notifications.api';
@@ -96,6 +98,7 @@ export function provideLinksApi(): Provider[] {
     { provide: CLEANUP_API, useExisting: HttpCleanupApi },
     { provide: IMPORT_API, useExisting: HttpImportApi },
     { provide: READER_API, useExisting: HttpReaderApi },
+    { provide: HIGHLIGHTS_API, useExisting: HttpHighlightsApi },
     { provide: NOTIFICATIONS_API, useExisting: HttpNotificationsApi },
   ];
 }
