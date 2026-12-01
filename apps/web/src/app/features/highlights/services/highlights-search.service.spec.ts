@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { HighlightListItem } from '@shelfmark/contracts';
-import { of, Subject, throwError } from 'rxjs';
+import { Observable, of, Subject, throwError } from 'rxjs';
 import { HIGHLIGHTS_LIBRARY_API } from '../models/highlights-library-api.const';
 import type { HighlightsLibraryApi } from '../models/highlights-library-api.interface';
 import { HighlightsSearchService } from './highlights-search.service';
@@ -56,6 +56,24 @@ describe('HighlightsSearchService', () => {
     first.next({ items: [ITEM], nextCursor: null });
     await settle();
     expect(service.items()).toEqual([]);
+  });
+
+  it('cancels the request in flight for a newer text and when the service is destroyed', async () => {
+    let unsubscribed = 0;
+    const { service, text } = setup(
+      () =>
+        new Observable(() => () => {
+          unsubscribed += 1;
+        }),
+    );
+    text.set('drift');
+    await settle();
+    expect(service.loading()).toBe(true);
+    text.set('other');
+    await settle();
+    expect(unsubscribed).toBe(1);
+    TestBed.resetTestingModule();
+    expect(unsubscribed).toBe(2);
   });
 
   it('shows no group when the request fails', async () => {

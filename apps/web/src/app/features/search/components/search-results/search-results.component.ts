@@ -182,7 +182,8 @@ export class SearchResultsComponent {
   );
   /** The results on screen are final for a query: the status region may announce them. */
   protected readonly settled = computed(
-    () => this.parsed() !== '' && !this.busy() && !this.meaning.pending(),
+    () =>
+      this.parsed() !== '' && !this.busy() && !this.meaning.pending() && !this.highlights.loading(),
   );
 
   constructor() {

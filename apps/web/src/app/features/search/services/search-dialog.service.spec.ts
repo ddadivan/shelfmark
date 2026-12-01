@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { MOCK_LIBRARY_COUNTS } from '@shelfmark/contracts/testing';
 import { DialogService, type UiDialogRef } from '@shelfmark/ui';
 import { of } from 'rxjs';
+import { provideHighlightsLibraryForTest } from '../../../../testing/highlights-providers';
 import { loadEnglish, provideTranslocoForTest } from '../../../testing/transloco-testing';
 import { LinkActionsService } from '../../links/services/link-actions.service';
 import { FOLDERS_API } from '../../links/models/folders-api.const';
@@ -101,6 +102,7 @@ describe('SearchDialogService dialog', () => {
     TestBed.configureTestingModule({
       providers: [
         provideTranslocoForTest(),
+        ...provideHighlightsLibraryForTest(),
         { provide: LINKS_API, useValue: { list: () => of({ items: [], nextCursor: null }) } },
         {
           provide: FOLDERS_API,

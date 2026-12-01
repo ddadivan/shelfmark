@@ -1,9 +1,15 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import type { HighlightListItem, LinkResponse, ListLinksResponse } from '@shelfmark/contracts';
+import {
+  HIGHLIGHT_ORIGIN,
+  type HighlightListItem,
+  type HighlightListResponse,
+  type LinkResponse,
+  type ListLinksResponse,
+} from '@shelfmark/contracts';
 import { MOCK_FOLDERS, MOCK_LIBRARY_COUNTS, MOCK_LINKS } from '@shelfmark/contracts/testing';
 import axe from 'axe-core';
-import { of, Subject } from 'rxjs';
+import { Observable, of, Subject } from 'rxjs';
 import { LinkActionsService } from '../../../links/services/link-actions.service';
 import { FOLDERS_API } from '../../../links/models/folders-api.const';
 import { LINKS_API } from '../../../links/models/links-api.const';
@@ -35,7 +41,7 @@ function highlight(id: string): HighlightListItem {
     linkId: 'l1',
     text: 'The signal is the quiet part.',
     note: null,
-    origin: 'own',
+    origin: HIGHLIGHT_ORIGIN.Own,
     fromName: null,
     anchored: true,
     startOffset: 0,
@@ -44,7 +50,7 @@ function highlight(id: string): HighlightListItem {
     createdAt: '2026-11-30T10:00:00.000Z',
     updatedAt: '2026-11-30T10:00:00.000Z',
     link: { id: 'l1', title: 'Why signals', host: 'slowweb.blog', faviconUrl: null },
-  } as HighlightListItem;
+  };
 }
 
 function page(items: LinkResponse[], nextCursor: string | null = null): ListLinksResponse {
@@ -57,6 +63,8 @@ async function setup(
     screen = false,
     recent: recentItems = [] as string[],
     highlights = [] as HighlightListItem[],
+    highlightsList = (): Observable<HighlightListResponse> =>
+      of({ items: highlights, nextCursor: null }),
   } = {},
 ) {
   const opener = { open: vi.fn() };
@@ -65,7 +73,7 @@ async function setup(
     providers: [
       provideTranslocoForTest(),
       ...provideHighlightsLibraryForTest({
-        list: () => of({ items: highlights, nextCursor: null }),
+        list: highlightsList,
       }),
       { provide: LINKS_API, useValue: { list: vi.fn<LinksApi['list']>(list) } },
       {
@@ -192,6 +200,21 @@ describe('SearchResultsComponent (the search dialog list)', { timeout: 30_000 },
     expect(navigate).toHaveBeenCalledWith(['/links'], {
       queryParams: { preview: 'l1', highlight: 'h1' },
     });
+  });
+
+  it('says "Nothing found" only after the highlights answered too', async () => {
+    const slow = new Subject<HighlightListResponse>();
+    const { element, fixture } = await setup(() => of(page([])), {
+      highlightsList: () => slow,
+    });
+
+    await type(fixture, 'zzz');
+    expect(element.textContent).not.toContain('Nothing found');
+    expect(element.textContent).toContain('Searching');
+    slow.next({ items: [highlight('h1')], nextCursor: null });
+    slow.complete();
+    await vi.waitFor(() => expect(element.textContent).toContain('In your highlights 1'));
+    expect(element.textContent).not.toContain('Searching');
   });
 
   it('"Show all in Highlights" opens the Highlights page with the search', async () => {

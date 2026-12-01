@@ -2393,6 +2393,7 @@
     },
     "highlights": {
       "title": "Nelle tue evidenziazioni",
+      "heading": "Nelle tue evidenziazioni {{count}}",
       "showAll": "Mostra tutto in Evidenziazioni",
       "open": "Apri in questo punto: {{text}} ({{title}})"
     }
