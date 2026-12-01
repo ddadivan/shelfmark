@@ -1,0 +1,39 @@
+<div class="notebook-ask__scroll">
+  @if (!hasCopy()) {
+    <ui-empty-state
+      [heading]="'articleAsk.noCopy.heading' | transloco"
+      [text]="'articleAsk.noCopy.text' | transloco"
+      icon="spark"
+      [headingLevel]="3"
+    />
+  } @else {
+    <p class="notebook-ask__scope">{{ 'articleAsk.scope' | transloco }}</p>
+    @if (store.historyTrimmed()) {
+      <p class="notebook-ask__trimmed">{{ 'articleAsk.historyTrimmed' | transloco }}</p>
+    }
+    @for (entry of store.entries(); track entry.id) {
+      <app-notebook-ask-entry
+        [entry]="entry"
+        (retry)="store.retry(entry.id)"
+        (cited)="cite($event)"
+        (copy)="actions.copy(entry)"
+        (addToDigest)="actions.addToDigest(entry)"
+        (saveAsNote)="actions.saveAsNote(entry)"
+      />
+    }
+    @if (showStarters()) {
+      <div
+        class="notebook-ask__starters"
+        role="group"
+        [attr.aria-label]="'articleAsk.startersLabel' | transloco"
+      >
+        @for (starter of starters(); track starter) {
+          <ui-chip variant="filter" clickable (clicked)="store.ask(starter)">{{ starter }}</ui-chip>
+        }
+      </div>
+    }
+  }
+</div>
+@if (hasCopy()) {
+  <app-notebook-ask-composer />
+}

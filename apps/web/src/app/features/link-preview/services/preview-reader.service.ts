@@ -2,8 +2,10 @@ import { computed, inject, Service, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
 import { LINK_KIND, READER_LIMIT, type ReaderArticle } from '@shelfmark/contracts';
+import { TOAST_KIND, ToastService } from '@shelfmark/ui';
 import { firstValueFrom } from 'rxjs';
 import { LocaleService } from '../../../core/i18n/locale.service';
+import { Translate } from '../../../core/i18n/translate.service';
 import { READER_API } from '../../reader/models/reader-api.const';
 import { READER_SAMPLE } from '../../reader/models/reader-sample.const';
 import type { ReaderSettings } from '../../reader/models/reader-settings.interface';
@@ -30,10 +32,14 @@ export class PreviewReaderService {
   private readonly readerSettings = inject(ReaderSettingsService);
   private readonly transloco = inject(TranslocoService);
   private readonly locale = inject(LocaleService);
+  private readonly toasts = inject(ToastService);
+  private readonly translate = inject(Translate);
 
   private readonly modes = signal<Readonly<Record<string, PreviewMode>>>({});
   /** The last share stored per link (fewer writes while scrolling). */
   private readonly saved = new Map<string, number>();
+  /** The links read to the end while the page lives (scrolled there or "Mark as read"). */
+  private readonly finished = signal<ReadonlySet<string>>(new Set());
 
   readonly mode = computed<PreviewMode>(
     () => this.modes()[this.preview.host()] ?? PREVIEW_MODE.Site,
@@ -55,6 +61,11 @@ export class PreviewReaderService {
   readonly article = computed<ReaderArticle | null>(() =>
     this.articleResource.hasValue() ? (this.articleResource.value()?.article ?? null) : null,
   );
+  /** The text of the link on screen was read to the end ("Marked as read"). */
+  readonly isFinished = computed(() => {
+    const id = this.preview.currentId();
+    return id !== null && this.finished().has(id);
+  });
   /** Loaded and without text: the picture, description and note instead. */
   readonly empty = computed(() => this.reading() && !this.loading() && this.article() === null);
 
@@ -119,6 +130,7 @@ export class PreviewReaderService {
       return;
     }
     this.saved.set(link.id, share);
+    this.setFinished(link.id, share >= READER_LIMIT.DoneFraction);
     try {
       await firstValueFrom(
         this.api.saveProgress(link.id, {
@@ -133,5 +145,49 @@ export class PreviewReaderService {
       // Progress is a convenience: a failed write is retried by the next scroll step.
       this.saved.delete(link.id);
     }
+  }
+
+  /**
+   * "Mark as read" at the end of the article: the reading progress is set to done (until read /
+   * unread states exist, #396, ADR 0063 section 7), so the link leaves "Continue reading".
+   */
+  async markAsRead(): Promise<void> {
+    const link = this.preview.link();
+    if (!link || !this.article()) {
+      return;
+    }
+    try {
+      await firstValueFrom(this.api.saveProgress(link.id, { fraction: 1, minutesLeft: 0 }));
+      this.saved.set(link.id, 1);
+      this.setFinished(link.id, true);
+      this.toasts.show({
+        kind: TOAST_KIND.Success,
+        title: this.translate.t('preview.reader.markedRead'),
+      });
+    } catch {
+      this.toasts.show({
+        kind: TOAST_KIND.Danger,
+        title: this.translate.t('preview.reader.markFailed'),
+        action: {
+          label: this.translate.t('preview.reader.markRetry'),
+          run: () => void this.markAsRead(),
+        },
+      });
+    }
+  }
+
+  private setFinished(linkId: string, finished: boolean): void {
+    this.finished.update((all) => {
+      if (all.has(linkId) === finished) {
+        return all;
+      }
+      const next = new Set(all);
+      if (finished) {
+        next.add(linkId);
+      } else {
+        next.delete(linkId);
+      }
+      return next;
+    });
   }
 }

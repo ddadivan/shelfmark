@@ -1,10 +1,10 @@
 import type { AskEvent } from '@shelfmark/contracts';
-import type { AskSseParser } from '../models/ask-sse-parser.interface';
+import type { SseParser } from '../models/sse-parser.interface';
 import { toAskEvent } from './to-ask-event';
 
 const DATA = 'data:';
 
-function parseBlock(block: string): AskEvent | null {
+function parseBlock<T>(block: string, narrow: (value: unknown) => T | null): T | null {
   const data = block
     .split('\n')
     .filter((line) => line.startsWith(DATA))
@@ -14,31 +14,39 @@ function parseBlock(block: string): AskEvent | null {
     return null;
   }
   try {
-    return toAskEvent(JSON.parse(data));
+    return narrow(JSON.parse(data));
   } catch {
     return null;
   }
 }
 
 /**
- * A reader for the Ask stream (ADR 0052, plan 10.1): events are `data: <json>` lines ended by a
+ * A reader for an event stream (ADR 0052, plan 10.1; Ask your shelf and Ask about this article):
+ * `narrow` turns one parsed payload into an event or `null` (skipped). Events are `data: <json>` lines ended by a
  * blank line. Text may arrive split anywhere, several events in one chunk or one event over many;
  * lines without `data:` (comments, other fields), broken JSON and unknown event types are skipped.
  */
-export function createAskSseParser(): AskSseParser {
+export function createSseParser<T>(narrow: (value: unknown) => T | null): SseParser<T> {
   let buffer = '';
-  const drain = (final: boolean): AskEvent[] => {
+  const drain = (final: boolean): T[] => {
     const blocks = buffer.split('\n\n');
     buffer = final ? '' : (blocks.pop() ?? '');
-    return blocks.map(parseBlock).filter((event): event is AskEvent => event !== null);
+    return blocks
+      .map((block) => parseBlock(block, narrow))
+      .filter((event): event is T => event !== null);
   };
   return {
-    push(chunk: string): AskEvent[] {
+    push(chunk: string): T[] {
       buffer += chunk.replace(/\r\n?/gu, '\n');
       return drain(false);
     },
-    end(): AskEvent[] {
+    end(): T[] {
       return drain(true);
     },
   };
+}
+
+/** The reader of the `POST /api/ai/ask` stream. */
+export function createAskSseParser(): SseParser<AskEvent> {
+  return createSseParser(toAskEvent);
 }

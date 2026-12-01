@@ -1,0 +1,106 @@
+import { DOCUMENT } from '@angular/common';
+import { inject, Service } from '@angular/core';
+import { DIGEST_KIND, HIGHLIGHT_ORIGIN, type Highlight } from '@shelfmark/contracts';
+import { DialogService, TOAST_KIND, ToastService } from '@shelfmark/ui';
+import { copyText } from '../../../../core/browser/copy-text';
+import { Translate } from '../../../../core/i18n/translate.service';
+import { HighlightsStore } from '../../highlights/services/highlights.store';
+import { NOTEBOOK_TAB } from '../../notebook/models/notebook-tab.const';
+import { NotebookService } from '../../notebook/services/notebook.service';
+import { digestAsText } from '../utils/digest-as-text';
+import { digestTitleKey } from '../utils/digest-title-key';
+import { DigestStore } from './digest.store';
+
+/**
+ * What the buttons of the Digest tab do besides the store's own changes: Draft with AI (asks
+ * first when it would replace points that are not saved yet), Save to card (a failure says so
+ * with Try again and keeps the editor), Copy as text and "Add to digest" from a highlight's menu.
+ */
+@Service({ autoProvided: false })
+export class DigestActionsService {
+  private readonly doc = inject(DOCUMENT);
+  private readonly store = inject(DigestStore);
+  private readonly highlights = inject(HighlightsStore);
+  private readonly notebook = inject(NotebookService);
+  private readonly dialogs = inject(DialogService);
+  private readonly toasts = inject(ToastService);
+  private readonly translate = inject(Translate);
+
+  /** "Draft with AI" / "Draft again"; answers whether points arrived. */
+  async draft(): Promise<boolean> {
+    if (!this.store.canDraft()) {
+      return false;
+    }
+    if (this.store.filled() > 0 && this.store.dirty()) {
+      const replace = await this.dialogs.confirm({
+        title: this.translate.t('digest.replace.title'),
+        message: this.translate.t('digest.replace.message'),
+        confirmLabel: this.translate.t('digest.replace.confirm'),
+        cancelLabel: this.translate.t('digest.replace.cancel'),
+        focusCancel: true,
+      });
+      if (!replace) {
+        return false;
+      }
+    }
+    return this.store.draft();
+  }
+
+  /** "Save to card"; a failure keeps the editor and offers Try again. */
+  async save(): Promise<boolean> {
+    const saved = await this.store.save();
+    if (!saved && this.store.canSave()) {
+      this.toasts.show({
+        kind: TOAST_KIND.Danger,
+        title: this.translate.t('digest.saveFailed'),
+        action: { label: this.translate.t('digest.retry'), run: () => void this.save() },
+      });
+    }
+    return saved;
+  }
+
+  /** "Copy as text": the points and the ticked quotes. */
+  async copyAsText(): Promise<void> {
+    const quoted = new Set(this.store.quoteIds());
+    const quotes = this.highlights
+      .items()
+      .filter((item) => quoted.has(item.id))
+      .map((item) => item.text);
+    const kind = this.store.kind();
+    const label = this.translate.t(digestTitleKey(kind));
+    const goal = this.store.goal().trim();
+    const text = digestAsText({
+      heading: kind === DIGEST_KIND.Goal && goal !== '' ? `${label}: ${goal}` : label,
+      points: this.store.points(),
+      quotes,
+      quotesHeading: this.translate.t('digest.quotes.heading'),
+    });
+    if (text === '') {
+      return;
+    }
+    const done = await copyText(this.doc, text);
+    this.toasts.show({
+      kind: done ? TOAST_KIND.Success : TOAST_KIND.Danger,
+      title: this.translate.t(done ? 'notebook.copy.done' : 'notebook.copy.failed'),
+    });
+  }
+
+  /** "Add to digest" in a highlight's menu: its passage is ticked in the Digest. */
+  addQuote(highlight: Highlight): void {
+    if (highlight.origin !== HIGHLIGHT_ORIGIN.Own) {
+      return;
+    }
+    if (!this.store.addQuote(highlight.id)) {
+      this.toasts.show({ kind: TOAST_KIND.Warn, title: this.translate.t('digest.quotes.full') });
+      return;
+    }
+    this.toasts.show({
+      kind: TOAST_KIND.Success,
+      title: this.translate.t('digest.quotes.added'),
+      action: {
+        label: this.translate.t('articleAsk.digest.view'),
+        run: () => this.notebook.setTab(NOTEBOOK_TAB.Digest),
+      },
+    });
+  }
+}

@@ -25,6 +25,7 @@ import { HIGHLIGHT_ORIGIN } from '@shelfmark/contracts';
 import { FocusWhenDirective } from '../../../../../core/layout/directives/focus-when.directive';
 import { ViewportService } from '../../../../../core/layout/viewport.service';
 import { LocaleService } from '../../../../../core/i18n/locale.service';
+import { DigestActionsService } from '../../../digest/services/digest-actions.service';
 import type { PlacedHighlight } from '../../../highlights/models/placed-highlight.interface';
 import { HighlightsStore } from '../../../highlights/services/highlights.store';
 import type { NotebookSource } from '../../models/notebook-source.interface';
@@ -35,7 +36,7 @@ import { NoteEditorComponent } from '../note-editor/note-editor.component';
 /**
  * The Highlights tab (Reader next, `Highlights` board): every highlight with its note in reading
  * order, then the group "Not in the current copy" for those the page no longer holds; the item
- * menu has Edit note, Copy as quote, Add to digest (not built yet, disabled) and Remove; the footer
+ * menu has Edit note, Copy as quote, Add to digest (ticks the passage in the Digest) and Remove; the footer
  * has Share with highlights (disabled until the share dialog exists, share-web) and Copy all.
  * Choosing a passage scrolls the article to it.
  */
@@ -66,6 +67,7 @@ export class NotebookHighlightsComponent {
   protected readonly store = inject(HighlightsStore);
   protected readonly notebook = inject(NotebookService);
   protected readonly actions = inject(NotebookActionsService);
+  protected readonly digest = inject(DigestActionsService);
   protected readonly HIGHLIGHT_ORIGIN = HIGHLIGHT_ORIGIN;
   protected readonly viewport = inject(ViewportService);
   /** 44px targets on a phone: the icon buttons and the footer grow one size. */

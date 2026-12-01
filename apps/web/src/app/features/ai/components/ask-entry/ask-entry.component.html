@@ -32,6 +32,13 @@
         [highlighted]="highlighted()"
       />
     }
+    @if (readHighlights()) {
+      <div class="ask-entry__actions">
+        <ui-button size="sm" variant="ghost" iconLeft="marker" (click)="openHighlights()">
+          {{ 'ai.ask.openHighlights' | transloco }}
+        </ui-button>
+      </div>
+    }
     @if (entry().notFound) {
       <div class="ask-entry__actions">
         <ui-button

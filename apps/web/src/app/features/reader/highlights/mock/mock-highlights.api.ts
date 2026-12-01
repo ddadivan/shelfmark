@@ -163,6 +163,11 @@ export class MockHighlightsApi implements HighlightsApi {
     }).pipe(delay(MOCK_LATENCY_MS.List));
   }
 
+  /** The ids of the person's highlights of a link now (the mock Digest keeps only those as quotes). */
+  idsOf(linkId: string): ReadonlySet<string> {
+    return new Set(this.itemsOf(linkId).map((item) => item.id));
+  }
+
   private validateCreate(request: CreateHighlightRequest): string[] {
     const problems: string[] = [];
     const { startOffset, endOffset, text, note } = request;

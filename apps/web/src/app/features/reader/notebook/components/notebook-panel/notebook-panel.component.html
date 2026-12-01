@@ -22,11 +22,11 @@
     <app-notebook-highlights [source]="source()" />
   </ui-tab-panel>
   <ui-tab-panel class="notebook-panel__panel" [value]="NOTEBOOK_TAB.Digest">
-    <app-notebook-placeholder [kind]="NOTEBOOK_TAB.Digest" />
+    <app-notebook-digest />
   </ui-tab-panel>
-  @if (ai.isOn()) {
+  @if (ai.askOn()) {
     <ui-tab-panel class="notebook-panel__panel" [value]="NOTEBOOK_TAB.Ask">
-      <app-notebook-placeholder [kind]="NOTEBOOK_TAB.Ask" icon="spark" />
+      <app-notebook-ask />
     </ui-tab-panel>
   }
 </ui-tabs>

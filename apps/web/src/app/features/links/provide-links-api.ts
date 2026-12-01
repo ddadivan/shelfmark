@@ -46,6 +46,10 @@ import { HttpSharesApi } from '../sharing/http/http-shares.api';
 import { SHARES_API } from '../sharing/models/shares-api.const';
 import { HttpHighlightsApi } from '../reader/highlights/http/http-highlights.api';
 import { HIGHLIGHTS_API } from '../reader/highlights/models/highlights-api.const';
+import { HttpArticleAskApi } from '../reader/ask/http/http-article-ask.api';
+import { ARTICLE_ASK_API } from '../reader/ask/models/article-ask-api.const';
+import { HttpDigestApi } from '../reader/digest/http/http-digest.api';
+import { DIGEST_API } from '../reader/digest/models/digest-api.const';
 import { HttpReaderApi } from '../reader/http/http-reader.api';
 import { READER_API } from '../reader/models/reader-api.const';
 import { HttpNotificationsApi } from '../notifications/http/http-notifications.api';
@@ -99,6 +103,8 @@ export function provideLinksApi(): Provider[] {
     { provide: IMPORT_API, useExisting: HttpImportApi },
     { provide: READER_API, useExisting: HttpReaderApi },
     { provide: HIGHLIGHTS_API, useExisting: HttpHighlightsApi },
+    { provide: ARTICLE_ASK_API, useExisting: HttpArticleAskApi },
+    { provide: DIGEST_API, useExisting: HttpDigestApi },
     { provide: NOTIFICATIONS_API, useExisting: HttpNotificationsApi },
   ];
 }

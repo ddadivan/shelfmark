@@ -9,8 +9,9 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { ASK_ERROR_REASON, ASK_PERIOD } from '@shelfmark/contracts';
+import { ASK_ACTIVITY, ASK_ERROR_REASON, ASK_PERIOD } from '@shelfmark/contracts';
 import {
   AiLineComponent,
   ButtonComponent,
@@ -26,6 +27,7 @@ import { shortQuestion } from '../../utils/short-question';
 import { ASK_SEARCH_LABEL_MAX } from '../../models/ask-search-label-max.const';
 import type { AskEntry } from '../../models/ask-entry.interface';
 import type { AskLine } from '../../models/ask-line.interface';
+import { ASK_HIGHLIGHTS_PATH } from '../../models/ask-highlights-path.const';
 import { ASK_CLIENT_REASON } from '../../models/ask-client-reason.const';
 import { ASK_ENTRY_STATE } from '../../models/ask-entry-state.const';
 import { AskLinkCardsComponent } from '../ask-link-cards/ask-link-cards.component';
@@ -39,7 +41,8 @@ const HIGHLIGHT_MS = 1500;
  * and the status line while tools run, the link cards as they arrive and the cited sources not already shown as cards,
  * or the "not in your links" actions, the limit line or the error line with "Try again" (only when
  * the question was not counted). A citation scrolls to its card or source row and highlights it
- * for 1.5 s.
+ * for 1.5 s. An answer that looked through the highlights first (the "Looked through your N
+ * highlights first" step) offers "Open in Highlights" under it.
  */
 @Component({
   selector: 'app-ask-entry',
@@ -68,6 +71,7 @@ export class AskEntryComponent {
   private readonly doc = inject(DOCUMENT);
   private readonly motion = inject(ReducedMotion);
   private readonly locale = inject(LocaleService);
+  private readonly router = inject(Router);
   protected readonly ASK_ENTRY_STATE = ASK_ENTRY_STATE;
 
   protected readonly highlighted = signal<number | null>(null);
@@ -111,12 +115,24 @@ export class AskEntryComponent {
   protected readonly stepLabels = computed(() => {
     activeLang();
     return this.entry().steps.map((step) => {
+      if (step.activity === ASK_ACTIVITY.Highlights) {
+        // "Looked through your 24 highlights first": the count is what the search matched.
+        return step.found === null
+          ? this.transloco.translate('ai.ask.step.highlightsPlain')
+          : this.transloco.translate(pluralKey('ai.ask.step.highlights', step.found), {
+              count: step.found,
+            });
+      }
       const label = this.transloco.translate(`ai.ask.step.${step.activity}`);
       return step.found === null
         ? label
         : `${label} · ${this.transloco.translate(pluralKey('ai.ask.found', step.found), { count: step.found })}`;
     });
   });
+  /** The answer started from the highlights: "Open in Highlights" is offered under it. */
+  protected readonly readHighlights = computed(() =>
+    this.entry().steps.some((step) => step.activity === ASK_ACTIVITY.Highlights),
+  );
   /** The status line's key: what Ask is doing (never the tool or its words). */
   protected readonly statusKey = computed(() => {
     const activity = this.entry().activity;
@@ -169,6 +185,10 @@ export class AskEntryComponent {
   private resetDate(iso: string): string {
     const date = aiResetDate(iso);
     return date === null ? '' : this.locale.formatDate(date);
+  }
+
+  protected openHighlights(): void {
+    void this.router.navigateByUrl(ASK_HIGHLIGHTS_PATH);
   }
 
   protected cite(n: number): void {

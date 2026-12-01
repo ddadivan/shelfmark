@@ -15,13 +15,13 @@ import { NOTEBOOK_TAB } from '../../models/notebook-tab.const';
 import type { NotebookSource } from '../../models/notebook-source.interface';
 import { NotebookService } from '../../services/notebook.service';
 import { NotebookHighlightsComponent } from '../notebook-highlights/notebook-highlights.component';
-import { NotebookPlaceholderComponent } from '../notebook-placeholder/notebook-placeholder.component';
+import { NotebookAskComponent } from '../notebook-ask/notebook-ask.component';
+import { NotebookDigestComponent } from '../notebook-digest/notebook-digest.component';
 
 /**
  * The Notebook (Reader next, `Highlights` board): the 400px panel beside the article on a desktop
  * and a tablet, the body of a sheet on a phone (`embedded`: the sheet has the title and the close
- * button). Tabs Highlights, Digest and Ask (Ask only while AI is on); Digest and Ask are empty
- * placeholders until `reader-ai-web`.
+ * button). Tabs Highlights, Digest and Ask (Ask only while Ask is on).
  */
 @Component({
   selector: 'app-notebook-panel',
@@ -30,8 +30,9 @@ import { NotebookPlaceholderComponent } from '../notebook-placeholder/notebook-p
     ButtonComponent,
     TabPanelComponent,
     TabsComponent,
+    NotebookAskComponent,
+    NotebookDigestComponent,
     NotebookHighlightsComponent,
-    NotebookPlaceholderComponent,
   ],
   templateUrl: './notebook-panel.component.html',
   styleUrl: './notebook-panel.component.scss',
@@ -60,7 +61,7 @@ export class NotebookPanelComponent {
       },
       { value: NOTEBOOK_TAB.Digest, label: this.transloco.translate('notebook.tabs.digest') },
     ];
-    if (this.ai.isOn()) {
+    if (this.ai.askOn()) {
       tabs.push({ value: NOTEBOOK_TAB.Ask, label: this.transloco.translate('notebook.tabs.ask') });
     }
     return tabs;

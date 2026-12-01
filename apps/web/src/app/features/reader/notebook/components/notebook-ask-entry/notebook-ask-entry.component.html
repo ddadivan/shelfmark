@@ -1,0 +1,45 @@
+@let item = entry();
+@if (item.quote; as quote) {
+  <p class="notebook-ask-entry__about">
+    {{ 'articleAsk.about' | transloco: { text: quote.text } }}
+  </p>
+}
+@if (answered()) {
+  <ui-streaming-answer
+    [question]="item.question"
+    [segments]="item.segments"
+    [streaming]="streaming()"
+    [citeLabel]="citeLabel"
+    [status]="status()"
+    (citationClicked)="cited.emit($event)"
+  >
+    @if (item.truncated) {
+      <p class="notebook-ask-entry__note">{{ 'ai.ask.truncated' | transloco }}</p>
+    }
+    @if (complete()) {
+      <div class="notebook-ask-entry__actions">
+        <ui-button variant="ghost" iconLeft="copy" [size]="size()" (click)="copy.emit()">
+          {{ 'articleAsk.actions.copy' | transloco }}
+        </ui-button>
+        <ui-button variant="ghost" iconLeft="add" [size]="size()" (click)="addToDigest.emit()">
+          {{ 'articleAsk.actions.addToDigest' | transloco }}
+        </ui-button>
+        <ui-button variant="ghost" iconLeft="edit" [size]="size()" (click)="saveAsNote.emit()">
+          {{ 'articleAsk.actions.saveAsNote' | transloco }}
+        </ui-button>
+      </div>
+    }
+  </ui-streaming-answer>
+} @else {
+  <p class="notebook-ask-entry__bubble">{{ item.question }}</p>
+  @if (line(); as line) {
+    <ui-ai-line
+      role="status"
+      [text]="line.key | transloco: line.params"
+      [actionLabel]="canRetry() ? ('ai.ask.retry' | transloco) : ''"
+      (action)="retry.emit()"
+    />
+  } @else {
+    <p class="notebook-ask-entry__note" role="status">{{ 'ai.ask.stopped' | transloco }}</p>
+  }
+}
