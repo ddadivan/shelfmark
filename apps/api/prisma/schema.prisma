@@ -21,105 +21,105 @@ datasource db {
 // Better Auth core models (users, sessions, linked OAuth accounts, verification tokens).
 
 model User {
-  id                    String               @id @default(uuid(7)) @db.Uuid
+  id                    String                    @id @default(uuid(7)) @db.Uuid
   name                  String
-  email                 String               @unique
-  emailVerified         Boolean              @default(false) @map("email_verified")
+  email                 String                    @unique
+  emailVerified         Boolean                   @default(false) @map("email_verified")
   image                 String?
-  isDemo                Boolean              @default(false) @map("is_demo")
-  onboardingCompletedAt DateTime?            @map("onboarding_completed_at") @db.Timestamptz(3)
-  demoExpiresAt         DateTime?            @map("demo_expires_at") @db.Timestamptz(3)
+  isDemo                Boolean                   @default(false) @map("is_demo")
+  onboardingCompletedAt DateTime?                 @map("onboarding_completed_at") @db.Timestamptz(3)
+  demoExpiresAt         DateTime?                 @map("demo_expires_at") @db.Timestamptz(3)
   // HMAC of the creating client IP for the per-IP demo quota (#67); never the raw address.
-  demoSourceHash        String?              @map("demo_source_hash")
+  demoSourceHash        String?                   @map("demo_source_hash")
   // Same for the wider IPv6 /48 network (null for IPv4 clients).
-  demoNetworkHash       String?              @map("demo_network_hash")
+  demoNetworkHash       String?                   @map("demo_network_hash")
   // How long deleted links and folders stay in Trash (ADR 0036); a CHECK in the migration keeps it to 7, 30, 90.
-  trashRetentionDays    Int                  @default(30) @map("trash_retention_days") @db.SmallInt
+  trashRetentionDays    Int                       @default(30) @map("trash_retention_days") @db.SmallInt
   // Account setting "Folder colours" (#263): off shows every folder in graphite.
-  folderColours         Boolean              @default(true) @map("folder_colours")
+  folderColours         Boolean                   @default(true) @map("folder_colours")
   // "Pause history" on Recently opened (#269): while true, opens are not recorded.
-  historyPaused         Boolean              @default(false) @map("history_paused")
+  historyPaused         Boolean                   @default(false) @map("history_paused")
   // Settings › Appearance (#273): theme, the Custom theme and Animations. CHECKs in the migration
   // keep each to its allow-list (contracts) and the background to the backgrounds of its base.
-  theme                 String               @default("system") @map("theme")
-  customThemeBase       String               @default("light") @map("custom_theme_base")
-  customThemeAccent     String               @default("ocean") @map("custom_theme_accent")
-  customThemeBackground String               @default("paper") @map("custom_theme_background")
-  customThemeCorners    String               @default("soft") @map("custom_theme_corners")
+  theme                 String                    @default("system") @map("theme")
+  customThemeBase       String                    @default("light") @map("custom_theme_base")
+  customThemeAccent     String                    @default("ocean") @map("custom_theme_accent")
+  customThemeBackground String                    @default("paper") @map("custom_theme_background")
+  customThemeCorners    String                    @default("soft") @map("custom_theme_corners")
   // Own colours (#335): up to 12 lower-case #rrggbb, offered as swatches; a CHECK in the migration keeps the list valid.
-  customColours         String[]             @default([]) @map("custom_colours")
+  customColours         String[]                  @default([]) @map("custom_colours")
   // Own emoji (#363): up to 24 folder emoji the picker offers under "Yours"; the API checks each is one emoji, a CHECK in the migration keeps the count and length.
-  customEmoji           String[]             @default([]) @map("custom_emoji")
-  motion                String               @default("system") @map("motion")
+  customEmoji           String[]                  @default([]) @map("custom_emoji")
+  motion                String                    @default("system") @map("motion")
   // Set by the first write of theme, customTheme or motion; NULL = the appearance was never chosen.
-  appearanceSavedAt     DateTime?            @map("appearance_saved_at") @db.Timestamptz(3)
+  appearanceSavedAt     DateTime?                 @map("appearance_saved_at") @db.Timestamptz(3)
   // Settings › Library (#284). CHECKs in the migration keep the three text columns to the contract
   // allow-lists. newLinksFolderId has no relation on purpose (see the migration): the API checks it.
-  defaultView           String               @default("masonry") @map("default_view")
-  defaultSort           String               @default("newest") @map("default_sort")
-  openLinksIn           String               @default("new-tab") @map("open_links_in")
-  showFolderCounts      Boolean              @default(true) @map("show_folder_counts")
-  newLinksFolderId      String?              @map("new_links_folder_id") @db.Uuid
+  defaultView           String                    @default("masonry") @map("default_view")
+  defaultSort           String                    @default("newest") @map("default_sort")
+  openLinksIn           String                    @default("new-tab") @map("open_links_in")
+  showFolderCounts      Boolean                   @default(true) @map("show_folder_counts")
+  newLinksFolderId      String?                   @map("new_links_folder_id") @db.Uuid
   // Retired in #315 (the duplicate notice is always on, tracking parameters are always stripped):
   // the API no longer reads or writes warn_duplicates and keep_query; a later migration drops them.
-  warnDuplicates        Boolean              @default(true) @map("warn_duplicates")
-  fetchPreviews         Boolean              @default(true) @map("fetch_previews")
-  keepQuery             Boolean              @default(false) @map("keep_query")
+  warnDuplicates        Boolean                   @default(true) @map("warn_duplicates")
+  fetchPreviews         Boolean                   @default(true) @map("fetch_previews")
+  keepQuery             Boolean                   @default(false) @map("keep_query")
   // Link preview (#553): what a plain click does and the hosts that always open in a new tab. CHECKs
   // in the migration keep clickAction to the contract allow-list and the list to 100 entries.
-  clickAction           String               @default("preview") @map("click_action")
-  previewNewTabHosts    String[]             @default([]) @map("preview_new_tab_hosts")
+  clickAction           String                    @default("preview") @map("click_action")
+  previewNewTabHosts    String[]                  @default([]) @map("preview_new_tab_hosts")
   // Settings › Appearance extras (#285): part of the appearance (appearanceSavedAt). CHECKs in the
   // migration keep the text columns to the contract allow-lists.
-  textSize              String               @default("m") @map("text_size")
-  font                  String               @default("onest") @map("font")
-  density               String               @default("comfortable") @map("density")
-  cardPreview           String               @default("large") @map("card_preview")
-  cardSite              Boolean              @default(true) @map("card_site")
-  cardNotes             Boolean              @default(true) @map("card_notes")
-  cardTags              Boolean              @default(true) @map("card_tags")
+  textSize              String                    @default("m") @map("text_size")
+  font                  String                    @default("onest") @map("font")
+  density               String                    @default("comfortable") @map("density")
+  cardPreview           String                    @default("large") @map("card_preview")
+  cardSite              Boolean                   @default(true) @map("card_site")
+  cardNotes             Boolean                   @default(true) @map("card_notes")
+  cardTags              Boolean                   @default(true) @map("card_tags")
   // Settings › Language (#274). CHECKs in the migration keep the text columns to the contract
   // allow-lists; languageSavedAt marks the first write (a guest's local choice is kept until then).
-  language              String               @default("browser") @map("language")
-  dateFormat            String               @default("default") @map("date_format")
-  timeFormat            String               @default("default") @map("time_format")
-  weekStart             String               @default("default") @map("week_start")
+  language              String                    @default("browser") @map("language")
+  dateFormat            String                    @default("default") @map("date_format")
+  timeFormat            String                    @default("default") @map("time_format")
+  weekStart             String                    @default("default") @map("week_start")
   // Retired in #326 (spell-check in the note field is always on, the browser default): the API no
   // longer reads or writes spellcheck; a later migration drops it.
-  spellcheck            Boolean              @default(true) @map("spellcheck")
-  languageSavedAt       DateTime?            @map("language_saved_at") @db.Timestamptz(3)
+  spellcheck            Boolean                   @default(true) @map("spellcheck")
+  languageSavedAt       DateTime?                 @map("language_saved_at") @db.Timestamptz(3)
   // Reading settings of Reader (Shelf Link page). CHECKs in the migration keep them to the contract
   // allow-lists (READER_PAGE_THEME, READER_TEXT_FONT, READER_TEXT_SIZE_RANGE, READER_TEXT_SPACING,
   // READER_TEXT_MEASURE); readerTheme NULL follows the app; readerSavedAt marks the first write.
-  readerTheme           String?              @map("reader_theme")
-  readerFont            String               @default("sans") @map("reader_font")
-  readerSize            Int                  @default(18) @map("reader_size") @db.SmallInt
-  readerLineSpacing     String               @default("normal") @map("reader_line_spacing")
-  readerLineWidth       String               @default("normal") @map("reader_line_width")
-  readerSavedAt         DateTime?            @map("reader_saved_at") @db.Timestamptz(3)
+  readerTheme           String?                   @map("reader_theme")
+  readerFont            String                    @default("sans") @map("reader_font")
+  readerSize            Int                       @default(18) @map("reader_size") @db.SmallInt
+  readerLineSpacing     String                    @default("normal") @map("reader_line_spacing")
+  readerLineWidth       String                    @default("normal") @map("reader_line_width")
+  readerSavedAt         DateTime?                 @map("reader_saved_at") @db.Timestamptz(3)
   // Admin usage stats (#333, ADR 0045): UTC day of the last authenticated non-demo request, written
   // at most once a day by UserActivityService; backfilled once in the migration.
-  lastActiveOn          DateTime?            @map("last_active_on") @db.Date
+  lastActiveOn          DateTime?                 @map("last_active_on") @db.Date
   // "What's new" (#424): the newest release (x.y.z) whose highlights the user has seen; NULL until the
   // web app writes it. A CHECK in the migration keeps it to RELEASE_VERSION_PATTERN.
-  whatsNewSeen          String?              @map("whats_new_seen")
+  whatsNewSeen          String?                   @map("whats_new_seen")
   // Account plan and AI pack (#389, ADR 0047): stored defaults only. The effective tier also
   // counts AI_FULL_ACCESS_EMAILS, computed per request and never written from the environment.
   // CHECKs in the migration keep plan to free | pro.
-  plan                  String               @default("free") @db.VarChar(8)
-  aiPack                Boolean              @default(false) @map("ai_pack")
+  plan                  String                    @default("free") @db.VarChar(8)
+  aiPack                Boolean                   @default(false) @map("ai_pack")
   // Settings › Notifications (Shelf 12-notify): what may be sent and the quiet hours (both NULL or
   // both HH:MM, CHECKs in the migration). Quiet hours are read in each device's own time zone.
-  notifyReminders       Boolean              @default(true) @map("notify_reminders")
-  notifyContinueReading Boolean              @default(false) @map("notify_continue_reading")
-  quietFrom             String?              @map("quiet_from") @db.VarChar(5)
-  quietTo               String?              @map("quiet_to") @db.VarChar(5)
+  notifyReminders       Boolean                   @default(true) @map("notify_reminders")
+  notifyContinueReading Boolean                   @default(false) @map("notify_continue_reading")
+  quietFrom             String?                   @map("quiet_from") @db.VarChar(5)
+  quietTo               String?                   @map("quiet_to") @db.VarChar(5)
   // Account deletion with a grace period (Shelf 05-settings): when the purge cron may delete the
   // account for good; NULL = no deletion scheduled. "Keep my account" clears it. Partial index in
   // the migration.
-  deletionScheduledAt   DateTime?            @map("deletion_scheduled_at") @db.Timestamptz(3)
-  createdAt             DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt             DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletionScheduledAt   DateTime?                 @map("deletion_scheduled_at") @db.Timestamptz(3)
+  createdAt             DateTime                  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime                  @updatedAt @map("updated_at") @db.Timestamptz(3)
   sessions              Session[]
   accounts              Account[]
   folders               Folder[]
@@ -256,62 +256,62 @@ model Folder {
 }
 
 model Link {
-  id                 String             @id @default(uuid(7)) @db.Uuid
-  userId             String             @map("user_id") @db.Uuid
-  folderId           String?            @map("folder_id") @db.Uuid
-  url                String             @db.VarChar(2048)
-  normalizedUrl      String             @map("normalized_url") @db.VarChar(2048)
-  title              String             @db.VarChar(300)
+  id                 String                    @id @default(uuid(7)) @db.Uuid
+  userId             String                    @map("user_id") @db.Uuid
+  folderId           String?                   @map("folder_id") @db.Uuid
+  url                String                    @db.VarChar(2048)
+  normalizedUrl      String                    @map("normalized_url") @db.VarChar(2048)
+  title              String                    @db.VarChar(300)
   // lower(title), kept in sync by the service: the keyset cursor sorts on it (ADR 0033).
-  titleSortKey       String             @map("title_sort_key")
+  titleSortKey       String                    @map("title_sort_key")
   // The site (lower-case host, no leading www.; `linkSiteKey`), kept in sync by the service on
   // create and on a URL change: Site A-Z sorts on it, then on titleSortKey.
-  host               String             @default("")
+  host               String                    @default("")
   note               String?
   // Remote source URLs as sent by the client or found in the preview; the capture fetches them
   // server-side (ADR 0027). The response derives its same-origin image paths from link_images.
-  faviconSourceUrl   String?            @map("favicon_source_url") @db.VarChar(2048)
-  imageSourceUrl     String?            @map("image_source_url") @db.VarChar(2048)
+  faviconSourceUrl   String?                   @map("favicon_source_url") @db.VarChar(2048)
+  imageSourceUrl     String?                   @map("image_source_url") @db.VarChar(2048)
   // When the last image capture was attempted (create, or the lazy re-capture of ADR 0027). Defaults
   // to the insert time; a PATCH that changes the page sets it to NULL = "capture pending". The
   // lazy path claims it atomically, which is also its cooldown.
-  captureAttemptedAt DateTime?          @default(now()) @map("capture_attempted_at") @db.Timestamptz(3)
+  captureAttemptedAt DateTime?                 @default(now()) @map("capture_attempted_at") @db.Timestamptz(3)
   // Client-generated UUID that makes a retried create return the first link (ADR 0033).
-  idempotencyKey     String?            @map("idempotency_key") @db.Uuid
-  isFavorite         Boolean            @default(false) @map("is_favorite")
+  idempotencyKey     String?                   @map("idempotency_key") @db.Uuid
+  isFavorite         Boolean                   @default(false) @map("is_favorite")
   // video | article | shopping | podcast | document | code | app | post | recipe | other (LINK_KIND,
   // CHECK in the migration): derived at save time from the URL, the response type, og:type and JSON-LD,
   // recomputed on a URL change, changeable by the user (ADR 0038, ADR 0058).
-  kind               String             @default("other") @db.VarChar(16)
+  kind               String                    @default("other") @db.VarChar(16)
   // The user chose `kind` in Edit link (#535, ADR 0057): AI never changes it then. A new URL that
   // recomputes the kind from the host clears it; a create never sets it (its kind is the preview's).
-  kindByUser         Boolean            @default(false) @map("kind_by_user")
+  kindByUser         Boolean                   @default(false) @map("kind_by_user")
   // Pinned to the top of its folder (#263): the pin time orders pinned links; NULL = not pinned.
-  pinnedInFolderAt   DateTime?          @map("pinned_in_folder_at") @db.Timestamptz(3)
+  pinnedInFolderAt   DateTime?                 @map("pinned_in_folder_at") @db.Timestamptz(3)
   // Place in the user's sidebar pins (ADR 0037); NULL = not pinned. Cleared when the link goes to Trash.
-  pinnedPosition     Int?               @map("pinned_position") @db.SmallInt
-  lastOpenedAt       DateTime?          @map("last_opened_at") @db.Timestamptz(3)
+  pinnedPosition     Int?                      @map("pinned_position") @db.SmallInt
+  lastOpenedAt       DateTime?                 @map("last_opened_at") @db.Timestamptz(3)
   // In-app reminder (#275): the link is due once this time has passed; NULL = no reminder. Done
   // clears it. Written with plain SQL so `updated_at` stays; the partial index lives in the migration.
-  remindAt           DateTime?          @map("remind_at") @db.Timestamptz(3)
+  remindAt           DateTime?                 @map("remind_at") @db.Timestamptz(3)
   // When the due reminder was last handed to Web Push (Shelf 12-notify); a reminder is pushed once:
   // while this is NULL or older than remind_at. Plain SQL, so `updated_at` stays.
-  remindPushedAt     DateTime?          @map("remind_pushed_at") @db.Timestamptz(3)
+  remindPushedAt     DateTime?                 @map("remind_pushed_at") @db.Timestamptz(3)
   // AI summary (#391): plain text, at most AI_LIMIT.SummaryMax. `summarySource` is `ai` or `user`
   // (both null or both set, CHECKs in the migration); a `user` summary is never overwritten by AI.
   // `aiStatus` is the latest job status for the cards (pending | done | failed | skipped).
-  summary            String?            @db.VarChar(300)
-  summarySource      String?            @map("summary_source") @db.VarChar(8)
-  aiStatus           String?            @map("ai_status") @db.VarChar(8)
+  summary            String?                   @db.VarChar(300)
+  summarySource      String?                   @map("summary_source") @db.VarChar(8)
+  aiStatus           String?                   @map("ai_status") @db.VarChar(8)
   // Set when the link is in Trash (ADR 0036). The partial indexes for Trash live in the migration.
-  deletedAt          DateTime?          @map("deleted_at") @db.Timestamptz(3)
-  createdAt          DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt          DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt          DateTime?                 @map("deleted_at") @db.Timestamptz(3)
+  createdAt          DateTime                  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime                  @updatedAt @map("updated_at") @db.Timestamptz(3)
   // The import that created the link (#387, ADR 0056); NULL otherwise. Partial index in the migration.
-  importId           String?            @map("import_id") @db.Uuid
-  user               User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  import             Import?            @relation(fields: [importId], references: [id], onDelete: SetNull)
-  folder             Folder?            @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  importId           String?                   @map("import_id") @db.Uuid
+  user               User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  import             Import?                   @relation(fields: [importId], references: [id], onDelete: SetNull)
+  folder             Folder?                   @relation(fields: [folderId], references: [id], onDelete: SetNull)
   tags               LinkTag[]
   images             LinkImage[]
   aiJobs             AiJob[]
