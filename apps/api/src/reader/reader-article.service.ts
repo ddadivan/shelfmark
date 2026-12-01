@@ -17,7 +17,7 @@ import { requireLiveLink } from '../links/link-ownership';
 
 const HTTP_OK_MIN = 200;
 const HTTP_OK_MAX = 299;
-const NO_ARTICLE: ReaderArticleResponse = { article: null };
+const NO_ARTICLE: ReaderArticleResponse = { article: null, savedAt: null };
 
 /**
  * Reader text of the session user's own live link (`READER_ENDPOINT.Article`). A stored result
@@ -48,27 +48,35 @@ export class ReaderArticleService {
       where: { linkId, userId },
       select: { article: true, failed: true, extractedAt: true },
     });
-    let outdated: ReaderArticle | null = null;
+    let outdated: { article: ReaderArticle; savedAt: string } | null = null;
     if (stored) {
       if (!stored.failed && stored.article === null) return NO_ARTICLE;
       const article = stored.failed ? null : parseStoredArticle(stored.article);
       if (article !== null) {
         // An article of an older shape reads as it is (upgraded) and is extracted again below.
-        if (storedArticleVersion(stored.article) >= READER_ARTICLE_VERSION) return { article };
-        outdated = article;
+        const savedAt = stored.extractedAt.toISOString();
+        if (storedArticleVersion(stored.article) >= READER_ARTICLE_VERSION) {
+          return { article, savedAt };
+        }
+        outdated = { article, savedAt };
       }
       const retryDue = Date.now() - stored.extractedAt.getTime() >= READER_CACHE.FailedRetryMs;
       if (stored.failed && !retryDue) return NO_ARTICLE;
     }
-    if (link.kind === LINK_KIND.Video) return outdated ? { article: outdated } : NO_ARTICLE;
+    if (link.kind === LINK_KIND.Video) {
+      return outdated ? { article: outdated.article, savedAt: outdated.savedAt } : NO_ARTICLE;
+    }
 
     const outcome = await this.load(link.url, link.title);
     if (outdated !== null && outcome.article === null) {
       // The page cannot be read now (or no longer has an article): keep the older text.
-      return { article: outdated };
+      return { article: outdated.article, savedAt: outdated.savedAt };
     }
-    await this.store(userId, linkId, link.url, outcome);
-    return { article: outcome.article };
+    const extractedAt = await this.store(userId, linkId, link.url, outcome);
+    return {
+      article: outcome.article,
+      savedAt: outcome.article === null ? null : (extractedAt?.toISOString() ?? null),
+    };
   }
 
   private async load(url: string, title: string): Promise<ReaderFetchOutcome> {
@@ -93,22 +101,25 @@ export class ReaderArticleService {
   /**
    * One statement: written only for the user's live link that still has the fetched URL (a URL
    * change meanwhile deleted the old row and must not get it back), replacing an older result.
+   * Answers the stored `extracted_at` (the time of the copy), or `null` when nothing was written.
    */
   private async store(
     userId: string,
     linkId: string,
     url: string,
     outcome: ReaderFetchOutcome,
-  ): Promise<void> {
+  ): Promise<Date | null> {
     const json =
       outcome.article === null ? null : JSON.stringify(outcome.article satisfies ReaderArticle);
-    await this.prisma.$executeRaw`
+    const rows = await this.prisma.$queryRaw<{ extracted_at: Date }[]>`
       INSERT INTO link_reader_articles (link_id, user_id, article, failed, extracted_at)
       SELECT l.id, l.user_id, ${json}::jsonb, ${outcome.failed}, now()
       FROM links l
       WHERE l.id = ${linkId}::uuid AND l.user_id = ${userId}::uuid
         AND l.deleted_at IS NULL AND l.url = ${url}
       ON CONFLICT (link_id) DO UPDATE
-        SET article = EXCLUDED.article, failed = EXCLUDED.failed, extracted_at = EXCLUDED.extracted_at`;
+        SET article = EXCLUDED.article, failed = EXCLUDED.failed, extracted_at = EXCLUDED.extracted_at
+      RETURNING extracted_at`;
+    return rows[0]?.extracted_at ?? null;
   }
 }

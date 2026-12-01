@@ -62,7 +62,7 @@ export class MockReaderApi implements ReaderApi {
       if (!link) {
         return throwError(() => mockHttpError(HttpStatusCode.NotFound));
       }
-      return of({ article: mockReaderArticle(link) });
+      return of({ article: mockReaderArticle(link), savedAt: link.createdAt });
     }).pipe(delay(MOCK_LATENCY_MS.List));
   }
 

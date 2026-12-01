@@ -610,3 +610,75 @@ export type { NotificationTestResponse } from './notifications/notification-test
 export { NOTIFICATION_LIMIT } from './notifications/notification-limit.const';
 export { NOTIFICATION_TIME_PATTERN } from './notifications/notification-time-pattern.const';
 export { NOTIFICATION_ERROR_MESSAGE } from './notifications/notification-error-message.const';
+
+// Reader next (ADR 0063): canonical article text and highlight anchoring.
+export type { ReaderText } from './reader/reader-text.interface';
+export type { ReaderTextSegment } from './reader/reader-text-segment.interface';
+export { READER_TEXT_SEPARATOR } from './reader/reader-text-separator.const';
+export { readerArticleText } from './reader/reader-article-text';
+export { sha256Hex } from './reader/sha256-hex';
+export { normalizeReaderText } from './reader/normalize-reader-text';
+export type { NormalizedReaderText } from './reader/normalize-reader-text';
+export { resolveHighlightAnchor } from './reader/resolve-highlight-anchor';
+export {
+  buildHighlightSelector,
+  highlightBlockNumber,
+  highlightContext,
+} from './reader/highlight-context';
+
+export { HIGHLIGHT_LIMIT } from './highlights/highlight-limit.const';
+export { HIGHLIGHT_ORIGIN } from './highlights/highlight-origin.const';
+export type { HighlightOrigin } from './highlights/highlight-origin.type';
+export { HIGHLIGHT_SORT } from './highlights/highlight-sort.const';
+export type { HighlightSort } from './highlights/highlight-sort.type';
+export { HIGHLIGHT_ERROR_MESSAGE } from './highlights/highlight-error-message.const';
+export { HIGHLIGHT_ENDPOINT } from './highlights/highlight-endpoint.const';
+export type { HighlightSelector } from './highlights/highlight-selector.interface';
+export type { HighlightAnchorResult } from './highlights/highlight-anchor-result.interface';
+export type { Highlight } from './highlights/highlight.interface';
+export type { CreateHighlightRequest } from './highlights/create-highlight-request.interface';
+export type { UpdateHighlightRequest } from './highlights/update-highlight-request.interface';
+export type { LinkHighlightsResponse } from './highlights/link-highlights-response.interface';
+export type { HighlightListQuery } from './highlights/highlight-list-query.interface';
+export type { HighlightLinkRef } from './highlights/highlight-link-ref.interface';
+export type { HighlightListItem } from './highlights/highlight-list-item.interface';
+export type { HighlightListResponse } from './highlights/highlight-list-response.interface';
+export type { HighlightArticleGroup } from './highlights/highlight-article-group.interface';
+export type { HighlightArticlesResponse } from './highlights/highlight-articles-response.interface';
+export type { HighlightSummaryResponse } from './highlights/highlight-summary-response.interface';
+export type { HighlightRevisitResponse } from './highlights/highlight-revisit-response.interface';
+export type { LinkHighlightSummary } from './highlights/link-highlight-summary.interface';
+
+export { LINK_SHARE_LIMIT } from './shares/link-share-limit.const';
+export { LINK_SHARE_PAGE_PREFIX } from './shares/link-share-page-prefix.const';
+export { LINK_SHARE_ERROR_MESSAGE } from './shares/link-share-error-message.const';
+export type { LinkShareResponse } from './shares/link-share-response.interface';
+export type { UpdateLinkShareRequest } from './shares/update-link-share-request.interface';
+export type { PublicDigest } from './shares/public-digest.interface';
+export type { PublicHighlight } from './shares/public-highlight.interface';
+export type { PublicHighlightsLink } from './shares/public-highlights-link.interface';
+export type { PublicHighlightsResponse } from './shares/public-highlights-response.interface';
+export type { SaveSharedHighlightsResponse } from './shares/save-shared-highlights-response.interface';
+
+export { DIGEST_KIND } from './reader/digest-kind.const';
+export type { DigestKind } from './reader/digest-kind.type';
+export { DIGEST_SOURCE } from './reader/digest-source.const';
+export type { DigestSource } from './reader/digest-source.type';
+export { DIGEST_LIMIT } from './reader/digest-limit.const';
+export { DIGEST_DRAFT_STATUS } from './reader/digest-draft-status.const';
+export type { DigestDraftStatus } from './reader/digest-draft-status.type';
+export { DIGEST_ENDPOINT } from './reader/digest-endpoint.const';
+export type { LinkDigest } from './reader/link-digest.interface';
+export type { PutLinkDigestRequest } from './reader/put-link-digest-request.interface';
+export type { DraftDigestRequest } from './reader/draft-digest-request.interface';
+export type { DraftDigestResponse } from './reader/draft-digest-response.interface';
+
+export { ARTICLE_ASK_LIMIT } from './ai/article-ask-limit.const';
+export { ARTICLE_ASK_ENDPOINT } from './ai/article-ask-endpoint.const';
+export type { ArticleAskTurn } from './ai/article-ask-turn.interface';
+export type { ArticleAskQuote } from './ai/article-ask-quote.interface';
+export type { ArticleAskRequest } from './ai/article-ask-request.interface';
+export type { ArticleAskCiteEvent } from './ai/article-ask-cite-event.interface';
+
+export type { ExportHighlight } from './export/export-highlight.interface';
+export type { ExportDigest } from './export/export-digest.interface';

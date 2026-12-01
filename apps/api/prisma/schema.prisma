@@ -149,6 +149,10 @@ model User {
   imports               Import[]
   readerArticles        LinkReaderArticle[]
   readingProgress       ReadingProgress[]
+  highlights            Highlight[]
+  linkShares            LinkShare[]
+  linkShareHighlights   LinkShareHighlight[]
+  linkDigests           LinkDigest[]
   pushSubscriptions     PushSubscription[]
 
   @@map("users")
@@ -321,6 +325,9 @@ model Link {
   rediscoverHidden   RediscoverHidden[]
   readerArticles     LinkReaderArticle[]
   readingProgress    ReadingProgress[]
+  highlights         Highlight[]
+  shares             LinkShare[]
+  digests            LinkDigest[]
 
   @@unique([id, userId])
   @@unique([userId, idempotencyKey])
@@ -982,4 +989,105 @@ model PushSubscription {
 
   @@unique([userId, endpoint])
   @@map("push_subscriptions")
+}
+
+// Highlights (ADR 0063): a passage of a link's stored Reader copy, anchored by a text quote with a
+// position hint over the canonical text (`readerArticleText`), plus an optional plain-text note.
+// `origin` `own` is the person's selection, `received` a snapshot saved from a share (read-only,
+// `from_name` = the sender's first name or NULL). Composite FK to the link with cascade. The two
+// trigram GIN indexes feed "In your highlights"; the CHECKs (lengths, offsets, origin, `from_name`
+// only when received, `text_hash` is 64 hex characters) live in the migration, and so does the
+// partial unique index `highlights_received_text_key` (`user_id, link_id, md5(text)` where
+// `origin = 'received'`: saving the same share twice adds nothing). Caps (300 per link,
+// 20,000 per user) are counted under the advisory lock `highlights:<userId>`.
+model Highlight {
+  id              String               @id @default(uuid(7)) @db.Uuid
+  userId          String               @map("user_id") @db.Uuid
+  linkId          String               @map("link_id") @db.Uuid
+  text            String
+  prefix          String               @default("")
+  suffix          String               @default("")
+  startOffset     Int                  @map("start_offset")
+  endOffset       Int                  @map("end_offset")
+  textHash        String               @map("text_hash") @db.Char(64)
+  anchored        Boolean              @default(true)
+  note            String?
+  origin          String               @default("own") @db.VarChar(8)
+  fromName        String?              @map("from_name") @db.VarChar(50)
+  createdAt       DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime             @default(now()) @map("updated_at") @db.Timestamptz(3)
+  user            User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  link            Link                 @relation(fields: [linkId, userId], references: [id, userId], onDelete: Cascade)
+  shareHighlights LinkShareHighlight[]
+
+  @@unique([id, userId, linkId, origin])
+  @@index([userId, linkId, startOffset])
+  @@index([userId, createdAt(sort: Desc), id(sort: Desc)])
+  @@index([text(ops: raw("gin_trgm_ops"))], type: Gin, map: "highlights_text_trgm_idx")
+  @@index([note(ops: raw("gin_trgm_ops"))], type: Gin, map: "highlights_note_trgm_idx")
+  @@map("highlights")
+}
+
+// The one public share of an article (ADR 0063 section 4; `link_id` is unique, and the relation is
+// listed as many on `Link` like `LinkReaderArticle`, because Prisma wants `[link_id, user_id]` unique
+// for a one-to-one): `token` is a 128-bit capability
+// (22 base64url characters, CHECK) that never changes while the row lives; deleting the row revokes
+// it for good. The page shows the picked highlights (`link_share_highlights`) and, with
+// `show_digest`, the link's Digest. At most 100 per user (`LINK_SHARE_LIMIT`).
+model LinkShare {
+  id         String               @id @default(uuid(7)) @db.Uuid
+  userId     String               @map("user_id") @db.Uuid
+  linkId     String               @unique @map("link_id") @db.Uuid
+  token      String               @unique @db.VarChar(22)
+  showNotes  Boolean              @default(true) @map("show_notes")
+  showName   Boolean              @default(true) @map("show_name")
+  showDigest Boolean              @default(false) @map("show_digest")
+  createdAt  DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime             @default(now()) @map("updated_at") @db.Timestamptz(3)
+  user       User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  link       Link                 @relation(fields: [linkId, userId], references: [id, userId], onDelete: Cascade)
+  highlights LinkShareHighlight[]
+
+  @@unique([id, userId, linkId])
+  @@index([userId])
+  @@map("link_shares")
+}
+
+// A passage picked for a share. `link_id` and `origin` repeat the share's link and the highlight's
+// origin so the composite FKs pin both sides to the same owner AND the same link, and the CHECK
+// (`origin = 'own'`, in the migration) keeps received copies out of a share. A removed highlight or
+// a revoked share drops the pick at once.
+model LinkShareHighlight {
+  shareId     String    @map("share_id") @db.Uuid
+  highlightId String    @map("highlight_id") @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  linkId      String    @map("link_id") @db.Uuid
+  origin      String    @default("own") @db.VarChar(8)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  share       LinkShare @relation(fields: [shareId, userId, linkId], references: [id, userId, linkId], onDelete: Cascade)
+  highlight   Highlight @relation(fields: [highlightId, userId, linkId, origin], references: [id, userId, linkId, origin], onDelete: Cascade)
+
+  @@id([shareId, highlightId])
+  @@index([highlightId, userId])
+  @@map("link_share_highlights")
+}
+
+// The Digest of a link (Notebook > Digest): one row per link. `points` is a jsonb array of strings
+// (CHECKs: an array of at most 12 strings of at most 500 characters), `quote_ids` the ids of quoted
+// highlights (no FK, filtered on read against the user's live highlights of the link), `source`
+// `ai` or `user`.
+model LinkDigest {
+  linkId    String   @id @map("link_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  kind      String   @db.VarChar(16)
+  goal      String   @default("") @db.VarChar(200)
+  points    Json     @default("[]") @db.JsonB
+  quoteIds  String[] @default([]) @map("quote_ids") @db.Uuid
+  source    String   @db.VarChar(4)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  link      Link     @relation(fields: [linkId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("link_digests")
 }
