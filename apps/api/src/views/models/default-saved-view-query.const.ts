@@ -16,4 +16,5 @@ export const DEFAULT_SAVED_VIEW_QUERY: Readonly<SavedViewQuery> = {
   q: '',
   saved: null,
   favorite: false,
+  hasHighlights: false,
 };

@@ -27,6 +27,7 @@ import type { LinksBatchInput } from './models/links-batch-input.interface';
 import type { LinksBatchOptions } from './models/links-batch-options.interface';
 import type { PlannedBatchItem } from './models/planned-batch-item.interface';
 import { fallbackTitle } from './title-or-url';
+import { linkResponsesById } from './link-highlight-summaries';
 import { toLinkResponse } from './to-link-response';
 import { assertLinkQuotaFits } from './link-quota';
 import { linkSavePolicy, narrowPolicy, policyMatcher } from './save/link-save-policy';
@@ -285,7 +286,9 @@ export class LinksBatchService {
     });
     const links = new Map(
       saved.flatMap((row) =>
-        row.idempotencyKey === null ? [] : [[row.idempotencyKey, toLinkResponse(row)] as const],
+        row.idempotencyKey === null
+          ? []
+          : [[row.idempotencyKey, toLinkResponse(row, null)] as const],
       ),
     );
     return { links, aiJobIds };
@@ -391,10 +394,14 @@ export class LinksBatchService {
       where: { userId, idempotencyKey: { in: planned.map((entry) => entry.item.idempotencyKey) } },
       include: LINK_INCLUDE,
     });
+    const cards = await linkResponsesById(db, userId, rows);
     return new Map(
-      rows.flatMap((row) =>
-        row.idempotencyKey === null ? [] : [[row.idempotencyKey, toLinkResponse(row)] as const],
-      ),
+      rows.flatMap((row) => {
+        const card = cards.get(row.id);
+        return row.idempotencyKey === null || card === undefined
+          ? []
+          : [[row.idempotencyKey, card] as const];
+      }),
     );
   }
 

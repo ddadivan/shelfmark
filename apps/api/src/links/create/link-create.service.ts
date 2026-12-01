@@ -33,6 +33,7 @@ import { LINK_INCLUDE } from '../models/link-include.const';
 import { normalizeLinkUrl } from '../normalize-link-url';
 import { noteOrNull } from '../note-or-null';
 import { titleOrUrl } from '../title-or-url';
+import { loadHighlightSummaries } from '../link-highlight-summaries';
 import { toLinkResponse } from '../to-link-response';
 import { assertTagNamesFit } from '../validation/assert-tag-names-fit';
 
@@ -189,7 +190,8 @@ export class LinkCreateService {
         const saved = ai.touched
           ? await tx.link.findFirstOrThrow({ where: { id: row.id, userId }, include: LINK_INCLUDE })
           : row;
-        return { link: toLinkResponse(saved), created: true };
+        // A brand-new link has no highlights.
+        return { link: toLinkResponse(saved, null), created: true };
       });
     } catch (error) {
       if (key !== undefined && hasPrismaCode(error, PRISMA_ERROR_CODE.UniqueViolation)) {
@@ -252,7 +254,7 @@ export class LinkCreateService {
       where: { id: result.link.id, userId, deletedAt: null },
       include: LINK_INCLUDE,
     });
-    return row ? { link: toLinkResponse(row), created: true } : result;
+    return row ? { link: toLinkResponse(row, null), created: true } : result;
   }
 
   /** Unlocked early rejection for a create that is about to fetch a page. */
@@ -278,6 +280,8 @@ export class LinkCreateService {
       where: { userId, idempotencyKey: key },
       include: LINK_INCLUDE,
     });
-    return row ? toLinkResponse(row) : null;
+    if (!row) return null;
+    const summaries = await loadHighlightSummaries(db, userId, [row.id]);
+    return toLinkResponse(row, summaries.get(row.id) ?? null);
   }
 }

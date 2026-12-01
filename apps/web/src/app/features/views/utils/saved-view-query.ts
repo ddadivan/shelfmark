@@ -36,6 +36,7 @@ export function viewQueryOf(filter: LinksFilter): SavedViewQuery {
     saved: filter.saved ?? null,
     // On the Favorites feed the scope already says it.
     favorite: filter.scope !== LINKS_SCOPE.Favorites && filter.favorite === true,
+    hasHighlights: false,
   };
 }
 
@@ -63,6 +64,7 @@ export function normalizeViewQuery(request: SavedViewQueryRequest): SavedViewQue
     q: (request.q ?? '').trim(),
     saved: request.saved ?? null,
     favorite: request.favorite ?? false,
+    hasHighlights: request.hasHighlights ?? false,
   };
 }
 

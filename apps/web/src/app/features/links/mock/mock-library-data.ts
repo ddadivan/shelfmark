@@ -250,6 +250,7 @@ export class MockLibraryData {
         (query.folderId === undefined || link.folderId === query.folderId) &&
         (!query.unsorted || link.folderId === null) &&
         (query.favorite === undefined || link.isFavorite === query.favorite) &&
+        (query.hasHighlights !== true || link.highlights !== null) &&
         (query.kind === undefined || link.kind === query.kind) &&
         (query.saved === undefined || savedWithin(link.createdAt, query.saved)) &&
         wanted.every((tag) => link.tags.some((name) => name.toLowerCase() === tag)) &&

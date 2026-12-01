@@ -24,6 +24,7 @@ const QUERY: SavedViewQuery = {
   q: 'signals',
   saved: null,
   favorite: false,
+  hasHighlights: false,
 };
 
 describe('new view rows', () => {

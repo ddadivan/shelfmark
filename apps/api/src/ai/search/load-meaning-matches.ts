@@ -1,6 +1,6 @@
 import type { MeaningMatch } from '@shelfmark/contracts';
 import { LINK_INCLUDE } from '../../links/models/link-include.const';
-import { toLinkResponse } from '../../links/to-link-response';
+import { linkResponsesById } from '../../links/link-highlight-summaries';
 import type { PrismaService } from '../../prisma/prisma.service';
 import type { WhySource } from '../models/why-source.interface';
 
@@ -29,15 +29,17 @@ export async function loadMeaningMatches(
         });
   const folderName = new Map(folders.map((folder) => [folder.id, folder.name]));
   const byId = new Map(rows.map((row) => [row.id, row]));
+  const cards = await linkResponsesById(prisma, userId, rows);
   return ids.flatMap((id) => {
     const row = byId.get(id);
-    if (row === undefined) return [];
+    const link = cards.get(id);
+    if (row === undefined || link === undefined) return [];
     const source = {
       tagNames: row.tags.map((entry) => entry.tag.name),
       folderName: row.folderId === null ? null : (folderName.get(row.folderId) ?? null),
       summary: row.summary,
       folderId: row.folderId,
     };
-    return [{ link: toLinkResponse(row), why: why(source) }];
+    return [{ link, why: why(source) }];
   });
 }

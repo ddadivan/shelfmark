@@ -53,6 +53,7 @@ const DRAFT: ViewDraftResponse = {
       q: '',
       saved: null,
       favorite: false,
+      hasHighlights: false,
     },
     set: [VIEW_DRAFT_FIELD.Kind, VIEW_DRAFT_FIELD.Tags],
     name: 'Video docs',

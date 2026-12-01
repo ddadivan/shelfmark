@@ -13,7 +13,7 @@ import { AiSearchStatusService } from '../ai/embeddings/ai-search-status.service
 import { AiProviderRegistry } from '../ai/providers/ai-provider.registry';
 import { AiSettingsService } from '../ai/settings/ai-settings.service';
 import { LINK_INCLUDE } from '../links/models/link-include.const';
-import { toLinkResponse } from '../links/to-link-response';
+import { linkResponsesById } from '../links/link-highlight-summaries';
 import { PrismaService } from '../prisma/prisma.service';
 import { isoWeek } from './iso-week';
 import type { ThemeHit } from './models/theme-hit.interface';
@@ -168,10 +168,7 @@ export class RediscoverService {
       where: { userId, deletedAt: null, id: { in: [...ids] } },
       include: LINK_INCLUDE,
     });
-    const byId = new Map(rows.map((row) => [row.id, row]));
-    return ids.flatMap((id) => {
-      const row = byId.get(id);
-      return row === undefined ? [] : [toLinkResponse(row)];
-    });
+    const byId = await linkResponsesById(this.prisma, userId, rows);
+    return ids.flatMap((id) => byId.get(id) ?? []);
   }
 }

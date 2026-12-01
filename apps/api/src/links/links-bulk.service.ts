@@ -21,7 +21,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { TagsService } from '../tags/tags.service';
 import { LINK_INCLUDE } from './models/link-include.const';
 import type { LinkDbClient } from './models/link-db-client.type';
-import { toLinkResponse } from './to-link-response';
+import { linkResponsesById } from './link-highlight-summaries';
 
 /** Normalised, non-empty tag names, de-duplicated case-insensitively (the first spelling wins). */
 function tagNames(raw: readonly string[] | undefined): string[] {
@@ -132,7 +132,7 @@ export class LinksBulkService {
           where: { userId, deletedAt: null, id: { in: linkIds } },
           include: LINK_INCLUDE,
         });
-        const byId = new Map(updated.map((row) => [row.id, toLinkResponse(row)]));
+        const byId = await linkResponsesById(tx, userId, updated);
         const links = request.ids
           .map((id) => byId.get(id))
           .filter((link): link is LinkResponse => link !== undefined);

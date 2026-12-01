@@ -27,6 +27,7 @@ const ALL: SavedViewQuery = {
   q: '',
   saved: null,
   favorite: false,
+  hasHighlights: false,
 };
 
 function setup(showPhrase = false) {

@@ -87,4 +87,9 @@ export class SavedViewQueryRequestDto implements SavedViewQueryRequest {
   @IsOptional()
   @IsBoolean()
   favorite?: boolean;
+
+  @ApiPropertyOptional({ description: 'Only links with a highlight' })
+  @IsOptional()
+  @IsBoolean()
+  hasHighlights?: boolean;
 }

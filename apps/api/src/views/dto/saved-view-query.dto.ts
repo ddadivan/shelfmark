@@ -23,4 +23,5 @@ export class SavedViewQueryDto implements SavedViewQuery {
   @ApiProperty() q!: string;
   @ApiProperty({ enum: Object.values(SAVED_WITHIN), nullable: true }) saved!: SavedWithin | null;
   @ApiProperty() favorite!: boolean;
+  @ApiProperty() hasHighlights!: boolean;
 }

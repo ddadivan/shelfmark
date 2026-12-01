@@ -57,6 +57,7 @@ describe('parseViewDraftOutput', () => {
         q: 'forms',
         saved: null,
         favorite: false,
+        hasHighlights: false,
       },
       set: ['scope', 'tags', 'kind', 'q', 'sort'],
       name: 'Angular talks',

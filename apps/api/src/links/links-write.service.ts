@@ -35,6 +35,7 @@ import { LINK_INCLUDE } from './models/link-include.const';
 import { normalizeLinkUrl } from './normalize-link-url';
 import { noteOrNull } from './note-or-null';
 import { toLinkResponse } from './to-link-response';
+import { loadHighlightSummaries } from './link-highlight-summaries';
 import { assertTagNamesFit } from './validation/assert-tag-names-fit';
 
 /**
@@ -175,7 +176,8 @@ export class LinksWriteService {
         if (ai.touched) {
           row = await tx.link.findFirstOrThrow({ where: { id, userId }, include: LINK_INCLUDE });
         }
-        return toLinkResponse(row);
+        const summaries = await loadHighlightSummaries(tx, userId, [row.id]);
+        return toLinkResponse(row, summaries.get(row.id) ?? null);
       });
     } catch (error) {
       throw mapVanishedLinkError(error);
@@ -205,7 +207,8 @@ export class LinksWriteService {
     const result = touched[0];
     if (!result) throw new NotFoundException(LINK_ERROR_MESSAGE.NotFound);
     const row = await requireLiveLink(this.prisma, userId, id, { include: LINK_INCLUDE });
-    return { ...toLinkResponse(row), recorded: !result.paused };
+    const summaries = await loadHighlightSummaries(this.prisma, userId, [row.id]);
+    return { ...toLinkResponse(row, summaries.get(row.id) ?? null), recorded: !result.paused };
   }
 
   /** Drops one link from the history (`last_opened_at` to NULL, `updated_at` untouched); idempotent. */

@@ -150,6 +150,7 @@ export function parseViewDraftOutput(
       // The draft never sets a period or favorites-only: the person picks those rows.
       saved: null,
       favorite: false,
+      hasHighlights: false,
     },
     set,
     name,

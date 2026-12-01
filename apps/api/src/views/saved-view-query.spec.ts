@@ -31,6 +31,7 @@ describe('normalizeSavedViewQuery', () => {
       order: 'asc',
       q: 'x',
       saved: 'week',
+      hasHighlights: false,
       favorite: true,
     });
   });
@@ -64,6 +65,16 @@ describe('parseStoredQuery', () => {
     delete old['saved'];
     delete old['favorite'];
     expect(parseStoredQuery(old)).toEqual(DEFAULT_SAVED_VIEW_QUERY);
+  });
+
+  it('reads hasHighlights, false for views stored before highlights and for anything else', () => {
+    const old: Record<string, unknown> = { ...DEFAULT_SAVED_VIEW_QUERY };
+    delete old['hasHighlights'];
+    expect(parseStoredQuery(old).hasHighlights).toBe(false);
+    expect(parseStoredQuery({ scope: 'all', hasHighlights: true }).hasHighlights).toBe(true);
+    expect(parseStoredQuery({ scope: 'all', hasHighlights: 'yes' }).hasHighlights).toBe(false);
+    expect(normalizeSavedViewQuery({ scope: 'all' }).hasHighlights).toBe(false);
+    expect(normalizeSavedViewQuery({ scope: 'all', hasHighlights: true }).hasHighlights).toBe(true);
   });
 
   it('falls back to the defaults for anything malformed', () => {

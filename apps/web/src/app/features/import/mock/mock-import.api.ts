@@ -262,6 +262,7 @@ export class MockImportApi implements ImportApi {
           summarySource: null,
           aiStatus: null,
           savedVia: null,
+          highlights: null,
           createdAt: at,
           updatedAt: at,
         };
