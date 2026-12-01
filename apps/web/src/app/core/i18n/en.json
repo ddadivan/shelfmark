@@ -5248,8 +5248,98 @@
       "settingsShortcuts": "Settings › Keyboard shortcuts"
     }
   },
-  "highlights": {},
-  "notebook": {},
+  "highlights": {
+    "toolbar": {
+      "label": "Selection",
+      "highlight": "Highlight",
+      "note": "Note",
+      "copy": "Copy"
+    },
+    "toast": {
+      "saved": "Highlight saved",
+      "undo": "Undo",
+      "removed": "Highlight removed"
+    },
+    "select": {
+      "overlap": "That passage is already highlighted",
+      "tooLong": "Select a shorter passage",
+      "empty": "Select some text first"
+    },
+    "error": {
+      "stale": "The saved copy has changed. Reload the article.",
+      "overlap": "This passage overlaps an existing highlight",
+      "noCopy": "This link has no saved copy to highlight",
+      "limit": "Highlight limit reached",
+      "failed": "Couldn’t save that. Try again."
+    },
+    "item": {
+      "note": "Note",
+      "meta": "Paragraph {{number}} · {{date}}",
+      "from": "from {{name}}",
+      "fromSomeone": "shared with you",
+      "show": "Show in the article: {{text}}",
+      "addNote": "Add note",
+      "editNote": "Edit note",
+      "copyQuote": "Copy as quote",
+      "addToDigest": "Add to digest",
+      "remove": "Remove highlight",
+      "actions": "Highlight actions"
+    }
+  },
+  "notebook": {
+    "title": "Notebook",
+    "close": "Close Notebook",
+    "button": {
+      "label": "Notebook",
+      "empty": "Notebook",
+      "count": {
+        "one": "Notebook, {{count}} highlight",
+        "other": "Notebook, {{count}} highlights"
+      }
+    },
+    "tabs": {
+      "label": "Notebook sections",
+      "highlights": "Highlights",
+      "digest": "Digest",
+      "ask": "Ask"
+    },
+    "highlights": {
+      "loading": "Loading highlights",
+      "failed": "Couldn’t load your highlights",
+      "empty": {
+        "heading": "No highlights yet",
+        "text": "Select text in the article to highlight it or add a note."
+      },
+      "orphaned": {
+        "heading": "Not in the current copy",
+        "hint": "The page changed, so these passages can’t be marked in the text. You can still copy or remove them."
+      }
+    },
+    "footer": {
+      "share": "Share with highlights",
+      "copyAll": "Copy all"
+    },
+    "editor": {
+      "label": "Note",
+      "placeholder": "Why does this matter?",
+      "counter": "characters",
+      "save": "Save",
+      "cancel": "Cancel"
+    },
+    "copy": {
+      "noteLabel": "Note",
+      "done": "Copied",
+      "failed": "Couldn’t copy"
+    },
+    "digest": {
+      "heading": "Digest is coming soon",
+      "text": "Turn your highlights and notes into a few points to keep."
+    },
+    "ask": {
+      "heading": "Questions about this article are coming soon",
+      "text": "Ask a question and get an answer from the saved text."
+    }
+  },
   "digest": {},
   "articleAsk": {},
   "sharedHighlights": {}

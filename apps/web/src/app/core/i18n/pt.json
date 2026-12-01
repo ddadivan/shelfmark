@@ -5367,8 +5367,99 @@
       "settingsShortcuts": "Configurações › Atalhos de teclado"
     }
   },
-  "highlights": {},
-  "notebook": {},
+  "highlights": {
+    "toolbar": {
+      "label": "Seleção",
+      "highlight": "Destacar",
+      "note": "Nota",
+      "copy": "Copiar"
+    },
+    "toast": {
+      "saved": "Destaque salvo",
+      "undo": "Desfazer",
+      "removed": "Destaque removido"
+    },
+    "select": {
+      "overlap": "Esse trecho já está destacado",
+      "tooLong": "Selecione um trecho menor",
+      "empty": "Primeiro selecione um texto"
+    },
+    "error": {
+      "stale": "A cópia salva mudou. Recarregue o artigo.",
+      "overlap": "Este trecho se sobrepõe a um destaque existente",
+      "noCopy": "Este link não tem uma cópia salva para destacar",
+      "limit": "Limite de destaques atingido",
+      "failed": "Não foi possível salvar. Tente de novo."
+    },
+    "item": {
+      "note": "Nota",
+      "meta": "Parágrafo {{number}} · {{date}}",
+      "from": "de {{name}}",
+      "fromSomeone": "compartilhado com você",
+      "show": "Mostrar no artigo: {{text}}",
+      "addNote": "Adicionar nota",
+      "editNote": "Editar nota",
+      "copyQuote": "Copiar como citação",
+      "addToDigest": "Adicionar ao resumo",
+      "remove": "Remover destaque",
+      "actions": "Ações do destaque"
+    }
+  },
+  "notebook": {
+    "title": "Caderno",
+    "close": "Fechar o caderno",
+    "button": {
+      "label": "Caderno",
+      "empty": "Caderno",
+      "count": {
+        "one": "Caderno, {{count}} destaque",
+        "many": "Caderno, {{count}} de destaques",
+        "other": "Caderno, {{count}} destaques"
+      }
+    },
+    "tabs": {
+      "label": "Seções do caderno",
+      "highlights": "Destaques",
+      "digest": "Resumo",
+      "ask": "Perguntar"
+    },
+    "highlights": {
+      "loading": "Carregando os destaques",
+      "failed": "Não foi possível carregar seus destaques",
+      "empty": {
+        "heading": "Ainda não há destaques",
+        "text": "Selecione um texto do artigo para destacá-lo ou adicionar uma nota."
+      },
+      "orphaned": {
+        "heading": "Não estão na cópia atual",
+        "hint": "A página mudou, então esses trechos não podem mais ser marcados no texto. Você ainda pode copiá-los ou removê-los."
+      }
+    },
+    "footer": {
+      "share": "Compartilhar com destaques",
+      "copyAll": "Copiar tudo"
+    },
+    "editor": {
+      "label": "Nota",
+      "placeholder": "Por que isso importa?",
+      "counter": "caracteres",
+      "save": "Salvar",
+      "cancel": "Cancelar"
+    },
+    "copy": {
+      "noteLabel": "Nota",
+      "done": "Copiado",
+      "failed": "Não foi possível copiar"
+    },
+    "digest": {
+      "heading": "O resumo chega em breve",
+      "text": "Transforme seus destaques e notas em alguns pontos para guardar."
+    },
+    "ask": {
+      "heading": "Perguntas sobre este artigo chegam em breve",
+      "text": "Faça uma pergunta e receba uma resposta do texto salvo."
+    }
+  },
   "digest": {},
   "articleAsk": {},
   "sharedHighlights": {}
