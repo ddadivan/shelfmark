@@ -38,6 +38,15 @@ export const LiteralCharacters: Story = {
 
 export const NoMatch: Story = { args: { query: 'rxjs' } };
 
+/** A search match inside one of the person's own highlights: bold and underlined over the sage. */
+export const MatchInsideHighlight: Story = {
+  args: {
+    variant: 'passage',
+    text: 'Content drift is the quieter cousin. The address still works, but the page now says something else',
+    query: 'drift',
+  },
+};
+
 /** Every case in both themes, plain and on hover and selected row backgrounds. */
 export const AllVariants: Story = {
   parameters: { layout: 'padded' },
@@ -55,6 +64,7 @@ export const AllVariants: Story = {
             <ui-highlight [text]="title" query="forms minutes" />
             <ui-highlight [text]="title" [query]="['signal f', 'al form']" />
             <ui-highlight [text]="title" query="rxjs" />
+            <ui-highlight [text]="title" query="signal forms" variant="passage" />
             <div class="cls-hl__row cls-hl__row--hover">
               <ui-highlight [text]="title" query="signal" />
             </div>

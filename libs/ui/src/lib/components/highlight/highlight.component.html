@@ -1,7 +1,19 @@
-@for (part of parts(); track $index) {
-  @if (part.match) {
-    <mark class="ui-highlight__mark">{{ part.text }}</mark>
-  } @else {
-    <span class="ui-highlight__text">{{ part.text }}</span>
+@if (variant() === VARIANT.Passage && parts().length > 0) {
+  <mark class="ui-highlight__passage">
+    @for (part of parts(); track $index) {
+      @if (part.match) {
+        <b class="ui-highlight__match">{{ part.text }}</b>
+      } @else {
+        <span class="ui-highlight__text">{{ part.text }}</span>
+      }
+    }
+  </mark>
+} @else {
+  @for (part of parts(); track $index) {
+    @if (part.match) {
+      <mark class="ui-highlight__mark">{{ part.text }}</mark>
+    } @else {
+      <span class="ui-highlight__text">{{ part.text }}</span>
+    }
   }
 }
