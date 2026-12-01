@@ -184,4 +184,104 @@ describe('HighlightsStore', () => {
     expect(store.count()).toBe(0);
     expect(store.linkId()).toBeNull();
   });
+
+  it('Undo after a link switch removes the highlight through the API', async () => {
+    const { store, api, undo } = setup();
+    store.load('link-1', canonical);
+    await vi.waitFor(() => expect(store.loading()).toBe(false));
+    const reply = new Subject<Highlight>();
+    api.create.mockReturnValueOnce(reply);
+    const saving = store.create(REQUEST, { undo: true });
+    store.load('link-2', canonical);
+    await vi.waitFor(() => expect(store.loading()).toBe(false));
+    reply.next(highlightOf({ id: 'server-1' }));
+    reply.complete();
+    await saving;
+    // The new link's list never saw it.
+    expect(store.items()).toEqual([]);
+    (undo.show.mock.calls[0]?.[0] as { onUndo: () => void }).onUndo();
+    await vi.waitFor(() => expect(api.remove).toHaveBeenCalledWith('server-1'));
+    expect(store.items()).toEqual([]);
+  });
+
+  it('keeps a highlight created while the list loads', async () => {
+    const { store, api } = setup([
+      highlightOf({ id: 'old', startOffset: 0, endOffset: 4, text: 'How ' }),
+    ]);
+    const list = new Subject<{ items: Highlight[] }>();
+    api.list.mockReturnValueOnce(list);
+    store.load('link-1', canonical);
+    const reply = new Subject<Highlight>();
+    api.create.mockReturnValueOnce(reply);
+    void store.create(REQUEST, { undo: false });
+    list.next({ items: [highlightOf({ id: 'old', startOffset: 0, endOffset: 4, text: 'How ' })] });
+    list.complete();
+    await vi.waitFor(() => expect(store.loading()).toBe(false));
+    expect(store.items().map((item) => item.id)).toEqual([
+      'old',
+      expect.stringMatching(/^pending-/),
+    ]);
+    reply.next(highlightOf({ id: 'server-1' }));
+    reply.complete();
+    await vi.waitFor(() =>
+      expect(store.items().map((item) => item.id)).toEqual(['old', 'server-1']),
+    );
+  });
+
+  it('does not reset for the same link: the items and the active one stay', async () => {
+    const { store, api } = setup([highlightOf({ id: 'a' })]);
+    store.load('link-1', canonical);
+    await vi.waitFor(() => expect(store.loading()).toBe(false));
+    store.setActive('a');
+    api.list.mockReturnValueOnce(of({ items: [highlightOf({ id: 'a', note: 'fresh' })] }));
+    store.load('link-1', canonical);
+    expect(store.loading()).toBe(false);
+    expect(store.items()[0]?.id).toBe('a');
+    expect(store.activeId()).toBe('a');
+    await vi.waitFor(() => expect(store.items()[0]?.note).toBe('fresh'));
+  });
+
+  it('reads everything again when the copy is stale', async () => {
+    const { store, api } = setup();
+    api.create.mockReturnValueOnce(
+      throwError(() => mockHttpError(409, HIGHLIGHT_ERROR_MESSAGE.Stale)),
+    );
+    store.load('link-1', canonical);
+    await vi.waitFor(() => expect(store.loading()).toBe(false));
+    await store.create(REQUEST, { undo: false });
+    expect(store.staleSerial()).toBe(1);
+    expect(api.list).toHaveBeenCalledTimes(2);
+  });
+
+  it('runs the note edits of one highlight one after the other', async () => {
+    const { store, api } = setup([highlightOf({ id: 'a', note: 'Old' })]);
+    store.load('link-1', canonical);
+    await vi.waitFor(() => expect(store.loading()).toBe(false));
+    const first = new Subject<Highlight>();
+    api.update.mockReturnValueOnce(first);
+    const one = store.updateNote('a', 'One');
+    const two = store.updateNote('a', 'Two');
+    await Promise.resolve();
+    expect(api.update).toHaveBeenCalledTimes(1);
+    first.next(highlightOf({ id: 'a', note: 'One' }));
+    first.complete();
+    await one;
+    await two;
+    expect(api.update.mock.calls.map((call) => call[1].note)).toEqual(['One', 'Two']);
+    expect(store.items()[0]?.note).toBe('Two');
+  });
+
+  it('shows no "removed" toast once the person is on another link', async () => {
+    const { store, api, toasts } = setup([highlightOf({ id: 'a' })]);
+    store.load('link-1', canonical);
+    await vi.waitFor(() => expect(store.loading()).toBe(false));
+    const reply = new Subject<undefined>();
+    api.remove.mockReturnValueOnce(reply);
+    const removing = store.remove('a');
+    store.load('link-2', canonical);
+    reply.next(undefined);
+    reply.complete();
+    await removing;
+    expect(toasts.show).not.toHaveBeenCalled();
+  });
 });

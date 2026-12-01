@@ -5317,7 +5317,8 @@
     },
     "footer": {
       "share": "Mit Markierungen teilen",
-      "copyAll": "Alle kopieren"
+      "copyAll": "Alle kopieren",
+      "shareSoon": "Teilen kommt bald"
     },
     "editor": {
       "label": "Notiz",

@@ -1,7 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { HIGHLIGHT_LIMIT } from '@shelfmark/contracts';
-import { ButtonComponent, KEYBOARD_KEY, TextareaComponent } from '@shelfmark/ui';
+import { BUTTON_SIZE, ButtonComponent, KEYBOARD_KEY, TextareaComponent } from '@shelfmark/ui';
+import { ViewportService } from '../../../../../core/layout/viewport.service';
 import { FocusWhenDirective } from '../../../../../core/layout/directives/focus-when.directive';
 
 /**
@@ -23,6 +32,11 @@ export class NoteEditorComponent {
   readonly saved = output<string>();
   readonly cancelled = output<void>();
 
+  private readonly viewport = inject(ViewportService);
+  /** 44px targets on a phone. */
+  protected readonly size = computed(() =>
+    this.viewport.phone() ? BUTTON_SIZE.Lg : BUTTON_SIZE.Sm,
+  );
   protected readonly NOTE_MAX = HIGHLIGHT_LIMIT.NoteMax;
   protected readonly text = signal<string | null>(null);
   protected readonly value = computed(() => this.text() ?? this.note());

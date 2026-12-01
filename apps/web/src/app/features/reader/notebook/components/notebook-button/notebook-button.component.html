@@ -1,7 +1,8 @@
 <ui-button
+  [appFocusWhen]="notebook.focusTarget() === 'button'"
   variant="secondary"
   size="sm"
-  iconLeft="marker"
+  iconLeft="panel-right"
   [ariaPressed]="notebook.open()"
   [ariaLabel]="name()"
   (click)="notebook.toggle()"

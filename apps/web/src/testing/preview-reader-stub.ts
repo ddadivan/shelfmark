@@ -27,6 +27,7 @@ export function createPreviewReaderStub() {
     setSettings: vi.fn((change: Partial<ReaderSettings>) =>
       settings.update((all) => ({ ...all, ...change })),
     ),
+    reloadArticle: vi.fn(),
     onProgress: vi.fn(() => Promise.resolve()),
   };
 }

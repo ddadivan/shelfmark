@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import type { ReaderSelection } from '@shelfmark/ui';
 import { ToastService } from '@shelfmark/ui';
-import { of } from 'rxjs';
+import { Subject, of } from 'rxjs';
 import { Translate } from '../../../../core/i18n/translate.service';
 import { UndoToastService } from '../../../../core/undo/undo-toast.service';
 import { fixtureText, highlightOf } from '../../../../../testing/highlights-fixture';
@@ -9,7 +9,7 @@ import { provideHighlightsForTest } from '../../../../../testing/highlights-prov
 import { NOTEBOOK_TAB } from '../../notebook/models/notebook-tab.const';
 import { NotebookActionsService } from '../../notebook/services/notebook-actions.service';
 import { NotebookService } from '../../notebook/services/notebook.service';
-import type { CreateHighlightRequest } from '@shelfmark/contracts';
+import type { CreateHighlightRequest, Highlight } from '@shelfmark/contracts';
 import { HighlightSelectionService } from './highlight-selection.service';
 import { HighlightsStore } from './highlights.store';
 
@@ -118,5 +118,20 @@ describe('HighlightSelectionService', () => {
     service.openMark({ id: 'x', rect: { top: 0, left: 0, width: 1, height: 1 } });
     expect(store.activeId()).toBe('x');
     expect(notebook.open()).toBe(true);
+  });
+
+  it('leaves the new link alone when the Note highlight comes back after a switch', async () => {
+    const { service, store, notebook, create } = await setup();
+    const reply = new Subject<Highlight>();
+    create.mockReturnValueOnce(reply);
+    service.select(selection('link rot', ROT_AT));
+    const saving = service.note();
+    store.load('link-2', canonical);
+    reply.next(highlightOf({ id: 'late', linkId: 'link-1' }));
+    reply.complete();
+    await saving;
+    expect(notebook.open()).toBe(false);
+    expect(notebook.editingId()).toBeNull();
+    expect(store.activeId()).toBeNull();
   });
 });

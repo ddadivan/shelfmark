@@ -44,12 +44,24 @@
   }
 </div>
 <footer class="notebook-highlights__foot">
-  <ui-button variant="primary" iconLeft="share" disabled>
+  <!-- TODO(share-web): opens the Share dialog; until then it only says sharing is coming. -->
+  <ui-button
+    variant="primary"
+    iconLeft="share"
+    ariaDisabled
+    ariaDescribedby="notebook-share-soon"
+    [size]="footSize()"
+    [uiTooltip]="'notebook.footer.shareSoon' | transloco"
+  >
     {{ 'notebook.footer.share' | transloco }}
   </ui-button>
+  <span class="notebook-highlights__sr" id="notebook-share-soon">
+    {{ 'notebook.footer.shareSoon' | transloco }}
+  </span>
   <ui-button
     variant="secondary"
     iconLeft="copy"
+    [size]="footSize()"
     [disabled]="store.count() === 0"
     (click)="actions.copyAll(source())"
   >
@@ -62,6 +74,9 @@
   @let editing = notebook.editingId() === highlight.id;
   <ui-highlight-card
     class="notebook-highlights__item"
+    [appFocusWhen]="
+      notebook.focusTarget() === 'panel' && store.activeId() === highlight.id && !!entry.range
+    "
     [text]="highlight.text"
     [note]="editing ? null : highlight.note"
     [noteLabel]="'highlights.item.note' | transloco"
@@ -87,7 +102,7 @@
     <ui-button
       slot="actions"
       variant="ghost"
-      size="sm"
+      [size]="iconSize()"
       iconOnly
       iconLeft="more"
       [ariaLabel]="'highlights.item.actions' | transloco"

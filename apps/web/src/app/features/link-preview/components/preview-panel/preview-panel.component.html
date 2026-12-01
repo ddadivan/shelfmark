@@ -170,6 +170,10 @@
     } @else {
       <app-preview-body class="preview-panel__body" />
     }
+    @if (reader.reading() && notebook.open()) {
+      <!-- Toasts centre on the article column while the Notebook takes the other one. -->
+      <span class="preview-panel__toast-area" aria-hidden="true" appToastArea></span>
+    }
     @if (reader.reading() && notebookSource(); as source) {
       <app-notebook class="preview-panel__notebook" [source]="source" />
     }

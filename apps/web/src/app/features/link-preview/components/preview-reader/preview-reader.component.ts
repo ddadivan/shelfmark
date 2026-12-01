@@ -98,6 +98,12 @@ export class PreviewReaderComponent {
         }
       });
     });
+    // The copy turned out stale on a highlight: read the article again.
+    effect(() => {
+      if (this.highlights.staleSerial() > 0) {
+        untracked(() => this.reader.reloadArticle());
+      }
+    });
     // A highlight chosen in the Notebook: scroll the article to it.
     effect(() => {
       const request = this.notebook.scrollRequest();

@@ -1,5 +1,13 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  untracked,
+} from '@angular/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import {
   ButtonComponent,
@@ -10,8 +18,12 @@ import {
   MenuSeparatorComponent,
   MenuTriggerDirective,
   ProgressBarComponent,
+  TooltipDirective,
+  BUTTON_SIZE,
 } from '@shelfmark/ui';
 import { HIGHLIGHT_ORIGIN } from '@shelfmark/contracts';
+import { FocusWhenDirective } from '../../../../../core/layout/directives/focus-when.directive';
+import { ViewportService } from '../../../../../core/layout/viewport.service';
 import { LocaleService } from '../../../../../core/i18n/locale.service';
 import type { PlacedHighlight } from '../../../highlights/models/placed-highlight.interface';
 import { HighlightsStore } from '../../../highlights/services/highlights.store';
@@ -33,6 +45,7 @@ import { NoteEditorComponent } from '../note-editor/note-editor.component';
     TranslocoPipe,
     ButtonComponent,
     EmptyStateComponent,
+    FocusWhenDirective,
     HighlightCardComponent,
     MenuComponent,
     MenuItemComponent,
@@ -41,6 +54,7 @@ import { NoteEditorComponent } from '../note-editor/note-editor.component';
     NgTemplateOutlet,
     NoteEditorComponent,
     ProgressBarComponent,
+    TooltipDirective,
   ],
   templateUrl: './notebook-highlights.component.html',
   styleUrl: './notebook-highlights.component.scss',
@@ -53,8 +67,25 @@ export class NotebookHighlightsComponent {
   protected readonly notebook = inject(NotebookService);
   protected readonly actions = inject(NotebookActionsService);
   protected readonly HIGHLIGHT_ORIGIN = HIGHLIGHT_ORIGIN;
+  protected readonly viewport = inject(ViewportService);
+  /** 44px targets on a phone: the icon buttons and the footer grow one size. */
+  protected readonly iconSize = computed(() =>
+    this.viewport.phone() ? BUTTON_SIZE.Lg : BUTTON_SIZE.Sm,
+  );
+  protected readonly footSize = computed(() =>
+    this.viewport.phone() ? BUTTON_SIZE.Lg : BUTTON_SIZE.Md,
+  );
   private readonly transloco = inject(TranslocoService);
   private readonly locale = inject(LocaleService);
+
+  constructor() {
+    // Focus went to the active highlight (a mark was clicked): the request is spent.
+    effect(() => {
+      if (this.notebook.focusTarget() === 'panel') {
+        untracked(() => queueMicrotask(() => this.notebook.focusTarget.set(null)));
+      }
+    });
+  }
 
   /** "Paragraph 5 · Nov 30" (no paragraph for an orphaned one). */
   protected meta(entry: PlacedHighlight): string {

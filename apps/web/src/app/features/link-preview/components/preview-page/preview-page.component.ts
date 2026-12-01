@@ -12,6 +12,7 @@ import {
   type SegmentedOption,
 } from '@shelfmark/ui';
 import { linkHost, ownImageUrl, siteLetter } from '../../../links/utils/link-view';
+import { ToastAreaDirective } from '../../../../core/layout/toast-area.directive';
 import { NotebookButtonComponent } from '../../../reader/notebook/components/notebook-button/notebook-button.component';
 import { NotebookComponent } from '../../../reader/notebook/components/notebook/notebook.component';
 import type { NotebookSource } from '../../../reader/notebook/models/notebook-source.interface';
@@ -49,6 +50,7 @@ import { ViewportService } from '../../../../core/layout/viewport.service';
     PopoverTriggerDirective,
     SegmentedControlComponent,
     NotebookButtonComponent,
+    ToastAreaDirective,
     NotebookComponent,
     PreviewBodyComponent,
     PreviewDetailsComponent,

@@ -138,6 +138,21 @@ test.describe('Reader highlights and the Notebook (mock API)', () => {
       await expect(notebook(page).getByText(ORPHAN)).toBeVisible();
       await expect(page.locator('ui-reader').getByText(ORPHAN)).toHaveCount(0);
 
+      // Phone targets in the sheet are at least 44px (the card's own "Add note" is libs/ui's).
+      if (isPhone(page)) {
+        const targets = [
+          notebook(page)
+            .locator('ui-highlight-card')
+            .first()
+            .getByRole('button', { name: 'Highlight actions' }),
+          notebook(page).getByRole('button', { name: 'Copy all' }),
+          notebook(page).getByRole('button', { name: 'Share with highlights' }),
+        ];
+        for (const target of targets) {
+          expect((await target.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+        }
+      }
+
       // Remove from the item menu.
       const cards = notebook(page).locator('ui-highlight-card');
       await expect(cards).toHaveCount(2);

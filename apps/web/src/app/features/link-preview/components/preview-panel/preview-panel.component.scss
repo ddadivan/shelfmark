@@ -117,6 +117,15 @@
   // The Notebook (Reader next, 400px) takes the column of the details while it is open.
   &--notebook {
     grid-template-columns: minmax(0, 1fr) #{rem(400px)};
+    position: relative;
+
+    .preview-panel__toast-area {
+      position: absolute;
+      inset-block: 0;
+      inset-inline: 0 #{rem(400px)};
+      display: block;
+      pointer-events: none;
+    }
   }
 }
 

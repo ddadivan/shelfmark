@@ -18,6 +18,7 @@ import {
   TooltipGroupDirective,
   type SegmentedOption,
 } from '@shelfmark/ui';
+import { ToastAreaDirective } from '../../../../core/layout/toast-area.directive';
 import { linkAddress, ownImageUrl, siteColour, siteLetter } from '../../../links/utils/link-view';
 import { SITE_COLOURS } from '../../../links/models/site-colours.const';
 import { RelatedLinksComponent } from '../../../ai/components/related-links/related-links.component';
@@ -55,6 +56,7 @@ import { PreviewNarrowDirective } from '../../directives/preview-narrow.directiv
     TooltipDirective,
     TooltipGroupDirective,
     NotebookButtonComponent,
+    ToastAreaDirective,
     NotebookComponent,
     PreviewBodyComponent,
     PreviewDetailsComponent,

@@ -94,10 +94,23 @@ describe('NotebookHighlightsComponent', () => {
     expect(await copyAll.isDisabled()).toBe(true);
   });
 
-  it('keeps Share with highlights in the footer, disabled until the share dialog exists', async () => {
-    const { loader } = await setup();
-    const share = await loader.getHarness(UiButtonHarness.with({ text: /Share with highlights/ }));
-    expect(await share.isDisabled()).toBe(true);
+  it('keeps Share with highlights in the footer, inert and described until the share dialog exists', async () => {
+    const { element } = await setup();
+    const share = [...element.querySelectorAll('button')].find((button) =>
+      button.textContent?.includes('Share with highlights'),
+    );
+    expect(share?.getAttribute('aria-disabled')).toBe('true');
+    const description = element.querySelector(`#${share?.getAttribute('aria-describedby')}`);
+    expect(description?.textContent).toContain('Sharing is coming soon');
+  });
+
+  it('moves focus into the panel, onto the active highlight, when a mark opened it', async () => {
+    const { element, store, notebook, fixture } = await setup();
+    store.setActive('a');
+    notebook.show('highlights', 'panel');
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(element.querySelector('.ui-highlight-card__quote-button'));
+    expect(notebook.focusTarget()).toBeNull();
   });
 
   it('scrolls the article to a passage chosen in the list and marks it active', async () => {

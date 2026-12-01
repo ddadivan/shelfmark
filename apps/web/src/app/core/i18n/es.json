@@ -5437,7 +5437,8 @@
     },
     "footer": {
       "share": "Compartir con resaltados",
-      "copyAll": "Copiar todo"
+      "copyAll": "Copiar todo",
+      "shareSoon": "Compartir llegará pronto"
     },
     "editor": {
       "label": "Nota",

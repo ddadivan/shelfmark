@@ -67,7 +67,7 @@ export class HighlightSelectionService {
   /** A mark was clicked: the Notebook opens on its highlight. */
   openMark(activation: ReaderMarkActivation): void {
     this.store.setActive(activation.id);
-    this.notebook.show(NOTEBOOK_TAB.Highlights);
+    this.notebook.show(NOTEBOOK_TAB.Highlights, 'panel');
   }
 
   private async save(withNote: boolean): Promise<void> {
@@ -82,8 +82,10 @@ export class HighlightSelectionService {
       this.refuse(mapping.reason, mapping.overlapId);
       return;
     }
+    const linkId = this.store.linkId();
     const created = await this.store.create(mapping.request, { undo: !withNote });
-    if (created && withNote) {
+    // The person moved on to another link while it was saving: leave the new page alone.
+    if (created && withNote && this.store.linkId() === linkId) {
       this.store.setActive(created.id);
       this.notebook.show(NOTEBOOK_TAB.Highlights);
       this.notebook.edit(created.id);
@@ -93,7 +95,7 @@ export class HighlightSelectionService {
   private refuse(reason: SelectionFailure, overlapId: string | null): void {
     if (reason === SELECTION_FAILURE.Overlap && overlapId !== null) {
       this.store.setActive(overlapId);
-      this.notebook.show(NOTEBOOK_TAB.Highlights);
+      this.notebook.show(NOTEBOOK_TAB.Highlights, 'panel');
     }
     this.toasts.show({
       kind: reason === SELECTION_FAILURE.Overlap ? TOAST_KIND.Info : TOAST_KIND.Warn,

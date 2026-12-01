@@ -11,10 +11,10 @@
   (keydown)="onKeydown($event)"
 />
 <div class="note-editor__actions">
-  <ui-button variant="ghost" size="sm" (click)="cancelled.emit()">
+  <ui-button variant="ghost" [size]="size()" (click)="cancelled.emit()">
     {{ 'notebook.editor.cancel' | transloco }}
   </ui-button>
-  <ui-button variant="primary" size="sm" [disabled]="tooLong()" (click)="save()">
+  <ui-button variant="primary" [size]="size()" [disabled]="tooLong()" (click)="save()">
     {{ 'notebook.editor.save' | transloco }}
   </ui-button>
 </div>

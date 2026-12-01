@@ -1,6 +1,7 @@
 import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import {
+  HIGHLIGHT_ERROR_MESSAGE,
   HIGHLIGHT_ORIGIN,
   type CreateHighlightRequest,
   type Highlight,
@@ -8,6 +9,7 @@ import {
 } from '@shelfmark/contracts';
 import { TOAST_KIND, ToastService } from '@shelfmark/ui';
 import { firstValueFrom } from 'rxjs';
+import { hasApiMessage } from '../../../../core/api/api-error';
 import { Translate } from '../../../../core/i18n/translate.service';
 import { UndoToastService } from '../../../../core/undo/undo-toast.service';
 import { HIGHLIGHTS_API } from '../models/highlights-api.const';
@@ -25,6 +27,7 @@ const initialState: HighlightsState = {
   loading: false,
   failed: false,
   activeId: null,
+  staleSerial: 0,
 };
 
 /** An id the server has not given yet (an optimistic highlight). */
@@ -58,10 +61,21 @@ export const HighlightsStore = signalStore(
     const undoToast = inject(UndoToastService);
     const toasts = inject(ToastService);
     const translate = inject(Translate);
-    // Bumped by every load and clear: a late response of an older link is dropped.
+    // Bumped by every load and clear: a late list of an older load is dropped.
     let generation = 0;
-    // The create requests on their way, by pending id (Undo waits for the real id).
+    // The create requests on their way, by pending id (Undo and edits wait for the real id).
     const creating = new Map<string, Promise<Highlight | null>>();
+    // Note edits of one highlight run one after the other.
+    const noteQueue = new Map<string, Promise<unknown>>();
+
+    /** Still the link the request was made for (a switch to another link drops its effects). */
+    function onLink(linkId: string): boolean {
+      return store.linkId() === linkId;
+    }
+
+    function isPending(id: string): boolean {
+      return id.startsWith(PENDING_PREFIX);
+    }
 
     function failure(error: unknown): void {
       toasts.show({
@@ -70,11 +84,15 @@ export const HighlightsStore = signalStore(
       });
     }
 
+    /** Swaps one item for another; an id that is already in the list (the reload had it) once. */
     function replaceItem(id: string, next: Highlight): void {
-      patchState(store, (state) => ({
-        items: state.items.map((item) => (item.id === id ? next : item)),
-        activeId: state.activeId === id ? next.id : state.activeId,
-      }));
+      patchState(store, (state) => {
+        const seen = new Set<string>();
+        const items = state.items
+          .map((item) => (item.id === id ? next : item))
+          .filter((item) => !seen.has(item.id) && seen.add(item.id));
+        return { items, activeId: state.activeId === id ? next.id : state.activeId };
+      });
     }
 
     function removeItem(id: string): void {
@@ -95,15 +113,20 @@ export const HighlightsStore = signalStore(
       });
     }
 
+    /** The list of a link; highlights still on their way stay in it. */
     async function reload(linkId: string, started: number): Promise<void> {
       try {
         const response = await firstValueFrom(api.list(linkId));
         if (started === generation) {
-          patchState(store, { items: response.items, loading: false });
+          patchState(store, (state) => ({
+            items: [...response.items, ...state.items.filter((item) => isPending(item.id))],
+            loading: false,
+            failed: false,
+          }));
         }
       } catch {
         if (started === generation) {
-          patchState(store, { loading: false, failed: true });
+          patchState(store, { loading: false, failed: store.items().length === 0 });
         }
       }
     }
@@ -113,24 +136,29 @@ export const HighlightsStore = signalStore(
       pending: Highlight,
       request: CreateHighlightRequest,
     ): Promise<Highlight | null> {
-      const started = generation;
+      const { linkId } = pending;
       try {
-        const created = await firstValueFrom(api.create(pending.linkId, request));
-        if (started !== generation) {
-          return created;
+        const created = await firstValueFrom(api.create(linkId, request));
+        if (onLink(linkId)) {
+          replaceItem(pending.id, created);
         }
-        replaceItem(pending.id, created);
         return created;
       } catch (error) {
-        if (started === generation) {
+        if (onLink(linkId)) {
           removeItem(pending.id);
           failure(error);
+          if (hasApiMessage(error, HIGHLIGHT_ERROR_MESSAGE.Stale)) {
+            // The copy changed under the reader (ADR 0063): read both again.
+            generation += 1;
+            patchState(store, (state) => ({ staleSerial: state.staleSerial + 1 }));
+            void reload(linkId, generation);
+          }
         }
         return null;
       }
     }
 
-    async function updateHighlightNote(id: string, note: string): Promise<boolean> {
+    async function editNote(id: string, note: string): Promise<boolean> {
       const settled = creating.get(id);
       if (settled) {
         const created = await settled;
@@ -140,21 +168,30 @@ export const HighlightsStore = signalStore(
       if (!before || before.origin !== HIGHLIGHT_ORIGIN.Own) {
         return false;
       }
-      const started = generation;
+      const { linkId } = before;
       replaceItem(id, { ...before, note: normaliseNote(note) });
       try {
         const saved = await firstValueFrom(api.update(before.id, { note: normaliseNote(note) }));
-        if (started === generation) {
+        if (onLink(linkId)) {
           replaceItem(id, saved);
         }
         return true;
       } catch (error) {
-        if (started === generation) {
+        if (onLink(linkId)) {
           replaceItem(id, before);
           failure(error);
         }
         return false;
       }
+    }
+
+    function updateHighlightNote(id: string, note: string): Promise<boolean> {
+      const run = (noteQueue.get(id) ?? Promise.resolve()).then(() => editNote(id, note));
+      noteQueue.set(
+        id,
+        run.catch(() => false),
+      );
+      return run;
     }
 
     async function removeHighlight(id: string, quiet = false): Promise<boolean> {
@@ -169,16 +206,16 @@ export const HighlightsStore = signalStore(
       if (!before) {
         return false;
       }
-      const started = generation;
+      const { linkId } = before;
       removeItem(id);
       try {
         await firstValueFrom(api.remove(id));
-        if (!quiet) {
+        if (!quiet && onLink(linkId)) {
           toasts.show({ kind: TOAST_KIND.Info, title: translate.t('highlights.toast.removed') });
         }
         return true;
       } catch (error) {
-        if (started === generation) {
+        if (onLink(linkId)) {
           patchState(store, (current) => {
             const items = [...current.items];
             items.splice(Math.min(index, items.length), 0, before);
@@ -190,16 +227,40 @@ export const HighlightsStore = signalStore(
       }
     }
 
+    /** Undo of a create: the store's own remove, or straight to the API when the link changed. */
+    async function undoCreate(created: Highlight): Promise<void> {
+      if (store.items().some((item) => item.id === created.id)) {
+        await removeHighlight(created.id, true);
+        return;
+      }
+      try {
+        await firstValueFrom(api.remove(created.id));
+      } catch {
+        // Gone already, or the page is not reachable: nothing more to undo here.
+      }
+    }
+
     return {
-      /** Shows the highlights of `linkId` against the canonical text of its copy. */
+      /**
+       * Shows the highlights of `linkId` against the canonical text of its copy. The same link
+       * again (the article was read again) keeps what is on screen, the active item and the
+       * highlights on their way, and only refreshes the list.
+       */
       load(linkId: string, canonical: ReaderText): void {
         generation += 1;
-        patchState(store, {
-          ...initialState,
-          linkId,
-          canonical,
-          loading: true,
-        });
+        if (store.linkId() === linkId) {
+          patchState(store, { canonical });
+        } else {
+          creating.clear();
+          noteQueue.clear();
+          patchState(store, {
+            ...initialState,
+            staleSerial: store.staleSerial(),
+            linkId,
+            canonical,
+            loading: true,
+          });
+        }
         void reload(linkId, generation);
       },
 
@@ -207,7 +268,8 @@ export const HighlightsStore = signalStore(
       clear(): void {
         generation += 1;
         creating.clear();
-        patchState(store, initialState);
+        noteQueue.clear();
+        patchState(store, { ...initialState, staleSerial: store.staleSerial() });
       },
 
       setActive(id: string | null): void {
@@ -254,9 +316,7 @@ export const HighlightsStore = signalStore(
             title: translate.t('highlights.toast.saved'),
             actionLabel: translate.t('highlights.toast.undo'),
             onUndo: () => {
-              void sending.then((created) =>
-                created ? removeHighlight(created.id, true) : undefined,
-              );
+              void sending.then((created) => (created ? undoCreate(created) : undefined));
             },
           });
         }

@@ -113,7 +113,22 @@
 }
 
 // The Notebook (Reader next) sits beside the text from 40em (400px); on a phone it is a sheet.
+// The box toasts centre on while the Notebook is open: the article column, left of the 400px.
+.preview-page__toast-area {
+  display: none;
+}
+
 .preview-page__main--notebook {
+  position: relative;
+
+  .preview-page__toast-area {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: 0 #{rem(400px)};
+    display: block;
+    pointer-events: none;
+  }
+
   @media (width >= 40em) {
     flex-direction: row;
   }

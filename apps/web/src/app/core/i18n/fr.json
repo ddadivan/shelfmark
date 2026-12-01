@@ -5437,7 +5437,8 @@
     },
     "footer": {
       "share": "Partager avec les surlignages",
-      "copyAll": "Tout copier"
+      "copyAll": "Tout copier",
+      "shareSoon": "Le partage arrive bientôt"
     },
     "editor": {
       "label": "Note",

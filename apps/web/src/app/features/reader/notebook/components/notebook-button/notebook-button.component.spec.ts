@@ -49,4 +49,14 @@ describe('NotebookButtonComponent', () => {
     button.click();
     expect(notebook.open()).toBe(false);
   });
+
+  it('takes focus back when the Notebook was closed with its × button', async () => {
+    const { button, fixture } = await setup(1);
+    const notebook = TestBed.inject(NotebookService);
+    notebook.show();
+    notebook.close(true);
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(button);
+    expect(notebook.focusTarget()).toBeNull();
+  });
 });
