@@ -32,22 +32,13 @@ interface PageCase {
   sections: number;
   /** Sections whose height is data, not layout (the account kind, the account's rules). */
   skip?: readonly number[];
-  /**
-   * Sections left out on a touch screen from 64em: the "Browser extension" row of Library's second
-   * section is not offered to a mobile browser, which the touch project emulates (`isMobile`); the
-   * table was measured on a desktop browser with a touch screen, which shows it.
-   */
-  skipTouchDesktop?: readonly number[];
   /** The AI tables are a real account with AI on; the others the demo. */
   ai?: boolean;
 }
 
-/** 64em: from here the app shows the sidebar (`ViewportService.desktop`). */
-const DESKTOP_MIN_WIDTH_PX = 1024;
-
 const PAGES: PageCase[] = [
   // Library's third section lists the account's rules: the demo has none.
-  { page: 'library', table: 'library', sections: 5, skipTouchDesktop: [1] },
+  { page: 'library', table: 'library', sections: 5 },
   // Account's third section (the connected accounts) depends on the account kind.
   { page: 'account', table: 'account', sections: 4, skip: [2] },
   { page: 'appearance', table: 'appearance', sections: 3 },
@@ -198,10 +189,7 @@ function settingsDrift(coarse: boolean): void {
       for (const width of widths) {
         await resizeAll(all, width);
         const boot = await heightsAt(tabs.boot, SECTIONS.boot, entry.sections);
-        const skip = [
-          ...(entry.skip ?? []),
-          ...(coarse && width >= DESKTOP_MIN_WIDTH_PX ? (entry.skipTouchDesktop ?? []) : []),
-        ];
+        const skip = entry.skip ?? [];
         const [real, skeleton] = await Promise.all([
           heightsAt(tabs.loaded, SECTIONS.app, entry.sections, boot, skip),
           heightsAt(tabs.skeleton, SECTIONS.app, entry.sections, boot, skip),
