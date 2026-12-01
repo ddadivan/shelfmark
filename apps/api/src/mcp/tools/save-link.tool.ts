@@ -193,7 +193,7 @@ export class SaveLinkTool implements McpTool<SaveLinkArgs> {
         ...(args.note === undefined ? {} : { note: args.note }),
         ...(folderId === undefined ? {} : { folderId }),
         ...(args.tags === undefined ? {} : { tags: args.tags }),
-        idempotencyKey: saveDedupeKey(userId, normalizedUrl, now, windowMs),
+        idempotencyKey: await this.freshKey(userId, normalizedUrl, now, windowMs),
       });
     } catch (error) {
       await this.usage.releaseSave(tokenId, now);
@@ -202,6 +202,24 @@ export class SaveLinkTool implements McpTool<SaveLinkArgs> {
     // A replay (a parallel call with the same address won) did not add a link: give the save back.
     if (!result.created) await this.usage.releaseSave(tokenId, now);
     return this.answer(principal, result.link.id, result.created);
+  }
+
+  /**
+   * The dedupe key of this address and window; a key already used by a link the user trashed meanwhile
+   * (replays find trashed rows) gets a salt, so saving again after a delete makes a new link.
+   */
+  private async freshKey(
+    userId: string,
+    normalizedUrl: string,
+    now: Date,
+    windowMs: number,
+  ): Promise<string> {
+    const key = saveDedupeKey(userId, normalizedUrl, now, windowMs);
+    const trashed = await this.prisma.link.findFirst({
+      where: { userId, idempotencyKey: key, deletedAt: { not: null } },
+      select: { id: true },
+    });
+    return trashed ? saveDedupeKey(userId, normalizedUrl, now, windowMs, trashed.id) : key;
   }
 
   private parseTags(tags: unknown): string[] | null {
