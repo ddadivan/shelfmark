@@ -126,7 +126,12 @@ describe('Ask about this article: stream lifecycle (ADR 0063)', () => {
       ],
     };
     await t.db.prisma.linkReaderArticle.create({
-      data: { linkId: id, userId: owner(), article, extractedAt: new Date() },
+      data: {
+        linkId: id,
+        userId: owner(),
+        article: JSON.parse(JSON.stringify(article)),
+        extractedAt: new Date(),
+      },
     });
     return id;
   }
@@ -216,10 +221,12 @@ describe('Ask about this article: stream lifecycle (ADR 0063)', () => {
   it('refunds when the provider throws before any text', async () => {
     const { service, plan } = await setup();
     const sink = new FakeSink();
-    vi.spyOn(MockAiProvider.prototype, 'askArticle').mockImplementation(async function* () {
-      await Promise.resolve();
-      throw new Error('boom');
-    });
+    vi.spyOn(MockAiProvider.prototype, 'askArticle').mockImplementation(
+      () =>
+        ({
+          [Symbol.asyncIterator]: () => ({ next: () => Promise.reject(new Error('boom')) }),
+        }) as unknown as AsyncGenerator<ArticleAskChunk>,
+    );
     await service.ask(user(), plan, sink);
     expect(sink.events.at(-1)).toMatchObject({
       type: 'error',
@@ -263,13 +270,13 @@ describe('Ask about this article: stream lifecycle (ADR 0063)', () => {
     };
 
     it.each([
-      ['entitlements', AiSettingsService.prototype, 'entitlements'],
-      ['settings.read', AiSettingsService.prototype, 'read'],
-      ['usage.takeLease', AskUsageService.prototype, 'takeLease'],
-      ['usage.reserve', AskUsageService.prototype, 'reserve'],
-    ] as const)('when %s throws', async (_name, prototype, method) => {
+      ['entitlements', () => vi.spyOn(AiSettingsService.prototype, 'entitlements')],
+      ['settings.read', () => vi.spyOn(AiSettingsService.prototype, 'read')],
+      ['usage.takeLease', () => vi.spyOn(AskUsageService.prototype, 'takeLease')],
+      ['usage.reserve', () => vi.spyOn(AskUsageService.prototype, 'reserve')],
+    ] as const)('when %s throws', async (_name, spy) => {
       const { id } = await setup();
-      vi.spyOn(prototype, method as never).mockRejectedValueOnce(new Error('db down') as never);
+      spy().mockRejectedValueOnce(new Error('db down'));
       const res = await post(id);
       expect(res.status).toBe(200);
       expect(res.contentType).toContain('text/event-stream');
