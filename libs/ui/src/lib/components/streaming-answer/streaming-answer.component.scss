@@ -93,6 +93,28 @@
   }
 }
 
+// Reader Ask board `.cite`: the sage paragraph chip "¶N" (`ai-bg`, `ai`, 600, radius 6).
+.ui-streaming-answer__cite--paragraph {
+  min-width: 0;
+
+  // 20px is the board's chip height, not a DS token; the inherited hit area makes it 26px (24px minimum).
+  height: rem(20px);
+  padding: 0 var(--space-1-5);
+  font-weight: 600;
+  color: var(--ai);
+  background: var(--ai-bg);
+  border-radius: var(--radius-tile-sm);
+
+  @include hover {
+    color: var(--ai);
+  }
+
+  &:disabled {
+    color: var(--text-muted);
+    background: transparent;
+  }
+}
+
 // `sm-stream__caret`: a 2px `ai` caret that blinks in 1 s steps; still under reduced motion.
 .ui-streaming-answer__caret {
   display: inline-block;
