@@ -1,0 +1,382 @@
+import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { axeViolations } from '../../../testing/axe';
+import { ReducedMotion } from '../../services/motion';
+import { READER_VIEW_BLOCK } from './models/reader-block-kind.const';
+import type { ReaderMarginNote } from './models/reader-margin-note.interface';
+import type { ReaderMarkActivation } from './models/reader-mark-activation.interface';
+import type { ReaderMark } from './models/reader-mark.interface';
+import type { ReaderSelection } from './models/reader-selection.interface';
+import type { ReaderViewBlock } from './models/reader-view-block.interface';
+import type { ReaderViewSpan } from './models/reader-view-span.interface';
+import { ReaderComponent } from './reader.component';
+import { rangeToOffsets } from './reader-selection';
+import { readerViewText } from './reader-text';
+
+const span = (text: string, extra: Partial<ReaderViewSpan> = {}): ReaderViewSpan => ({
+  text,
+  href: null,
+  code: false,
+  emphasis: false,
+  strong: false,
+  ...extra,
+});
+
+// Text: "Title\nHello brave world\none\nnested\ntwo\nx = 1\nh1\nh2\nc1"
+const BLOCKS: readonly ReaderViewBlock[] = [
+  { kind: READER_VIEW_BLOCK.Heading, text: 'Title', level: 2 },
+  {
+    kind: READER_VIEW_BLOCK.Paragraph,
+    text: 'Hello brave world',
+    spans: [
+      span('Hello '),
+      span('brave', { strong: true }),
+      span(' world', { href: 'https://example.com/' }),
+    ],
+  },
+  {
+    kind: READER_VIEW_BLOCK.List,
+    text: '',
+    items: [
+      { spans: [span('one')], items: [{ spans: [span('nested')], items: [] }] },
+      { spans: [span('two')], items: [] },
+    ],
+  },
+  { kind: READER_VIEW_BLOCK.Code, text: 'x = 1' },
+  {
+    kind: READER_VIEW_BLOCK.Table,
+    text: '',
+    header: true,
+    rows: [
+      ['h1', 'h2'],
+      ['c1', ''],
+    ],
+  },
+];
+const TEXT = readerViewText(BLOCKS).text;
+const at = (needle: string): number => TEXT.indexOf(needle);
+
+@Component({
+  imports: [ReaderComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <ui-reader
+      heading="An article"
+      newTabLabel="opens in a new tab"
+      noteLabel="Note"
+      tableLabel="Table"
+      [blocks]="blocks"
+      [marks]="marks()"
+      [notes]="notes()"
+      (selected)="selections.push($event)"
+      (selectionCleared)="cleared = cleared + 1"
+      (markActivated)="activations.push($event)"
+    />
+  `,
+})
+class HostComponent {
+  blocks = BLOCKS;
+  readonly marks = signal<readonly ReaderMark[]>([]);
+  readonly notes = signal<readonly ReaderMarginNote[]>([]);
+  readonly selections: ReaderSelection[] = [];
+  readonly activations: ReaderMarkActivation[] = [];
+  cleared = 0;
+  readonly reader = viewChild.required(ReaderComponent);
+}
+
+describe('ui-reader highlights', () => {
+  function setup() {
+    const fixture = TestBed.createComponent(HostComponent);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    return { fixture, el, host: fixture.componentInstance };
+  }
+  const marksIn = (el: HTMLElement) => [...el.querySelectorAll<HTMLElement>('mark')];
+
+  /** Selects from (node, offset) to (node, offset) and lets the reader notice. */
+  function select(start: [Node, number], end: [Node, number], fire = true): void {
+    const range = document.createRange();
+    range.setStart(...start);
+    range.setEnd(...end);
+    const selection = window.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+    if (fire) {
+      document.dispatchEvent(new Event('selectionchange'));
+    }
+  }
+  const textNode = (el: HTMLElement, text: string): Text => {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (node.textContent === text) {
+        return node as Text;
+      }
+    }
+    throw new Error(`no text node "${text}"`);
+  };
+
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    window.getSelection()?.removeAllRanges();
+  });
+
+  describe('marks', () => {
+    it('draws a mark over a range inside one leaf, text unchanged', () => {
+      const { fixture, el, host } = setup();
+      host.marks.set([{ id: 'a', start: at('brave'), end: at('brave') + 5 }]);
+      fixture.detectChanges();
+      expect(marksIn(el).map((m) => m.textContent)).toEqual(['brave']);
+      expect(marksIn(el)[0].getAttribute('data-mark-id')).toBe('a');
+      expect(el.querySelector('p')?.textContent).toContain('Hello brave world');
+      expect(el.querySelector('strong mark')).not.toBeNull();
+    });
+
+    it('splits a mark across blocks and styles note and active marks', () => {
+      const { fixture, el, host } = setup();
+      host.marks.set([
+        { id: 'a', start: at('Title'), end: at('Hello') + 5, note: true, active: true },
+      ]);
+      fixture.detectChanges();
+      expect(marksIn(el).map((m) => m.textContent)).toEqual(['Title', 'Hello']);
+      expect(marksIn(el)[0].classList).toContain('ui-reader-spans__mark--note');
+      expect(marksIn(el)[0].classList).toContain('ui-reader-spans__mark--active');
+    });
+
+    it('marks inside a link, a list item, a table cell and a code block', () => {
+      const { fixture, el, host } = setup();
+      host.marks.set([
+        { id: 'l', start: at('world'), end: at('world') + 5 },
+        { id: 'i', start: at('nested'), end: at('nested') + 6 },
+        { id: 'c', start: at('c1'), end: at('c1') + 2 },
+        { id: 'k', start: at('x = 1'), end: at('x = 1') + 1 },
+      ]);
+      fixture.detectChanges();
+      expect(el.querySelector('a mark')?.textContent).toBe('world');
+      expect(el.querySelector('li li mark')?.textContent).toBe('nested');
+      expect(el.querySelector('td mark')?.textContent).toBe('c1');
+      expect(el.querySelector('pre mark')?.textContent).toBe('x');
+    });
+
+    it('draws no mark for an invalid range and never turns text into elements', () => {
+      const { fixture, el, host } = setup();
+      host.marks.set([{ id: 'x', start: 5, end: 5 }]);
+      fixture.detectChanges();
+      expect(marksIn(el)).toHaveLength(0);
+    });
+
+    it('emits markActivated with the id when a mark is clicked', () => {
+      const { fixture, el, host } = setup();
+      host.marks.set([{ id: 'a', start: at('brave'), end: at('brave') + 5 }]);
+      fixture.detectChanges();
+      marksIn(el)[0].click();
+      expect(host.activations.map((a) => a.id)).toEqual(['a']);
+    });
+
+    it('does not emit markActivated while text is selected', () => {
+      const { fixture, el, host } = setup();
+      host.marks.set([{ id: 'a', start: at('brave'), end: at('brave') + 5 }]);
+      fixture.detectChanges();
+      select([textNode(el, 'Hello '), 0], [textNode(el, 'Hello '), 3], false);
+      marksIn(el)[0].click();
+      expect(host.activations).toHaveLength(0);
+    });
+
+    it('has no axe violations with marks and notes', async () => {
+      const { fixture, el, host } = setup();
+      vi.useRealTimers();
+      host.marks.set([{ id: 'a', start: at('brave'), end: at('brave') + 5, note: true }]);
+      host.notes.set([{ id: 'a', blockIndex: 1, text: 'My note' }]);
+      fixture.detectChanges();
+      expect(await axeViolations(el)).toEqual([]);
+    });
+  });
+
+  describe('notes', () => {
+    it('draws a note after its block with a visually hidden name', () => {
+      const { fixture, el, host } = setup();
+      host.notes.set([
+        { id: 'a', blockIndex: 1, text: 'This is what happened.' },
+        { id: 'b', blockIndex: 1, text: 'And another.', active: true },
+        { id: 'skip', blockIndex: 0, text: '' },
+      ]);
+      fixture.detectChanges();
+      const boxes = el.querySelectorAll('.ui-reader__noted');
+      expect(boxes).toHaveLength(1);
+      expect(boxes[0].querySelector('p.ui-reader__paragraph')).not.toBeNull();
+      expect(
+        [...boxes[0].querySelectorAll('.ui-reader__margin-note-text')].map((n) => n.textContent),
+      ).toEqual(['This is what happened.', 'And another.']);
+      expect(boxes[0].querySelector('.ui-reader__margin-note-label')?.textContent).toBe('Note');
+      expect(boxes[0].querySelectorAll('.ui-reader__margin-note--active')).toHaveLength(1);
+    });
+  });
+
+  describe('selection', () => {
+    it('reports offsets, the trimmed text and a rect once the debounce passed', () => {
+      const { el, host } = setup();
+      const hello = textNode(el, 'Hello ');
+      select([hello, 0], [textNode(el, 'brave'), 5]);
+      expect(host.selections).toHaveLength(0);
+      vi.advanceTimersByTime(130);
+      expect(host.selections).toHaveLength(1);
+      const [selection] = host.selections;
+      expect(selection.start).toBe(at('Hello'));
+      expect(selection.end).toBe(at('brave') + 5);
+      expect(selection.text).toBe('Hello brave');
+      expect(selection.rect).toEqual({ top: 0, left: 0, width: 0, height: 0 });
+    });
+
+    it('trims whitespace at both ends of the selection', () => {
+      const { el, host } = setup();
+      select([textNode(el, 'Hello '), 5], [textNode(el, ' world'), 1]);
+      vi.advanceTimersByTime(130);
+      expect(host.selections[0].text).toBe('brave');
+    });
+
+    it('reports a selection across blocks with the newline between them', () => {
+      const { el, host } = setup();
+      select([textNode(el, 'Title'), 2], [textNode(el, 'Hello '), 3]);
+      vi.advanceTimersByTime(130);
+      expect(host.selections[0].text).toBe('tle\nHel');
+    });
+
+    it('waits for the pointer to go up before reporting', () => {
+      const { el, host } = setup();
+      el.querySelector('ui-reader')?.dispatchEvent(new Event('pointerdown'));
+      select([textNode(el, 'Hello '), 0], [textNode(el, 'Hello '), 5]);
+      vi.advanceTimersByTime(130);
+      expect(host.selections).toHaveLength(0);
+      document.dispatchEvent(new Event('pointerup'));
+      vi.advanceTimersByTime(130);
+      expect(host.selections.map((s) => s.text)).toEqual(['Hello']);
+    });
+
+    it('reports the same selection once and emits selectionCleared when it goes', () => {
+      const { el, host } = setup();
+      select([textNode(el, 'Hello '), 0], [textNode(el, 'Hello '), 5]);
+      vi.advanceTimersByTime(130);
+      document.dispatchEvent(new Event('selectionchange'));
+      vi.advanceTimersByTime(130);
+      expect(host.selections).toHaveLength(1);
+      window.getSelection()?.removeAllRanges();
+      document.dispatchEvent(new Event('selectionchange'));
+      vi.advanceTimersByTime(130);
+      expect(host.cleared).toBe(1);
+      document.dispatchEvent(new Event('selectionchange'));
+      vi.advanceTimersByTime(130);
+      expect(host.cleared).toBe(1);
+    });
+
+    it('ignores a selection outside the article', () => {
+      const { el, host } = setup();
+      const outside = document.createElement('p');
+      outside.textContent = 'elsewhere';
+      document.body.append(outside);
+      select([outside.firstChild as Text, 0], [outside.firstChild as Text, 5]);
+      vi.advanceTimersByTime(130);
+      expect(host.selections).toHaveLength(0);
+      expect(el).toBeTruthy();
+      outside.remove();
+    });
+
+    it('does not count the hidden "opens in a new tab" hint as text', () => {
+      const { el } = setup();
+      const article = el.querySelector<HTMLElement>('.ui-reader__article') as HTMLElement;
+      const link = el.querySelector('a') as HTMLElement;
+      expect(link.querySelector('[data-seg-skip]')?.textContent).toContain('opens in a new tab');
+      const range = document.createRange();
+      range.setStart(textNode(el, 'Hello '), 0);
+      range.setEnd(link, link.childNodes.length);
+      const offsets = rangeToOffsets(range, article, TEXT);
+      expect(offsets).toEqual({
+        start: at('Hello'),
+        end: at('Hello') + 'Hello brave world'.length,
+      });
+    });
+
+    it('snaps boundaries between blocks to the nearest text', () => {
+      const { el } = setup();
+      const article = el.querySelector<HTMLElement>('.ui-reader__article') as HTMLElement;
+      const range = document.createRange();
+      range.setStart(article, 0);
+      range.setEnd(article, article.childNodes.length);
+      const offsets = rangeToOffsets(range, article, TEXT);
+      expect(offsets?.start).toBe(0);
+      expect(offsets?.end).toBe(TEXT.length);
+    });
+
+    it('reports nothing for a range without article text', () => {
+      const { el } = setup();
+      const article = el.querySelector<HTMLElement>('.ui-reader__article') as HTMLElement;
+      const range = document.createRange();
+      range.setStart(el.querySelector('.ui-reader__title') as Node, 0);
+      range.setEnd(el.querySelector('.ui-reader__title') as Node, 1);
+      expect(rangeToOffsets(range, article, TEXT)).toBeNull();
+    });
+
+    it('stops listening when destroyed', () => {
+      const { fixture, el, host } = setup();
+      fixture.destroy();
+      select([textNode(el, 'Hello '), 0], [textNode(el, 'Hello '), 5]);
+      vi.advanceTimersByTime(130);
+      expect(host.selections).toHaveLength(0);
+    });
+  });
+
+  describe('flash and scroll', () => {
+    function stubScroll(el: HTMLElement) {
+      const scrollIntoView = vi.fn();
+      el.querySelectorAll<HTMLElement>('[data-block], [data-seg]').forEach((e) => {
+        e.scrollIntoView = scrollIntoView;
+      });
+      return scrollIntoView;
+    }
+
+    it('flashes a block once: class added, scrolled to, removed on animationend', () => {
+      const { el, host } = setup();
+      const scroll = stubScroll(el);
+      expect(host.reader().flash(1)).toBe(true);
+      const block = el.querySelector('[data-block="1"]') as HTMLElement;
+      expect(block.classList).toContain('ui-reader__flash');
+      expect(scroll).toHaveBeenCalledWith({ block: 'center', behavior: 'smooth' });
+      block.dispatchEvent(new Event('animationend'));
+      expect(block.classList).not.toContain('ui-reader__flash');
+    });
+
+    it('cleans up by itself when no animation ran (reduced motion) and scrolls instantly', () => {
+      const { el, host } = setup();
+      TestBed.inject(ReducedMotion).setAppReduced(true);
+      const scroll = stubScroll(el);
+      host.reader().flash(0);
+      expect(scroll).toHaveBeenCalledWith({ block: 'center', behavior: 'auto' });
+      const block = el.querySelector('[data-block="0"]') as HTMLElement;
+      vi.advanceTimersByTime(2500);
+      expect(block.classList).not.toContain('ui-reader__flash');
+    });
+
+    it('answers false for a block that does not exist or a bad index', () => {
+      const { host } = setup();
+      expect(host.reader().flash(99)).toBe(false);
+      expect(host.reader().flash(-1)).toBe(false);
+      expect(host.reader().flash(1.5)).toBe(false);
+    });
+
+    it('marks every top-level block with data-block, list and table included', () => {
+      const { el } = setup();
+      const indexes = [...el.querySelectorAll('[data-block]')].map((e) =>
+        e.getAttribute('data-block'),
+      );
+      expect(indexes).toEqual(['0', '1', '2', '3', '4']);
+    });
+
+    it('scrolls to the leaf that holds an offset', () => {
+      const { el, host } = setup();
+      const scroll = stubScroll(el);
+      expect(host.reader().scrollToOffset(at('brave'))).toBe(true);
+      expect(scroll).toHaveBeenCalledTimes(1);
+      expect(host.reader().scrollToOffset(-5)).toBe(false);
+    });
+  });
+});

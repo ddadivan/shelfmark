@@ -12,6 +12,8 @@
   --ui-reader-text: var(--text);
   --ui-reader-muted: var(--text-muted);
 
+  // The width of the reader itself decides where margin notes go (a container query).
+  container-type: inline-size;
   display: block;
   min-block-size: 0;
   overflow-y: auto;
@@ -328,4 +330,63 @@
   &:focus-visible {
     @include focus-ring;
   }
+}
+
+// Highlights (Reader next). A block with notes sits in a box; its notes follow the block, or hang
+// in the right margin beside it when the reader is wide enough (80rem and up).
+.ui-reader__noted {
+  position: relative;
+}
+
+.ui-reader__margin-notes {
+  display: grid;
+  gap: var(--space-2);
+  margin: calc(var(--space-3) * -1) 0 var(--space-4);
+  font-family: var(--font-sans);
+}
+
+.ui-reader__margin-note {
+  display: flex;
+  gap: var(--space-1-5);
+  align-items: flex-start;
+  margin: 0;
+  color: var(--note-text);
+
+  @include type(secondary);
+
+  &--active {
+    font-weight: 500;
+  }
+}
+
+.ui-reader__margin-note-icon {
+  flex: none;
+  margin-block-start: rem(3px);
+}
+
+.ui-reader__margin-note-label {
+  @include visually-hidden;
+}
+
+.ui-reader__margin-note-text {
+  min-width: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+@container (min-width: 80rem) {
+  .ui-reader__margin-notes {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: calc(100% + var(--space-8));
+    inline-size: rem(220px);
+    margin: 0;
+  }
+}
+
+// A cited block flashes sage once (`flash()`); the keyframes and reduced motion are the preset's.
+.ui-reader__flash {
+  @include flash;
+
+  border-radius: var(--radius-xs);
 }

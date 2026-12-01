@@ -1,7 +1,7 @@
 <!-- prettier-ignore -->
 @for (span of spans(); track $index) {
   @if (link(span); as href) {
-    <a class="ui-reader-spans__link" [href]="href" target="_blank" rel="noopener noreferrer"><ng-container *ngTemplateOutlet="styled; context: { $implicit: span }" />@if (newTabLabel()) {<span class="ui-reader-spans__hint"> {{ newTabLabel() }}</span>}</a>
+    <a class="ui-reader-spans__link" [href]="href" target="_blank" rel="noopener noreferrer"><ng-container *ngTemplateOutlet="styled; context: { $implicit: span }" />@if (newTabLabel()) {<span class="ui-reader-spans__hint" data-seg-skip> {{ newTabLabel() }}</span>}</a>
   } @else {<ng-container *ngTemplateOutlet="styled; context: { $implicit: span }" />}
 }
 
@@ -13,5 +13,10 @@
   @else {<ng-container *ngTemplateOutlet="plain; context: { $implicit: span }" />}
 </ng-template>
 
+<!-- A highlight is a <mark> around its text, inside the link and the style elements, so the sage
+     follows the words; `data-mark-id` lets the reader tell which highlight a click hit. -->
 <!-- prettier-ignore -->
-<ng-template #plain let-span>@if (span.code) {<code class="ui-reader-spans__code">{{ span.text }}</code>} @else {<ng-container>{{ span.text }}</ng-container>}</ng-template>
+<ng-template #plain let-span>@if (span.code) {<code class="ui-reader-spans__code"><ng-container *ngTemplateOutlet="marked; context: { $implicit: span }" /></code>} @else {<ng-container *ngTemplateOutlet="marked; context: { $implicit: span }" />}</ng-template>
+
+<!-- prettier-ignore -->
+<ng-template #marked let-span>@if (span.mark; as mark) {<mark class="ui-reader-spans__mark" [class.ui-reader-spans__mark--note]="mark.note" [class.ui-reader-spans__mark--active]="mark.active" [attr.data-mark-id]="mark.id">{{ span.text }}</mark>} @else {<ng-container>{{ span.text }}</ng-container>}</ng-template>

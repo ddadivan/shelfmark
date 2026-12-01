@@ -35,3 +35,23 @@
   background: var(--surface-hover);
   border-radius: var(--radius-xs);
 }
+
+// A highlight: the sage `highlight-bg`, its text colour, the box kept on every wrapped line. A
+// highlight with a note has a dotted underline, the one in focus a solid one (a 2px border, so it
+// reads without colour as well).
+.ui-reader-spans__mark {
+  padding: 0.05em 0;
+  color: var(--highlight-text);
+  cursor: pointer;
+  background: var(--highlight-bg);
+  border-radius: var(--radius-xs);
+  box-decoration-break: clone;
+
+  &--note {
+    border-block-end: 2px dotted var(--note-text);
+  }
+
+  &--active {
+    border-block-end: 2px solid var(--note-text);
+  }
+}

@@ -1,5 +1,11 @@
+import { signal } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { THEME, THEME_ATTRIBUTE } from '../../models/theme';
+import { SelectionToolbarComponent } from '../selection-toolbar/selection-toolbar.component';
+import type { SelectionToolbarAnchor } from '../selection-toolbar/models/selection-toolbar-anchor.interface';
+import type { ReaderMarginNote } from './models/reader-margin-note.interface';
+import type { ReaderMark } from './models/reader-mark.interface';
+import { readerViewText } from './reader-text';
 import { READER_FONT } from './models/reader-font.const';
 import { READER_LINE_WIDTH } from './models/reader-line-width.const';
 import { READER_LINE_SPACING } from './models/reader-line-spacing.const';
@@ -164,6 +170,86 @@ type Story = StoryObj<ReaderComponent>;
 
 export const Default: Story = {};
 
+const ARTICLE_TEXT = readerViewText(BLOCKS).text;
+const range = (needle: string): { start: number; end: number } => ({
+  start: ARTICLE_TEXT.indexOf(needle),
+  end: ARTICLE_TEXT.indexOf(needle) + needle.length,
+});
+const MARKS: readonly ReaderMark[] = [
+  { id: 'a', ...range('Zoneless change detection lets an Angular app update the screen') },
+  { id: 'b', ...range('Smaller bundles, cleaner stack traces'), note: true },
+  { id: 'c', ...range('Check third-party libraries that expect zone.js.'), active: true },
+];
+const NOTES: readonly ReaderMarginNote[] = [
+  { id: 'b', blockIndex: 2, text: 'Check this before the migration.' },
+];
+
+/**
+ * Highlights (Reader next): sage marks over ranges of the article text, one with a note (dotted
+ * underline, its note below the block, or in the right margin from 80rem), one in focus (solid
+ * underline). The text is unchanged: marks are `<mark>` elements around text runs.
+ */
+export const WithHighlights: Story = {
+  args: { marks: MARKS, notes: NOTES, noteLabel: 'Note' },
+  render: (args) => ({
+    props: args,
+    template: `
+      <ui-reader style="block-size: 32rem" [site]="site" [faviconLetter]="faviconLetter" [heading]="heading"
+        [meta]="meta" [blocks]="blocks" [marks]="marks" [notes]="notes" [noteLabel]="noteLabel"
+        [newTabLabel]="newTabLabel" [openOriginalLabel]="openOriginalLabel" [tableLabel]="tableLabel" />`,
+  }),
+};
+
+/** A wide reader (80rem and up): the note hangs in the right margin beside its block. */
+export const MarginNote: Story = {
+  ...WithHighlights,
+  parameters: { layout: 'fullscreen', viewport: { defaultViewport: 'desktop' } },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div style="inline-size: 90rem">
+        <ui-reader style="block-size: 28rem" [site]="site" [faviconLetter]="faviconLetter" [heading]="heading"
+          [meta]="meta" [blocks]="blocks" [marks]="marks" [notes]="notes" [noteLabel]="noteLabel" />
+      </div>`,
+  }),
+};
+
+/**
+ * Select text: the reader reports the selection once the pointer is up and the toolbar floats
+ * above it (below when there is no room). Click a mark to see `markActivated`. Esc closes the
+ * toolbar. Interaction: the toolbar is `ui-selection-toolbar`.
+ */
+export const SelectionAndToolbar: Story = {
+  args: { marks: MARKS, notes: NOTES, noteLabel: 'Note' },
+  render: (args) => ({
+    props: { ...args, anchor: signal<SelectionToolbarAnchor | null>(null), last: signal('') },
+    moduleMetadata: { imports: [SelectionToolbarComponent] },
+    template: `
+      <ui-reader style="block-size: 32rem" [site]="site" [faviconLetter]="faviconLetter" [heading]="heading"
+        [meta]="meta" [blocks]="blocks" [marks]="marks" [notes]="notes" [noteLabel]="noteLabel"
+        (selected)="anchor.set($event.rect); last.set($event.start + '-' + $event.end + ': ' + $event.text)"
+        (selectionCleared)="anchor.set(null)"
+        (markActivated)="last.set('mark ' + $event.id)" />
+      @if (anchor(); as rect) {
+        <ui-selection-toolbar [anchor]="rect" ariaLabel="Selection" highlightLabel="Highlight"
+          noteLabel="Note" askLabel="Ask" copyLabel="Copy"
+          (highlightRequested)="last.set('highlight')" (dismissed)="anchor.set(null)" />
+      }
+      <p role="status" style="padding: 0.5rem 1rem; color: var(--text-muted)">{{ last() }}</p>`,
+  }),
+};
+
+/** A cited block flashes sage once (reduced motion: no flash). */
+export const FlashABlock: Story = {
+  render: (args) => ({
+    props: args,
+    template: `
+      <button type="button" style="margin: 0.5rem 1rem" (click)="reader.flash(3)">Flash the list</button>
+      <ui-reader #reader style="block-size: 28rem" [site]="site" [faviconLetter]="faviconLetter"
+        [heading]="heading" [meta]="meta" [blocks]="blocks" />`,
+  }),
+};
+
 /** A docs article: inline code, links, emphasis, a callout, nested lists, code with its language, a table and a figure placeholder. */
 export const RichArticle: Story = {
   args: { heading: 'Async reactivity with resources', blocks: RICH_BLOCKS },
@@ -226,6 +312,7 @@ export const NoArticle: Story = {
  * Each reader is a region named by its title, so every title says which variant it is.
  */
 export const AllVariants: Story = {
+  args: { marks: MARKS, notes: NOTES, noteLabel: 'Note' },
   render: (args) => ({
     props: { ...args, themes: Object.values(THEME), readerThemes: Object.values(READER_THEME) },
     template: `
@@ -233,11 +320,12 @@ export const AllVariants: Story = {
         @for (theme of themes; track theme) {
           <div [attr.${THEME_ATTRIBUTE}]="theme" style="background: var(--bg); padding: 1rem">
             <ui-reader style="block-size: 24rem" [site]="site" [faviconLetter]="faviconLetter"
-              [heading]="heading + ' (' + theme + ')'" [meta]="meta" [blocks]="blocks" />
+              [heading]="heading + ' (' + theme + ')'" [meta]="meta" [blocks]="blocks"
+              [marks]="marks" [notes]="notes" [noteLabel]="noteLabel" />
             @for (readerTheme of readerThemes; track readerTheme) {
               <ui-reader style="block-size: 16rem; margin-block-start: 1rem" [theme]="readerTheme"
                 [site]="site" [faviconLetter]="faviconLetter" [heading]="heading + ' (' + theme + ', ' + readerTheme + ')'"
-                [meta]="meta" [blocks]="blocks" />
+                [meta]="meta" [blocks]="blocks" [marks]="marks" />
             }
           </div>
         }
