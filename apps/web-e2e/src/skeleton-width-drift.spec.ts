@@ -257,6 +257,10 @@ function safeRows(name: string): ReturnType<typeof tableRows> {
   }
 }
 
+// A spec about a loading state or a layout shift needs the mock APIs' real latency (the default of
+// `support/test.ts` is a tenth of it).
+test.use({ mockLatencyScale: 1 });
+
 // Three tabs and a resize to every table edge: a busy machine needs more than the default 30 s.
 const DRIFT_TIMEOUT_MS = 120_000;
 

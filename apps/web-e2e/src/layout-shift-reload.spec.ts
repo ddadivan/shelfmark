@@ -255,6 +255,10 @@ async function expectStableLoad(page: Page, route: RouteCase): Promise<void> {
   );
 }
 
+// A spec about a loading state or a layout shift needs the mock APIs' real latency (the default of
+// `support/test.ts` is a tenth of it).
+test.use({ mockLatencyScale: 1 });
+
 test.describe('no layout shift on reload (mock API)', () => {
   // Three loads of the page, each held and released: a busy machine needs more than 30 s.
   test.describe.configure({ timeout: 90_000 });

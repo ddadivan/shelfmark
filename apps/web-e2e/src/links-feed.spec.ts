@@ -1,7 +1,6 @@
 import { type Page } from '@playwright/test';
 import { expect, test } from './support/test';
 import { MOCK_LINKS_SCENARIO } from './models/mock-links-scenario.const';
-import { APP_LOAD_WAIT } from './support/app-load';
 import { seedSession } from './support/mock-session';
 import { switchView } from './support/library-toolbar';
 import { isCompact } from './support/sidebar';
@@ -20,7 +19,7 @@ test.describe('links feed (mock API)', () => {
 
   async function openFeed(page: Page, path = '/links') {
     await page.goto(path);
-    await expect(page.locator('ui-card').first()).toBeVisible(APP_LOAD_WAIT);
+    await expect(page.locator('ui-card').first()).toBeVisible();
   }
 
   async function firstTitle(page: Page): Promise<string> {

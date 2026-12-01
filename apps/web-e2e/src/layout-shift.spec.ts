@@ -4,6 +4,10 @@ import { expect, test } from './support/test';
 import { seedSession } from './support/mock-session';
 import { openSidebar, viewEntry } from './support/sidebar';
 
+// A spec about a loading state or a layout shift needs the mock APIs' real latency (the default of
+// `support/test.ts` is a tenth of it).
+test.use({ mockLatencyScale: 1 });
+
 // Mirrors MOCK_NAME.FolderReading (apps/web and libs/shared/contracts); the e2e project cannot
 // import from them.
 const READING = 'Reading';
@@ -18,39 +22,47 @@ test.describe('library view switch (mock API)', () => {
     await observeLayoutShifts(page, { ignoreWithin: 'app-sidebar, app-mobile-nav, .ui-drawer' });
   });
 
-  test('moves nothing when switching between all links, unsorted and favorites', async ({
-    page,
-  }) => {
-    await page.goto('/links');
-    await expect(page.locator('app-link-card').first()).toBeVisible({ timeout: 15_000 });
-    await settled(page);
-    // Whatever moved while the first page and the sidebar loaded is not what is measured.
-    await takeLayoutShifts(page);
+  // The suite runs with reduced motion; the same walk with motion on keeps the enter animations
+  // (a card landing, a view fading in) covered: `settled` waits for them before the shifts are read.
+  for (const motion of ['reduce', 'no-preference'] as const) {
+    test.describe(`reduced motion: ${motion === 'reduce'}`, () => {
+      test.use({ reducedMotion: motion });
 
-    const views: Array<[row: string, title: string]> = [
-      ['Unsorted', 'Unsorted'],
-      ['Favorites', 'Favorites'],
-      // A folder page is left out: its breadcrumb trail pushes the title down on purpose (Shelf).
-      ['All links', 'All links'],
-      ['Unsorted', 'Unsorted'],
-    ];
-    for (const [row, title] of views) {
-      await openSidebar(page);
-      await (
-        row === READING
-          ? page.getByRole('treeitem', { name: new RegExp(`^${row}\\b`) })
-          : viewEntry(page, row)
-      ).click();
-      await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
-      await expect(page.locator('ui-skeleton')).toHaveCount(0);
-      await expect(page.locator('app-link-card').first()).toBeVisible();
-      // Late shifts (fonts, the count, the enter animations) are in once the page has settled.
-      await settled(page);
-    }
+      test('moves nothing when switching between all links, unsorted and favorites', async ({
+        page,
+      }) => {
+        await page.goto('/links');
+        await expect(page.locator('app-link-card').first()).toBeVisible({ timeout: 15_000 });
+        await settled(page);
+        // Whatever moved while the first page and the sidebar loaded is not what is measured.
+        await takeLayoutShifts(page);
 
-    const moved = (await takeLayoutShifts(page)).filter((shift) => shift.inPage);
-    expect(moved).toEqual([]);
-  });
+        const views: Array<[row: string, title: string]> = [
+          ['Unsorted', 'Unsorted'],
+          ['Favorites', 'Favorites'],
+          // A folder page is left out: its breadcrumb trail pushes the title down on purpose (Shelf).
+          ['All links', 'All links'],
+          ['Unsorted', 'Unsorted'],
+        ];
+        for (const [row, title] of views) {
+          await openSidebar(page);
+          await (
+            row === READING
+              ? page.getByRole('treeitem', { name: new RegExp(`^${row}\\b`) })
+              : viewEntry(page, row)
+          ).click();
+          await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+          await expect(page.locator('ui-skeleton')).toHaveCount(0);
+          await expect(page.locator('app-link-card').first()).toBeVisible();
+          // Late shifts (fonts, the count, the enter animations) are in once the page has settled.
+          await settled(page);
+        }
+
+        const moved = (await takeLayoutShifts(page)).filter((shift) => shift.inPage);
+        expect(moved).toEqual([]);
+      });
+    });
+  }
 
   test('keeps a gap under the top bar, and a folder title sits under its breadcrumb trail', async ({
     page,

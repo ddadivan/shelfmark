@@ -69,6 +69,20 @@ describe('ToastAreaService (#352)', () => {
     padded.remove();
   });
 
+  it('swaps the insets in a right-to-left page: the start is the right edge', () => {
+    const padded = area(296, 1120);
+    padded.style.paddingLeft = '4px';
+    padded.style.paddingRight = '8px';
+    padded.style.direction = 'rtl';
+    document.body.append(padded);
+    TestBed.inject(ToastAreaService).register(padded);
+    TestBed.tick();
+    // The same 300px from the left edge and 32px from the right edge, read from the other side.
+    expect(document.documentElement.style.getPropertyValue(START)).toBe('32px');
+    expect(document.documentElement.style.getPropertyValue(END)).toBe('300px');
+    padded.remove();
+  });
+
   it('leaves the toasts on the window centre without the sidebar', () => {
     desktop.set(false);
     TestBed.inject(ToastAreaService).register(area(296, 1120));

@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
+import { LATENCY_SCALE_KEY } from './mock-latency-scale';
 
 /**
  * Freezes the three phases of a page load on purpose, so a test can measure each of them without
@@ -12,9 +13,6 @@ import { expect, type Locator, type Page } from '@playwright/test';
 
 /** The app's script files, in the dev server (`main.js`) and in a build (`main-<hash>.js`). */
 const APP_BUNDLE = /\/(main|polyfills|chunk)[-.\w]*\.js(\?.*)?$/;
-// Same value as MOCK_LATENCY_SCALE_STORAGE_KEY (apps/web/src/app/features/links/models); the e2e
-// project cannot import from apps/web.
-const LATENCY_SCALE_KEY = 'sm-mock-latency-scale';
 /** Long enough that no mock answers during a test (150 ms x 1000 = 150 s). */
 const LATENCY_SCALE = 1000;
 

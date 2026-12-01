@@ -2,9 +2,9 @@ import { DOCUMENT } from '@angular/common';
 import { Service, effect, inject, signal } from '@angular/core';
 import { ViewportService } from './viewport.service';
 
-/** Distance from the window's left edge to the area, as a custom property on `html`. */
+/** Distance from the window's inline-start edge to the area, as a custom property on `html`. */
 const INSET_START = '--ui-toast-inset-start';
-/** Distance from the area to the window's right edge, as a custom property on `html`. */
+/** Distance from the area to the window's inline-end edge, as a custom property on `html`. */
 const INSET_END = '--ui-toast-inset-end';
 /** Distance from the window's bottom edge to the toasts, as a custom property on `html`. */
 const OFFSET = '--ui-toast-offset';
@@ -128,11 +128,21 @@ export class ToastAreaService {
       return;
     }
     const style = getComputedStyle(area);
-    const paddingStart = parseFloat(style.paddingLeft) || 0;
-    const paddingEnd = parseFloat(style.paddingRight) || 0;
-    const left = area.getBoundingClientRect().left + area.clientLeft + paddingStart;
-    const right = this.root.clientWidth - (left + area.clientWidth - paddingStart - paddingEnd);
-    this.root.style.setProperty(INSET_START, `${Math.max(0, left)}px`);
-    this.root.style.setProperty(INSET_END, `${Math.max(0, right)}px`);
+    // The content box in window coordinates (physical: left and right padding, the border and a
+    // left-hand scrollbar in `clientLeft`) ...
+    const contentLeft =
+      area.getBoundingClientRect().left + area.clientLeft + (parseFloat(style.paddingLeft) || 0);
+    const contentRight =
+      contentLeft +
+      area.clientWidth -
+      (parseFloat(style.paddingLeft) || 0) -
+      (parseFloat(style.paddingRight) || 0);
+    const fromLeft = Math.max(0, contentLeft);
+    const fromRight = Math.max(0, this.root.clientWidth - contentRight);
+    // ... and the toast region reads logical insets (`padding-inline`): the start is the right side
+    // in a right-to-left page.
+    const rtl = style.direction === 'rtl';
+    this.root.style.setProperty(INSET_START, `${rtl ? fromRight : fromLeft}px`);
+    this.root.style.setProperty(INSET_END, `${rtl ? fromLeft : fromRight}px`);
   }
 }

@@ -26,6 +26,10 @@ async function strayHosts(page: Page): Promise<string[]> {
   return page.evaluate<string[]>('window.__stray');
 }
 
+// A spec about a loading state or a layout shift needs the mock APIs' real latency (the default of
+// `support/test.ts` is a tenth of it).
+test.use({ mockLatencyScale: 1 });
+
 async function boxes(targets: readonly Locator[]): Promise<unknown[]> {
   return Promise.all(targets.map((target) => target.boundingBox()));
 }

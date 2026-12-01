@@ -10,7 +10,9 @@ const isCI = !!process.env['CI'];
 // One per core (`E2E_WORKERS` overrides, a number or a percentage such as 100%).
 const WORKERS_SETTING = process.env['E2E_WORKERS'] ?? '100%';
 const WORKERS = /^\d+$/u.test(WORKERS_SETTING) ? Number(WORKERS_SETTING) : WORKERS_SETTING;
-const port = process.env['E2E_PORT'] ?? '4200';
+// Not 4200 (the dev server's port): a dev server left running there must not be picked up as the
+// server under test. `E2E_REUSE=true` reuses a server that is already listening on the port.
+const port = process.env['E2E_PORT'] ?? '4210';
 const origin = `http://localhost:${port}`;
 const deployedUrl = process.env['BASE_URL'];
 const baseURL = deployedUrl || getReadyUrl(origin);
@@ -44,6 +46,8 @@ export default defineConfig({
   ...preset,
   reporter: isCI ? [...(preset.reporter ?? []), [FLAKY_REPORTER]] : preset.reporter,
   forbidOnly: isCI,
+  // The ten slowest tests are listed after a run, so one that creeps past 20 s shows up.
+  reportSlowTests: { max: 10, threshold: 20_000 },
   // One retry (ADR 0043): the baseline had no flaky test, and two retries hid flakes and tripled
   // the cost of a real failure.
   retries: isCI ? 1 : 0,
@@ -55,7 +59,7 @@ export default defineConfig({
   // failures per run that passed alone).
   workers: WORKERS,
   // An assertion waits for its condition and returns as soon as it holds, so the longer limit costs
-  // nothing on a green run; with a worker per half core, a first paint can take longer than 5 s.
+  // nothing on a green run; with every core busy a first paint can take longer than the 5 s default.
   expect: { timeout: 10_000 },
   // A test that is slow on a busy runner (a long click-through) fails on its own pace, not on a
   // 30 s default meant for a quiet one; a hung test still fails, after a minute.
@@ -64,8 +68,9 @@ export default defineConfig({
     baseURL,
     trace: 'on-first-retry',
     // The app skips its animations under `prefers-reduced-motion`, so no test waits for a morph or
-    // an enter transition it does not check. A spec about motion turns it back on with
-    // `test.use({ reducedMotion: 'no-preference' })`.
+    // an enter transition it does not check. A spec about motion turns it back on, for a describe
+    // with `test.use({ reducedMotion: 'no-preference' })`, for one test with
+    // `page.emulateMedia({ reducedMotion: 'no-preference' })` before its `goto`.
     reducedMotion: 'reduce',
     // CI serves the production build, which registers the Angular service worker. On a localhost
     // scope the worker prefetches the whole app (every chunk) before it answers any fetch, so a
@@ -82,8 +87,8 @@ export default defineConfig({
     : {
         command: serveCommand(),
         url: getReadyUrl(origin),
-        reuseExistingServer: !isCI,
-        timeout: 180_000,
+        reuseExistingServer: process.env['E2E_REUSE'] === 'true',
+        timeout: 300_000,
         cwd: workspaceRoot,
       },
   // Desktop runs every test. The touch projects run only the tests tagged for them (ADR 0043):

@@ -336,6 +336,9 @@ jobs:
       # apps/web-e2e/reporters/flaky.reporter.ts writes the tests that passed only on a retry here;
       # the `e2e` job lists them in its summary (#362).
       FLAKY_REPORT_DIR: ${{ github.workspace }}/flaky-report
+      # One Playwright worker per vCPU of the runner (the suite is CPU bound), fixed so a change of
+      # the runner size does not change how the tests are packed.
+      E2E_WORKERS: '4'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

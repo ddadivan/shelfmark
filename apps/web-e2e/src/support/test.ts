@@ -1,15 +1,8 @@
 import { expect, test as base } from '@playwright/test';
+import { LATENCY_SCALE_KEY } from './mock-latency-scale';
 
-// Same value as MOCK_LATENCY_SCALE_STORAGE_KEY (apps/web/src/app/features/links/models).
-const LATENCY_SCALE_KEY = 'sm-mock-latency-scale';
 /** Most specs do not check how long the mock APIs take: a tenth of their latency saves the wait. */
 const FAST_LATENCY_SCALE = 0.1;
-/**
- * Specs that watch a loading state (the boot overlay, the in-app skeletons, a layout shift while
- * data arrives) need the real latency. Others that depend on it set `mockLatencyScale: 1` with
- * `test.use`.
- */
-const REAL_LATENCY_SPECS = /(layout-shift|skeleton|overlay-close-shift)/u;
 
 /**
  * `test` with the monitoring config answered for every spec: no API runs in this suite, and the
@@ -17,24 +10,29 @@ const REAL_LATENCY_SPECS = /(layout-shift|skeleton|overlay-close-shift)/u;
  * SDK is never loaded and nothing leaves the page. A spec that registers its own catch-all route
  * must `route.fallback()` (not `continue()`) for requests it does not handle, so this stub applies.
  *
- * It also scales the mock APIs' simulated latency (`mockLatencyScale`, 0.1 unless the spec is one
- * that watches loading states). A spec that stores its own scale after this one wins.
+ * It also scales the mock APIs' simulated latency with the option `mockLatencyScale` (0.1 by
+ * default). A spec about a loading state or a layout shift while data arrives needs the real
+ * latency: `test.use({ mockLatencyScale: 1 })` at the top of the file. A spec that stores its own
+ * scale after this one wins.
  */
 export const test = base.extend<{ mockLatencyScale: number }>({
   mockLatencyScale: [FAST_LATENCY_SCALE, { option: true }],
-  page: async ({ page, mockLatencyScale }, use, testInfo) => {
+  page: async ({ page, mockLatencyScale }, use) => {
     await page.route('**/api/monitoring/config', (route) =>
       route.fulfill({ json: { dsn: null, environment: 'test', release: null } }),
     );
-    const scale = REAL_LATENCY_SPECS.test(testInfo.file) ? 1 : mockLatencyScale;
-    if (scale !== 1) {
+    if (mockLatencyScale !== 1) {
       await page.addInitScript(
         ([key, value]) => {
-          if (localStorage.getItem(key) === null) {
-            localStorage.setItem(key, value);
+          try {
+            if (localStorage.getItem(key) === null) {
+              localStorage.setItem(key, value);
+            }
+          } catch {
+            // Storage is blocked here (an opaque origin, a sandboxed frame): the real latency stays.
           }
         },
-        [LATENCY_SCALE_KEY, String(scale)] as const,
+        [LATENCY_SCALE_KEY, String(mockLatencyScale)] as const,
       );
     }
     await use(page);

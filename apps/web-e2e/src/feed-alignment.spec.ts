@@ -1,6 +1,5 @@
 import { type Locator, type Page } from '@playwright/test';
 import { switchView } from './support/library-toolbar';
-import { APP_LOAD_WAIT } from './support/app-load';
 import { seedSession } from './support/mock-session';
 import { settled } from './support/settled';
 import { isCompact } from './support/sidebar';
@@ -44,7 +43,7 @@ test.describe('feed alignment (mock API)', () => {
 
       // A short feed (no scrollbar) and the long one: same edge, same x.
       await page.goto(ANGULAR_FOLDER);
-      await expect(page.locator('ui-card').first()).toBeVisible(APP_LOAD_WAIT);
+      await expect(page.locator('ui-card').first()).toBeVisible();
       await settled(page);
       expect(await overflows(page)).toBe(false);
       const header = page.locator('.library__toolbar');
@@ -54,7 +53,7 @@ test.describe('feed alignment (mock API)', () => {
       expect(Math.abs((await right(grid)) - (await right(header)))).toBeLessThanOrEqual(1);
 
       await page.goto('/links');
-      await expect(page.locator('ui-card').first()).toBeVisible(APP_LOAD_WAIT);
+      await expect(page.locator('ui-card').first()).toBeVisible();
       await settled(page);
       expect(await overflows(page)).toBe(true);
       expect(

@@ -59,6 +59,10 @@ async function slowSession(page: Page, session: unknown): Promise<void> {
   });
 }
 
+// A spec about a loading state or a layout shift needs the mock APIs' real latency (the default of
+// `support/test.ts` is a tenth of it).
+test.use({ mockLatencyScale: 1 });
+
 function readFrames(page: Page): Promise<Frame[]> {
   return page.evaluate<Frame[]>(`globalThis.__frames`);
 }
