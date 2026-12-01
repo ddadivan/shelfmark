@@ -4,7 +4,6 @@ import {
   Component,
   computed,
   effect,
-  ElementRef,
   inject,
   Injector,
   untracked,
@@ -18,7 +17,6 @@ import {
   IconComponent,
   ProgressBarComponent,
   ReaderComponent,
-  ReducedMotion,
 } from '@shelfmark/ui';
 import { HighlightToolbarComponent } from '../../../reader/highlights/components/highlight-toolbar/highlight-toolbar.component';
 import { ArticleAskStore } from '../../../reader/ask/services/article-ask.store';
@@ -64,8 +62,6 @@ export class PreviewReaderComponent {
   protected readonly selection = inject(HighlightSelectionService);
   private readonly notebook = inject(NotebookService);
   private readonly injector = inject(Injector);
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private readonly motion = inject(ReducedMotion);
   private readonly articleAsk = inject(ArticleAskStore);
   private readonly digest = inject(DigestActionsService);
   private readonly view = viewChild(ReaderComponent);
@@ -94,29 +90,21 @@ export class PreviewReaderComponent {
   );
 
   /**
-   * Scrolls the text to the active highlight once its mark is drawn: the mark is looked for on
-   * each frame for a short while (the marks follow the highlights list, which may land after
-   * the request), then the leaf is the fallback.
-   * TODO(libs/ui): `ReaderComponent.scrollToOffset` scrolls to a text leaf, a `display: contents`
-   * element without a box, so on its own it does nothing; the fix is in progress
-   * (`redesign/shelf-reader-scroll-fix`). Drop this mark lookup once it lands.
+   * Scrolls the text to the active highlight once its mark is drawn: `scrollToMark` is tried on
+   * each frame for a short while (the marks follow the highlights list, which may land after the
+   * request) while it answers `false`, then the text leaf (`scrollToOffset`) is the fallback.
    */
   private scrollToHighlight(offset: number): void {
     const id = this.highlights.activeId();
     const attempt = (framesLeft: number): void => {
-      const mark =
-        id === null
-          ? null
-          : this.host.querySelector<HTMLElement>(`mark[data-mark-id="${CSS.escape(id)}"]`);
-      if (mark) {
-        mark.scrollIntoView({
-          block: 'center',
-          behavior: this.motion.reduced() ? 'auto' : 'smooth',
-        });
-      } else if (framesLeft > 0) {
+      const reader = this.view();
+      if (id !== null && reader?.scrollToMark(id)) {
+        return;
+      }
+      if (framesLeft > 0) {
         requestAnimationFrame(() => attempt(framesLeft - 1));
       } else {
-        this.view()?.scrollToOffset(offset);
+        reader?.scrollToOffset(offset);
       }
     };
     afterNextRender(() => attempt(SCROLL_MARK_FRAMES), { injector: this.injector });

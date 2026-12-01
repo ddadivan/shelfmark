@@ -51,8 +51,7 @@ import { HttpRediscoverApi } from '../../rediscover/http/http-rediscover.api';
 import { MockRediscoverApi } from '../../rediscover/mock/mock-rediscover.api';
 import { REDISCOVER_API } from '../../rediscover/models/rediscover-api.const';
 import type { RediscoverApi } from '../../rediscover/models/rediscover-api.interface';
-import { HttpHighlightsLibraryApi } from '../../highlights/http/http-highlights-library.api';
-import { MockHighlightsLibraryApi } from '../../highlights/mock/mock-highlights-library.api';
+import { lazyHighlightsLibraryApi } from '../../highlights/mock/lazy-highlights-library-api';
 import { HIGHLIGHTS_LIBRARY_API } from '../../highlights/models/highlights-library-api.const';
 import type { HighlightsLibraryApi } from '../../highlights/models/highlights-library-api.interface';
 import { HttpHighlightsApi } from '../../reader/highlights/http/http-highlights.api';
@@ -236,8 +235,17 @@ export function provideLinksApi(): Provider[] {
     },
     {
       provide: HIGHLIGHTS_LIBRARY_API,
+      // Loaded on first use: the mock and the client stay out of the initial bundle.
       useFactory: (): HighlightsLibraryApi =>
-        useRealApi() ? inject(HttpHighlightsLibraryApi) : inject(MockHighlightsLibraryApi),
+        lazyHighlightsLibraryApi(
+          useRealApi()
+            ? async () =>
+                (await import('../../highlights/http/http-highlights-library.api'))
+                  .HttpHighlightsLibraryApi
+            : async () =>
+                (await import('../../highlights/mock/mock-highlights-library.api'))
+                  .MockHighlightsLibraryApi,
+        ),
     },
     {
       provide: ARTICLE_ASK_API,

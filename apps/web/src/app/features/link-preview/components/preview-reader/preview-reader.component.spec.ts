@@ -135,8 +135,8 @@ describe('PreviewReaderComponent', () => {
     await vi.waitFor(() => expect(scroll).toHaveBeenCalledWith(12), { timeout: 3_000 });
   });
 
-  it('waits for a mark that is drawn a few frames after the request', async () => {
-    const { reader, fixture, element } = await setup();
+  it('scrolls to the mark of the active highlight', async () => {
+    const { reader, fixture } = await setup();
     reader.article.set({
       version: 2,
       title: 'The article',
@@ -146,36 +146,35 @@ describe('PreviewReaderComponent', () => {
       blocks: [readerBlock(READER_BLOCK_KIND.Paragraph, 'A paragraph of the article text.')],
     });
     await fixture.whenStable();
+    const mark = vi.spyOn(ReaderComponent.prototype, 'scrollToMark').mockReturnValue(true);
+    const leaf = vi.spyOn(ReaderComponent.prototype, 'scrollToOffset');
+    TestBed.inject(HighlightsStore).setActive('h1');
+    TestBed.inject(NotebookService).scrollTo(12);
+    await fixture.whenStable();
+    await vi.waitFor(() => expect(mark).toHaveBeenCalledWith('h1'), { timeout: 3_000 });
+    expect(leaf).not.toHaveBeenCalled();
+  });
+
+  it('waits for a mark that is drawn a few frames after the request', async () => {
+    const { reader, fixture } = await setup();
+    reader.article.set({
+      version: 2,
+      title: 'The article',
+      author: null,
+      publishedAt: null,
+      minutes: 3,
+      blocks: [readerBlock(READER_BLOCK_KIND.Paragraph, 'A paragraph of the article text.')],
+    });
+    await fixture.whenStable();
+    let calls = 0;
+    const mark = vi
+      .spyOn(ReaderComponent.prototype, 'scrollToMark')
+      .mockImplementation(() => ++calls > 3);
+    const leaf = vi.spyOn(ReaderComponent.prototype, 'scrollToOffset');
     TestBed.inject(HighlightsStore).setActive('late');
     TestBed.inject(NotebookService).scrollTo(12);
     await fixture.whenStable();
-    const mark = document.createElement('mark');
-    mark.setAttribute('data-mark-id', 'late');
-    mark.scrollIntoView = vi.fn();
-    element.querySelector('ui-reader')?.append(mark);
-    await vi.waitFor(() => expect(mark.scrollIntoView).toHaveBeenCalled(), { timeout: 3_000 });
-  });
-
-  it('scrolls to the mark of the active highlight, which has a box (a text leaf has none)', async () => {
-    const { reader, fixture, element } = await setup();
-    reader.article.set({
-      version: 2,
-      title: 'The article',
-      author: null,
-      publishedAt: null,
-      minutes: 3,
-      blocks: [readerBlock(READER_BLOCK_KIND.Paragraph, 'A paragraph of the article text.')],
-    });
-    await fixture.whenStable();
-    const mark = document.createElement('mark');
-    mark.setAttribute('data-mark-id', 'h1');
-    mark.scrollIntoView = vi.fn();
-    element.querySelector('ui-reader')?.append(mark);
-    TestBed.inject(HighlightsStore).setActive('h1');
-    const leaf = vi.spyOn(ReaderComponent.prototype, 'scrollToOffset');
-    TestBed.inject(NotebookService).scrollTo(12);
-    await fixture.whenStable();
-    expect(mark.scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ block: 'center' }));
+    await vi.waitFor(() => expect(mark).toHaveBeenCalledTimes(4), { timeout: 3_000 });
     expect(leaf).not.toHaveBeenCalled();
   });
 });

@@ -54,7 +54,8 @@ export class RevisitHighlightsComponent {
 
   protected meta(item: HighlightListItem): string {
     this.locale.lang();
-    return `${item.link.title} · ${this.locale.formatSaved(item.createdAt, this.now)}`;
+    const title = truncateText(item.link.title, REVISIT_HIGHLIGHT_LIMIT.TitleMax);
+    return `${title} · ${this.locale.formatSaved(item.createdAt, this.now)}`;
   }
 
   protected openLabel(item: HighlightListItem): string {
