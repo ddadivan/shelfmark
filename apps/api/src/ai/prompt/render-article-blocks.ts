@@ -4,8 +4,8 @@ import type { RenderedArticle } from '../models/rendered-article.interface';
 /** Untrusted page text as one plain line: whitespace and control characters collapse, no `¶`, `<` escaped. */
 function line(text: string): string {
   return text
-    .replace(/[\p{Cc}\s]+/gu, ' ')
     .replaceAll('¶', ' ')
+    .replace(/[\p{Cc}\s]+/gu, ' ')
     .replaceAll('<', '&lt;')
     .trim();
 }
