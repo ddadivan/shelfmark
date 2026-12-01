@@ -133,6 +133,7 @@ export class LinkCreateService {
           if (replay) return { link: replay, created: false };
         }
         // The draft job row is locked after `folders:` and before `tags:` (ADR 0049 point 4).
+        // A draft is only picked up where AI may run (`policy.ai`); otherwise it is ignored.
         const draft =
           request.aiDraftId === undefined || !policy.ai
             ? null
@@ -175,7 +176,8 @@ export class LinkCreateService {
               userId,
               {
                 linkId: row.id,
-                folderSet: row.folderId !== null,
+                // Unsorted by policy (a shared copy): Automatic folder mode never files it.
+                folderSet: row.folderId !== null || policy.folder === LINK_SAVE_FOLDER.Unsorted,
                 tagsSet: tagIds.length > 0,
                 // `summary: null`: the user cleared AI's text; no AI summary for this save (#507).
                 summaryDeclined: request.summary === null,

@@ -112,7 +112,7 @@ export class LinksBatchService {
             await this.targets(tx, userId, request, fresh, policy, options.importId),
             context,
             options.importId,
-            policy.ai,
+            policy,
             drafts,
           );
           created = inserted.links;
@@ -205,7 +205,7 @@ export class LinksBatchService {
     fresh: readonly BatchTarget[],
     context: AiRequestContext,
     importId: string | undefined,
-    ai: boolean,
+    policy: LinkSavePolicy,
     drafts: ReadonlyMap<string, LockedDraft> = new Map(),
   ): Promise<BatchInsertResult> {
     const now = Date.now();
@@ -258,14 +258,16 @@ export class LinksBatchService {
       const target = filledById.get(row.id);
       return {
         linkId: row.id,
-        folderSet: (target?.folderId ?? null) !== null,
+        // Unsorted by policy (a shared copy): Automatic folder mode never files it.
+        folderSet:
+          (target?.folderId ?? null) !== null || policy.folder === LINK_SAVE_FOLDER.Unsorted,
         tagsSet: (target?.tagIds.length ?? 0) > 0,
       };
     };
     const draftOf = (row: { id: string; idempotencyKey: string | null }) =>
       row.idempotencyKey === null ? undefined : drafts.get(row.idempotencyKey.toLowerCase());
     const aiJobIds: string[] = [];
-    if (ai) {
+    if (policy.ai) {
       // An item with a draft picks it up like a single save; the others get a job each.
       const open = rows.filter((row) => draftOf(row) === undefined);
       for (const row of rows) {
@@ -336,9 +338,16 @@ export class LinksBatchService {
         ? () => null
         : policyMatcher(await this.rules.matcher(tx, userId), policy);
     // Tags that exist before this batch (read under the tags lock): the others are this batch's.
-    // Rule tags can create tags too, so an import always reads them (Undo removes what it made).
+    // Rule tags can create tags too, so an import reads them whenever some link can get tags
+    // (its own, the batch's or a rule's); Undo removes what the import made.
     let before: Set<string> | undefined;
-    if (importId !== undefined) {
+    const anyTags =
+      (request.tags?.length ?? 0) > 0 ||
+      fresh.some(
+        (entry) =>
+          (entry.item.tags?.length ?? 0) > 0 || (match(entry.item.url)?.tags.length ?? 0) > 0,
+      );
+    if (importId !== undefined && anyTags) {
       await this.tags.lockUserTags(tx, userId);
       const rows = await tx.tag.findMany({ where: { userId }, select: { id: true } });
       before = new Set(rows.map((row) => row.id));

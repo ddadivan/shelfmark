@@ -223,7 +223,8 @@ describe('link save sources (auto-tag pipeline)', () => {
         const stored = await row(saved.id);
         if (c.job) {
           // The user's own tag `design` is preferred over a new one; the folder is the user's own.
-          expect(stored.folderId).toBe(design);
+          // A shared copy stays in Unsorted against AI too (`folderSet`).
+          expect(stored.folderId).toBe(c.source === LINK_SAVE_SOURCE.Shared ? null : design);
           expect(stored.tags.map((entry) => entry.tag.name)).toEqual(['design']);
         } else {
           expect(stored.folderId).toBeNull();
@@ -259,4 +260,22 @@ describe('link save sources (auto-tag pipeline)', () => {
     // The rule's folder was set at save time, so AI leaves the folder alone as well.
     expect((await row(saved.id)).folderId).not.toBe(design);
   });
+
+  it.each(SHAPES)(
+    'saves a shared copy in Unsorted even with a foreign folder id (%s)',
+    async (shape) => {
+      await world();
+      const foreign = (
+        await asUser(t.app, users.intruder)
+          .post('/api/folders')
+          .send({ name: 'Theirs' })
+          .expect(201)
+      ).body as FolderResponse;
+      const saved = await save(shape, LINK_SAVE_SOURCE.Shared, 'https://plain.example/x', {
+        folderId: foreign.id,
+      });
+      expect(saved.folderId).toBeNull();
+      expect((await row(saved.id)).folderId).toBeNull();
+    },
+  );
 });
