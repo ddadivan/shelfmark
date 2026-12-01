@@ -63,8 +63,10 @@
 .ui-streaming-answer__cite {
   @include hit-area(-3px, -13px);
 
-  display: inline-grid;
-  place-items: center;
+  // Flex, not grid: a grid would stack the "¶" and the number in two rows.
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: rem(18px);
   height: rem(18px);
   margin: 0 rem(1px);

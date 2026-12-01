@@ -546,12 +546,16 @@ describe('ui-reader highlights', () => {
   });
 
   describe('flash and scroll', () => {
-    function stubScroll(el: HTMLElement) {
-      const scrollIntoView = vi.fn();
-      el.querySelectorAll<HTMLElement>('[data-block], [data-seg]').forEach((e) => {
-        e.scrollIntoView = scrollIntoView;
+    function stubScroll(root: HTMLElement) {
+      const reader = root.querySelector('ui-reader') as HTMLElement;
+      const scrollTo = vi.fn();
+      reader.scrollTo = scrollTo;
+      Object.defineProperty(reader, 'clientHeight', { value: 500, configurable: true });
+      reader.getBoundingClientRect = () => new DOMRect(0, 10, 600, 500);
+      root.querySelectorAll<HTMLElement>('[data-block]').forEach((block) => {
+        block.getBoundingClientRect = () => new DOMRect(0, 410, 500, 80);
       });
-      return scrollIntoView;
+      return scrollTo;
     }
 
     it('flashes a block once: class added, scrolled to, removed on animationend', () => {
@@ -560,7 +564,7 @@ describe('ui-reader highlights', () => {
       expect(host.reader().flash(1)).toBe(true);
       const block = el.querySelector('[data-block="1"]') as HTMLElement;
       expect(block.classList).toContain('ui-reader__flash');
-      expect(scroll).toHaveBeenCalledWith({ block: 'center', behavior: 'smooth' });
+      expect(scroll).toHaveBeenCalledWith({ top: 300, behavior: 'smooth' });
       block.dispatchEvent(new Event('animationend'));
       expect(block.classList).not.toContain('ui-reader__flash');
     });
@@ -570,7 +574,7 @@ describe('ui-reader highlights', () => {
       TestBed.inject(ReducedMotion).setAppReduced(true);
       const scroll = stubScroll(el);
       host.reader().flash(0);
-      expect(scroll).toHaveBeenCalledWith({ block: 'center', behavior: 'auto' });
+      expect(scroll).toHaveBeenCalledWith({ top: 300, behavior: 'auto' });
       const block = el.querySelector('[data-block="0"]') as HTMLElement;
       expect(block.classList).toContain('ui-reader__flash--static');
       vi.advanceTimersByTime(1900);
@@ -604,12 +608,80 @@ describe('ui-reader highlights', () => {
       expect(indexes).toEqual(['0', '1', '2', '3', '4']);
     });
 
-    it('scrolls to the leaf that holds an offset', () => {
-      const { el, host } = setup();
-      const scroll = stubScroll(el);
-      expect(host.reader().scrollToOffset(at('brave'))).toBe(true);
-      expect(scroll).toHaveBeenCalledTimes(1);
-      expect(host.reader().scrollToOffset(-5)).toBe(false);
+    describe('scrollToOffset and scrollToMark', () => {
+      // jsdom has no Range layout: define the method for the test and remove it afterwards.
+      function stubRangeRect(rect: DOMRect): void {
+        Object.defineProperty(Range.prototype, 'getBoundingClientRect', {
+          value: () => rect,
+          configurable: true,
+          writable: true,
+        });
+      }
+      afterEach(() => {
+        delete (Range.prototype as { getBoundingClientRect?: unknown }).getBoundingClientRect;
+      });
+
+      function stubLayout(root: HTMLElement, top: number) {
+        const el = root.querySelector('ui-reader') as HTMLElement;
+        const scrollTo = vi.fn();
+        el.scrollTo = scrollTo;
+        Object.defineProperty(el, 'clientHeight', { value: 500, configurable: true });
+        el.scrollTop = 100;
+        el.getBoundingClientRect = () => new DOMRect(0, 10, 600, 500);
+        const box = new DOMRect(0, top, 50, 20);
+        stubRangeRect(box);
+        root.querySelectorAll<HTMLElement>('mark').forEach((m) => {
+          m.getBoundingClientRect = () => new DOMRect(0, top + 1, 40, 20);
+        });
+        return scrollTo;
+      }
+
+      it('scrolls the host to the character box, a fifth down, smoothly', () => {
+        const { el, host } = setup();
+        const scrollTo = stubLayout(el, 410);
+        expect(host.reader().scrollToOffset(at('brave'))).toBe(true);
+        // 100 + (410 - 10) - 500 / 5
+        expect(scrollTo).toHaveBeenCalledWith({ top: 400, behavior: 'smooth' });
+        expect(host.reader().scrollToOffset(-5)).toBe(false);
+        expect(host.reader().scrollToOffset(9999)).toBe(false);
+      });
+
+      it('is instant under reduced motion and never scrolls above the start', () => {
+        const { el, host } = setup();
+        TestBed.inject(ReducedMotion).setAppReduced(true);
+        const scrollTo = stubLayout(el, -300);
+        host.reader().scrollToOffset(at('Hello'));
+        expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
+      });
+
+      it('falls back to the block when the character has no box', () => {
+        const { el, host } = setup();
+        const scrollTo = stubLayout(el, 0);
+        stubRangeRect(new DOMRect());
+        const block = el.querySelector('[data-block="1"]') as HTMLElement;
+        block.getBoundingClientRect = () => new DOMRect(0, 210, 500, 80);
+        host.reader().scrollToOffset(at('brave'));
+        expect(scrollTo).toHaveBeenCalledWith({ top: 200, behavior: 'smooth' });
+      });
+
+      it('scrolls to a highlight by id and answers false for an unknown one', () => {
+        const { fixture, el, host } = setup();
+        host.marks.set([{ id: 'a', start: at('brave'), end: at('brave') + 5 }]);
+        fixture.detectChanges();
+        const scrollTo = stubLayout(el, 410);
+        expect(host.reader().scrollToMark('a')).toBe(true);
+        expect(scrollTo).toHaveBeenCalledWith({ top: 401, behavior: 'smooth' });
+        expect(host.reader().scrollToMark('nope')).toBe(false);
+      });
+
+      it('sets scrollTop where scrollTo is missing', () => {
+        const { el, host } = setup();
+        stubLayout(el, 410);
+        const reader = el.querySelector('ui-reader') as HTMLElement & { scrollTo?: unknown };
+        Object.defineProperty(reader, 'scrollTo', { value: undefined, configurable: true });
+        host.reader().scrollToOffset(at('brave'));
+        expect(reader.scrollTop).toBe(400);
+      });
     });
   });
 });
