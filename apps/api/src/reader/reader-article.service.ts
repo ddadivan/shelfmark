@@ -63,8 +63,9 @@ export class ReaderArticleService {
       const retryDue = Date.now() - stored.extractedAt.getTime() >= READER_CACHE.FailedRetryMs;
       if (stored.failed && !retryDue) return NO_ARTICLE;
     }
-    if (link.kind === LINK_KIND.Video)
+    if (link.kind === LINK_KIND.Video) {
       return outdated ? { article: outdated.article, savedAt: outdated.savedAt } : NO_ARTICLE;
+    }
 
     const outcome = await this.load(link.url, link.title);
     if (outdated !== null && outcome.article === null) {
@@ -74,7 +75,7 @@ export class ReaderArticleService {
     const extractedAt = await this.store(userId, linkId, link.url, outcome);
     return {
       article: outcome.article,
-      savedAt: outcome.article === null ? null : extractedAt.toISOString(),
+      savedAt: outcome.article === null ? null : (extractedAt?.toISOString() ?? null),
     };
   }
 
@@ -100,14 +101,14 @@ export class ReaderArticleService {
   /**
    * One statement: written only for the user's live link that still has the fetched URL (a URL
    * change meanwhile deleted the old row and must not get it back), replacing an older result.
-   * Answers the stored `extracted_at` (the time of the copy), or now when nothing was written.
+   * Answers the stored `extracted_at` (the time of the copy), or `null` when nothing was written.
    */
   private async store(
     userId: string,
     linkId: string,
     url: string,
     outcome: ReaderFetchOutcome,
-  ): Promise<Date> {
+  ): Promise<Date | null> {
     const json =
       outcome.article === null ? null : JSON.stringify(outcome.article satisfies ReaderArticle);
     const rows = await this.prisma.$queryRaw<{ extracted_at: Date }[]>`
@@ -119,6 +120,6 @@ export class ReaderArticleService {
       ON CONFLICT (link_id) DO UPDATE
         SET article = EXCLUDED.article, failed = EXCLUDED.failed, extracted_at = EXCLUDED.extracted_at
       RETURNING extracted_at`;
-    return rows[0]?.extracted_at ?? new Date();
+    return rows[0]?.extracted_at ?? null;
   }
 }

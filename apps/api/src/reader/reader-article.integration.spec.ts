@@ -239,7 +239,10 @@ describe('GET /api/links/:id/reader', () => {
       await t.db.prisma.link.update({ where: { id }, data: { url: 'https://bread.test/moved' } });
       return page();
     });
-    expect((await read(id)).article).not.toBeNull();
+    const result = await read(id);
+    expect(result.article).not.toBeNull();
+    // Nothing was stored, so there is no saved copy to date.
+    expect(result.savedAt).toBeNull();
     expect(await storedRow(id)).toBeNull();
   });
 
