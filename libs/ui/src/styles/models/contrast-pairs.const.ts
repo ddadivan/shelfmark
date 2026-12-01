@@ -4,7 +4,7 @@ const SURFACES = ['bg', 'surface', 'surface-hover', 'surface-pressed'] as const;
 
 /**
  * Token pairs that must keep WCAG AA in the light and the dark theme (token-sync.spec.ts):
- * text and muted text 4.5:1 on the canvas and the three surfaces, the note on its sage tint,
+ * text and muted text 4.5:1 on the canvas and the three surfaces, the note and the sage `ai` text (paragraph citation chip) on their tint,
  * status colours on their tints, and 3:1 for control edges and the focus ring on the canvas and
  * the surface.
  *
@@ -18,6 +18,7 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
     { fg: 'text-muted', bg, min: 4.5 },
   ]),
   { fg: 'note-text', bg: 'ai-bg', min: 4.5 },
+  { fg: 'ai', bg: 'ai-bg', min: 4.5 },
   { fg: 'danger', bg: 'danger-bg', min: 4.5 },
   { fg: 'warning', bg: 'warning-bg', min: 4.5 },
   { fg: 'success', bg: 'success-bg', min: 4.5 },
