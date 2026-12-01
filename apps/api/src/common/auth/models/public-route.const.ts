@@ -63,6 +63,18 @@ export const PUBLIC_ROUTES: readonly PublicRoute[] = [
   },
   {
     method: HTTP_METHOD.Get,
+    path: SHARE_ENDPOINT.PublicHighlights,
+    reason:
+      'a shared highlights page is opened by guests without an account: the 128-bit token is the capability; read-only allow-list (passages, notes and Digest only when the owner allows), noindex and no-store, strict per-IP rate limit (ADR 0063)',
+  },
+  {
+    method: HTTP_METHOD.Get,
+    path: SHARE_ENDPOINT.PublicHighlightsFavicon,
+    reason:
+      'the site icon on a shared highlights page; only the article of a live token (ADR 0063)',
+  },
+  {
+    method: HTTP_METHOD.Get,
     path: CRON_ENDPOINT.TrashCleanup,
     reason:
       'Vercel Cron cannot send a session: authenticated by the CRON_SECRET bearer guard on the handler, fails closed (ADR 0036)',

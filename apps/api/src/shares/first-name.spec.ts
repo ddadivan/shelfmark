@@ -21,4 +21,24 @@ describe('firstName', () => {
     expect(firstName('x'.repeat(80))).toHaveLength(50);
     expect([...firstName('😀'.repeat(60))]).toHaveLength(50);
   });
+
+  it('strips control, zero width and bidi override characters', () => {
+    expect(firstName('Ad\u202Ea')).toBe('Ada');
+    expect(firstName('\u200BDmy\u200Dtro')).toBe('Dmytro');
+    expect(firstName('Ada\u0000')).toBe('Ada');
+    expect(firstName('\u202E\u200B')).toBe('');
+  });
+
+  it('never publishes a link or a host-like word', () => {
+    expect(firstName('https://evil.example')).toBe('');
+    expect(firstName('www.evil.example Smith')).toBe('');
+    expect(firstName('evil.example')).toBe('');
+    expect(firstName('click:\u200B//x')).toBe('');
+    expect(firstName('(www.x)')).toBe('');
+  });
+
+  it('keeps names with dots that are not hosts', () => {
+    expect(firstName('J.R.R. Tolkien')).toBe('J.R.R.');
+    expect(firstName('Zoë-Ann')).toBe('Zoë-Ann');
+  });
 });

@@ -41,6 +41,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { parseStoredArticle } from '../parse-stored-article';
 import { decodeHighlightCursor, encodeHighlightCursor, isIsoTime } from './highlight-cursor';
 import { HIGHLIGHT_LOCK_PREFIX } from './models/highlight-lock-prefix.const';
+import type { ReceivedHighlightInput } from './models/received-highlight-input.interface';
 import type { ReanchorPlan } from './models/reanchor-plan.interface';
 import type { ReanchorRow } from './models/reanchor-row.interface';
 import type { ReanchorUpdate } from './models/reanchor-update.interface';
@@ -163,6 +164,100 @@ export class HighlightsService {
         },
       });
       return toHighlight(row, highlightBlockNumber(canonical, row.startOffset));
+    });
+  }
+
+  /**
+   * Adds received copies (Save to my shelf, ADR 0063 section 4) to a live link of the user and returns
+   * how many rows were added. Snapshots: `origin = received`, read-only, never touching own rows.
+   * A text the link already holds as a received copy is skipped (saving again adds nothing, also
+   * under concurrency: the lock here and the partial unique index), and copies beyond the per-link
+   * and per-user caps are left out. When the link has a stored copy each passage is resolved against
+   * it now; otherwise (or when it is not found) the row waits unanchored for the next copy, which
+   * `planReanchor` resolves like any other row.
+   */
+  async addReceived(
+    userId: string,
+    linkId: string,
+    items: readonly ReceivedHighlightInput[],
+    isDemo = false,
+  ): Promise<number> {
+    if (items.length === 0) return 0;
+    return this.prisma.$transaction(async (tx) => {
+      await this.lock(tx, userId);
+      await requireLiveLink(tx, userId, linkId, { select: { id: true } });
+
+      const perLink = await tx.highlight.count({ where: { userId, linkId } });
+      const perUser = await tx.highlight.count({ where: { userId } });
+      const room = Math.min(
+        HIGHLIGHT_LIMIT.PerLinkMax - perLink,
+        (isDemo ? DEMO_LIMIT.MaxHighlights : HIGHLIGHT_LIMIT.PerUserMax) - perUser,
+      );
+      if (room <= 0) return 0;
+
+      const held = await tx.highlight.findMany({
+        where: {
+          userId,
+          linkId,
+          origin: HIGHLIGHT_ORIGIN.Received,
+          text: { in: items.map((item) => item.text) },
+        },
+        select: { text: true },
+      });
+      const seen = new Set(held.map((row) => row.text));
+      const fresh = items
+        .filter((item) => {
+          if (seen.has(item.text)) return false;
+          seen.add(item.text);
+          return true;
+        })
+        .slice(0, room);
+      if (fresh.length === 0) return 0;
+
+      const stored = await tx.linkReaderArticle.findFirst({
+        where: { linkId, userId },
+        select: { article: true, failed: true },
+      });
+      const article = stored === null || stored.failed ? null : parseStoredArticle(stored.article);
+      const canonical = article === null ? null : readerArticleText(article);
+
+      const { count } = await tx.highlight.createMany({
+        data: fresh.map((item) => {
+          const anchor = canonical === null ? null : resolveHighlightAnchor(canonical, item);
+          const base = {
+            userId,
+            linkId,
+            text: item.text,
+            note: normalizeNote(item.note),
+            origin: HIGHLIGHT_ORIGIN.Received,
+            fromName: item.fromName,
+          };
+          if (canonical === null || anchor === null || !anchor.anchored) {
+            return {
+              ...base,
+              prefix: item.prefix,
+              suffix: item.suffix,
+              startOffset: item.startOffset,
+              endOffset: item.endOffset,
+              textHash: item.textHash,
+              anchored: false,
+            };
+          }
+          return {
+            ...base,
+            ...highlightContext(canonical, anchor.startOffset, anchor.endOffset),
+            startOffset: anchor.startOffset,
+            endOffset: anchor.endOffset,
+            textHash: canonical.hash,
+            anchored: true,
+          };
+        }),
+        skipDuplicates: true,
+      });
+      this.logger.log(
+        `Received highlights saved: ${count} added, ${items.length - count} left out`,
+      );
+      return count;
     });
   }
 

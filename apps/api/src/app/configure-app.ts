@@ -11,6 +11,10 @@ import { AllExceptionsFilter } from '../common/errors/all-exceptions.filter';
 import { createAuthRateLimitMiddleware } from '../common/rate-limit/auth-rate-limit.middleware';
 import { RATE_LIMIT } from '../common/rate-limit/models/rate-limit.const';
 import { shouldTrustProxyHeaders } from '../common/rate-limit/rate-limit-options';
+import {
+  PUBLIC_HIGHLIGHTS_MOUNT,
+  publicHighlightsHeadersMiddleware,
+} from '../shares/link-shares/public-highlights-headers.middleware';
 import { requestIdMiddleware } from '../common/request-id/request-id.middleware';
 import type { ConfigureAppOptions } from './configure-app-options.interface';
 import { API_GLOBAL_PREFIX } from './models/api-global-prefix.const';
@@ -19,6 +23,8 @@ import { API_GLOBAL_PREFIX } from './models/api-global-prefix.const';
 export function configureApp(app: NestExpressApplication, options: ConfigureAppOptions): void {
   // First in the stack so every response, including parser errors, has a request id.
   app.use(requestIdMiddleware);
+  // Shared highlights pages are never indexed or stored, whatever the answer (ADR 0063), 429 included.
+  app.use(PUBLIC_HIGHLIGHTS_MOUNT, publicHighlightsHeadersMiddleware);
   app.use(
     // Nothing the API serves may be framed, not even by our own origin (#553, ADR 0059): a page in
     // the link preview's sandboxed frame could otherwise navigate itself to API HTML (Swagger) and
