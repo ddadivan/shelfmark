@@ -4,4 +4,6 @@ export const DIGEST_DRAFT_STATUS = {
   Ready: 'ready',
   /** The model could not write one now; the question was refunded. */
   Failed: 'failed',
+  /** The Ask allowance (day or month) is used up: no model call, nothing counted. */
+  Quota: 'quota',
 } as const;
