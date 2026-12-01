@@ -369,6 +369,49 @@ describe('saved views API', () => {
       .expect(400);
   });
 
+  it('counts and stores hasHighlights, reads old rows as false, and never counts foreign highlights', async () => {
+    const userId = users.owner.userId;
+    const marked = await seedLink(t.db.prisma, userId, { title: 'Marked' });
+    await seedLink(t.db.prisma, userId, { title: 'Plain' });
+    const foreign = await seedLink(t.db.prisma, users.intruder.userId, { title: 'Theirs' });
+    const highlight = (owner: string, linkId: string) =>
+      t.db.prisma.highlight.create({
+        data: {
+          userId: owner,
+          linkId,
+          text: 'p',
+          startOffset: 0,
+          endOffset: 1,
+          textHash: 'e'.repeat(64),
+        },
+      });
+    await highlight(userId, marked);
+    await highlight(userId, marked);
+    await highlight(users.intruder.userId, foreign);
+    const view = await create('Marked', { scope: 'all', hasHighlights: true });
+    expect(view.query.hasHighlights).toBe(true);
+    expect(view.count).toBe(1);
+    const plain = await create('Any', { scope: 'all' });
+    expect(plain.query.hasHighlights).toBe(false);
+    expect(plain.count).toBe(2);
+    // A row stored before highlights has no field and reads as false.
+    await t.db.prisma
+      .$executeRaw`UPDATE saved_views SET query = query - 'hasHighlights' WHERE id = ${plain.id}::uuid`;
+    const reread = (await list()).items.find((item) => item.id === plain.id);
+    expect(reread?.query.hasHighlights).toBe(false);
+    const foreignView = (
+      await asUser(t.app, users.intruder)
+        .post(BASE)
+        .send({ name: 'Mine', query: { scope: 'all', hasHighlights: true } })
+        .expect(201)
+    ).body as SavedViewResponse;
+    expect(foreignView.count).toBe(1);
+    await a
+      .post(BASE)
+      .send({ name: 'Bad', query: { scope: 'all', hasHighlights: 'yes' } })
+      .expect(400);
+  });
+
   it('counts only the own links, also for the same tag names', async () => {
     await seedLink(t.db.prisma, users.intruder.userId, { tags: ['shared'], kind: 'video' });
     await create('Shared', { scope: 'all', tags: ['shared'] });

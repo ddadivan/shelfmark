@@ -244,6 +244,16 @@ describe('MockLinksApi', () => {
       expect(unsorted.items.every((link) => link.folderId === null)).toBe(true);
     });
 
+    it('carries a highlights summary on every link and filters by hasHighlights', async () => {
+      const feed = createApi();
+      const all = await firstValueFrom(feed.list({ limit: 100 }));
+      expect(all.items.every((link) => link.highlights === null)).toBe(true);
+      const none = await firstValueFrom(feed.list({ hasHighlights: true, limit: 100 }));
+      expect(none.items).toEqual([]);
+      const unfiltered = await firstValueFrom(feed.list({ hasHighlights: false, limit: 100 }));
+      expect(unfiltered.items).toHaveLength(all.items.length);
+    });
+
     it('lists recently opened links, newest first', async () => {
       const { items } = await firstValueFrom(createApi().recent({ limit: 5 }));
       expect(items.length).toBeGreaterThan(0);
