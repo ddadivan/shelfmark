@@ -32,10 +32,11 @@
                 <button
                   type="button"
                   class="ui-streaming-answer__cite"
+                  [class.ui-streaming-answer__cite--paragraph]="citeStyle() === STREAMING_CITE_STYLE.Paragraph"
                   [disabled]="part.disabled"
                   [attr.aria-label]="citeLabel()(part.n)"
                   (click)="citationClicked.emit(part.n)"
-                >{{ part.n }}</button>
+                >{{ citeStyle() === STREAMING_CITE_STYLE.Paragraph ? '¶' : '' }}{{ part.n }}</button>
               }
               @case (STREAMING_PART_KIND.Text) {
                 <span>{{ part.text }}</span>

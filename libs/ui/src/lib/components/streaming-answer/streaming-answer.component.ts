@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { ICON_SIZE } from '../icon/models/icon-size.const';
 import { IconComponent } from '../icon/icon.component';
 import { TextSwapComponent } from '../text-swap/text-swap.component';
+import { STREAMING_CITE_STYLE } from './models/streaming-cite-style.const';
+import type { StreamingCiteStyle } from './models/streaming-cite-style.type';
 import type { StreamingCiteLabel } from './models/streaming-cite-label.type';
 import type { StreamingPart } from './models/streaming-part.type';
 import { STREAMING_PART_KIND } from './models/streaming-part-kind.const';
@@ -34,6 +36,7 @@ import type { StreamingSegment } from './models/streaming-segment.type';
 export class StreamingAnswerComponent {
   protected readonly STREAMING_PART_KIND = STREAMING_PART_KIND;
   protected readonly ICON_SIZE = ICON_SIZE;
+  protected readonly STREAMING_CITE_STYLE = STREAMING_CITE_STYLE;
 
   /** The user's question, shown as a bubble. */
   readonly question = input.required<string>();
@@ -43,6 +46,13 @@ export class StreamingAnswerComponent {
   readonly streaming = input(false);
   /** Accessible name of a citation button, translated ("Source 2"). */
   readonly citeLabel = input.required<StreamingCiteLabel>();
+  /**
+   * Look of the citation buttons: `number` (default, the muted numbered chip of Ask your shelf
+   * sources) or `paragraph` (the reader Ask board's sage "¶N" chip, `ai-bg` fill, `ai` text, 600;
+   * `citeLabel` then names the paragraph, "Go to paragraph 2"). Both are real buttons that emit
+   * `citationClicked`.
+   */
+  readonly citeStyle = input<StreamingCiteStyle>(STREAMING_CITE_STYLE.Number);
   /** Citations without a source (trashed meanwhile): rendered disabled. */
   readonly disabledCites = input<readonly number[]>([]);
   /**
