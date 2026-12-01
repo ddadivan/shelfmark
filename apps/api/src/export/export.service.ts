@@ -4,13 +4,17 @@ import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { EXPORT_FORMAT, EXPORT_SCHEMA_VERSION, normalizeTagName } from '@shelfmark/contracts';
 import type {
   ExportAskConversation,
+  ExportDigest,
   ExportFolder,
+  ExportHighlight,
   ExportLink,
   ExportQuery,
   ExportRule,
 } from '@shelfmark/contracts';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { toHighlightOrigin } from '../reader/highlights/to-highlight';
+import { toDigestKind, toPoints } from './to-export-digest';
 import { EXPORT_CONTENT_TYPE } from './models/export-content-type.const';
 import type { ExportFile } from './models/export-file.interface';
 import type { ExportFolderRow } from './models/export-folder-row.interface';
@@ -97,7 +101,7 @@ export class ExportService {
         filename: `shelfmark-${date}.json`,
         contentType: EXPORT_CONTENT_TYPE.Json,
         body: Readable.from(
-          this.guarded(this.jsonChunks(folders, byId, base, now, rules, askOwner)),
+          this.guarded(this.jsonChunks(userId, folders, byId, base, now, rules, askOwner)),
         ),
       };
     }
@@ -208,6 +212,59 @@ export class ExportService {
     }
   }
 
+  /** The user's highlights of the given links in reading order (orphaned last), by link id. */
+  private async highlightsOf(
+    userId: string,
+    linkIds: string[],
+  ): Promise<Map<string, ExportHighlight[]>> {
+    const rows = await this.prisma.highlight.findMany({
+      where: { userId, linkId: { in: linkIds } },
+      orderBy: [{ anchored: 'desc' }, { startOffset: 'asc' }, { id: 'asc' }],
+      select: {
+        linkId: true,
+        text: true,
+        note: true,
+        origin: true,
+        fromName: true,
+        anchored: true,
+        createdAt: true,
+      },
+    });
+    const byLink = new Map<string, ExportHighlight[]>();
+    for (const row of rows) {
+      const list = byLink.get(row.linkId) ?? [];
+      list.push({
+        text: row.text,
+        note: row.note,
+        origin: toHighlightOrigin(row.origin),
+        fromName: row.fromName,
+        anchored: row.anchored,
+        createdAt: row.createdAt.toISOString(),
+      });
+      byLink.set(row.linkId, list);
+    }
+    return byLink;
+  }
+
+  /** The user's Digests of the given links, by link id. */
+  private async digestsOf(userId: string, linkIds: string[]): Promise<Map<string, ExportDigest>> {
+    const rows = await this.prisma.linkDigest.findMany({
+      where: { userId, linkId: { in: linkIds } },
+      select: { linkId: true, kind: true, goal: true, points: true, updatedAt: true },
+    });
+    return new Map(
+      rows.map((row) => [
+        row.linkId,
+        {
+          kind: toDigestKind(row.kind),
+          goal: row.goal,
+          points: toPoints(row.points),
+          updatedAt: row.updatedAt.toISOString(),
+        },
+      ]),
+    );
+  }
+
   /** The user's rules, sorted by domain; a folder that is not live (in Trash) exports as `null`. */
   private async rules(userId: string, byId: Map<string, ExportFolderRow>): Promise<ExportRule[]> {
     const rows = await this.prisma.linkRule.findMany({
@@ -290,6 +347,7 @@ export class ExportService {
   }
 
   private async *jsonChunks(
+    userId: string,
     folders: ExportFolderRow[],
     byId: Map<string, ExportFolderRow>,
     where: Prisma.LinkWhereInput,
@@ -307,6 +365,9 @@ export class ExportService {
     yield `{"schemaVersion":${EXPORT_SCHEMA_VERSION},"exportedAt":${JSON.stringify(now.toISOString())},"folders":${JSON.stringify(exportFolders)},"links":[`;
     let first = true;
     for await (const batch of this.linkBatches(where)) {
+      const ids = batch.map((row) => row.id);
+      const highlights = await this.highlightsOf(userId, ids);
+      const digests = await this.digestsOf(userId, ids);
       const parts = batch.map((row) => {
         const link: ExportLink = {
           url: row.url,
@@ -316,9 +377,8 @@ export class ExportService {
           isFavorite: row.isFavorite,
           folderPath: row.folderId === null ? null : this.pathOf(row.folderId, byId),
           tags: row.tags.map((entry) => entry.tag.name),
-          // Filled by the hl-api branch (ADR 0063); the layout is in place since schema version 2.
-          highlights: [],
-          digest: null,
+          highlights: highlights.get(row.id) ?? [],
+          digest: digests.get(row.id) ?? null,
           lastOpenedAt: row.lastOpenedAt?.toISOString() ?? null,
           createdAt: row.createdAt.toISOString(),
           updatedAt: row.updatedAt.toISOString(),
