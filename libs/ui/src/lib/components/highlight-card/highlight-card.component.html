@@ -1,0 +1,35 @@
+@if (from(); as label) {
+  <p class="ui-highlight-card__from">{{ label }}</p>
+}
+<blockquote class="ui-highlight-card__quote">
+  @if (quoteLabel(); as label) {
+    <button
+      type="button"
+      class="ui-highlight-card__quote-button"
+      [attr.aria-label]="label + ': ' + text()"
+      (click)="selected.emit()"
+    >
+      <mark class="ui-highlight-card__mark">{{ text() }}</mark>
+    </button>
+  } @else {
+    <mark class="ui-highlight-card__mark">{{ text() }}</mark>
+  }
+</blockquote>
+@if (note(); as body) {
+  <p class="ui-highlight-card__note">
+    <ui-icon class="ui-highlight-card__note-icon" name="edit" [size]="ICON_SIZE.Sm" />
+    @if (noteLabel()) {
+      <span class="ui-highlight-card__note-label">{{ noteLabel() }}</span>
+    }
+    <span class="ui-highlight-card__note-text">{{ body }}</span>
+  </p>
+} @else if (addNoteLabel() && !from()) {
+  <button type="button" class="ui-highlight-card__add" (click)="addNote.emit()">
+    <ui-icon name="add" [size]="ICON_SIZE.Sm" />{{ addNoteLabel() }}
+  </button>
+}
+<ng-content />
+<div class="ui-highlight-card__foot">
+  <span class="ui-highlight-card__meta">{{ meta() }}</span>
+  <span class="ui-highlight-card__actions"><ng-content select="[slot=actions]" /></span>
+</div>
