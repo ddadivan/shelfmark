@@ -51,10 +51,31 @@ import { HttpRediscoverApi } from '../../rediscover/http/http-rediscover.api';
 import { MockRediscoverApi } from '../../rediscover/mock/mock-rediscover.api';
 import { REDISCOVER_API } from '../../rediscover/models/rediscover-api.const';
 import type { RediscoverApi } from '../../rediscover/models/rediscover-api.interface';
+import { lazyHighlightsLibraryApi } from '../../highlights/mock/lazy-highlights-library-api';
+import { HIGHLIGHTS_LIBRARY_API } from '../../highlights/models/highlights-library-api.const';
+import type { HighlightsLibraryApi } from '../../highlights/models/highlights-library-api.interface';
+import { HttpHighlightsApi } from '../../reader/highlights/http/http-highlights.api';
+import { MockHighlightsApi } from '../../reader/highlights/mock/mock-highlights.api';
+import { HIGHLIGHTS_API } from '../../reader/highlights/models/highlights-api.const';
+import type { HighlightsApi } from '../../reader/highlights/models/highlights-api.interface';
+import { HttpArticleAskApi } from '../../reader/ask/http/http-article-ask.api';
+import { MockArticleAskApi } from '../../reader/ask/mock/mock-article-ask.api';
+import { ARTICLE_ASK_API } from '../../reader/ask/models/article-ask-api.const';
+import type { ArticleAskApi } from '../../reader/ask/models/article-ask-api.interface';
+import { HttpDigestApi } from '../../reader/digest/http/http-digest.api';
+import { MockDigestApi } from '../../reader/digest/mock/mock-digest.api';
+import { DIGEST_API } from '../../reader/digest/models/digest-api.const';
+import type { DigestApi } from '../../reader/digest/models/digest-api.interface';
 import { HttpReaderApi } from '../../reader/http/http-reader.api';
 import { MockReaderApi } from '../../reader/mock/mock-reader.api';
 import { READER_API } from '../../reader/models/reader-api.const';
 import { READER_SAMPLE } from '../../reader/models/reader-sample.const';
+import { lazyLinkShareApi } from '../../reader/share/mock/lazy-link-share-api';
+import { LINK_SHARE_API } from '../../reader/share/models/link-share-api.const';
+import type { LinkShareApi } from '../../reader/share/models/link-share-api.interface';
+import { lazySharedHighlightsApi } from '../../sharing/mock/lazy-shared-highlights-api';
+import { SHARED_HIGHLIGHTS_API } from '../../sharing/models/shared-highlights-api.const';
+import type { SharedHighlightsApi } from '../../sharing/models/shared-highlights-api.interface';
 import { HttpNotificationsApi } from '../../notifications/http/http-notifications.api';
 import { MockNotificationsApi } from '../../notifications/mock/mock-notifications.api';
 import { NOTIFICATIONS_API } from '../../notifications/models/notifications-api.const';
@@ -212,6 +233,59 @@ export function provideLinksApi(): Provider[] {
     {
       provide: READER_API,
       useFactory: (): ReaderApi => (useRealApi() ? inject(HttpReaderApi) : inject(MockReaderApi)),
+    },
+    {
+      provide: HIGHLIGHTS_API,
+      useFactory: (): HighlightsApi =>
+        useRealApi() ? inject(HttpHighlightsApi) : inject(MockHighlightsApi),
+    },
+    {
+      provide: HIGHLIGHTS_LIBRARY_API,
+      // Loaded on first use: the mock and the client stay out of the initial bundle.
+      useFactory: (): HighlightsLibraryApi =>
+        lazyHighlightsLibraryApi(
+          useRealApi()
+            ? async () =>
+                (await import('../../highlights/http/http-highlights-library.api'))
+                  .HttpHighlightsLibraryApi
+            : async () =>
+                (await import('../../highlights/mock/mock-highlights-library.api'))
+                  .MockHighlightsLibraryApi,
+        ),
+    },
+    {
+      provide: LINK_SHARE_API,
+      // Loaded on first use: the mock and the client stay out of the initial bundle.
+      useFactory: (): LinkShareApi =>
+        lazyLinkShareApi(
+          useRealApi()
+            ? async () =>
+                (await import('../../reader/share/http/http-link-share.api')).HttpLinkShareApi
+            : async () =>
+                (await import('../../reader/share/mock/mock-link-share.api')).MockLinkShareApi,
+        ),
+    },
+    {
+      provide: SHARED_HIGHLIGHTS_API,
+      useFactory: (): SharedHighlightsApi =>
+        lazySharedHighlightsApi(
+          useRealApi()
+            ? async () =>
+                (await import('../../sharing/http/http-shared-highlights.api'))
+                  .HttpSharedHighlightsApi
+            : async () =>
+                (await import('../../sharing/mock/mock-shared-highlights.api'))
+                  .MockSharedHighlightsApi,
+        ),
+    },
+    {
+      provide: ARTICLE_ASK_API,
+      useFactory: (): ArticleAskApi =>
+        useRealApi() ? inject(HttpArticleAskApi) : inject(MockArticleAskApi),
+    },
+    {
+      provide: DIGEST_API,
+      useFactory: (): DigestApi => (useRealApi() ? inject(HttpDigestApi) : inject(MockDigestApi)),
     },
     { provide: READER_SAMPLE, useFactory: (): boolean => !useRealApi() },
     { provide: EXPORT_API, useExisting: MockExportApi },

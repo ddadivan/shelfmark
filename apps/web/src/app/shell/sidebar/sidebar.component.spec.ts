@@ -1,3 +1,4 @@
+import { provideHighlightsLibraryForTest } from '../../../testing/highlights-providers';
 import { STORAGE_KEY } from '../../core/storage/models/storage-key.const';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { signal, type Provider } from '@angular/core';
@@ -38,6 +39,7 @@ import { SidebarComponent } from './sidebar.component';
 async function setup(url = '/links', waitForFolders = true, extra: Provider[] = []) {
   TestBed.configureTestingModule({
     providers: [
+      ...provideHighlightsLibraryForTest(),
       provideTranslocoForTest(),
       provideRouter([
         { path: 'links', children: [] },
@@ -274,6 +276,7 @@ describe('SidebarComponent', () => {
   it('leaves the "Data & help" row out on a phone (the You list has the entries)', async () => {
     TestBed.configureTestingModule({
       providers: [
+        ...provideHighlightsLibraryForTest(),
         {
           provide: ViewportService,
           useValue: {
@@ -327,10 +330,11 @@ describe('SidebarComponent', () => {
     const { element, fixture } = await setup();
 
     const names = await rowNames(fixture);
-    expect(names.slice(0, 5)).toEqual([
+    expect(names.slice(0, 6)).toEqual([
       'All links',
       'Unsorted',
       'Favorites',
+      'Highlights',
       'Today',
       'Recently opened',
     ]);

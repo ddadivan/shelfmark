@@ -3,6 +3,10 @@
   min-width: 0;
 }
 
+// Angular Aria only sets `inert` on a closed panel (the box stays drawn), so the component adds
+// `hidden`. A feature may give the panel its own `display` (a flex column) through a class; a
+// closed panel must never be drawn, so this one rule wins over it.
 :host([hidden]) {
-  display: none;
+  /* stylelint-disable-next-line declaration-no-important -- a closed panel is never drawn, whatever display a feature class sets */
+  display: none !important;
 }

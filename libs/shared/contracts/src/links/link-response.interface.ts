@@ -1,3 +1,4 @@
+import type { LinkHighlightSummary } from '../highlights/link-highlight-summary.interface';
 import type { AiJobStatus } from '../ai/ai-job-status.type';
 import type { SummarySource } from '../ai/summary-source.type';
 import type { LinkKind } from './link-kind.type';
@@ -33,6 +34,10 @@ export interface LinkResponse {
   summarySource: SummarySource | null;
   /** Latest AI job of the link (cards show a skeleton while `pending`); `null` when AI never ran for it. */
   aiStatus: AiJobStatus | null;
+  /** Name of the MCP token the link was saved through, as it was at save time (ADR 0063 section 7); `null` for every other way of saving. */
+  savedVia: string | null;
+  /** The user's highlights of the link (own and received): count and the first passage; `null` when it has none (ADR 0063). */
+  highlights: LinkHighlightSummary | null;
   createdAt: string;
   updatedAt: string;
 }

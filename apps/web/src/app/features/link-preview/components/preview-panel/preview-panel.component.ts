@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  untracked,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import {
@@ -11,6 +18,7 @@ import {
   TooltipGroupDirective,
   type SegmentedOption,
 } from '@shelfmark/ui';
+import { ToastAreaDirective } from '../../../../core/layout/toast-area.directive';
 import { linkAddress, ownImageUrl, siteColour, siteLetter } from '../../../links/utils/link-view';
 import { SITE_COLOURS } from '../../../links/models/site-colours.const';
 import { RelatedLinksComponent } from '../../../ai/components/related-links/related-links.component';
@@ -23,6 +31,11 @@ import { PreviewDetailsComponent } from '../preview-details/preview-details.comp
 import { PreviewMenuComponent } from '../preview-menu/preview-menu.component';
 import { PreviewReaderComponent } from '../preview-reader/preview-reader.component';
 import { ReadingSettingsComponent } from '../reading-settings/reading-settings.component';
+import { AskArticleButtonComponent } from '../../../reader/notebook/components/ask-article-button/ask-article-button.component';
+import { NotebookButtonComponent } from '../../../reader/notebook/components/notebook-button/notebook-button.component';
+import { NotebookComponent } from '../../../reader/notebook/components/notebook/notebook.component';
+import type { NotebookSource } from '../../../reader/notebook/models/notebook-source.interface';
+import { NotebookService } from '../../../reader/notebook/services/notebook.service';
 import { PreviewNarrowDirective } from '../../directives/preview-narrow.directive';
 
 /**
@@ -43,6 +56,10 @@ import { PreviewNarrowDirective } from '../../directives/preview-narrow.directiv
     SegmentedControlComponent,
     TooltipDirective,
     TooltipGroupDirective,
+    AskArticleButtonComponent,
+    NotebookButtonComponent,
+    ToastAreaDirective,
+    NotebookComponent,
     PreviewBodyComponent,
     PreviewDetailsComponent,
     PreviewMenuComponent,
@@ -57,9 +74,18 @@ import { PreviewNarrowDirective } from '../../directives/preview-narrow.directiv
 export class PreviewPanelComponent {
   protected readonly preview = inject(LinkPreviewService);
   protected readonly reader = inject(PreviewReaderService);
+  protected readonly notebook = inject(NotebookService);
   private readonly transloco = inject(TranslocoService);
   private readonly i18n = toSignal(this.transloco.events$, { initialValue: undefined });
 
+  /** The list was hidden by opening the Notebook (and comes back when it closes). */
+  private widenedByNotebook = false;
+
+  /** The page the Notebook's highlights belong to (the line of a copied quote). */
+  protected readonly notebookSource = computed<NotebookSource | null>(() => {
+    const link = this.preview.link();
+    return link ? { title: link.title, url: link.url } : null;
+  });
   protected readonly address = computed(() => {
     const link = this.preview.link();
     return link ? linkAddress(link.url) : '';
@@ -80,6 +106,25 @@ export class PreviewPanelComponent {
       { value: PREVIEW_MODE.Reader, label: this.transloco.translate('preview.mode.reader') },
     ];
   });
+
+  constructor() {
+    // The Notebook is 400px: beside the list the text would be a sliver, so the list steps aside
+    // while it is open (as the Wider preview button does) and comes back when it closes.
+    effect(() => {
+      const open = this.notebook.open() && this.reader.reading();
+      untracked(() => {
+        if (open && !this.preview.listHidden() && !this.preview.fullScreen()) {
+          this.widenedByNotebook = true;
+          this.preview.toggleList();
+        } else if (!open && this.widenedByNotebook) {
+          this.widenedByNotebook = false;
+          if (this.preview.listHidden()) {
+            this.preview.toggleList();
+          }
+        }
+      });
+    });
+  }
 
   protected setMode(mode: string): void {
     this.reader.setMode(mode as PreviewMode);

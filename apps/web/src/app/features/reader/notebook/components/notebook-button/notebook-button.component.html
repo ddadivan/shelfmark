@@ -1,0 +1,13 @@
+<ui-button
+  [appFocusWhen]="notebook.focusTarget() === 'button'"
+  variant="secondary"
+  size="sm"
+  iconLeft="panel-notebook"
+  [ariaPressed]="notebook.open()"
+  [ariaLabel]="'notebook.button.label' | transloco"
+  [count]="store.count() > 0 ? store.count() : null"
+  [countLabel]="countLabel()"
+  (click)="notebook.toggle()"
+>
+  <span class="notebook-button__label">{{ 'notebook.button.label' | transloco }}</span>
+</ui-button>

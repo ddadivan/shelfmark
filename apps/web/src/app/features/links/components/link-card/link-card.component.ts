@@ -38,6 +38,8 @@ import { linkKeyIntent } from '../../utils/link-select-keys';
 import { LINK_KEY_INTENT } from '../../models/link-key-intent.const';
 import type { LinkSelectToggle } from '../../models/link-select-toggle.interface';
 import { LocaleService } from '../../../../core/i18n/locale.service';
+import { Translate } from '../../../../core/i18n/translate.service';
+import { highlightLine } from '../../utils/highlight-line';
 import { BADGE_TONE, KEYBOARD_KEY } from '@shelfmark/ui';
 import { ReminderFormatService } from '../../../reminders/services/reminder-format.service';
 import {
@@ -114,13 +116,21 @@ export class LinkCardComponent {
    * always `contain` (the product on a light fill).
    */
   readonly media = input<CardMedia>(CARD_MEDIA.Cover);
-  /** The card fields of the View menu (Shelf): Note, Hashtags, Folder, Date. */
+  /** The card fields of the View menu (Shelf): Note, Hashtags, Folder, Date, Highlights. */
   readonly showNote = input(true);
   readonly showTags = input(true);
   readonly showFolder = input(true);
   readonly showDate = input(true);
   /** The description (the site's or AI's summary) under the site row; the View menu's switch. */
   readonly showDescription = input(true);
+  /** The first highlight of the link and its count (the View menu's Highlights switch). */
+  readonly showHighlights = input(true);
+  private readonly translate = inject(Translate);
+  protected readonly highlightLine = computed(() =>
+    highlightLine(this.link().highlights, this.showHighlights(), (count, text) =>
+      this.translate.plural('links.highlightLine.label', count, { text }),
+    ),
+  );
   protected readonly cardMedia = computed<CardMedia>(() =>
     this.link().kind === LINK_KIND.Shopping ? CARD_MEDIA.Contain : this.media(),
   );
@@ -157,6 +167,8 @@ export class LinkCardComponent {
   readonly moveRequested = output<void>();
   /** "Remind me…" from the actions menu (#275). */
   readonly remindRequested = output<void>();
+  /** "Share with highlights" from the actions menu; only offered for a link with highlights. */
+  readonly shareHighlightsRequested = output<void>();
   /** "Create a rule for youtube.com…" from the actions menu (#398). */
   readonly ruleRequested = output<void>();
   /** The domain a rule for this link would match; `null` hides the menu item. */

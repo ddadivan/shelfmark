@@ -12,6 +12,7 @@ export function mockStarterViews(): MockSavedView[] {
     q: '',
     saved: null,
     favorite: false,
+    hasHighlights: false,
   };
   return [
     {

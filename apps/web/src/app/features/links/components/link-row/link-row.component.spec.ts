@@ -55,6 +55,28 @@ describe('LinkRowComponent', () => {
     expect(meta?.getAttribute('title')).toBe('angular.dev');
   });
 
+  describe('highlights line (Reader next)', () => {
+    const MARKED: LinkResponse = { ...LINK, highlights: { count: 3, first: 'A marked passage.' } };
+
+    it('shows the first passage and the count under the title', async () => {
+      const { element } = await setup(MARKED);
+      const line = element.querySelector('ui-highlight-line');
+      expect(line?.textContent).toContain('A marked passage.');
+      expect(line?.textContent).toContain('3 highlights. First: A marked passage.');
+    });
+
+    it('shows only the marker and the count in Headlines, and nothing with the field off', async () => {
+      const { fixture, element } = await setup(MARKED);
+      fixture.componentRef.setInput('headline', true);
+      await fixture.whenStable();
+      expect(element.querySelector('.ui-highlight-line--count')).not.toBeNull();
+      expect(element.querySelector('.ui-highlight-line__text')).toBeNull();
+      fixture.componentRef.setInput('showHighlights', false);
+      await fixture.whenStable();
+      expect(element.querySelector('ui-highlight-line')).toBeNull();
+    });
+  });
+
   it('is a headline: title, domain and date in columns, no tags or summary', async () => {
     TestBed.configureTestingModule({
       providers: [
@@ -351,5 +373,29 @@ describe('LinkRowComponent', () => {
       eye(element)?.click();
       expect(requested).toHaveBeenCalledTimes(1);
     });
+  });
+  it('offers Share with highlights only for a link with highlights', async () => {
+    const withHighlights = await setup({ ...LINK, highlights: { count: 1, first: 'A passage.' } });
+    const shared = vi.fn();
+    withHighlights.fixture.componentInstance.shareHighlightsRequested.subscribe(shared);
+    withHighlights.element
+      .querySelector<HTMLButtonElement>('button[aria-label="Actions for Angular overview"]')
+      ?.click();
+    await withHighlights.fixture.whenStable();
+    menuItem('Share with highlights').click();
+    expect(shared).toHaveBeenCalledTimes(1);
+    TestBed.resetTestingModule();
+    document.querySelectorAll('.cdk-overlay-container > *').forEach((node) => node.remove());
+
+    const without = await setup({ ...LINK, highlights: null });
+    without.element
+      .querySelector<HTMLButtonElement>('button[aria-label="Actions for Angular overview"]')
+      ?.click();
+    await without.fixture.whenStable();
+    expect(
+      [...document.querySelectorAll('[role="menuitem"]')].some((item) =>
+        item.textContent?.includes('Share with highlights'),
+      ),
+    ).toBe(false);
   });
 });

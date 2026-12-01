@@ -1,3 +1,4 @@
+import { provideHighlightsForTest } from '../../../../../testing/highlights-providers';
 import { readerBlock } from '../../../../../testing/reader-block';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
@@ -10,6 +11,9 @@ import { loadEnglish, provideTranslocoForTest } from '../../../../testing/transl
 import { PREVIEW_MODE } from '../../models/preview-mode.const';
 import { LinkPreviewService } from '../../services/link-preview.service';
 import { PreviewReaderService } from '../../services/preview-reader.service';
+import { NotebookService } from '../../../reader/notebook/services/notebook.service';
+import { ReaderComponent } from '@shelfmark/ui';
+import { HighlightsStore } from '../../../reader/highlights/services/highlights.store';
 import { PreviewReaderComponent } from './preview-reader.component';
 
 async function setup() {
@@ -25,6 +29,7 @@ async function setup() {
   TestBed.configureTestingModule({
     providers: [
       provideTranslocoForTest(),
+      ...provideHighlightsForTest(),
       { provide: LinkPreviewService, useValue: preview },
       { provide: PreviewReaderService, useValue: reader },
     ],
@@ -77,6 +82,28 @@ describe('PreviewReaderComponent', () => {
     expect(element.querySelector('.preview-reader__note')).toBeNull();
   });
 
+  it('ends the article with "Mark as read", which sets the progress to done, then shows it was', async () => {
+    const { element, loader, reader, fixture } = await setup();
+    reader.article.set({
+      version: 2,
+      title: 'The article',
+      author: null,
+      publishedAt: null,
+      minutes: 6,
+      blocks: [readerBlock(READER_BLOCK_KIND.Paragraph, 'Some text of the article.')],
+    });
+    await fixture.whenStable();
+    expect(element.querySelector('.preview-reader__end')?.textContent).toContain(
+      'You reached the end \u00b7 6 min',
+    );
+    await (await loader.getHarness(UiButtonHarness.with({ text: 'Mark as read' }))).click();
+    expect(reader.markAsRead).toHaveBeenCalledTimes(1);
+    reader.isFinished.set(true);
+    await fixture.whenStable();
+    const done = await loader.getHarness(UiButtonHarness.with({ text: 'Marked as read' }));
+    expect(await done.isDisabled()).toBe(true);
+  });
+
   it('shows a progress bar while the text loads and passes the scroll on', async () => {
     const { element, reader, fixture } = await setup();
     reader.loading.set(true);
@@ -88,5 +115,66 @@ describe('PreviewReaderComponent', () => {
     element.querySelector('ui-reader')?.dispatchEvent(new Event('scroll'));
     await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
     expect(reader.onProgress).toHaveBeenCalled();
+  });
+
+  it('scrolls the text to the offset a highlight asks for (Notebook, Open at this place)', async () => {
+    const { reader, fixture } = await setup();
+    reader.article.set({
+      version: 2,
+      title: 'The article',
+      author: null,
+      publishedAt: null,
+      minutes: 3,
+      blocks: [readerBlock(READER_BLOCK_KIND.Paragraph, 'A paragraph of the article text.')],
+    });
+    await fixture.whenStable();
+    const scroll = vi.spyOn(ReaderComponent.prototype, 'scrollToOffset');
+    TestBed.inject(NotebookService).scrollTo(12);
+    await fixture.whenStable();
+    // No mark came: after the frames it waits, the leaf is the fallback.
+    await vi.waitFor(() => expect(scroll).toHaveBeenCalledWith(12), { timeout: 3_000 });
+  });
+
+  it('scrolls to the mark of the active highlight', async () => {
+    const { reader, fixture } = await setup();
+    reader.article.set({
+      version: 2,
+      title: 'The article',
+      author: null,
+      publishedAt: null,
+      minutes: 3,
+      blocks: [readerBlock(READER_BLOCK_KIND.Paragraph, 'A paragraph of the article text.')],
+    });
+    await fixture.whenStable();
+    const mark = vi.spyOn(ReaderComponent.prototype, 'scrollToMark').mockReturnValue(true);
+    const leaf = vi.spyOn(ReaderComponent.prototype, 'scrollToOffset');
+    TestBed.inject(HighlightsStore).setActive('h1');
+    TestBed.inject(NotebookService).scrollTo(12);
+    await fixture.whenStable();
+    await vi.waitFor(() => expect(mark).toHaveBeenCalledWith('h1'), { timeout: 3_000 });
+    expect(leaf).not.toHaveBeenCalled();
+  });
+
+  it('waits for a mark that is drawn a few frames after the request', async () => {
+    const { reader, fixture } = await setup();
+    reader.article.set({
+      version: 2,
+      title: 'The article',
+      author: null,
+      publishedAt: null,
+      minutes: 3,
+      blocks: [readerBlock(READER_BLOCK_KIND.Paragraph, 'A paragraph of the article text.')],
+    });
+    await fixture.whenStable();
+    let calls = 0;
+    const mark = vi
+      .spyOn(ReaderComponent.prototype, 'scrollToMark')
+      .mockImplementation(() => ++calls > 3);
+    const leaf = vi.spyOn(ReaderComponent.prototype, 'scrollToOffset');
+    TestBed.inject(HighlightsStore).setActive('late');
+    TestBed.inject(NotebookService).scrollTo(12);
+    await fixture.whenStable();
+    await vi.waitFor(() => expect(mark).toHaveBeenCalledTimes(4), { timeout: 3_000 });
+    expect(leaf).not.toHaveBeenCalled();
   });
 });

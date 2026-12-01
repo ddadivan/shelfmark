@@ -48,7 +48,8 @@ function reshow(host: HTMLElement): void {
  */
 export function raiseOverlayLayers(host: HTMLElement, includeSelf = false): void {
   const rank = layerRank(host);
-  const siblings = Array.from(host.parentElement?.children ?? []).filter(
+  // Document-wide: a floating control in the top layer (`float`) lives outside the CDK container.
+  const siblings = Array.from(host.ownerDocument.querySelectorAll('[popover]')).filter(
     (element): element is HTMLElement =>
       element instanceof HTMLElement &&
       element !== host &&

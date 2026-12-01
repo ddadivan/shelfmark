@@ -11,6 +11,7 @@ import { LINKS_API } from '../features/links/models/links-api.const';
 import type { LinksApi } from '../features/links/models/links-api.interface';
 import { LINKS_SCOPE } from '../features/links/models/links-scope.const';
 import { RECENT_LINKS_LIMIT } from '../features/links/models/recent-links-limit.const';
+import { HighlightsChange } from '../features/highlights/services/highlights-change.service';
 import { LinksStore } from './links.store';
 
 function link(n: number, changes: Partial<LinkResponse> = {}): LinkResponse {
@@ -730,6 +731,58 @@ describe('LinksStore', () => {
       store.applyEdit(pendingLink(2));
 
       await vi.waitFor(() => expect(api.captureImages).toHaveBeenCalledWith('id-2'));
+    });
+  });
+
+  describe('highlights of a link changed in the Reader', () => {
+    const marked = (n: number) => link(n, { highlights: { count: 2, first: 'Old first' } });
+
+    it('puts the new count and first passage on the card in the feed', () => {
+      const { store } = setup({ items: [marked(1), link(2)] });
+      store.setFilter({ scope: LINKS_SCOPE.All });
+
+      TestBed.inject(HighlightsChange).changed({ linkId: 'id-1', count: 3, first: 'New first' });
+      TestBed.tick();
+      expect(store.entityMap()['id-1']?.highlights).toEqual({ count: 3, first: 'New first' });
+
+      TestBed.inject(HighlightsChange).changed({ linkId: 'id-2', count: 1, first: 'A passage' });
+      TestBed.tick();
+      expect(store.entityMap()['id-2']?.highlights).toEqual({ count: 1, first: 'A passage' });
+    });
+
+    it('clears the line when the last highlight is gone', () => {
+      const { store } = setup({ items: [marked(1)] });
+      store.setFilter({ scope: LINKS_SCOPE.All });
+      store.applyHighlights('id-1', 0, null);
+      expect(store.entityMap()['id-1']?.highlights).toBeNull();
+    });
+
+    it('takes the link out of a "Has highlights" feed when none is left', () => {
+      const { store } = setup({ items: [marked(1), marked(2)] });
+      store.setFilter({ scope: LINKS_SCOPE.All, hasHighlights: true });
+      store.applyHighlights('id-1', 0, null);
+      expect(ids(store)).toEqual(['id-2']);
+    });
+
+    it('ignores a link it does not hold', () => {
+      const { store } = setup();
+      store.setFilter({ scope: LINKS_SCOPE.All });
+      store.applyHighlights('unknown', 1, 'x');
+      expect(ids(store)).toEqual(['id-1', 'id-2', 'id-3']);
+    });
+
+    it('updates the recent list too, and tells a second feed', async () => {
+      const { store } = setup();
+      store.setFilter({ scope: LINKS_SCOPE.All });
+      await store.loadRecent();
+      const seen: unknown[] = [];
+      store.linkChanges.subscribe((change) => seen.push(change));
+      store.applyHighlights('id-2', 4, 'Recent first');
+      expect(store.recent().find((item) => item.id === 'id-2')?.highlights).toEqual({
+        count: 4,
+        first: 'Recent first',
+      });
+      expect(seen).toHaveLength(1);
     });
   });
 

@@ -1,3 +1,4 @@
+import { provideHighlightsLibraryForTest } from '../../../testing/highlights-providers';
 import { STORAGE_KEY } from '../../core/storage/models/storage-key.const';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -42,6 +43,7 @@ async function setup(folderId: string, inputs: Record<string, unknown> = {}) {
   TestBed.configureTestingModule({
     providers: [
       provideTranslocoForTest(),
+      ...provideHighlightsLibraryForTest(),
       provideRouter([]),
       {
         provide: LINKS_API,

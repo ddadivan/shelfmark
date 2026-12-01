@@ -85,6 +85,19 @@ export class ButtonComponent implements UiFocusTarget {
   readonly iconOnly = input(false, { transform: booleanAttribute });
   /** Accessible name; required for icon-only buttons. */
   readonly ariaLabel = input<string>();
+  /**
+   * A quiet count next to the label ("Notebook 3": `text-muted`, tabular figures, never a badge).
+   * Left out when `null` / empty; `0` shows. Ignored by an icon-only button. It is part of the
+   * accessible name: the label text reads "Notebook 3", a button named by `ariaLabel` gets the
+   * count appended after a space, and `countLabel` replaces the bare number for assistive tech.
+   */
+  readonly count = input<number | string | null>(null);
+  /**
+   * The count as assistive tech reads it ("3 highlights"); the visible number is then hidden from
+   * it. It follows the label after a plain space, so it carries its own wording and punctuation
+   * (give "3 highlights", or ", 3 highlights" if a pause is wanted).
+   */
+  readonly countLabel = input('');
   readonly disabled = input(false, { transform: booleanAttribute });
   /**
    * Not available yet, but the button stays focusable and keeps its tooltip (`aria-disabled="true"`,
@@ -215,6 +228,20 @@ export class ButtonComponent implements UiFocusTarget {
   protected readonly autoTooltip = computed(() =>
     this.iconOnly() && !this.explicitTooltip() ? (this.ariaLabel() ?? '') : '',
   );
+  /** The count to show: none for icon-only buttons, `null` and the empty string. */
+  protected readonly countText = computed(() => {
+    const count = this.count();
+    return this.iconOnly() || count === null || count === '' ? null : String(count);
+  });
+  /** `ariaLabel` with the count appended, so naming the button does not drop the count. */
+  protected readonly accessibleName = computed(() => {
+    const label = this.ariaLabel();
+    const count = this.countText();
+    if (!label || count === null) {
+      return label ?? '';
+    }
+    return `${label} ${this.countLabel() || count}`;
+  });
   protected readonly singleIcon = computed(() => this.iconLeft() ?? this.iconRight());
 
   private readonly injector = inject(Injector);

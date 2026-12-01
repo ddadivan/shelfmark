@@ -7,6 +7,7 @@ import { CountLinksAskTool } from './count-links.ask-tool';
 import { GetLinkAskTool } from './get-link.ask-tool';
 import { ListFoldersAskTool } from './list-folders.ask-tool';
 import { ListTagsAskTool } from './list-tags.ask-tool';
+import { SearchHighlightsAskTool } from './search-highlights.tool';
 import { RequestDeeperAnswerAskTool } from './request-deeper-answer.ask-tool';
 import { SearchLinksAskTool } from './search-links.ask-tool';
 import { ShowLinksAskTool } from './show-links.ask-tool';
@@ -24,12 +25,13 @@ export class AskToolRegistry implements AskToolbox {
     search: SearchLinksAskTool,
     count: CountLinksAskTool,
     get: GetLinkAskTool,
+    highlights: SearchHighlightsAskTool,
     folders: ListFoldersAskTool,
     tags: ListTagsAskTool,
     show: ShowLinksAskTool,
     deeper: RequestDeeperAnswerAskTool,
   ) {
-    this.tools = [search, count, get, folders, tags, show, deeper];
+    this.tools = [search, count, get, highlights, folders, tags, show, deeper];
   }
 
   /** The tool of a name the model called, `undefined` for any other name. */

@@ -31,6 +31,7 @@
             [showFolder]="filters.fieldShown(CARD_FIELD.Folder)"
             [showDate]="filters.fieldShown(CARD_FIELD.Date)"
             [showDescription]="filters.fieldShown(CARD_FIELD.Description)"
+            [showHighlights]="filters.fieldShown(CARD_FIELD.Highlights)"
             [folder]="folderChips.of(row.link.folderId)"
             [previewable]="true"
             (previewRequested)="preview.open(row.link)"
@@ -40,6 +41,7 @@
             (editRequested)="actions.edit(row.link)"
             (moveRequested)="actions.move(row.link)"
             (remindRequested)="actions.remind(row.link)"
+            (shareHighlightsRequested)="actions.shareHighlights(row.link)"
             (deleteRequested)="actions.delete(row.link)"
           />
         </li>

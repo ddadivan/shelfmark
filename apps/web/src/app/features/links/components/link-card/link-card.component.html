@@ -7,6 +7,9 @@
   [favorited]="link().isFavorite"
   [newTab]="newTab()"
   [reveal]="reveal()"
+  [highlight]="highlightLine()?.text"
+  [highlightCount]="highlightLine()?.count ?? 0"
+  [highlightLabel]="highlightLine()?.label ?? ''"
   [description]="href() && newTab() ? ('links.item.opensInNewTab' | transloco) : undefined"
   [actionsPinned]="menu.isOpen()"
   [checked]="selected()"
@@ -146,6 +149,11 @@
     <ui-menu-item icon="folder-move" (activated)="moveRequested.emit()">
       {{ 'links.item.move' | transloco }}
     </ui-menu-item>
+    @if (link().highlights) {
+      <ui-menu-item icon="share" (activated)="shareHighlightsRequested.emit()">
+        {{ 'sharedHighlights.menu.share' | transloco }}
+      </ui-menu-item>
+    }
     @if (ruleDomain(); as domain) {
       <ui-menu-item icon="globe" (activated)="ruleRequested.emit()">
         {{ 'links.item.createRule' | transloco: { domain } }}

@@ -5,6 +5,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { LinkPreviewService } from '../link-preview.service';
 import { LINK_INCLUDE } from '../models/link-include.const';
 import { fallbackTitle, titleOrUrl } from '../title-or-url';
+import { loadHighlightSummaries } from '../link-highlight-summaries';
 import { toLinkResponse } from '../to-link-response';
 import { LinkImageCaptureService } from './link-image-capture.service';
 import {
@@ -41,7 +42,8 @@ export class LinkImageRecaptureService {
     const row = await requireLiveLink(this.prisma, userId, linkId, {
       include: LINK_INCLUDE,
     });
-    return toLinkResponse(row);
+    const summaries = await loadHighlightSummaries(this.prisma, userId, [row.id]);
+    return toLinkResponse(row, summaries.get(row.id) ?? null);
   }
 
   private async run(userId: string, linkId: string, startedAt: number): Promise<void> {

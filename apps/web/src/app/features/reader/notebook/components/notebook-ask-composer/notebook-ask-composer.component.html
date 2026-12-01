@@ -1,0 +1,69 @@
+@if (limited()) {
+  @if (limitLine(); as line) {
+    <ui-ai-line role="status" [text]="line.key | transloco: line.params" />
+  }
+} @else {
+  <form class="notebook-ask-composer__form" (submit)="send($event)">
+    @if (store.quote(); as quote) {
+      <div class="notebook-ask-composer__about">
+        <span class="notebook-ask-composer__about-text">
+          {{ 'articleAsk.about' | transloco: { text: quote.text } }}
+        </span>
+        <ui-button
+          variant="ghost"
+          size="sm"
+          iconOnly
+          iconLeft="close"
+          [ariaLabel]="'articleAsk.removeQuote' | transloco"
+          (click)="store.setQuote(null)"
+        />
+      </div>
+    }
+    <ui-textarea
+      [appFocusWhen]="focusNow()"
+      appFocusWhenPreventScroll
+      labelHidden
+      [rows]="1"
+      [maxRows]="5"
+      [label]="'articleAsk.label' | transloco"
+      [placeholder]="
+        (store.answered() ? 'articleAsk.followUp' : 'articleAsk.placeholder') | transloco
+      "
+      [disabled]="store.streaming()"
+      [maxLength]="QUESTION_MAX"
+      [counterLabel]="'articleAsk.counter' | transloco"
+      [(value)]="text"
+      (keydown.enter)="onEnter($event)"
+    >
+      <span slot="end" class="notebook-ask-composer__end">
+        @if (store.streaming()) {
+          <ui-button variant="secondary" (click)="store.stop()">
+            {{ 'articleAsk.stop' | transloco }}
+          </ui-button>
+        } @else {
+          <ui-button
+            type="submit"
+            variant="primary"
+            iconOnly
+            iconLeft="chevron-up"
+            [disabled]="!canSend()"
+            [ariaLabel]="'articleAsk.send' | transloco"
+          />
+        }
+      </span>
+    </ui-textarea>
+    @if (sendHint(); as hint) {
+      <p class="notebook-ask-composer__hint" role="status">
+        {{ hint | transloco: { min: QUESTION_MIN, max: QUESTION_MAX } }}
+      </p>
+    }
+  </form>
+}
+@if (left(); as left) {
+  <p class="notebook-ask-composer__fine">
+    {{ left.key | transloco: left.params }}
+    @if (!viewport.phone()) {
+      · {{ 'articleAsk.shared' | transloco }}
+    }
+  </p>
+}

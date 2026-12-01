@@ -1,6 +1,6 @@
 import type { HighlightAnchorResult } from '../highlights/highlight-anchor-result.interface';
 import type { HighlightSelector } from '../highlights/highlight-selector.interface';
-import { normalizeReaderText } from './normalize-reader-text';
+import { normalizeReaderText, type NormalizedReaderText } from './normalize-reader-text';
 import type { ReaderText } from './reader-text.interface';
 
 /** Occurrences looked at per search: a page of one repeated character cannot make this quadratic. */
@@ -84,11 +84,15 @@ function bestOccurrence(
  * 4. otherwise orphaned (`anchored: false`, the stored offsets echoed back). No fuzzy matching: a
  *    page that changed meaning must not get a mark on the wrong words.
  *
+ * `fold` gives the folded form of `text` for step 3; a caller that resolves many highlights against
+ * one text passes a memoised function so the text is folded once, and only when a highlight needs it.
+ *
  * Pure: used by the server when it writes a new copy and by the web to verify before painting.
  */
 export function resolveHighlightAnchor(
   text: ReaderText,
   selector: HighlightSelector,
+  fold: () => NormalizedReaderText = () => normalizeReaderText(text.text),
 ): HighlightAnchorResult {
   const stored = { startOffset: selector.startOffset, endOffset: selector.endOffset };
   if (
@@ -111,7 +115,7 @@ export function resolveHighlightAnchor(
     return { anchored: true, startOffset: exact.start, endOffset: exact.end };
   }
 
-  const folded = normalizeReaderText(text.text);
+  const folded = fold();
   const hint = folded.starts.findIndex((start) => start >= selector.startOffset);
   const match = bestOccurrence(
     folded.text,

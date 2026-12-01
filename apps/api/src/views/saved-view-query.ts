@@ -43,6 +43,7 @@ export function normalizeSavedViewQuery(request: SavedViewQueryRequest): SavedVi
     q: request.q ?? '',
     saved: request.saved ?? null,
     favorite: request.favorite ?? false,
+    hasHighlights: request.hasHighlights ?? false,
   };
 }
 
@@ -80,6 +81,7 @@ export function parseStoredQuery(value: unknown): SavedViewQuery {
     ? raw['saved']
     : null;
   const favorite = raw['favorite'] === true;
+  const hasHighlights = raw['hasHighlights'] === true;
   // A folder view without a folder stays one: it is unavailable and counts 0, never "everything".
   return {
     scope,
@@ -91,5 +93,6 @@ export function parseStoredQuery(value: unknown): SavedViewQuery {
     q,
     saved,
     favorite,
+    hasHighlights,
   };
 }

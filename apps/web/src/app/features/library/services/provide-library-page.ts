@@ -10,6 +10,15 @@ import { SplitFeedStore } from './split-feed.store';
 import { SplitRelatedService } from './split-related.service';
 import { SplitViewService } from './split-view.service';
 import { LinkPreviewService } from '../../link-preview/services/link-preview.service';
+import { ArticleAskActionsService } from '../../reader/ask/services/article-ask-actions.service';
+import { ArticleAskStore } from '../../reader/ask/services/article-ask.store';
+import { DigestActionsService } from '../../reader/digest/services/digest-actions.service';
+import { DigestStore } from '../../reader/digest/services/digest.store';
+import { HighlightSelectionService } from '../../reader/highlights/services/highlight-selection.service';
+import { HighlightsStore } from '../../reader/highlights/services/highlights.store';
+import { NotebookActionsService } from '../../reader/notebook/services/notebook-actions.service';
+import { NotebookService } from '../../reader/notebook/services/notebook.service';
+import { OpenAtHighlight } from '../../highlights/services/open-at-highlight.service';
 import { PreviewReaderService } from '../../link-preview/services/preview-reader.service';
 
 /**
@@ -30,5 +39,14 @@ export function provideLibraryPage(): Provider[] {
     SplitFeedStore,
     LinkPreviewService,
     PreviewReaderService,
+    HighlightsStore,
+    NotebookService,
+    NotebookActionsService,
+    HighlightSelectionService,
+    OpenAtHighlight,
+    ArticleAskStore,
+    ArticleAskActionsService,
+    DigestStore,
+    DigestActionsService,
   ];
 }

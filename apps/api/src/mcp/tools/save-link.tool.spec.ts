@@ -8,7 +8,13 @@ import type { CreateLinkResult } from '../../links/models/create-link-result.int
 import { MCP_TOOL_CALL_KIND } from '../models/mcp-tool-call-kind.const';
 import { SaveLinkTool } from './save-link.tool';
 
-const PRINCIPAL = { userId: 'u1', tokenId: 't1', includeNotes: false, access: 'save' as const };
+const PRINCIPAL = {
+  userId: 'u1',
+  tokenId: 't1',
+  tokenName: 'Token',
+  includeNotes: false,
+  access: 'save' as const,
+};
 const ROW = {
   id: 'l1',
   url: 'https://example.test/a',

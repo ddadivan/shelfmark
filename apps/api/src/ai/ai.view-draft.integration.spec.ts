@@ -108,6 +108,7 @@ describe('POST /api/ai/view-draft (#535)', () => {
       q: '',
       saved: null,
       favorite: false,
+      hasHighlights: false,
     });
     expect(body.draft?.set).toEqual(['scope', 'tags', 'kind', 'sort']);
     expect(body.draft?.note).not.toBeNull();

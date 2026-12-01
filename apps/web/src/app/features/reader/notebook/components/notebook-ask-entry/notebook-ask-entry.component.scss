@@ -1,0 +1,48 @@
+@use 'ui' as *;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+// "About: “…”": the passage the question is about, quiet, two lines at most.
+.notebook-ask-entry__about {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-muted);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+
+  @include type(caption);
+}
+
+// Same bubble as the streaming answer's, for a question that got no answer.
+.notebook-ask-entry__bubble {
+  align-self: flex-end;
+  max-inline-size: 75%;
+  padding: var(--space-2-5) var(--space-3);
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  background: var(--surface-hover);
+  border-radius: var(--radius-md);
+
+  @include type(body);
+}
+
+.notebook-ask-entry__note {
+  margin: 0;
+  color: var(--text-muted);
+
+  @include type(caption);
+}
+
+.notebook-ask-entry__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-inline-start: calc(var(--space-2) * -1);
+}

@@ -15,4 +15,6 @@ export interface LinkFilter {
   kind?: LinkKind;
   /** Only links saved in the last 7 or 30 days (`SAVED_WITHIN_DAYS`), counted back from `options.now`. */
   saved?: SavedWithin;
+  /** Only links with at least one highlight of the user's. */
+  hasHighlights?: boolean;
 }

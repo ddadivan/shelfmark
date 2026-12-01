@@ -5,11 +5,15 @@ import {
   type ReaderArticle,
   type ReaderArticleResponse,
 } from '@shelfmark/contracts';
+import { HighlightsService } from './highlights/highlights.service';
+import type { Prisma } from '../generated/prisma/client';
 import { SafeFetcherService } from '../fetcher/safe-fetcher.service';
 import { readLinkSavePrefs } from '../links/link-save-prefs';
 import { PrismaService } from '../prisma/prisma.service';
 import { extractReaderArticle } from './extract/extract-reader-article';
 import { READER_CACHE } from './models/reader-cache.const';
+import { READER_KEPT_ATTEMPT_KEY } from './models/reader-kept-attempt-key.const';
+import { READER_STORE_TRANSACTION } from './models/reader-store-transaction.const';
 import { READER_FETCH_LIMITS } from './models/reader-fetch-limits.const';
 import type { ReaderFetchOutcome } from './models/reader-fetch-outcome.interface';
 import { parseStoredArticle, storedArticleVersion } from './parse-stored-article';
@@ -17,6 +21,15 @@ import { requireLiveLink } from '../links/link-ownership';
 
 const HTTP_OK_MIN = 200;
 const HTTP_OK_MAX = 299;
+/** `store` kept the older copy because a re-extraction would orphan an anchored highlight. */
+const KEPT_OLDER_COPY = Symbol('keptOlderCopy');
+/** The time of the last attempt that kept the older copy (`null` when none is recorded). */
+function keptAttemptAt(stored: unknown): number | null {
+  if (typeof stored !== 'object' || stored === null) return null;
+  const value: unknown = Reflect.get(stored, READER_KEPT_ATTEMPT_KEY);
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
+}
+
 const NO_ARTICLE: ReaderArticleResponse = { article: null, savedAt: null };
 
 /**
@@ -35,6 +48,7 @@ export class ReaderArticleService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly fetcher: SafeFetcherService,
+    private readonly highlights: HighlightsService,
   ) {}
 
   /** A foreign, missing or trashed link is the same 404. */
@@ -59,6 +73,11 @@ export class ReaderArticleService {
           return { article, savedAt };
         }
         outdated = { article, savedAt };
+        // A recent attempt left this copy in place (or the page could not be read): not again yet.
+        const attempt = keptAttemptAt(stored.article);
+        if (attempt !== null && Date.now() - attempt < READER_CACHE.FailedRetryMs) {
+          return { article, savedAt };
+        }
       }
       const retryDue = Date.now() - stored.extractedAt.getTime() >= READER_CACHE.FailedRetryMs;
       if (stored.failed && !retryDue) return NO_ARTICLE;
@@ -70,9 +89,16 @@ export class ReaderArticleService {
     const outcome = await this.load(link.url, link.title);
     if (outdated !== null && outcome.article === null) {
       // The page cannot be read now (or no longer has an article): keep the older text.
+      await this.markKept(userId, linkId);
       return { article: outdated.article, savedAt: outdated.savedAt };
     }
-    const extractedAt = await this.store(userId, linkId, link.url, outcome);
+    const written = await this.store(userId, linkId, link.url, outcome, outdated !== null);
+    if (written === KEPT_OLDER_COPY && outdated !== null) {
+      // A highlight would lose its place in the new copy: the older copy stays (ADR 0063).
+      await this.markKept(userId, linkId);
+      return { article: outdated.article, savedAt: outdated.savedAt };
+    }
+    const extractedAt = written === KEPT_OLDER_COPY ? null : written;
     return {
       article: outcome.article,
       savedAt: outcome.article === null ? null : (extractedAt?.toISOString() ?? null),
@@ -99,11 +125,44 @@ export class ReaderArticleService {
   }
 
   /**
-   * One statement: written only for the user's live link that still has the fetched URL (a URL
-   * change meanwhile deleted the old row and must not get it back), replacing an older result.
-   * Answers the stored `extracted_at` (the time of the copy), or `null` when nothing was written.
+   * Written only for the user's live link that still has the fetched URL (a URL change meanwhile
+   * deleted the old row and must not get it back), replacing an older result. Answers the stored
+   * `extracted_at` (the time of the copy), `null` when nothing was written, or `KEPT_OLDER_COPY`.
+   *
+   * A new article is written in one transaction with the re-anchoring of the link's highlights
+   * (ADR 0063): under the `highlights:` lock every highlight is resolved against the new copy; a
+   * version upgrade (`upgrade`, same URL, older copy stored) that would orphan a highlight that is
+   * anchored now keeps the older copy and writes nothing. Otherwise the copy and the new anchors
+   * are stored together. A result without an article is one statement and touches no highlight.
    */
   private async store(
+    userId: string,
+    linkId: string,
+    url: string,
+    outcome: ReaderFetchOutcome,
+    upgrade: boolean,
+  ): Promise<Date | null | typeof KEPT_OLDER_COPY> {
+    const article = outcome.article;
+    if (article === null) return this.write(this.prisma, userId, linkId, url, outcome);
+    return this.prisma.$transaction(async (tx) => {
+      const plan = await this.highlights.planReanchor(tx, userId, linkId, article);
+      if (upgrade && plan.wouldOrphan) return KEPT_OLDER_COPY;
+      const extractedAt = await this.write(tx, userId, linkId, url, outcome);
+      if (extractedAt !== null) await this.highlights.applyReanchor(tx, userId, linkId, plan);
+      return extractedAt;
+    }, READER_STORE_TRANSACTION);
+  }
+
+  /** Records that the older copy was kept now, so the next open does not extract again at once. */
+  private async markKept(userId: string, linkId: string): Promise<void> {
+    await this.prisma.$executeRaw`
+      UPDATE link_reader_articles
+      SET article = jsonb_set(article, ARRAY[${READER_KEPT_ATTEMPT_KEY}], to_jsonb(${Date.now()}::bigint))
+      WHERE link_id = ${linkId}::uuid AND user_id = ${userId}::uuid AND article IS NOT NULL`;
+  }
+
+  private async write(
+    db: Pick<Prisma.TransactionClient, '$queryRaw'>,
     userId: string,
     linkId: string,
     url: string,
@@ -111,7 +170,7 @@ export class ReaderArticleService {
   ): Promise<Date | null> {
     const json =
       outcome.article === null ? null : JSON.stringify(outcome.article satisfies ReaderArticle);
-    const rows = await this.prisma.$queryRaw<{ extracted_at: Date }[]>`
+    const rows = await db.$queryRaw<{ extracted_at: Date }[]>`
       INSERT INTO link_reader_articles (link_id, user_id, article, failed, extracted_at)
       SELECT l.id, l.user_id, ${json}::jsonb, ${outcome.failed}, now()
       FROM links l

@@ -31,6 +31,11 @@ export function viewCondition(
   if (query.favorite && query.scope !== SAVED_VIEW_SCOPE.Favorites) {
     parts.push(Prisma.sql`l."is_favorite"`);
   }
+  if (query.hasHighlights) {
+    parts.push(Prisma.sql`EXISTS (
+      SELECT 1 FROM "highlights" h WHERE h."link_id" = l."id" AND h."user_id" = ${userId}::uuid
+    )`);
+  }
   if (query.saved !== null) {
     const since = new Date(now.getTime() - SAVED_WITHIN_DAYS[query.saved] * 24 * 60 * 60 * 1000);
     parts.push(Prisma.sql`l."created_at" >= ${since}::timestamptz`);

@@ -1,0 +1,24 @@
+@if (options().length > 0) {
+  <section class="digest-quotes" aria-labelledby="digest-quotes-heading">
+    <h3 class="digest-quotes__heading" id="digest-quotes-heading">
+      {{ 'digest.quotes.heading' | transloco }}
+    </h3>
+    <ul class="digest-quotes__list">
+      @for (option of options(); track option.id) {
+        <li>
+          <ui-checkbox
+            [label]="option.label"
+            [checked]="ticked().has(option.id)"
+            [disabled]="!ticked().has(option.id) && store.quotesFull()"
+            (checkedChange)="store.toggleQuote(option.id)"
+          />
+        </li>
+      }
+    </ul>
+    @if (store.quotesFull()) {
+      <p class="digest-quotes__hint">
+        {{ 'digest.quotes.full' | transloco: { count: QUOTES_MAX } }}
+      </p>
+    }
+  </section>
+}

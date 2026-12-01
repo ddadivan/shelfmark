@@ -21,4 +21,7 @@ export const ASK_TOOL_LIMIT = {
   SummaryDetailMax: 300,
   NoteDetailMax: 500,
   RefMax: 999,
+  HighlightsDefault: 8,
+  HighlightsMax: 20,
+  HighlightTextMax: 400,
 } as const;

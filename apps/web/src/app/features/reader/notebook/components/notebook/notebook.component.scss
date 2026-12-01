@@ -1,0 +1,24 @@
+@use 'ui' as *;
+
+// Shelf `Highlights` board: a 400px column beside the article, a line between them. The page's
+// main row puts it in the last column.
+:host {
+  display: none;
+}
+
+:host(.notebook-host--open) {
+  display: flex;
+  min-block-size: 0;
+}
+
+.notebook {
+  flex: 1 1 auto;
+  border-inline-start: 1px solid var(--border);
+}
+
+// Slides in from the inline end by its own width (`enter(panel)`); under reduced motion it fades.
+// The exit is instant on purpose: the page and panel layouts collapse the 400px column together
+// with the host, so a slide-out would run over an already closed column.
+.notebook--enter {
+  @include enter(panel);
+}

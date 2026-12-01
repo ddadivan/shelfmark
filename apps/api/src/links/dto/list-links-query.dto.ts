@@ -53,6 +53,14 @@ export class ListLinksQueryDto implements ListLinksQuery {
   favorite?: boolean;
 
   @ApiPropertyOptional({
+    description: 'true = only links with at least one highlight of yours; false or omitted = all',
+  })
+  @IsOptional()
+  @QueryBoolean()
+  @IsBoolean()
+  hasHighlights?: boolean;
+
+  @ApiPropertyOptional({
     type: [String],
     maxItems: LINK_LIMIT.TagFilterMax,
     description: 'Repeat the parameter for several tags; a link must have all of them',

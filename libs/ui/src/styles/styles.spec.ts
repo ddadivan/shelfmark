@@ -183,6 +183,8 @@ describe('motion mixins', () => {
     ['enter(sheet)', 'ui-sheet-in var(--duration-slow) var(--ease-drawer) both'],
     ['enter(drawer)', 'ui-drawer-in var(--duration-slow) var(--ease-drawer) both'],
     ['leave(drawer)', 'ui-drawer-out var(--duration-base) var(--ease-in) both'],
+    ['enter(panel)', 'ui-panel-in var(--duration-base) var(--ease-out) both'],
+    ['leave(panel)', 'ui-panel-out var(--duration-fast) var(--ease-in) both'],
     ['leave(disclose)', 'ui-disclose-out var(--duration-fast) var(--ease-in-out) both'],
     ['enter(swap)', 'ui-text-swap-in var(--duration-base) var(--ease-out) both'],
     ['leave(swap)', 'ui-text-swap-out var(--duration-fast) var(--ease-out) both'],
@@ -201,6 +203,7 @@ describe('motion mixins', () => {
     'enter(toast)',
     'enter(sheet)',
     'enter(drawer)',
+    'enter(panel)',
     'enter(spinner)',
     'enter(spinner-grow)',
     'enter(swap)',
@@ -208,7 +211,7 @@ describe('motion mixins', () => {
     const reduced = reducedMotionBlock(css(`.a { @include ${include}; }`));
     expect(reduced).toContain('animation: ui-reveal var(--duration-base) var(--ease-out) both');
     expect(reduced).not.toMatch(
-      /ui-(pop-in|icon-in|digit-in|badge-in|toast-in|sheet-in|drawer-in|spinner-grow)/,
+      /ui-(pop-in|icon-in|digit-in|badge-in|toast-in|sheet-in|drawer-in|panel-in|spinner-grow)/,
     );
   });
 
@@ -219,14 +222,25 @@ describe('motion mixins', () => {
     'leave(toast)',
     'leave(sheet)',
     'leave(drawer)',
+    'leave(panel)',
     'leave(spinner-shrink)',
     'leave(swap)',
   ])('%s falls back to a plain fade-out under reduced motion', (include) => {
     const reduced = reducedMotionBlock(css(`.a { @include ${include}; }`));
     expect(reduced).toContain('ui-fade-out');
     expect(reduced).not.toMatch(
-      /ui-(pop-out|icon-out|digit-out|toast-out|sheet-out|drawer-out|spinner-shrink|text-swap-out)/,
+      /ui-(pop-out|icon-out|digit-out|toast-out|sheet-out|drawer-out|panel-out|spinner-shrink|text-swap-out)/,
     );
+  });
+
+  it('panel slides from the inline end, flips in rtl and has no slide under reduced motion', () => {
+    const out = css('.a { @include enter(panel); }');
+    expect(out).toContain('.a:dir(rtl)');
+    expect(out).toContain('--ui-inline-sign: 1');
+    expect(css('@include keyframes;')).toMatch(
+      /@keyframes ui-panel-in\s*\{\s*from\s*\{\s*transform: translateX\(calc\(var\(--ui-inline-sign, -1\) \* -100%\)\)/,
+    );
+    expect(reducedMotionBlock(out)).not.toContain('translate');
   });
 
   it('presets are finite so animate.leave can finish: no infinite, no loader rotation', () => {
@@ -291,6 +305,8 @@ describe('motion mixins', () => {
       'ui-sheet-out',
       'ui-drawer-in',
       'ui-drawer-out',
+      'ui-panel-in',
+      'ui-panel-out',
       'ui-toast-in',
       'ui-toast-out',
       'ui-toast-count',
@@ -375,12 +391,13 @@ describe('overlay mixins', () => {
     expect(output).toContain('box-shadow: var(--shadow-popover)');
   });
 
-  it('layers stack dialog < menu < toast < tooltip', () => {
+  it('layers stack float < dialog < menu < toast < tooltip', () => {
     const output = css('@include overlay-layers;');
     const z = (name: string) =>
       Number(
         new RegExp(`ui-overlay-layer--${name}\\s*\\{\\s*z-index:\\s*(\\d+)`).exec(output)?.[1],
       );
+    expect(z('float')).toBeLessThan(z('dialog'));
     expect(z('dialog')).toBeLessThan(z('menu'));
     expect(z('menu')).toBeLessThan(z('toast'));
     expect(z('toast')).toBeLessThan(z('tooltip'));

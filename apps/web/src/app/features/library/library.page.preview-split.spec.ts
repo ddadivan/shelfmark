@@ -1,3 +1,4 @@
+import { provideHighlightsLibraryForTest } from '../../../testing/highlights-providers';
 import { STORAGE_KEY } from '../../core/storage/models/storage-key.const';
 import { signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
@@ -57,6 +58,7 @@ async function setup(items: LinkResponse[] = [link(1), link(2), link(3)], kind?:
   TestBed.configureTestingModule({
     providers: [
       provideTranslocoForTest(),
+      ...provideHighlightsLibraryForTest(),
       { provide: LINKS_API, useValue: linksApi },
       { provide: FOLDERS_API, useValue: foldersApi },
       { provide: LinkPreviewRoute, useValue: route },
@@ -65,6 +67,7 @@ async function setup(items: LinkResponse[] = [link(1), link(2), link(3)], kind?:
         useValue: {
           article: () => NEVER,
           progress: () => of([]),
+          linkProgress: () => of({ progress: null }),
           saveProgress: () => of(undefined),
         },
       },

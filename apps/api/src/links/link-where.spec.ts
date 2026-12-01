@@ -32,6 +32,13 @@ describe('buildLinkWhere', () => {
     expect(buildLinkWhere(USER, { favorite: false }).AND).toEqual([{ isFavorite: false }]);
   });
 
+  it('filters by highlights of the user only when asked', () => {
+    expect(buildLinkWhere(USER, { hasHighlights: true }).AND).toEqual([
+      { highlights: { some: { userId: USER } } },
+    ]);
+    expect(buildLinkWhere(USER, { hasHighlights: false }).AND).toEqual([]);
+  });
+
   it('keeps links saved in the last 7 or 30 days, counted back from now', () => {
     const now = new Date('2026-11-24T12:00:00.000Z');
     expect(buildLinkWhere(USER, { saved: 'week' }, { now }).AND).toEqual([

@@ -1,4 +1,4 @@
-import { computed, inject, Injector } from '@angular/core';
+import { computed, effect, inject, Injector, untracked } from '@angular/core';
 import {
   patchState,
   signalStore,
@@ -32,6 +32,7 @@ import type { LinksSnapshot } from './models/links-snapshot.interface';
 import type { LinksState } from './models/links-state.interface';
 import { createLinkImageCapture } from './link-image-capture';
 import { insertAt, placeLink, retagLink, staysAfterEdit, takesNewcomers } from './links-feed';
+import { HighlightsChange } from '../features/highlights/services/highlights-change.service';
 import { PinsStore } from './pins.store';
 import { SessionScope } from '../core/auth/session-scope.service';
 import { onPageHide } from '../core/browser/on-page-hide';
@@ -493,6 +494,30 @@ export const LinksStore = signalStore(
         capture.note([link]);
       },
 
+      /**
+       * Puts a link's new highlight summary (the Reader made or removed a highlight) on its card:
+       * in the feed and the recent list, and out of the feed when "Has highlights" is on and the
+       * link has none left. `count` 0 is no highlights.
+       */
+      applyHighlights(linkId: string, count: number, first: string | null): void {
+        const current = loaded(linkId);
+        if (!current) {
+          return;
+        }
+        const highlights = count > 0 ? { count, first } : null;
+        const next = { ...current, highlights };
+        if (store.entityMap()[linkId]) {
+          patchState(
+            store,
+            store.filter().hasHighlights === true && highlights === null
+              ? removeEntity(linkId)
+              : setEntity(next),
+          );
+        }
+        patchState(store, { recent: mapRecent(linkId, { highlights }) });
+        publish({ upserted: [next] });
+      },
+
       /** Shows a link that was just saved at the top, when it belongs to the current scope. */
       addSaved(link: LinkResponse): void {
         publish({ upserted: [link], moved: true });
@@ -923,6 +948,14 @@ export const LinksStore = signalStore(
       // The page is going away: the real `HttpClient` implementation (issue #72) must send these
       // deletes with `fetch(..., { keepalive: true })` or `navigator.sendBeacon`, or they are lost.
       onPageHide(() => void store.flushPending());
+      // A highlight made or removed in the Reader: the card shows the new line and count.
+      const highlights = inject(HighlightsChange);
+      effect(() => {
+        const change = highlights.last();
+        if (change) {
+          untracked(() => store.applyHighlights(change.linkId, change.count, change.first));
+        }
+      });
     },
   }),
 );

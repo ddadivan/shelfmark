@@ -65,3 +65,19 @@
 .preview-reader__open {
   display: inline-flex;
 }
+
+// "You reached the end · 6 min" with "Mark as read" (Shelf `Digest` board): a quiet line under the text.
+.preview-reader__end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  padding-block: var(--space-4);
+  margin-block-start: var(--space-8);
+  font-family: var(--font-sans);
+  color: var(--text-muted);
+  border-block-start: 1px solid var(--border);
+
+  @include type(secondary);
+}

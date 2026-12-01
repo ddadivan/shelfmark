@@ -49,6 +49,7 @@ import { ListFoldersAskTool } from './ask/tools/list-folders.ask-tool';
 import { ListTagsAskTool } from './ask/tools/list-tags.ask-tool';
 import { RequestDeeperAnswerAskTool } from './ask/tools/request-deeper-answer.ask-tool';
 import { SearchLinksAskTool } from './ask/tools/search-links.ask-tool';
+import { SearchHighlightsAskTool } from './ask/tools/search-highlights.tool';
 import { ShowLinksAskTool } from './ask/tools/show-links.ask-tool';
 import { ASK_DEADLINES } from './models/ask-deadlines.token';
 import type { AskDeadlines } from './models/ask-deadlines.interface';
@@ -110,6 +111,7 @@ import { ViewDraftService } from './view-draft/view-draft.service';
     SearchLinksAskTool,
     CountLinksAskTool,
     GetLinkAskTool,
+    SearchHighlightsAskTool,
     ListFoldersAskTool,
     ListTagsAskTool,
     ShowLinksAskTool,
@@ -138,6 +140,7 @@ import { ViewDraftService } from './view-draft/view-draft.service';
     AiBackgroundService,
     AiImportPassService,
     AiTidyService,
+    AskUsageService,
   ],
 })
 export class AiModule {}

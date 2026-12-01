@@ -38,6 +38,7 @@ import {
 } from '@shelfmark/ui';
 import { ViewportService } from '../../core/layout/viewport.service';
 import { pluralKey } from '../../core/i18n/plural-key';
+import { HighlightsSummary } from '../../features/highlights/services/highlights-summary.store';
 import { RediscoverStore } from '../../features/rediscover/services/rediscover.store';
 import { SidebarPinnedComponent } from '../../features/pins/components/sidebar-pinned/sidebar-pinned.component';
 import { SidebarTagsComponent } from '../../features/tags/components/sidebar-tags/sidebar-tags.component';
@@ -107,6 +108,7 @@ export class SidebarComponent {
   private readonly pins = inject(PinsStore);
   private readonly reminders = inject(RemindersStore);
   private readonly rediscover = inject(RediscoverStore);
+  private readonly highlightsSummary = inject(HighlightsSummary);
   private readonly transloco = inject(TranslocoService);
   protected readonly folderMenu = inject(SidebarFoldersService);
   private readonly settings = inject(UserSettingsStore);
@@ -189,7 +191,12 @@ export class SidebarComponent {
       forgotten > 0
         ? this.transloco.translate(pluralKey('rediscover.note', forgotten), { count: forgotten })
         : undefined;
-    return fixedNodes(labels, counts, due > 0 ? due : undefined, note);
+    // The passages marked; shown with the other counts, and only once there are some.
+    const marked =
+      this.settings.countsShown() && this.highlightsSummary.highlights() > 0
+        ? this.highlightsSummary.highlights()
+        : undefined;
+    return fixedNodes(labels, counts, due > 0 ? due : undefined, note, marked);
   });
 
   /** "Get the extension" above the data row (not on the phone). */
@@ -243,6 +250,7 @@ export class SidebarComponent {
     void this.pins.load();
     // The once-per-session load of Rediscover: the Recently opened row shows how many wait.
     void this.rediscover.load();
+    void this.highlightsSummary.load();
     void this.tagsStore.load();
     void this.settings.load();
     effect((onCleanup) => {

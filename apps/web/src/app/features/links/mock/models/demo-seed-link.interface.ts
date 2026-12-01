@@ -25,6 +25,8 @@ export interface DemoSeedLink {
   pinned?: true;
   /** Pinned to the top of its folder (the card with the "Pinned" badge). */
   pinnedToTop?: true;
+  /** Saved through an MCP token of this name (ADR 0063 section 7): the Details line "Saved via". */
+  savedVia?: string;
   /** Reminder (#275) this many hours from now; negative = already due. */
   remindInHours?: number;
 }

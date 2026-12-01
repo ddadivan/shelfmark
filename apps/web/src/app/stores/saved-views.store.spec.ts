@@ -27,6 +27,7 @@ const QUERY: SavedViewQuery = {
   q: '',
   saved: null,
   favorite: false,
+  hasHighlights: false,
 };
 
 function view(id: string, position = 0): SavedViewResponse {

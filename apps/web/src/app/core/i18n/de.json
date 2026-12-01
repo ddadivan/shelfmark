@@ -570,7 +570,14 @@
         "recent": "Hier nicht ablegbar — „Zuletzt geöffnet“ füllt sich beim Öffnen von Links",
         "trash": "Hier nicht ablegbar — nutze „Löschen“, um einen Link in den Papierkorb zu legen",
         "pinnedLink": "Hier nicht ablegbar — ein angehefteter Link ist kein Ordner",
-        "reminders": "Hier nicht ablegen — nutze „Erinnern“ im Menü des Links"
+        "reminders": "Hier nicht ablegen — nutze „Erinnern“ im Menü des Links",
+        "highlights": "Hier nicht ablegbar — Markierungen sammelt die Stellen, die du markierst"
+      }
+    },
+    "highlightLine": {
+      "label": {
+        "one": "{{count}} Markierung. Erste: {{text}}",
+        "other": "{{count}} Markierungen. Erste: {{text}}"
       }
     }
   },
@@ -1271,7 +1278,8 @@
         "folder": "Ordner",
         "date": "Datum",
         "description": "Beschreibung",
-        "site": "Website zeigen"
+        "site": "Website zeigen",
+        "highlights": "Markierungen"
       },
       "preview": {
         "label": "Vorschaubild",
@@ -1337,7 +1345,9 @@
       "savedRemove": "Filter entfernen: {{period}}",
       "favoritesRemove": "Filter entfernen: nur Favoriten",
       "menuItem": "Filtern…",
-      "menuItemCount": "Filtern… ({{count}})"
+      "menuItemCount": "Filtern… ({{count}})",
+      "highlights": "Mit Markierungen",
+      "highlightsRemove": "Filter entfernen: mit Markierungen"
     },
     "folderMenu": {
       "label": "Ordneraktionen",
@@ -2326,6 +2336,11 @@
       "count": "{{count}} für „{{query}}“",
       "countIn": "{{count}} für „{{query}}“ in {{scope}}",
       "nothing": "Nichts für „{{query}}“"
+    },
+    "highlights": {
+      "title": "In deinen Markierungen",
+      "showAll": "Alle in Markierungen zeigen",
+      "open": "An dieser Stelle öffnen: {{text}} ({{title}})"
     }
   },
   "share": {
@@ -2708,7 +2723,8 @@
       },
       "only": {
         "label": "Nur",
-        "favorites": "Favoriten"
+        "favorites": "Favoriten",
+        "highlights": "Mit Markierungen"
       },
       "icon": {
         "label": "Symbol",
@@ -4111,7 +4127,8 @@
         "count": "Wird gezählt…",
         "read": "Ein Link wird gelesen…",
         "browse": "Ordner und Tags werden durchgesehen…",
-        "deep": "Genauer hinsehen…"
+        "deep": "Genauer hinsehen…",
+        "highlights": "Durchsuche deine Markierungen…"
       },
       "cards": {
         "label": "Gefundene Links",
@@ -4154,7 +4171,12 @@
         "count": "Deine Links gezählt",
         "read": "Einen Link gelesen",
         "browse": "Ordner und Tags durchgesehen",
-        "deep": "Genauer hingesehen"
+        "deep": "Genauer hingesehen",
+        "highlights": {
+          "one": "Zuerst deine {{count}} Markierung durchsucht",
+          "other": "Zuerst deine {{count}} Markierungen durchsucht"
+        },
+        "highlightsPlain": "Zuerst deine Markierungen durchsucht"
       },
       "found": {
         "one": "{{count}} gefunden",
@@ -4192,7 +4214,8 @@
         "unsaved": "Diese Unterhaltung ist nicht in deinem Ask-Verlauf gespeichert. Wenn du gehst, ist sie weg.",
         "stay": "Bleiben",
         "leave": "Verlassen"
-      }
+      },
+      "openHighlights": "In Markierungen öffnen"
     },
     "connect": {
       "title": "Assistenten verbinden",
@@ -4625,7 +4648,13 @@
       "openOriginal": "Original öffnen",
       "newTab": "(öffnet in einem neuen Tab)",
       "table": "Tabelle",
-      "sampleNote": "Beispieltext: Starte die API für echte Artikel"
+      "sampleNote": "Beispieltext: Starte die API für echte Artikel",
+      "end": "Du hast das Ende erreicht · {{minutes}} Min.",
+      "markRead": "Als gelesen markieren",
+      "markedReadButton": "Als gelesen markiert",
+      "markedRead": "Als gelesen markiert",
+      "markFailed": "Konnte nicht als gelesen markiert werden.",
+      "markRetry": "Erneut versuchen"
     },
     "details": {
       "toggle": "Details",
@@ -4643,6 +4672,7 @@
       "address": "Adresse",
       "saved": "Gespeichert",
       "savedOpened": "{{saved}} · geöffnet {{opened}}",
+      "savedVia": "Gespeichert über {{name}}",
       "saveFailed": "Änderung konnte nicht gespeichert werden",
       "retry": "Erneut versuchen"
     }
@@ -4689,6 +4719,13 @@
       "clear": "Verlauf löschen",
       "clearTitle": "Verlauf löschen?",
       "clearText": "Deine Links bleiben gespeichert; nur die Liste der geöffneten verschwindet."
+    },
+    "highlights": {
+      "title": "Aus deinen Markierungen",
+      "hint": "vor einem Monat oder früher markiert",
+      "others": "Andere zeigen",
+      "open": "An dieser Stelle öffnen",
+      "openLabel": "An dieser Stelle in {{title}} öffnen"
     }
   },
   "notifications": {
@@ -5254,9 +5291,383 @@
       "settingsShortcuts": "Einstellungen › Tastenkürzel"
     }
   },
-  "highlights": {},
-  "notebook": {},
-  "digest": {},
-  "articleAsk": {},
-  "sharedHighlights": {}
+  "highlights": {
+    "toolbar": {
+      "label": "Auswahl",
+      "highlight": "Markieren",
+      "note": "Notiz",
+      "copy": "Kopieren",
+      "ask": "Fragen"
+    },
+    "toast": {
+      "saved": "Markierung gespeichert",
+      "undo": "Rückgängig",
+      "removed": "Markierung entfernt"
+    },
+    "select": {
+      "overlap": "Diese Stelle ist bereits markiert",
+      "tooLong": "Wähle eine kürzere Stelle",
+      "empty": "Wähle zuerst Text aus"
+    },
+    "error": {
+      "stale": "Die gespeicherte Kopie hat sich geändert. Lade den Artikel neu.",
+      "overlap": "Diese Stelle überschneidet sich mit einer bestehenden Markierung",
+      "noCopy": "Dieser Link hat keine gespeicherte Kopie zum Markieren",
+      "limit": "Markierungslimit erreicht",
+      "failed": "Konnte nicht gespeichert werden. Versuch es erneut."
+    },
+    "item": {
+      "note": "Notiz",
+      "meta": "Absatz {{number}} · {{date}}",
+      "from": "von {{name}}",
+      "fromSomeone": "mit dir geteilt",
+      "show": "Im Artikel zeigen: {{text}}",
+      "addNote": "Notiz hinzufügen",
+      "editNote": "Notiz bearbeiten",
+      "copyQuote": "Als Zitat kopieren",
+      "addToDigest": "Zur Zusammenfassung hinzufügen",
+      "remove": "Markierung entfernen",
+      "actions": "Aktionen für die Markierung"
+    },
+    "page": {
+      "title": "Markierungen",
+      "lead": "{{passages}}, die du in {{articles}} markiert hast.",
+      "leadEmpty": "Stellen, die du in einem Artikel markierst, sammeln sich hier.",
+      "passages": {
+        "one": "{{count}} Stelle",
+        "other": "{{count}} Stellen"
+      },
+      "articlesCount": {
+        "one": "{{count}} Artikel",
+        "other": "{{count}} Artikeln"
+      },
+      "count": {
+        "one": "{{count}} Markierung",
+        "other": "{{count}} Markierungen"
+      },
+      "more": "+{{count}} weitere",
+      "openAtPlace": "An dieser Stelle öffnen: {{text}}",
+      "sort": {
+        "label": "Gruppieren nach",
+        "article": "Nach Artikel",
+        "newest": "Neueste zuerst"
+      },
+      "search": {
+        "label": "Markierungen und Notizen durchsuchen",
+        "placeholder": "Ein Wort aus einer Stelle oder Notiz",
+        "clear": "Suche löschen"
+      },
+      "loading": "Markierungen werden geladen",
+      "loadingMore": "Weitere Markierungen werden geladen",
+      "loadMore": "Mehr laden",
+      "failed": {
+        "title": "Deine Markierungen konnten nicht geladen werden",
+        "text": "Prüfe deine Verbindung und versuche es erneut.",
+        "retry": "Erneut versuchen"
+      },
+      "noMatch": {
+        "title": "Keine Markierung passt",
+        "text": "In deinen Stellen und Notizen kommt „{{query}}“ nicht vor.",
+        "clear": "Suche löschen"
+      },
+      "empty": {
+        "title": "Noch keine Markierungen",
+        "text": "Wähle in einem Artikel Text aus und tippe auf Markieren. Deine Stellen und Notizen sammeln sich hier.",
+        "action": "Zu deinen Links"
+      }
+    }
+  },
+  "notebook": {
+    "title": "Notizbuch",
+    "close": "Notizbuch schließen",
+    "button": {
+      "label": "Notizbuch",
+      "count": {
+        "one": "{{count}} Markierung",
+        "other": "{{count}} Markierungen"
+      }
+    },
+    "tabs": {
+      "label": "Bereiche des Notizbuchs",
+      "highlights": "Markierungen",
+      "digest": "Zusammenfassung",
+      "ask": "Fragen"
+    },
+    "highlights": {
+      "loading": "Markierungen werden geladen",
+      "failed": "Deine Markierungen konnten nicht geladen werden",
+      "empty": {
+        "heading": "Noch keine Markierungen",
+        "text": "Wähle Text im Artikel aus, um ihn zu markieren oder eine Notiz hinzuzufügen."
+      },
+      "orphaned": {
+        "heading": "Nicht in der aktuellen Kopie",
+        "hint": "Die Seite hat sich geändert, deshalb lassen sich diese Stellen nicht mehr im Text markieren. Du kannst sie weiterhin kopieren oder entfernen."
+      }
+    },
+    "footer": {
+      "share": "Mit Markierungen teilen",
+      "copyAll": "Alle kopieren"
+    },
+    "editor": {
+      "label": "Notiz",
+      "placeholder": "Warum ist das wichtig?",
+      "counter": "Zeichen",
+      "save": "Speichern",
+      "cancel": "Abbrechen"
+    },
+    "copy": {
+      "noteLabel": "Notiz",
+      "done": "Kopiert",
+      "failed": "Kopieren nicht möglich"
+    }
+  },
+  "digest": {
+    "kind": {
+      "key-points": "Kernpunkte",
+      "summary": "Zusammenfassung",
+      "action-steps": "Handlungsschritte",
+      "terms": "Begriffe",
+      "questions": "Fragen",
+      "goal": "Mein Ziel…"
+    },
+    "kindLabel": "Art der Zusammenfassung",
+    "goal": {
+      "title": "Mein Ziel",
+      "label": "Was willst du aus diesem Artikel mitnehmen?",
+      "placeholder": "Zum Beispiel: entscheiden, ob ich Signals nutze"
+    },
+    "draft": "Mit KI entwerfen",
+    "draftAgain": "Neu entwerfen",
+    "drafting": "Entwerfe…",
+    "points": {
+      "point": "Punkt {{n}}",
+      "add": "Punkt hinzufügen",
+      "remove": "Punkt {{n}} entfernen",
+      "empty": "Entwirf Punkte mit KI oder schreib eigene."
+    },
+    "quotes": {
+      "heading": "Zitate aus deinen Markierungen",
+      "added": "Zur Zusammenfassung hinzugefügt",
+      "full": "Eine Zusammenfassung kann bis zu {{count}} Markierungen zitieren."
+    },
+    "notice": {
+      "failed": "Gerade kein Entwurf möglich. Das zählt nicht zu deinem Limit.",
+      "quota": "Deine Fragen sind vorerst aufgebraucht. Entwürfe zählen wie Fragen.",
+      "quotaDay": "Die heutigen Fragen sind aufgebraucht. Entwirf morgen neu; Punkte kannst du weiter selbst schreiben.",
+      "quotaMonth": "Die Fragen dieses Monats sind aufgebraucht. Entwirf am {{date}} neu; Punkte kannst du weiter selbst schreiben.",
+      "noCopy": "Für diesen Link gibt es keinen gespeicherten Text für einen Entwurf."
+    },
+    "share": {
+      "label": "Auf der geteilten Seite zeigen",
+      "hint": "Deine Punkte und angehakten Zitate erscheinen unter den Markierungen im Freigabelink dieses Artikels",
+      "switch": "Meine Zusammenfassung auf der geteilten Seite zeigen"
+    },
+    "footer": {
+      "save": "Auf der Karte speichern",
+      "copy": "Als Text kopieren",
+      "saved": "Gespeichert",
+      "unsaved": "Noch nicht gespeichert"
+    },
+    "saveFailed": "Die Zusammenfassung konnte nicht gespeichert werden. Deine Punkte sind noch da.",
+    "retry": "Erneut versuchen",
+    "replace": {
+      "title": "Deine Punkte ersetzen?",
+      "message": "Ein neuer Entwurf ersetzt die Punkte, die du geändert und nicht gespeichert hast.",
+      "confirm": "Ersetzen",
+      "cancel": "Meine behalten"
+    },
+    "loading": "Zusammenfassung wird geladen",
+    "loadFailed": "Deine Zusammenfassung konnte nicht geladen werden.",
+    "remove": {
+      "title": "Zusammenfassung entfernen?",
+      "message": "Du hast alle Punkte entfernt. Speichern entfernt die Zusammenfassung dieses Artikels samt angehakter Zitate.",
+      "confirm": "Zusammenfassung entfernen",
+      "cancel": "Weiter bearbeiten"
+    },
+    "discarded": "Deine ungespeicherten Punkte wurden nicht behalten.",
+    "discardedSave": "Speichern",
+    "discardedSaved": "Zusammenfassung gespeichert"
+  },
+  "articleAsk": {
+    "label": "Zu diesem Artikel fragen",
+    "placeholder": "Zu diesem Artikel fragen",
+    "followUp": "Nachfrage stellen",
+    "send": "Fragen",
+    "stop": "Stopp",
+    "scope": "Antworten nutzen nur die gespeicherte Kopie dieses Artikels, stammen von KI und können falsch sein.",
+    "reading": "Lese den Artikel…",
+    "cite": "Zu Absatz {{n}}",
+    "about": "Zu: „{{text}}“",
+    "removeQuote": "Zitat entfernen",
+    "historyTrimmed": "In diesem Chat werden nur die letzten Fragen gemerkt.",
+    "startersLabel": "Vorgeschlagene Fragen",
+    "starter": {
+      "keyPoints": "Kernpunkte in 5 Zeilen",
+      "next": "Was sollte ich nach dem Lesen tun?",
+      "explain": "Die Hauptidee einfach erklärt"
+    },
+    "allowance": {
+      "month": {
+        "one": "{{left}} von {{total}} Frage übrig in diesem Monat",
+        "other": "{{left}} von {{total}} Fragen übrig in diesem Monat"
+      },
+      "day": {
+        "one": "{{left}} von {{total}} Frage übrig heute",
+        "other": "{{left}} von {{total}} Fragen übrig heute"
+      }
+    },
+    "shared": "geteilt mit „Regal fragen“",
+    "noCopy": {
+      "heading": "Noch nichts zu fragen",
+      "text": "Für diesen Link gibt es noch keinen gespeicherten Text, deshalb gibt es nichts zu fragen.",
+      "line": "Für diesen Link gibt es keinen gespeicherten Text zum Antworten."
+    },
+    "limit": {
+      "day": "Die heutigen Fragen sind aufgebraucht. Frag morgen wieder; Lesen und Markieren funktionieren wie gewohnt.",
+      "month": "Die Fragen dieses Monats sind aufgebraucht. Frag am {{date}} wieder; Lesen und Markieren funktionieren wie gewohnt."
+    },
+    "error": {
+      "counted": "Gerade keine Antwort möglich."
+    },
+    "open": "Zu diesem Artikel fragen",
+    "actions": {
+      "copy": "Kopieren",
+      "addToDigest": "Zur Zusammenfassung",
+      "saveAsNote": "Als Notiz speichern"
+    },
+    "digest": {
+      "added": "Zur Zusammenfassung hinzugefügt",
+      "view": "Ansehen",
+      "full": "Deine Zusammenfassung ist voll ({{count}} Punkte)."
+    },
+    "note": {
+      "confirmTitle": "Diese Antwort zur Notiz hinzufügen?",
+      "confirmMessage": "Sie kommt ans Ende deiner Notiz zu diesem Link. Was du geschrieben hast, bleibt unverändert.",
+      "confirm": "Zur Notiz hinzufügen",
+      "cancel": "Abbrechen",
+      "tooLongTitle": "Diese Antwort passt nicht in deine Notiz",
+      "tooLongMessage": "In deiner Notiz ist Platz für {{left}} weitere Zeichen, die Antwort braucht {{needed}}. Es wurde nichts geändert.",
+      "copyAnswer": "Antwort kopieren",
+      "close": "Schließen",
+      "saved": "Zur Notiz hinzugefügt"
+    },
+    "counter": "Zeichen",
+    "tooLong": "Die Frage ist zu lang. Halte sie unter {{max}} Zeichen.",
+    "tooShort": "Schreib mindestens {{min}} Zeichen, um zu fragen."
+  },
+  "sharedHighlights": {
+    "menu": {
+      "share": "Mit Markierungen teilen"
+    },
+    "digestSwitchFailed": "Die geteilte Seite konnte nicht geändert werden. Versuche es erneut.",
+    "dialog": {
+      "title": "Mit Markierungen teilen",
+      "close": "Schließen",
+      "intro": "Alle mit dem Link sehen die Passagen, die du auswählst, und einen Link zum Original. Nie die gespeicherte Kopie des Artikels.",
+      "loading": "Deine Markierungen werden geladen …",
+      "loadFailed": "Die Freigabe-Einstellungen konnten nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "empty": "Markiere zuerst eine Passage im Artikel und teile sie dann.",
+      "listLabel": "Markierungen zum Teilen",
+      "count": {
+        "one": "{{selected}} von {{total}} Markierung",
+        "other": "{{selected}} von {{total}} Markierungen"
+      },
+      "selectAll": "Alle auswählen",
+      "clearAll": "Auswahl aufheben",
+      "notes": {
+        "label": "Meine Notizen zeigen",
+        "hint": "Deine Notizen erscheinen unter den Passagen"
+      },
+      "name": {
+        "label": "Meinen Namen zeigen",
+        "hint": "„Geteilt von {{name}}“ oder gar kein Name",
+        "nobody": "dein Vorname"
+      },
+      "digest": {
+        "label": "Meine Zusammenfassung zeigen",
+        "hint": "Deine Kernpunkte unter den Passagen"
+      },
+      "linkLabel": "Link zur geteilten Seite",
+      "create": "Link erstellen",
+      "copy": "Link kopieren",
+      "copied": "Link kopiert",
+      "copyFallback": "Der Link ist markiert. Drücke Strg+C oder ⌘C zum Kopieren.",
+      "noPicks": "Wähle mindestens eine Passage. Bis dahin behält der Link deine letzte Auswahl.",
+      "footnote": "Nicht in Suchmaschinen sichtbar · Änderungen gelten für denselben Link",
+      "footnoteNew": "Nichts ist öffentlich, bis du den Link erstellst.",
+      "limit": "Du kannst bis zu {{max}} Artikel teilen. Beende die Freigabe eines Artikels, um einen anderen zu teilen.",
+      "demo": "Demo-Konten können keine Markierungen teilen. Melde dich an, um deine zu teilen.",
+      "saveFailed": "Der Link konnte nicht aktualisiert werden. Versuche es erneut.",
+      "stop": {
+        "action": "Teilen beenden",
+        "question": "Das Teilen dieses Links beenden? Wer ihn öffnet, sieht, dass er nicht mehr geteilt wird.",
+        "keep": "Weiter teilen",
+        "confirm": "Teilen beenden",
+        "done": "Teilen beendet",
+        "doneDetail": "Der Link funktioniert nicht mehr."
+      }
+    },
+    "page": {
+      "home": "Shelfmark-Startseite",
+      "openShelf": "Mein Regal öffnen",
+      "startOwn": "Eigenes Regal starten",
+      "sharedBy": "Geteilt von {{name}}",
+      "sharedAnonymous": "Auf Shelfmark geteilt",
+      "count": {
+        "one": "{{count}} Markierung",
+        "other": "{{count}} Markierungen"
+      },
+      "minutes": "{{minutes}} Min. Lesezeit",
+      "read": "Artikel lesen",
+      "save": "In mein Regal speichern",
+      "saved": "Gespeichert",
+      "note": "{{name}}: {{note}}",
+      "attribution": "Kurze Passagen aus {{host}} zitiert. Der ganze Artikel steht auf der Originalseite.",
+      "cta": {
+        "lead": "Behalte, was du liest.",
+        "text": "Shelfmark bewahrt deine Links, Markierungen und Notizen an einem ruhigen Ort auf. Kostenlos."
+      },
+      "notFound": {
+        "title": "Dieser Link wird nicht mehr geteilt",
+        "text": "Der Link ist vielleicht falsch geschrieben, oder das Teilen wurde beendet.",
+        "action": "Zu Shelfmark"
+      },
+      "failed": "Diese Seite konnte nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "loading": "Die geteilte Seite wird geladen …",
+      "madeWith": "Gemacht mit Shelfmark"
+    },
+    "saved": {
+      "new": {
+        "named": {
+          "one": "In „Ohne Ordner“ gespeichert, mit {{count}} Markierung von {{name}}",
+          "other": "In „Ohne Ordner“ gespeichert, mit {{count}} Markierungen von {{name}}"
+        },
+        "anonymous": {
+          "one": "In „Ohne Ordner“ gespeichert, mit {{count}} Markierung",
+          "other": "In „Ohne Ordner“ gespeichert, mit {{count}} Markierungen"
+        }
+      },
+      "existing": {
+        "named": {
+          "one": "{{count}} Markierung von {{name}} zu deiner Kopie hinzugefügt",
+          "other": "{{count}} Markierungen von {{name}} zu deiner Kopie hinzugefügt"
+        },
+        "anonymous": {
+          "one": "{{count}} Markierung zu deiner Kopie hinzugefügt",
+          "other": "{{count}} Markierungen zu deiner Kopie hinzugefügt"
+        }
+      },
+      "plain": "In „Ohne Ordner“ gespeichert",
+      "already": "Du hast diesen Artikel schon",
+      "open": "Öffnen"
+    },
+    "saveFailed": {
+      "notShared": "Dieser Link wird nicht mehr geteilt",
+      "full": "Dein Regal ist voll. Lösche einen Link, um Platz zu schaffen.",
+      "failed": "Konnte nicht in dein Regal gespeichert werden. Versuche es erneut."
+    }
+  }
 }

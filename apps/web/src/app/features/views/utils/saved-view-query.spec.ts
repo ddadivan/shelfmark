@@ -26,6 +26,7 @@ const BASE: SavedViewQuery = {
   q: '',
   saved: null,
   favorite: false,
+  hasHighlights: false,
 };
 
 describe('saved view queries', () => {
@@ -53,6 +54,7 @@ describe('saved view queries', () => {
       q: 'x',
       saved: SAVED_WITHIN.Week,
       favorite: true,
+      hasHighlights: false,
     });
     // On Favorites the scope says it: favorites-only is not stored twice.
     expect(viewQueryOf({ scope: LINKS_SCOPE.Favorites, favorite: true }).favorite).toBe(false);
@@ -67,6 +69,21 @@ describe('saved view queries', () => {
     ).toBe(true);
     expect(sameViewQuery(query, { scope: LINKS_SCOPE.All, saved: SAVED_WITHIN.Month })).toBe(false);
     expect(isAllFilter({ scope: LINKS_SCOPE.All, saved: SAVED_WITHIN.Week })).toBe(false);
+  });
+
+  it('stores, lists and leads a has-highlights view (Reader next)', () => {
+    const filter = { scope: LINKS_SCOPE.All, hasHighlights: true } as const;
+    expect(viewQueryOf(filter).hasHighlights).toBe(true);
+    const query = { ...BASE, hasHighlights: true };
+    expect(listQueryOf(query)).toEqual({ hasHighlights: true });
+    expect(viewNavigation(query).queryParams).toEqual({ hl: '1' });
+    expect(sameViewQuery(query, filter)).toBe(true);
+    expect(sameViewQuery(query, { scope: LINKS_SCOPE.All })).toBe(false);
+    expect(sameViewQuery(BASE, { scope: LINKS_SCOPE.All })).toBe(true);
+    expect(isAllFilter(filter)).toBe(false);
+    expect(normalizeViewQuery({ scope: LINKS_SCOPE.All, hasHighlights: true }).hasHighlights).toBe(
+      true,
+    );
   });
 
   it('normalizes a request like the API', () => {

@@ -239,6 +239,39 @@ describe('LinkCardComponent', () => {
     expect(element.querySelector('[slot="date"]')).toBeNull();
   });
 
+  describe('highlights line (Reader next)', () => {
+    const MARKED: LinkResponse = {
+      ...LINK,
+      highlights: { count: 3, first: 'The address still works, but the page changed.' },
+    };
+
+    it('shows the first passage and the count from two highlights', async () => {
+      const { element } = await setup(MARKED);
+      const line = element.querySelector('ui-highlight-line');
+      expect(line?.textContent).toContain('The address still works, but the page changed.');
+      expect(line?.textContent).toContain('3');
+      expect(line?.textContent).toContain('3 highlights. First: The address still works');
+    });
+
+    it('leaves the count out for one highlight', async () => {
+      const { element } = await setup({ ...MARKED, highlights: { count: 1, first: 'Only one.' } });
+      const line = element.querySelector('ui-highlight-line');
+      expect(line?.textContent).toContain('Only one.');
+      expect(line?.querySelector('.ui-highlight-line__count')).toBeNull();
+      expect(line?.textContent).toContain('1 highlight. First: Only one.');
+    });
+
+    it('has no line without highlights or with the card field off', async () => {
+      const without = await setup({ ...LINK, highlights: null });
+      expect(without.element.querySelector('ui-highlight-line')).toBeNull();
+      TestBed.resetTestingModule();
+      const off = await setup(MARKED);
+      off.fixture.componentRef.setInput('showHighlights', false);
+      await off.fixture.whenStable();
+      expect(off.element.querySelector('ui-highlight-line')).toBeNull();
+    });
+  });
+
   it('drops the note with showNote off and the tags with showTags off', async () => {
     const { element, fixture } = await setup();
     expect(element.querySelector('[slot="note"]')?.textContent).toContain('Start here.');
@@ -321,6 +354,36 @@ describe('LinkCardComponent', () => {
     menuItem('Delete').click();
 
     expect(requested).toHaveBeenCalledTimes(1);
+  });
+
+  describe('Share with highlights (Reader next)', () => {
+    const MARKED: LinkResponse = { ...LINK, highlights: { count: 2, first: 'A passage.' } };
+
+    async function openMenu(link: LinkResponse) {
+      const result = await setup(link);
+      result.element
+        .querySelector<HTMLButtonElement>('button[aria-label="Actions for Angular overview"]')
+        ?.click();
+      await result.fixture.whenStable();
+      return result;
+    }
+
+    it('is in the actions menu of a link with highlights and emits shareHighlightsRequested', async () => {
+      const { fixture } = await openMenu(MARKED);
+      const requested = vi.fn();
+      fixture.componentInstance.shareHighlightsRequested.subscribe(requested);
+      menuItem('Share with highlights').click();
+      expect(requested).toHaveBeenCalledTimes(1);
+    });
+
+    it('is not offered for a link without highlights', async () => {
+      await openMenu({ ...LINK, highlights: null });
+      expect(
+        [...document.querySelectorAll('[role="menuitem"]')].some((item) =>
+          item.textContent?.includes('Share with highlights'),
+        ),
+      ).toBe(false);
+    });
   });
 
   it('opens the actions menu with a right click on the card', async () => {

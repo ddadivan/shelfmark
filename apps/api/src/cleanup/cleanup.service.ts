@@ -19,7 +19,7 @@ import { AiProviderRegistry } from '../ai/providers/ai-provider.registry';
 import { AiSettingsService } from '../ai/settings/ai-settings.service';
 import { AiUsageService } from '../ai/usage/ai-usage.service';
 import { LINK_INCLUDE } from '../links/models/link-include.const';
-import { toLinkResponse } from '../links/to-link-response';
+import { linkResponsesById } from '../links/link-highlight-summaries';
 import { PrismaService } from '../prisma/prisma.service';
 import { loadTagUsage } from './checks/load-tag-usage';
 import { CLEANUP_CHECKS } from './models/cleanup-checks.token';
@@ -321,6 +321,7 @@ export class CleanupService {
       ).map((folder) => folder.id),
     );
     const byId = new Map(rows.map((link) => [link.id, link]));
+    const cards = await linkResponsesById(this.prisma, userId, rows);
     return findings.duplicates.flatMap((group) => {
       const members = group.linkIds.flatMap((id) => byId.get(id) ?? []);
       const choice = pickKeep(
@@ -336,15 +337,18 @@ export class CleanupService {
         })),
       );
       const keep = members.find((link) => link.id === choice?.keepId);
-      if (members.length < 2 || choice === null || keep === undefined) return [];
+      const keepCard = keep === undefined ? undefined : cards.get(keep.id);
+      if (members.length < 2 || choice === null || keep === undefined || keepCard === undefined) {
+        return [];
+      }
       return [
         {
           id: group.id,
           reason: group.reason,
           source: group.source,
-          keep: toLinkResponse(keep),
+          keep: keepCard,
           keepReason: choice.reason,
-          copies: members.filter((link) => link !== keep).map(toLinkResponse),
+          copies: members.flatMap((link) => (link === keep ? [] : (cards.get(link.id) ?? []))),
         },
       ];
     });

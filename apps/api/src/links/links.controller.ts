@@ -24,7 +24,7 @@ import {
   ApiProduces,
   ApiTags,
 } from '@nestjs/swagger';
-import { LINK_IMAGE_KIND, type AuthUser } from '@shelfmark/contracts';
+import { LINK_IMAGE_KIND, LINK_SAVE_SOURCE, type AuthUser } from '@shelfmark/contracts';
 import type { Response } from 'express';
 import { CurrentUser } from '../common/auth/current-user.decorator';
 import { RATE_LIMIT } from '../common/rate-limit/models/rate-limit.const';
@@ -247,9 +247,13 @@ export class LinksController {
     @Res({ passthrough: true }) res: Response,
     @Headers('accept-language') acceptLanguage?: string,
   ): Promise<CreateLinksBatchResponseDto> {
-    const { response, created } = await this.batches.create(user.id, body, user.isDemo, {
-      acceptLanguage,
-    });
+    const { response, created } = await this.batches.create(
+      user.id,
+      body,
+      { source: LINK_SAVE_SOURCE.Web },
+      user.isDemo,
+      { acceptLanguage },
+    );
     if (!created) res.status(HttpStatus.OK);
     return response;
   }
@@ -313,9 +317,13 @@ export class LinksController {
     @Res({ passthrough: true }) res: Response,
     @Headers('accept-language') acceptLanguage?: string,
   ): Promise<LinkResponseDto> {
-    const { link, created } = await this.writes.create(user.id, body, user.isDemo, {
-      acceptLanguage,
-    });
+    const { link, created } = await this.writes.create(
+      user.id,
+      body,
+      { source: LINK_SAVE_SOURCE.Web },
+      user.isDemo,
+      { acceptLanguage },
+    );
     if (!created) res.status(HttpStatus.OK);
     return link;
   }

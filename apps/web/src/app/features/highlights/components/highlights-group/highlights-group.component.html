@@ -1,0 +1,32 @@
+<section class="hl-group" [attr.aria-labelledby]="'hl-group-' + group().link.id">
+  <header class="hl-group__head">
+    <ui-favicon [src]="favicon()" [letter]="letter()" />
+    <h2 class="hl-group__title" [id]="'hl-group-' + group().link.id">
+      <a class="hl-group__link" [routerLink]="linksPath" [queryParams]="previewParams()">{{
+        group().link.title
+      }}</a>
+    </h2>
+    <span class="hl-group__meta">{{ summary() }}</span>
+  </header>
+  <ul class="hl-group__list">
+    @for (item of shown(); track item.id) {
+      <li>
+        <ui-highlight-card
+          [text]="item.text"
+          [note]="item.note"
+          [noteLabel]="'highlights.item.note' | transloco"
+          [meta]="when(item)"
+          [quoteLabel]="quote(item)"
+          (selected)="opened.emit(item.id)"
+        />
+      </li>
+    }
+  </ul>
+  @if (rest() > 0) {
+    <div class="hl-group__more">
+      <ui-button variant="ghost" size="sm" (click)="expandRequested.emit()">
+        {{ 'highlights.page.more' | transloco: { count: rest() } }}
+      </ui-button>
+    </div>
+  }
+</section>

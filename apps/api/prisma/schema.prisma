@@ -307,6 +307,9 @@ model Link {
   summary            String?                   @db.VarChar(300)
   summarySource      String?                   @map("summary_source") @db.VarChar(8)
   aiStatus           String?                   @map("ai_status") @db.VarChar(8)
+  // MCP `save_link` only: the token's name at save time (a snapshot, not a relation; ADR 0063 section 7).
+  // NULL for every other way of saving.
+  savedVia           String?                   @map("saved_via") @db.VarChar(40)
   // Set when the link is in Trash (ADR 0036). The partial indexes for Trash live in the migration.
   deletedAt          DateTime?                 @map("deleted_at") @db.Timestamptz(3)
   createdAt          DateTime                  @default(now()) @map("created_at") @db.Timestamptz(3)

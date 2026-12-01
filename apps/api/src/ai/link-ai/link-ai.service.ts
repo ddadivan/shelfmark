@@ -13,6 +13,7 @@ import { AiEmbedService } from '../embeddings/ai-embed.service';
 import { markEmbeddingsStale } from '../embeddings/mark-embeddings-stale';
 import { FoldersService } from '../../folders/folders.service';
 import { LINK_INCLUDE } from '../../links/models/link-include.const';
+import { loadHighlightSummaries } from '../../links/link-highlight-summaries';
 import { toAiJobStatus, toLinkResponse, toSummarySource } from '../../links/to-link-response';
 import { PrismaService } from '../../prisma/prisma.service';
 import { TagsService } from '../../tags/tags.service';
@@ -204,7 +205,8 @@ export class LinkAiService {
         where: { id: linkId, userId },
         include: LINK_INCLUDE,
       });
-      return toLinkResponse(row);
+      const summaries = await loadHighlightSummaries(tx, userId, [row.id]);
+      return toLinkResponse(row, summaries.get(row.id) ?? null);
     });
     // The tags are part of the embedded text (AI-3): rebuild the vector after the response.
     if (vectorFlagged) await this.embed.kick(userId);

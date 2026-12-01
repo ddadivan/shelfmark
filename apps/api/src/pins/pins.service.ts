@@ -12,7 +12,7 @@ import { toFolderResponse } from '../folders/to-folder-response';
 import { loadFolderCovers } from '../folders/folder-covers';
 import type { Prisma } from '../generated/prisma/client';
 import { LINK_INCLUDE } from '../links/models/link-include.const';
-import { toLinkResponse } from '../links/to-link-response';
+import { linkResponsesById } from '../links/link-highlight-summaries';
 import { PrismaService } from '../prisma/prisma.service';
 import { ViewsService } from '../views/views.service';
 import { requireOwnedOr404 } from '../links/link-ownership';
@@ -181,6 +181,7 @@ export class PinsService {
     }
     const covers = await loadFolderCovers(client, userId, folders);
     const views = await this.views.pinned(client, userId);
+    const cards = await linkResponsesById(client, userId, links);
     const entries = [
       ...folders.map((row) => ({
         kind: PIN_KIND.Folder,
@@ -195,7 +196,7 @@ export class PinsService {
         position: row.pinnedPosition ?? 0,
         id: row.id,
         folder: null,
-        link: toLinkResponse(row),
+        link: cards.get(row.id) ?? null,
         view: null,
       })),
       ...views.map(({ view, pinnedPosition }) => ({

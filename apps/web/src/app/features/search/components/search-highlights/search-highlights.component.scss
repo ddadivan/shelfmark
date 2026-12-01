@@ -1,0 +1,108 @@
+@use 'ui' as *;
+
+:host {
+  display: block;
+}
+
+// Reader next `Search` board: 16/24 600 heading with the count muted, "Show all" at the end, a
+// hairline panel of rows (passage on the sage, note, article line).
+.search-highlights {
+  margin-block-end: var(--space-6);
+}
+
+.search-highlights__head {
+  display: flex;
+  gap: var(--space-3);
+  align-items: baseline;
+  justify-content: space-between;
+  margin-block-end: var(--space-2);
+}
+
+.search-highlights__heading {
+  @include type(heading);
+
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+  margin: 0;
+}
+
+.search-highlights__count {
+  @include type(secondary);
+
+  color: var(--text-muted);
+}
+
+.search-highlights__all {
+  @include type(secondary);
+
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: rem(3px);
+  border-radius: var(--radius-sm);
+
+  &:hover {
+    color: var(--text);
+  }
+}
+
+.search-highlights__panel {
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  list-style: none;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.search-highlights__item + .search-highlights__item {
+  border-block-start: 1px solid var(--sep);
+}
+
+.search-highlights__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  color: var(--text);
+  text-decoration: none;
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+}
+
+.search-highlights__quote {
+  @include type(body);
+}
+
+.search-highlights__note {
+  @include type(secondary);
+
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  color: var(--note-text);
+
+  ui-icon {
+    flex: none;
+    margin-block-start: rem(3px);
+  }
+}
+
+.search-highlights__source {
+  @include type(caption);
+
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  color: var(--text-muted);
+}
+
+.search-highlights__source-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

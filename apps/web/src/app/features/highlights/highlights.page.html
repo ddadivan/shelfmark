@@ -1,0 +1,101 @@
+<div class="highlights" [attr.aria-busy]="!page.loaded()">
+  <header class="highlights__head">
+    <h1 class="highlights__title">{{ 'highlights.page.title' | transloco }}</h1>
+    <p class="highlights__lead">{{ lead() }}</p>
+  </header>
+
+  <div class="highlights__tools">
+    <ui-input
+      class="highlights__search"
+      type="search"
+      clearable
+      [label]="'highlights.page.search.label' | transloco"
+      [placeholder]="'highlights.page.search.placeholder' | transloco"
+      [clearLabel]="'highlights.page.search.clear' | transloco"
+      [value]="text()"
+      (valueChange)="typed($event)"
+    />
+    <ui-segmented-control
+      class="highlights__sort"
+      [ariaLabel]="'highlights.page.sort.label' | transloco"
+      [options]="sortOptions()"
+      [value]="sortValue()"
+      (valueChange)="chooseSort($event)"
+    />
+  </div>
+
+  @if (!page.loaded()) {
+  <div class="highlights__list" [attr.aria-label]="'highlights.page.loading' | transloco">
+    @for (n of skeletons; track n) {
+    <ui-skeleton class="highlights__sk" [shape]="SKELETON_SHAPE.Block" />
+    }
+  </div>
+  } @else if (page.failed()) {
+  <ui-empty-state
+    layout="page"
+    illustration="offline"
+    [heading]="'highlights.page.failed.title' | transloco"
+    [text]="'highlights.page.failed.text' | transloco"
+  >
+    <ui-button iconLeft="refresh" (click)="retry()">
+      {{ 'highlights.page.failed.retry' | transloco }}
+    </ui-button>
+  </ui-empty-state>
+  } @else if (page.empty()) { @if (page.q() !== '') {
+  <ui-empty-state
+    layout="page"
+    illustration="not-found"
+    [heading]="'highlights.page.noMatch.title' | transloco"
+    [text]="'highlights.page.noMatch.text' | transloco: { query: page.q() }"
+  >
+    <ui-button (click)="clearSearch()">
+      {{ 'highlights.page.noMatch.clear' | transloco }}
+    </ui-button>
+  </ui-empty-state>
+  } @else {
+  <ui-empty-state
+    layout="page"
+    illustration="empty-filter"
+    [heading]="'highlights.page.empty.title' | transloco"
+    [text]="'highlights.page.empty.text' | transloco"
+  >
+    <ui-button variant="primary" (click)="goToLinks()">
+      {{ 'highlights.page.empty.action' | transloco }}
+    </ui-button>
+  </ui-empty-state>
+  } } @else { @if (page.sort() === HIGHLIGHT_SORT.Article) {
+  <div class="highlights__list">
+    @for (group of page.groups(); track group.link.id) {
+    <app-highlights-group
+      [group]="group"
+      [highlights]="page.expanded()[group.link.id]"
+      (opened)="open(group.link.id, $event)"
+      (expandRequested)="page.expand(group.link.id)"
+    />
+    }
+  </div>
+  } @else {
+  <ul class="highlights__panel">
+    @for (item of page.items(); track item.id) {
+    <li>
+      <ui-highlight-card
+        [text]="item.text"
+        [note]="item.note"
+        [noteLabel]="'highlights.item.note' | transloco"
+        [meta]="meta(item)"
+        [quoteLabel]="quote(item)"
+        (selected)="open(item.link.id, item.id)"
+      />
+    </li>
+    }
+  </ul>
+  } @if (page.loadingMore()) {
+  <ui-load-more [text]="'highlights.page.loadingMore' | transloco" />
+  } @else if (page.hasMore()) {
+  <div class="highlights__more">
+    <ui-button variant="secondary" (click)="page.more()">
+      {{ 'highlights.page.loadMore' | transloco }}
+    </ui-button>
+  </div>
+  } }
+</div>

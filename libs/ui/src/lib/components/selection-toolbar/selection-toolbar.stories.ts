@@ -86,24 +86,81 @@ export const KeyboardUse: Story = {
   },
 };
 
-/** Both variants in both themes (the floating one is fixed, so each sits in its own stage). */
+/**
+ * Inside an ancestor with `container-type: inline-size` (and `transform`): such ancestors become
+ * the containing block of `position: fixed`, which used to shift the toolbar. It lives in the top
+ * layer now, so `anchor` (viewport px) lands on the selection anyway. The anchor is measured from
+ * the `<mark>`, as the feature measures its range.
+ */
+export const InsideContainerQuery: Story = {
+  render: (args) => ({
+    props: {
+      ...args,
+      anchorOf: (el: HTMLElement) => {
+        const { left, top, width, height } = el.getBoundingClientRect();
+        return { left, top, width, height };
+      },
+    },
+    template: `
+      <div class="rn-stage" style="container-type: inline-size; transform: translateZ(0); margin: 3rem; min-height: 12rem">
+        <p>Most of the time that promise holds for <mark #sel class="rn-selection">a few years, then quietly breaks.</mark></p>
+        <ui-selection-toolbar
+          [anchor]="anchorOf(sel)" [ariaLabel]="ariaLabel" [highlightLabel]="highlightLabel"
+          [noteLabel]="noteLabel" [askLabel]="askLabel" [copyLabel]="copyLabel" />
+      </div>`,
+  }),
+};
+
+/** The floating toolbar in both themes, each placed over the selection of its own pane. */
 export const AllVariants: Story = {
   render: (args) => ({
-    props: { ...args, themes: Object.values(THEME) },
+    props: {
+      ...args,
+      themes: Object.values(THEME),
+      anchorOf: (el: HTMLElement) => {
+        const { left, top, width, height } = el.getBoundingClientRect();
+        return { left, top, width, height };
+      },
+    },
     template: `
       <div class="rn-themes">
         @for (theme of themes; track theme) {
           <div [attr.${THEME_ATTRIBUTE}]="theme" class="rn-pane">
-            <div class="rn-stage" style="min-height: 7rem">
-              <ui-selection-toolbar variant="floating" [anchor]="{ top: 80, left: 80, width: 160, height: 24 }"
+            <div class="rn-stage" style="min-height: 7rem; padding-top: 4rem">
+              <mark #sel class="rn-selection">a few years, then quietly breaks.</mark>
+              <ui-selection-toolbar variant="floating" [anchor]="anchorOf(sel)"
                 ariaLabel="Selection (floating)" highlightLabel="Highlight" noteLabel="Note" askLabel="Ask" copyLabel="Copy" />
-            </div>
-            <div class="rn-stage rn-stage--phone" style="min-height: 7rem">
-              <ui-selection-toolbar variant="bar" ariaLabel="Selection (bar)"
-                highlightLabel="Highlight" noteLabel="Note" askLabel="Ask" copyLabel="Copy" />
             </div>
           </div>
         }
+      </div>`,
+  }),
+};
+
+/** The phone bar in the dark theme (see `BarLight`). */
+export const BarDark: Story = {
+  args: { variant: SELECTION_TOOLBAR_VARIANT.Bar, anchor: null },
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div ${THEME_ATTRIBUTE}="${THEME.Dark}" class="rn-stage" style="min-height: 100vh">
+        <ui-selection-toolbar variant="bar" ariaLabel="Selection (bar)"
+          highlightLabel="Highlight" noteLabel="Note" askLabel="Ask" copyLabel="Copy" />
+      </div>`,
+  }),
+};
+
+/** The phone bar in the light theme (see `BarDark`; the bar docks to the viewport bottom, so one theme per story). */
+export const BarLight: Story = {
+  args: { variant: SELECTION_TOOLBAR_VARIANT.Bar, anchor: null },
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div ${THEME_ATTRIBUTE}="${THEME.Light}" class="rn-stage" style="min-height: 100vh">
+        <ui-selection-toolbar variant="bar" ariaLabel="Selection (bar)"
+          highlightLabel="Highlight" noteLabel="Note" askLabel="Ask" copyLabel="Copy" />
       </div>`,
   }),
 };

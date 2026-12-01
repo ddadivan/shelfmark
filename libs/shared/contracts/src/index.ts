@@ -14,6 +14,8 @@ export type { LinkDuplicate } from './links/link-duplicate.interface';
 export type { LinkLookupRequest } from './links/link-lookup-request.interface';
 export type { LinkLookupResponse } from './links/link-lookup-response.interface';
 export type { LinkResponse } from './links/link-response.interface';
+export { LINK_SAVE_SOURCE } from './links/link-save-source.const';
+export type { LinkSaveSource } from './links/link-save-source.type';
 export type { CreateLinkRequest } from './links/create-link-request.interface';
 export type { UpdateLinkRequest } from './links/update-link-request.interface';
 export type { ListLinksQuery } from './links/list-links-query.interface';
@@ -679,6 +681,7 @@ export type { ArticleAskTurn } from './ai/article-ask-turn.interface';
 export type { ArticleAskQuote } from './ai/article-ask-quote.interface';
 export type { ArticleAskRequest } from './ai/article-ask-request.interface';
 export type { ArticleAskCiteEvent } from './ai/article-ask-cite-event.interface';
+export type { ArticleAskEvent } from './ai/article-ask-event.type';
 
 export type { ExportHighlight } from './export/export-highlight.interface';
 export type { ExportDigest } from './export/export-digest.interface';

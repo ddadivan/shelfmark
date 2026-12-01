@@ -483,6 +483,16 @@
         >
           {{ 'library.filterPanel.favorites' | transloco }}
         </ui-chip>
+        } @if (filters.hasHighlights()) {
+        <ui-chip
+          variant="neutral"
+          icon="marker"
+          removable
+          [removeLabel]="'library.filterPanel.highlightsRemove' | transloco"
+          (removed)="filters.setHasHighlights(false)"
+        >
+          {{ 'library.filterPanel.highlights' | transloco }}
+        </ui-chip>
         } @for (name of filters.tags(); track name) {
         <ui-chip
           removable
@@ -511,6 +521,8 @@
           {{ 'library.refetchFailed' | transloco }}
           <ui-button size="sm" (click)="retry()">{{ 'library.error.retry' | transloco }}</ui-button>
         </ui-notice>
+        } @if (filters.searching()) {
+        <app-search-highlights [query]="filters.query()" />
         } @if (feed.subfolders().length > 0) {
         <ul
           class="library__folders"
@@ -681,6 +693,7 @@
               [link]="link"
               [headline]="view() === UI_VIEW.Headlines"
               [showDescription]="filters.fieldShown(CARD_FIELD.Description)"
+              [showHighlights]="filters.fieldShown(CARD_FIELD.Highlights)"
               [dense]="preview.split()"
               [thumbs]="view() === UI_VIEW.List"
               [folder]="showFolderChips() && !preview.split() ? folderChips.of(link.folderId) : null"
@@ -700,6 +713,7 @@
               (editRequested)="actions.edit(link)"
               (moveRequested)="actions.move(link)"
               (remindRequested)="actions.remind(link)"
+              (shareHighlightsRequested)="actions.shareHighlights(link)"
               (ruleRequested)="actions.createRule(link)"
               (deleteRequested)="actions.delete(link)"
             />
@@ -773,6 +787,7 @@
               [showFolder]="filters.fieldShown(CARD_FIELD.Folder)"
               [showDate]="filters.fieldShown(CARD_FIELD.Date)"
               [showDescription]="filters.fieldShown(CARD_FIELD.Description)"
+              [showHighlights]="filters.fieldShown(CARD_FIELD.Highlights)"
               [folder]="showFolderChips() ? folderChips.of(link.folderId) : null"
               [pinnable]="filters.isFolder()"
               [selecting]="selection.selecting()"
@@ -789,6 +804,7 @@
               (editRequested)="actions.edit(link)"
               (moveRequested)="actions.move(link)"
               (remindRequested)="actions.remind(link)"
+              (shareHighlightsRequested)="actions.shareHighlights(link)"
               (ruleRequested)="actions.createRule(link)"
               (deleteRequested)="actions.delete(link)"
             />

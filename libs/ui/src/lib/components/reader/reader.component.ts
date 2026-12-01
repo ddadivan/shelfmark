@@ -36,7 +36,7 @@ import type { ReaderSelection } from './models/reader-selection.interface';
 import type { ReaderViewBlock } from './models/reader-view-block.interface';
 import { markSpans, normalizeMarks } from './reader-marks';
 import { MARK_ID_ATTRIBUTE } from './models/mark-id-attribute.const';
-import { leafAtOffset, rangeToOffsets } from './reader-selection';
+import { rangeAtOffset, rangeToOffsets } from './reader-selection';
 import { ReaderSpansComponent } from './reader-spans/reader-spans.component';
 import { readerLeafKey, readerViewLeaves, readerViewText } from './reader-text';
 
@@ -81,7 +81,7 @@ const EMPTY_LEAF: ReaderLeaf = { start: null, spans: [] };
  * for `ui-selection-toolbar`) once the pointer is up, and `selectionCleared` when it goes; a
  * click on a mark emits `markActivated`. `flash(blockIndex)` scrolls to a cited block and flashes
  * it sage once (a static sage background for about 2 s under reduced motion); `scrollToOffset()`
- * scrolls to a highlight. Marks are not focusable: the Notebook list is the keyboard path to a highlight.
+ * and `scrollToMark(id)` scroll to a highlight. Marks are not focusable: the Notebook list is the keyboard path to a highlight.
  * TODO(hl-foundation): offsets come from `readerViewText()`, a copy of the canonical text rules;
  * switch to the contracts function once it exists.
  */
@@ -307,7 +307,7 @@ export class ReaderComponent {
     if (!block) {
       return false;
     }
-    this.scrollTo(block);
+    this.scrollToRect(block.getBoundingClientRect());
     block.classList.remove(FLASH_CLASS, FLASH_STATIC_CLASS);
     const reduced = this.motion.reduced();
     // Restart the animation when the same block is flashed twice in a row.
@@ -330,14 +330,43 @@ export class ReaderComponent {
     return true;
   }
 
-  /** Scrolls to the text at an offset of the article text (a highlight picked in the Notebook). */
+  /**
+   * Scrolls the reader to the text at an offset of the article text (a highlight picked in the
+   * Notebook). The target is the rendered node: the `<mark>` when the offset is inside one, else
+   * the character's box, else its block (the text leaf has no box of its own). The line lands a
+   * fifth of the way down the reader. Instant under reduced motion, smooth otherwise. Returns
+   * false when the offset is outside the article text.
+   */
   scrollToOffset(offset: number): boolean {
-    const leaf = leafAtOffset(this.host.nativeElement, offset);
-    if (!leaf) {
+    const root = this.host.nativeElement;
+    const range = rangeAtOffset(root, offset);
+    if (!range) {
       return false;
     }
-    this.scrollTo(leaf);
+    const node = range.startContainer.parentElement;
+    const mark = node?.closest<HTMLElement>(`[${MARK_ID_ATTRIBUTE}]`) ?? null;
+    let rect = mark?.getBoundingClientRect() ?? this.rangeRect(range);
+    if (rect.height === 0 && rect.width === 0) {
+      const block = node?.closest<HTMLElement>('[data-block]') ?? node;
+      rect = block?.getBoundingClientRect() ?? rect;
+    }
+    this.scrollToRect(rect);
     return true;
+  }
+
+  /**
+   * Scrolls to a highlight by its mark id (the first piece of it when a link or style split it).
+   * Returns false when no such highlight is drawn.
+   */
+  scrollToMark(id: string): boolean {
+    const marks = this.host.nativeElement.querySelectorAll<HTMLElement>(`[${MARK_ID_ATTRIBUTE}]`);
+    for (const mark of marks) {
+      if (mark.getAttribute(MARK_ID_ATTRIBUTE) === id) {
+        this.scrollToRect(mark.getBoundingClientRect());
+        return true;
+      }
+    }
+    return false;
   }
 
   /** The text leaf at a block and a place in it (what the template draws). */
@@ -389,12 +418,18 @@ export class ReaderComponent {
     this.imageFailed.set(src);
   }
 
-  private scrollTo(element: HTMLElement): void {
-    if (typeof element.scrollIntoView === 'function') {
-      element.scrollIntoView({
-        block: 'center',
-        behavior: this.motion.reduced() ? 'auto' : 'smooth',
-      });
+  /** Scrolls the host so a box (viewport coordinates) sits a fifth down from the top. */
+  private scrollToRect(rect: DOMRect): void {
+    const element = this.host.nativeElement;
+    const top = Math.max(
+      0,
+      element.scrollTop + rect.top - element.getBoundingClientRect().top - element.clientHeight / 5,
+    );
+    const behavior = this.motion.reduced() ? 'auto' : 'smooth';
+    if (typeof element.scrollTo === 'function') {
+      element.scrollTo({ top, behavior });
+    } else {
+      element.scrollTop = top;
     }
   }
 

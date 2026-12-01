@@ -19,6 +19,16 @@
       }
     }
     <ng-content />
+    @if (countText(); as count) {
+      &ngsp;
+      <span class="ui-button__count" [attr.aria-hidden]="countLabel() ? 'true' : null">{{
+        count
+      }}</span>
+      @if (countLabel()) {
+        &ngsp;
+        <span class="ui-button__count-label">{{ countLabel() }}</span>
+      }
+    }
     @if (iconRight(); as icon) {
       <ui-icon [name]="icon" [size]="iconSizePx()" />
     }
@@ -36,7 +46,7 @@
     [attr.rel]="newTab() && !inert() ? 'noopener noreferrer' : null"
     [attr.role]="inert() ? 'link' : null"
     [attr.aria-disabled]="inert() || ariaDisabled() ? 'true' : null"
-    [attr.aria-label]="ariaLabel() || null"
+    [attr.aria-label]="accessibleName() || null"
     [attr.aria-expanded]="ariaExpanded() ?? null"
     [attr.aria-controls]="ariaControls() || null"
     [attr.aria-haspopup]="ariaHaspopup() ?? null"
@@ -58,7 +68,7 @@
     [uiRipple]="rippleActive()"
     [attr.type]="type()"
     [attr.aria-disabled]="ariaDisabled() ? 'true' : null"
-    [attr.aria-label]="ariaLabel() || null"
+    [attr.aria-label]="accessibleName() || null"
     [attr.aria-expanded]="ariaExpanded() ?? null"
     [attr.aria-controls]="ariaControls() || null"
     [attr.aria-haspopup]="ariaHaspopup() ?? null"

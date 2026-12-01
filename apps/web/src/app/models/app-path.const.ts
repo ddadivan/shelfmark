@@ -20,6 +20,8 @@ export const APP_PATH = {
   Reminders: 'reminders',
   /** Shelf Revisit: due reminders, continue reading, forgotten and recently opened in one queue. */
   Revisit: 'revisit',
+  /** Highlights across all links (Reader next): the passages and notes, by article or newest first. */
+  Highlights: 'highlights',
   /** Deleted links and folders waiting for their retention to pass; reached from the sidebar and the phone Library. */
   Trash: 'trash',
   /** Import bookmarks (Shelf 09-data): a page with numbered steps. */
@@ -41,4 +43,6 @@ export const APP_PATH = {
   Help: 'help',
   /** A public collection (`/c/:token`, #276): no guard, outside the app shell. */
   Collection: 'c',
+  /** A shared article with highlights (`/s/:token`, ADR 0063): no guard, outside the app shell. */
+  SharedHighlights: 's',
 } as const;

@@ -1,0 +1,119 @@
+<div class="notebook-digest__scroll">
+  <section class="notebook-digest__head" [attr.aria-busy]="store.drafting() || null">
+    <div class="notebook-digest__title-row">
+      <h3 class="notebook-digest__title">{{ titleKey() | transloco }}</h3>
+      @if (canAskAi()) {
+        <ui-button
+          variant="secondary"
+          iconLeft="spark"
+          [size]="size()"
+          [loading]="store.drafting()"
+          [disabled]="!store.canDraft()"
+          (click)="actions.draft()"
+        >
+          {{
+            (store.drafting()
+              ? 'digest.drafting'
+              : store.filled() > 0
+                ? 'digest.draftAgain'
+                : 'digest.draft'
+            ) | transloco
+          }}
+        </ui-button>
+      }
+    </div>
+    <div
+      class="notebook-digest__kinds"
+      role="group"
+      [attr.aria-label]="'digest.kindLabel' | transloco"
+    >
+      @for (kind of KINDS; track kind) {
+        <ui-chip
+          variant="filter"
+          clickable
+          [pressed]="pressed(kind)"
+          (clicked)="store.setKind(kind)"
+        >
+          {{ 'digest.kind.' + kind | transloco }}
+        </ui-chip>
+      }
+    </div>
+    @if (store.kind() === DIGEST_KIND.Goal) {
+      <ui-textarea
+        [label]="'digest.goal.label' | transloco"
+        [placeholder]="'digest.goal.placeholder' | transloco"
+        [rows]="1"
+        [maxRows]="4"
+        [maxLength]="GOAL_MAX"
+        [counterLabel]="'notebook.editor.counter' | transloco"
+        [value]="store.goal()"
+        (valueChange)="store.setGoal($event)"
+      />
+    }
+    @if (notice(); as line) {
+      <ui-ai-line role="status" [text]="line.key | transloco: line.params" />
+    }
+  </section>
+
+  @if (store.load() === DIGEST_LOAD_STATE.Loading) {
+    <ui-progress-bar active variant="inline" [label]="'digest.loading' | transloco" />
+  } @else if (store.load() === DIGEST_LOAD_STATE.Failed) {
+    <ui-ai-line
+      role="status"
+      [text]="'digest.loadFailed' | transloco"
+      [actionLabel]="'digest.retry' | transloco"
+      (action)="store.ensureLoaded()"
+    />
+  } @else {
+    <app-digest-points />
+    <app-digest-quotes />
+  }
+
+  <section class="notebook-digest__share">
+    <div class="notebook-digest__share-row">
+      <span class="notebook-digest__share-text">
+        <span class="notebook-digest__share-label">{{ 'digest.share.label' | transloco }}</span>
+        <span class="notebook-digest__share-hint" id="digest-share-hint">{{
+          'digest.share.hint' | transloco
+        }}</span>
+      </span>
+      <ui-switch
+        [label]="'digest.share.switch' | transloco"
+        [disabled]="shareStore.busy() || shareStore.loading()"
+        [(checked)]="showOnPage"
+        (checkedChange)="toggleShared($event)"
+      />
+    </div>
+    <ui-button variant="secondary" iconLeft="share" [size]="size()" (click)="openShare()">
+      {{ 'notebook.footer.share' | transloco }}
+    </ui-button>
+  </section>
+</div>
+
+<footer class="notebook-digest__foot">
+  <ui-button
+    variant="primary"
+    [size]="footSize()"
+    [loading]="store.saving()"
+    [disabled]="!store.canSave()"
+    (click)="actions.save()"
+  >
+    {{ 'digest.footer.save' | transloco }}
+  </ui-button>
+  <ui-button
+    variant="secondary"
+    iconLeft="copy"
+    [size]="footSize()"
+    [disabled]="store.filled() === 0"
+    (click)="actions.copyAsText()"
+  >
+    {{ 'digest.footer.copy' | transloco }}
+  </ui-button>
+  <span class="notebook-digest__state" role="status">
+    @if (store.isSaved()) {
+      {{ 'digest.footer.saved' | transloco }}
+    } @else if (store.dirty()) {
+      {{ 'digest.footer.unsaved' | transloco }}
+    }
+  </span>
+</footer>

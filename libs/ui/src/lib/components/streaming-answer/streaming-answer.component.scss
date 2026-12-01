@@ -63,8 +63,10 @@
 .ui-streaming-answer__cite {
   @include hit-area(-3px, -13px);
 
-  display: inline-grid;
-  place-items: center;
+  // Flex, not grid: a grid would stack the "¶" and the number in two rows.
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: rem(18px);
   height: rem(18px);
   margin: 0 rem(1px);
@@ -90,6 +92,28 @@
     cursor: default;
     background: transparent;
     box-shadow: inset 0 0 0 1px var(--border);
+  }
+}
+
+// Reader Ask board `.cite`: the sage paragraph chip "¶N" (`ai-bg`, `ai`, 600, radius 6).
+.ui-streaming-answer__cite--paragraph {
+  min-width: 0;
+
+  // 20px is the board's chip height, not a DS token; the inherited hit area makes it 26px (24px minimum).
+  height: rem(20px);
+  padding: 0 var(--space-1-5);
+  font-weight: 600;
+  color: var(--ai);
+  background: var(--ai-bg);
+  border-radius: var(--radius-tile-sm);
+
+  @include hover {
+    color: var(--ai);
+  }
+
+  &:disabled {
+    color: var(--text-muted);
+    background: transparent;
   }
 }
 

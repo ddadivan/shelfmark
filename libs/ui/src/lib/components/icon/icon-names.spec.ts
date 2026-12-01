@@ -29,6 +29,8 @@ const APP_ICONS = [
   'widen',
   // Reader next (ADR 0063): the highlighter, the mark of a highlight on cards and in the toolbar.
   'marker',
+  // Reader next: the Notebook panel toggle (panel-right stays the Details panel's).
+  'panel-notebook',
   // Shelf: the library's Filter… item (three lines, shortest last).
   'filter',
   // The Masonry view of the library feed (Shelf, ADR 0061).
@@ -240,5 +242,22 @@ describe('brand marks and key glyphs', () => {
   it.each([...KEY_ICONS, ...APP_ICONS])('%s is a filled shape without colour', (name) => {
     expect(symbol(name)).toMatch(/^<path /);
     expect(symbol(name)).not.toContain('fill="');
+  });
+});
+
+describe('panel-notebook', () => {
+  /** The divider's centre as a share of the frame's width (3.5 to 20.5 at 24px, 2.75 to 13.25 at 16px). */
+  const share = (x: number, from: number, to: number): number => (x - from) / (to - from);
+
+  it('has its divider at the same place on the 24px and 16px grids, left of panel-right', () => {
+    const at24 = share(14.5, 3.5, 20.5);
+    const at16 = share((8.75 + 10.25) / 2, 2.75, 13.25);
+    expect(Math.abs(at24 - at16)).toBeLessThan(0.02);
+    expect(at16).toBeLessThan(share(15, 3.5, 20.5));
+    const sprite = readFileSync(SPRITE_PATH, 'utf8');
+    expect(sprite).toContain('id="sm-panel-notebook-16"');
+    expect(readFileSync(resolve(SOURCES_16_DIR, 'panel-notebook.svg'), 'utf8')).toContain(
+      'M10.25 2.75L10.25 13.25',
+    );
   });
 });

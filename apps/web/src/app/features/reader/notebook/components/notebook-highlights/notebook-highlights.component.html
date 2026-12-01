@@ -1,0 +1,141 @@
+<div class="notebook-highlights__scroll">
+  @if (store.loading() && store.count() === 0) {
+    <ui-progress-bar active variant="inline" [label]="'notebook.highlights.loading' | transloco" />
+  } @else if (store.failed()) {
+    <ui-empty-state
+      [heading]="'notebook.highlights.failed' | transloco"
+      icon="warning"
+      [headingLevel]="3"
+    />
+  } @else if (store.count() === 0) {
+    <ui-empty-state
+      [heading]="'notebook.highlights.empty.heading' | transloco"
+      [text]="'notebook.highlights.empty.text' | transloco"
+      icon="marker"
+      [headingLevel]="3"
+    />
+  } @else {
+    @if (store.inText().length > 0) {
+      <ul class="notebook-highlights__list">
+        @for (entry of store.inText(); track entry.highlight.id) {
+          <li>
+            <ng-container [ngTemplateOutlet]="item" [ngTemplateOutletContext]="{ entry }" />
+          </li>
+        }
+      </ul>
+    }
+    @if (store.orphaned().length > 0) {
+      <section class="notebook-highlights__orphans" aria-labelledby="notebook-orphans-heading">
+        <h3 class="notebook-highlights__group" id="notebook-orphans-heading">
+          {{ 'notebook.highlights.orphaned.heading' | transloco }}
+        </h3>
+        <p class="notebook-highlights__hint">
+          {{ 'notebook.highlights.orphaned.hint' | transloco }}
+        </p>
+        <ul class="notebook-highlights__list">
+          @for (entry of store.orphaned(); track entry.highlight.id) {
+            <li>
+              <ng-container [ngTemplateOutlet]="item" [ngTemplateOutletContext]="{ entry }" />
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  }
+</div>
+<footer class="notebook-highlights__foot">
+  <ui-button
+    variant="primary"
+    iconLeft="share"
+    [size]="footSize()"
+    [disabled]="!canShare()"
+    (click)="share()"
+  >
+    {{ 'notebook.footer.share' | transloco }}
+  </ui-button>
+  <ui-button
+    variant="secondary"
+    iconLeft="copy"
+    [size]="footSize()"
+    [disabled]="store.count() === 0"
+    (click)="actions.copyAll(source())"
+  >
+    {{ 'notebook.footer.copyAll' | transloco }}
+  </ui-button>
+</footer>
+
+<ng-template #item let-entry="entry">
+  @let highlight = entry.highlight;
+  @let editing = notebook.editingId() === highlight.id;
+  <ui-highlight-card
+    class="notebook-highlights__item"
+    [appFocusWhen]="
+      notebook.focusTarget() === 'panel' && store.activeId() === highlight.id && !!entry.range
+    "
+    [text]="highlight.text"
+    [note]="editing ? null : highlight.note"
+    [noteLabel]="'highlights.item.note' | transloco"
+    [meta]="meta(entry)"
+    [from]="from(entry)"
+    [addNoteLabel]="
+      !editing && highlight.origin === HIGHLIGHT_ORIGIN.Own
+        ? ('highlights.item.addNote' | transloco)
+        : ''
+    "
+    [quoteLabel]="entry.range ? ('highlights.item.show' | transloco: { text: highlight.text }) : ''"
+    [active]="store.activeId() === highlight.id"
+    (selected)="goTo(entry)"
+    (addNote)="notebook.edit(highlight.id)"
+  >
+    @if (editing) {
+      <app-note-editor
+        [note]="highlight.note ?? ''"
+        (saved)="saveNote(highlight.id, $event)"
+        (cancelled)="notebook.edit(null)"
+      />
+    }
+    <ui-button
+      slot="actions"
+      variant="ghost"
+      [size]="iconSize()"
+      iconOnly
+      iconLeft="more"
+      [ariaLabel]="'highlights.item.actions' | transloco"
+      [uiMenuTrigger]="menu"
+    />
+    <ui-menu #menu align="end" [ariaLabel]="'highlights.item.actions' | transloco">
+      @if (highlight.origin === HIGHLIGHT_ORIGIN.Own) {
+        <ui-menu-item
+          icon="edit"
+          [disabled]="pending(highlight.id)"
+          (activated)="notebook.edit(highlight.id)"
+        >
+          {{
+            (highlight.note ? 'highlights.item.editNote' : 'highlights.item.addNote') | transloco
+          }}
+        </ui-menu-item>
+      }
+      <ui-menu-item icon="copy" (activated)="actions.copyQuote(highlight, source())">
+        {{ 'highlights.item.copyQuote' | transloco }}
+      </ui-menu-item>
+      @if (highlight.origin === HIGHLIGHT_ORIGIN.Own) {
+        <ui-menu-item
+          icon="add"
+          [disabled]="pending(highlight.id)"
+          (activated)="digest.addQuote(highlight)"
+        >
+          {{ 'highlights.item.addToDigest' | transloco }}
+        </ui-menu-item>
+      }
+      <ui-menu-separator />
+      <ui-menu-item
+        icon="trash"
+        danger
+        [disabled]="pending(highlight.id)"
+        (activated)="store.remove(highlight.id)"
+      >
+        {{ 'highlights.item.remove' | transloco }}
+      </ui-menu-item>
+    </ui-menu>
+  </ui-highlight-card>
+</ng-template>

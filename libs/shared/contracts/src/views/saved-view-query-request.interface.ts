@@ -24,4 +24,6 @@ export interface SavedViewQueryRequest {
   saved?: SavedWithin | null;
   /** Only favorites; absent = `false`. */
   favorite?: boolean;
+  /** Only links with a highlight; absent = `false`. */
+  hasHighlights?: boolean;
 }

@@ -18,6 +18,8 @@ import {
   TooltipDirective,
 } from '@shelfmark/ui';
 import { LocaleService } from '../../../../core/i18n/locale.service';
+import { Translate } from '../../../../core/i18n/translate.service';
+import { highlightLine } from '../../utils/highlight-line';
 import { ViewportService } from '../../../../core/layout/viewport.service';
 import { linkKeyIntent } from '../../utils/link-select-keys';
 import { LINK_KEY_INTENT } from '../../models/link-key-intent.const';
@@ -107,6 +109,14 @@ export class LinkRowComponent {
   readonly headline = input(false);
   /** The description (the summary) in the meta line: the View menu's Description switch. */
   readonly showDescription = input(true);
+  /** The first highlight and its count (one line; the marker and count in Headlines): the View menu's Highlights switch. */
+  readonly showHighlights = input(true);
+  private readonly translate = inject(Translate);
+  protected readonly highlightLine = computed(() =>
+    highlightLine(this.link().highlights, this.showHighlights(), (count, text) =>
+      this.translate.plural('links.highlightLine.label', count, { text }),
+    ),
+  );
   /** The compact list beside the desktop preview (#553): no tags, the title gets the room. */
   readonly dense = input(false);
   /**
@@ -124,6 +134,8 @@ export class LinkRowComponent {
   readonly moveRequested = output<void>();
   /** "Remind me…" from the actions menu (#275). */
   readonly remindRequested = output<void>();
+  /** "Share with highlights" from the actions menu; only offered for a link with highlights. */
+  readonly shareHighlightsRequested = output<void>();
   /** "Create a rule for youtube.com…" from the actions menu (#398). */
   readonly ruleRequested = output<void>();
   /** The domain a rule for this link would match; `null` hides the menu item. */

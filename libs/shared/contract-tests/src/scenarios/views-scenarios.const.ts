@@ -30,6 +30,7 @@ function query(fields: Partial<SavedViewQuery> = {}): SavedViewQuery {
     q: '',
     saved: null,
     favorite: false,
+    hasHighlights: false,
     ...fields,
   };
 }

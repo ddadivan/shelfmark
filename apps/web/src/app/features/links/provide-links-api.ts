@@ -44,14 +44,26 @@ import { HttpImportApi } from '../import/http/http-import.api';
 import { IMPORT_API } from '../import/models/import-api.const';
 import { HttpSharesApi } from '../sharing/http/http-shares.api';
 import { SHARES_API } from '../sharing/models/shares-api.const';
+import { HttpHighlightsLibraryApi } from '../highlights/http/http-highlights-library.api';
+import { HIGHLIGHTS_LIBRARY_API } from '../highlights/models/highlights-library-api.const';
+import { HttpHighlightsApi } from '../reader/highlights/http/http-highlights.api';
+import { HIGHLIGHTS_API } from '../reader/highlights/models/highlights-api.const';
+import { HttpArticleAskApi } from '../reader/ask/http/http-article-ask.api';
+import { ARTICLE_ASK_API } from '../reader/ask/models/article-ask-api.const';
+import { HttpDigestApi } from '../reader/digest/http/http-digest.api';
+import { DIGEST_API } from '../reader/digest/models/digest-api.const';
 import { HttpReaderApi } from '../reader/http/http-reader.api';
 import { READER_API } from '../reader/models/reader-api.const';
+import { HttpLinkShareApi } from '../reader/share/http/http-link-share.api';
+import { LINK_SHARE_API } from '../reader/share/models/link-share-api.const';
+import { HttpSharedHighlightsApi } from '../sharing/http/http-shared-highlights.api';
+import { SHARED_HIGHLIGHTS_API } from '../sharing/models/shared-highlights-api.const';
 import { HttpNotificationsApi } from '../notifications/http/http-notifications.api';
 import { NOTIFICATIONS_API } from '../notifications/models/notifications-api.const';
 
 /**
  * Registers the data seams of the links feature (`LINKS_API`, `FOLDERS_API`, `TAGS_API`) and
- * `EXPORT_API`, `TRASH_API`, `USER_SETTINGS_API`, `SAVED_VIEWS_API`, `RULES_API`, `SHARES_API`, `AI_API`, `ASK_HISTORY_API`, `MCP_API`, `REDISCOVER_API`, `CLEANUP_API` and `IMPORT_API` over the REST API. `EXPORT_API` is registered here, not in `app.config.ts`,
+ * `EXPORT_API`, `TRASH_API`, `USER_SETTINGS_API`, `SAVED_VIEWS_API`, `RULES_API`, `SHARES_API`, `AI_API`, `ASK_HISTORY_API`, `MCP_API`, `REDISCOVER_API`, `CLEANUP_API`, `IMPORT_API`, `HIGHLIGHTS_API`, `HIGHLIGHTS_LIBRARY_API`, `LINK_SHARE_API` and `SHARED_HIGHLIGHTS_API` over the REST API. `EXPORT_API` is registered here, not in `app.config.ts`,
  * because this file is the single seam `fileReplacements` swaps: the `development` and `e2e`
  * builds replace it with `mock/provide-links-api.e2e.ts`, which provides `MockExportApi`
  * instead, so no export code needs its own build switch.
@@ -96,6 +108,12 @@ export function provideLinksApi(): Provider[] {
     { provide: CLEANUP_API, useExisting: HttpCleanupApi },
     { provide: IMPORT_API, useExisting: HttpImportApi },
     { provide: READER_API, useExisting: HttpReaderApi },
+    { provide: HIGHLIGHTS_API, useExisting: HttpHighlightsApi },
+    { provide: HIGHLIGHTS_LIBRARY_API, useExisting: HttpHighlightsLibraryApi },
+    { provide: ARTICLE_ASK_API, useExisting: HttpArticleAskApi },
+    { provide: DIGEST_API, useExisting: HttpDigestApi },
+    { provide: LINK_SHARE_API, useExisting: HttpLinkShareApi },
+    { provide: SHARED_HIGHLIGHTS_API, useExisting: HttpSharedHighlightsApi },
     { provide: NOTIFICATIONS_API, useExisting: HttpNotificationsApi },
   ];
 }

@@ -37,6 +37,7 @@ export function buildLinkWhere(
     const days = SAVED_WITHIN_DAYS[filter.saved];
     and.push({ createdAt: { gte: new Date(now.getTime() - days * 24 * 60 * 60 * 1000) } });
   }
+  if (filter.hasHighlights === true) and.push({ highlights: { some: { userId } } });
   for (const name of filter.tag ?? []) {
     and.push({
       tags: { some: { tag: { userId, name: { equals: escapeLike(name), mode: 'insensitive' } } } },

@@ -35,6 +35,28 @@ describe('linksQuery', () => {
   });
 });
 
+describe('has highlights', () => {
+  it('asks the API for links with a highlight, and nothing else when it is off', () => {
+    expect(linksQuery({ scope: LINKS_SCOPE.All, hasHighlights: true })).toEqual({
+      hasHighlights: true,
+    });
+    expect(linksQuery({ scope: LINKS_SCOPE.All })).toEqual({});
+  });
+
+  it('keeps a link in the feed only while it has a highlight', () => {
+    const filter = { scope: LINKS_SCOPE.All, hasHighlights: true } as const;
+    expect(inFilter(filter, { ...LINK, highlights: { count: 2, first: 'A passage' } })).toBe(true);
+    expect(inFilter(filter, { ...LINK, highlights: null })).toBe(false);
+    expect(inFilter({ scope: LINKS_SCOPE.All }, { ...LINK, highlights: null })).toBe(true);
+  });
+
+  it('tells two filters apart by it', () => {
+    expect(
+      sameFilter({ scope: LINKS_SCOPE.All, hasHighlights: true }, { scope: LINKS_SCOPE.All }),
+    ).toBe(false);
+  });
+});
+
 describe('inFilter search', () => {
   it('matches the title, the note and the URL, every word', () => {
     const link = { ...LINK, title: 'Signal Forms', note: 'Interview prep', url: 'https://a.dev/x' };

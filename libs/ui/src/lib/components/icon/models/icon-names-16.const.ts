@@ -91,6 +91,7 @@ export const ICON_NAMES_16 = [
   'offline',
   'palette',
   'palm',
+  'panel-notebook',
   'panel-right',
   'paw',
   'pin',

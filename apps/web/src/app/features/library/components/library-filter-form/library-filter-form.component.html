@@ -81,4 +81,15 @@
       />
     </div>
   }
+
+  <div class="filter-panel__row">
+    <span class="filter-panel__row-label" aria-hidden="true">
+      {{ 'library.filterPanel.highlights' | transloco }}
+    </span>
+    <ui-switch
+      [label]="'library.filterPanel.highlights' | transloco"
+      [checked]="filters().hasHighlights()"
+      (checkedChange)="filters().setHasHighlights($event)"
+    />
+  </div>
 </div>

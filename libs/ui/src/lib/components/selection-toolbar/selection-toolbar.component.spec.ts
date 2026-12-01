@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axeViolations } from '../../../testing/axe';
 import { KEYBOARD_KEY } from '../../models/keyboard';
+import { OVERLAY_LAYER } from '../../services/overlay/models/overlay-layer.const';
+import { overlayLayerClass } from '../../services/overlay/overlay-layer';
 import type { SelectionToolbarAnchor } from './models/selection-toolbar-anchor.interface';
 import { SELECTION_TOOLBAR_VARIANT } from './models/selection-toolbar-variant.const';
 import type { SelectionToolbarVariant } from './models/selection-toolbar-variant.type';
@@ -124,6 +126,74 @@ describe('SelectionToolbarComponent', () => {
     expect(toolbar?.classList.contains('ui-selection-toolbar--bar')).toBe(true);
     expect(toolbar?.hasAttribute('data-placed')).toBe(false);
     expect(toolbar?.style.left).toBe('');
+  });
+
+  describe('top layer', () => {
+    type Proto = { showPopover?: () => void };
+    const proto = HTMLElement.prototype as unknown as Proto;
+    const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'showPopover');
+
+    afterEach(() => {
+      if (original) {
+        Object.defineProperty(HTMLElement.prototype, 'showPopover', original);
+      } else {
+        delete proto.showPopover;
+      }
+    });
+
+    it('is a manual popover shown in the top layer, on the float overlay layer', async () => {
+      const show = vi.fn();
+      proto.showPopover = show;
+      const { el } = await setup();
+      const toolbar = el.querySelector<HTMLElement>('ui-selection-toolbar');
+      expect(toolbar?.getAttribute('popover')).toBe('manual');
+      expect(toolbar?.classList.contains(overlayLayerClass(OVERLAY_LAYER.Float))).toBe(true);
+      expect(toolbar?.classList.contains('ui-selection-toolbar')).toBe(true);
+      expect(show).toHaveBeenCalledTimes(1);
+    });
+
+    it('re-raises the higher layers after it is shown, so toasts and dialogs stay above', async () => {
+      const order: string[] = [];
+      proto.showPopover = () => order.push('toolbar');
+      const dialog = document.createElement('div') as HTMLElement & {
+        showPopover(): void;
+        hidePopover(): void;
+      };
+      dialog.setAttribute('popover', 'manual');
+      dialog.classList.add(overlayLayerClass(OVERLAY_LAYER.Dialog));
+      vi.spyOn(dialog, 'matches').mockReturnValue(true);
+      dialog.hidePopover = () => order.push('hide dialog');
+      dialog.showPopover = () => order.push('show dialog');
+      document.body.appendChild(dialog);
+      try {
+        await setup();
+        expect(order).toEqual(['toolbar', 'hide dialog', 'show dialog']);
+      } finally {
+        dialog.remove();
+      }
+    });
+
+    it('without showPopover (stubbed away): no popover attribute, still placed', async () => {
+      Object.defineProperty(HTMLElement.prototype, 'showPopover', {
+        value: undefined,
+        configurable: true,
+        writable: true,
+      });
+      const { el } = await setup();
+      const toolbar = el.querySelector('ui-selection-toolbar');
+      expect(toolbar?.hasAttribute('popover')).toBe(false);
+      expect(toolbar?.hasAttribute('data-placed')).toBe(true);
+    });
+
+    it('when showPopover throws: the popover attribute is removed (fixed fallback applies)', async () => {
+      proto.showPopover = () => {
+        throw new Error('InvalidStateError');
+      };
+      const { el } = await setup();
+      const toolbar = el.querySelector('ui-selection-toolbar');
+      expect(toolbar?.hasAttribute('popover')).toBe(false);
+      expect(toolbar?.hasAttribute('data-placed')).toBe(true);
+    });
   });
 
   it('floating without an anchor is not placed', async () => {

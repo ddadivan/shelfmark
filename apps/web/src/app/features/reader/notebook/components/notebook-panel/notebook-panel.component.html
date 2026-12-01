@@ -1,0 +1,36 @@
+@if (!embedded()) {
+  <header class="notebook-panel__head">
+    <h2 class="notebook-panel__title">{{ 'notebook.title' | transloco }}</h2>
+    <ui-button
+      variant="ghost"
+      size="sm"
+      iconOnly
+      iconLeft="close"
+      [ariaLabel]="'notebook.close' | transloco"
+      (click)="notebook.close(true)"
+    />
+  </header>
+}
+<ui-tabs
+  class="notebook-panel__tabs"
+  [items]="tabs()"
+  [value]="notebook.tab()"
+  [ariaLabel]="'notebook.tabs.label' | transloco"
+  (valueChange)="notebook.setTab($event ?? '')"
+>
+  <ui-tab-panel class="notebook-panel__panel" [value]="NOTEBOOK_TAB.Highlights">
+    <app-notebook-highlights [source]="source()" />
+  </ui-tab-panel>
+  <ui-tab-panel class="notebook-panel__panel" [value]="NOTEBOOK_TAB.Digest">
+    @if (notebook.tab() === NOTEBOOK_TAB.Digest) {
+      <app-notebook-digest [source]="source()" />
+    }
+  </ui-tab-panel>
+  @if (ai.askOn()) {
+    <ui-tab-panel class="notebook-panel__panel" [value]="NOTEBOOK_TAB.Ask">
+      @if (notebook.tab() === NOTEBOOK_TAB.Ask) {
+        <app-notebook-ask />
+      }
+    </ui-tab-panel>
+  }
+</ui-tabs>

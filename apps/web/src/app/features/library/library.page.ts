@@ -101,6 +101,8 @@ import { LibraryViewMenuComponent } from './components/library-view-menu/library
 import { HelpTextComponent } from '../help/components/help-text/help-text.component';
 import { CARD_FIELD } from './models/card-field.const';
 import { SearchGoToComponent } from '../search/components/search-go-to/search-go-to.component';
+import { OpenAtHighlight } from '../highlights/services/open-at-highlight.service';
+import { SearchHighlightsComponent } from '../search/components/search-highlights/search-highlights.component';
 import { SearchMeaningComponent } from '../search/components/search-meaning/search-meaning.component';
 import { SearchQuestionHintComponent } from '../search/components/search-question-hint/search-question-hint.component';
 
@@ -174,6 +176,7 @@ const LABELLED_TOOLS_BELOW_QUERY = '(width < 100em)';
     SplitRightHalfComponent,
     TidyEntryComponent,
     SearchGoToComponent,
+    SearchHighlightsComponent,
     SearchMeaningComponent,
     SearchQuestionHintComponent,
     FirstRunComponent,
@@ -267,6 +270,8 @@ export default class LibraryPage {
   readonly saved = input<unknown>();
   /** From the query (`?fav=1`): see `parseFavoriteParam`. */
   readonly fav = input<unknown>();
+  /** From the query (`?hl=1`): see `parseHighlightsParam`. */
+  readonly hl = input<unknown>();
   /** From the query (`?split=<folder id>`): the right half of the side-by-side view. */
   readonly split = input<unknown>();
   /** From the query (`?related=<link id>`): "Show related" fills the split picker (AI-3). */
@@ -331,6 +336,8 @@ export default class LibraryPage {
   }
 
   constructor() {
+    // "Open at this place" (`?highlight=`): it works through its own effects.
+    inject(OpenAtHighlight);
     this.filters.connect({
       scope: this.scope,
       folderId: this.folderId,
@@ -340,6 +347,7 @@ export default class LibraryPage {
       kind: this.kind,
       saved: this.saved,
       fav: this.fav,
+      hl: this.hl,
       split: this.split,
       related: this.related,
     });

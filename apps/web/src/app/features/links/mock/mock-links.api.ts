@@ -50,6 +50,7 @@ import { MOCK_LINKS_SCENARIO_KEY } from '../models/mock-links-scenario-key.const
 import type { LinksApi } from '../models/links-api.interface';
 import { linkFieldsProblems } from './link-fields-problems';
 import { MockAiData } from '../../ai/mock/mock-ai-data';
+import { MockHighlightsData } from '../../highlights/mock/mock-highlights-data';
 import { MockLibraryData } from './mock-library-data';
 import {
   decodeCursor,
@@ -81,6 +82,12 @@ export class MockLinksApi implements LinksApi {
   private readonly captured = new Set<string>();
   /** Ids saved by `createBatch` whose capture has not run yet (pending images, like the server). */
   private readonly pending = new Set<string>();
+
+  constructor() {
+    // Creating the mock highlights puts the `highlights` summary on the library's links. Optional:
+    // a spec that builds its own bare injector has none.
+    inject(MockHighlightsData, { optional: true });
+  }
 
   private get links(): LinkResponse[] {
     return this.data.links;
@@ -202,6 +209,8 @@ export class MockLinksApi implements LinksApi {
         // Like the API (#507): text is the user's summary; null or left out saves none.
         ...summaryFields({ summary: null, summarySource: null }, request.summary ?? null),
         aiStatus: null,
+        savedVia: null,
+        highlights: null,
         createdAt: now,
         updatedAt: now,
       };
@@ -526,6 +535,8 @@ export class MockLinksApi implements LinksApi {
           summary: null,
           summarySource: null,
           aiStatus: null,
+          savedVia: null,
+          highlights: null,
           createdAt: at,
           updatedAt: at,
         };

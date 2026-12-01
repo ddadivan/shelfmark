@@ -101,5 +101,10 @@
           : saved()
       }}
     </span>
+    @if (current.savedVia; as via) {
+      <span class="preview-details__text">
+        {{ 'preview.details.savedVia' | transloco: { name: via } }}
+      </span>
+    }
   </div>
 </aside>

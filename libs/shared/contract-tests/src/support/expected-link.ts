@@ -25,6 +25,8 @@ export function expectedLink(
     summary: null,
     summarySource: null,
     aiStatus: null,
+    savedVia: null,
+    highlights: null,
     createdAt: ANY.time,
     updatedAt: ANY.time,
     ...fields,

@@ -1,0 +1,50 @@
+@use 'ui' as *;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  block-size: 100%;
+}
+
+.notebook-highlights__scroll {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  padding: var(--space-2) var(--space-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.notebook-highlights__list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.notebook-highlights__orphans {
+  margin-block-start: var(--space-6);
+}
+
+.notebook-highlights__group {
+  margin: 0;
+  color: var(--text-muted);
+
+  @include type(label);
+}
+
+.notebook-highlights__hint {
+  margin: var(--space-1) 0 var(--space-2);
+  color: var(--text-muted);
+
+  @include type(caption);
+}
+
+// Share and Copy all (Shelf `Highlights` board): the main action first, a line above.
+.notebook-highlights__foot {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-block-start: 1px solid var(--border);
+}

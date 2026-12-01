@@ -2,6 +2,7 @@ import { HttpException, Injectable, Logger } from '@nestjs/common';
 import {
   LINK_ERROR_MESSAGE,
   LINK_LIMIT,
+  LINK_SAVE_SOURCE,
   MCP_ERROR_MESSAGE,
   MCP_LIMIT,
   MCP_TOKEN_ACCESS,
@@ -195,14 +196,18 @@ export class SaveLinkTool implements McpTool<McpSaveLinkArguments> {
     for (let attempt = 0; ; attempt++) {
       let result: CreateLinkResult;
       try {
-        result = await this.creator.create(userId, {
-          url: args.url,
-          ...(args.title === undefined ? {} : { title: args.title }),
-          ...(args.note === undefined ? {} : { note: args.note }),
-          ...(folderId === undefined ? {} : { folderId }),
-          ...(args.tags === undefined ? {} : { tags: args.tags }),
-          idempotencyKey,
-        });
+        result = await this.creator.create(
+          userId,
+          {
+            url: args.url,
+            ...(args.title === undefined ? {} : { title: args.title }),
+            ...(args.note === undefined ? {} : { note: args.note }),
+            ...(folderId === undefined ? {} : { folderId }),
+            ...(args.tags === undefined ? {} : { tags: args.tags }),
+            idempotencyKey,
+          },
+          { source: LINK_SAVE_SOURCE.Mcp, savedVia: principal.tokenName },
+        );
       } catch (error) {
         // A throw after the commit leaves a saved link: keep the slot, answer it.
         const committed = await this.prisma.link.findFirst({

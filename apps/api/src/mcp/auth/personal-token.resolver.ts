@@ -24,6 +24,7 @@ export class PersonalTokenResolver implements McpAuthResolver {
       where: { tokenHash: hashToken(secret) },
       select: {
         id: true,
+        name: true,
         userId: true,
         includeNotes: true,
         access: true,
@@ -37,6 +38,7 @@ export class PersonalTokenResolver implements McpAuthResolver {
       principal: {
         userId: row.userId,
         tokenId: row.id,
+        tokenName: row.name,
         includeNotes: row.includeNotes,
         access: toMcpTokenAccess(row.access),
       },

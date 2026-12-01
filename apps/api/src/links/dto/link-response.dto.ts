@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { LinkHighlightSummaryDto } from './link-highlight-summary.dto';
 import {
   AI_JOB_STATUS,
   LINK_KIND,
@@ -45,6 +46,16 @@ export class LinkResponseDto implements LinkResponse, GetLinkResponse {
     description: 'Latest AI job of the link; null when AI never ran for it',
   })
   aiStatus!: AiJobStatus | null;
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    maxLength: 40,
+    description:
+      'Name of the MCP token the link was saved through, as at save time; null otherwise',
+  })
+  savedVia!: string | null;
+  @ApiProperty({ type: LinkHighlightSummaryDto, nullable: true })
+  highlights!: LinkHighlightSummaryDto | null;
   @ApiProperty({ format: 'date-time' }) createdAt!: string;
   @ApiProperty({ format: 'date-time' }) updatedAt!: string;
 }

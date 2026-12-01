@@ -11,6 +11,11 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { LINK_INCLUDE } from '../links/models/link-include.const';
 import { toLinkResponse } from '../links/to-link-response';
+import {
+  linkResponsesById,
+  loadHighlightSummaries,
+  mapLinksWithHighlights,
+} from '../links/link-highlight-summaries';
 import { requireLiveLink } from '../links/link-ownership';
 
 /**
@@ -40,7 +45,13 @@ export class RemindersService {
         include: LINK_INCLUDE,
       }),
     ]);
-    return { due: due.map(toLinkResponse), upcoming: upcoming.map(toLinkResponse) };
+    const cards = await mapLinksWithHighlights(
+      this.prisma,
+      userId,
+      [...due, ...upcoming],
+      toLinkResponse,
+    );
+    return { due: cards.slice(0, due.length), upcoming: cards.slice(due.length) };
   }
 
   /** How many live links are due: one indexed count, cheap enough to ask on every app open. */
@@ -61,7 +72,8 @@ export class RemindersService {
     const row = await requireLiveLink(this.prisma, userId, linkId, {
       include: LINK_INCLUDE,
     });
-    return toLinkResponse(row);
+    const summaries = await loadHighlightSummaries(this.prisma, userId, [row.id]);
+    return toLinkResponse(row, summaries.get(row.id) ?? null);
   }
 
   /**
@@ -81,7 +93,7 @@ export class RemindersService {
       where: { userId, deletedAt: null, id: { in: [...ids] } },
       include: LINK_INCLUDE,
     });
-    const byId = new Map(rows.map((row) => [row.id, toLinkResponse(row)]));
+    const byId = await linkResponsesById(this.prisma, userId, rows);
     const links = ids
       .map((id) => byId.get(id))
       .filter((link): link is LinkResponse => link !== undefined);

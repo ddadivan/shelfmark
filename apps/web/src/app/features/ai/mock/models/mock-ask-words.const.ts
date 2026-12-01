@@ -7,5 +7,15 @@ export const MOCK_ASK_WORDS = {
   Find: ['find', 'show', 'list', 'which'],
   More: ['more', 'what else', 'anything else', 'others'],
   First: ['the first one', 'first one', 'the first'],
+  /** "What did I mark about …": the highlights are read first (ADR 0063). */
+  Highlights: [
+    'highlight',
+    'highlights',
+    'highlighted',
+    'mark',
+    'marked',
+    'underline',
+    'underlined',
+  ],
   Deep: ['compare', 'in depth', 'explain', 'think harder', 'summarise', 'summarize'],
 } as const;

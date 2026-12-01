@@ -1,4 +1,4 @@
-import { AI_ENDPOINT } from '@shelfmark/contracts';
+import { AI_ENDPOINT, ARTICLE_ASK_ENDPOINT } from '@shelfmark/contracts';
 import { HTTP_METHOD } from '../../auth/models/http-method.const';
 import type { LongRunningRoute } from './long-running-route.interface';
 
@@ -13,5 +13,11 @@ export const LONG_RUNNING_ROUTES: readonly LongRunningRoute[] = [
     path: AI_ENDPOINT.Ask,
     reason:
       'Ask your shelf streams a model answer: first text within 8 s, hard stop at 24 s, inside maxDuration 30 (ADR 0052)',
+  },
+  {
+    method: HTTP_METHOD.Post,
+    path: ARTICLE_ASK_ENDPOINT.Ask,
+    reason:
+      'Ask about this article streams a model answer: first text within 8 s, hard stop at 24 s, inside maxDuration 30 (ADR 0063)',
   },
 ];

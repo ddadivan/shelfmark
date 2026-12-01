@@ -11,6 +11,8 @@ import { MOCK_AI_STORAGE_KEY } from './models/mock-ai-storage-key.const';
 const NOW = Date.UTC(2026, 10, 17, 12);
 
 describe('mock AI account', () => {
+  // Specs share a worker: start clean, not only end clean, so another file's leftovers can't leak in.
+  beforeEach(() => localStorage.clear());
   afterEach(() => localStorage.clear());
 
   it('starts off for a mock account (AI pack) and on with the intro seen for the demo (Free)', () => {

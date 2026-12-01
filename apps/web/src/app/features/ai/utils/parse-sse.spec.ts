@@ -1,5 +1,5 @@
 import { ASK_EVENT_TYPE, type AskEvent } from '@shelfmark/contracts';
-import { createAskSseParser } from './parse-sse';
+import { createAskSseParser, createSseParser, SSE_BLOCK_MAX } from './parse-sse';
 
 const ALLOWANCE = { questionsLeft: 3, period: 'day', resetsOn: '2026-11-19' } as const;
 const LINK = { id: 'l1', url: 'https://a.example/', title: 'A', tags: [] };
@@ -117,5 +117,34 @@ describe('createAskSseParser', () => {
     expect(parser.push('data: {"type":"text","text":"tail"}')).toEqual([]);
     expect(parser.end()).toEqual([{ type: 'text', text: 'tail' }]);
     expect(parser.end()).toEqual([]);
+  });
+});
+
+describe('createSseParser limits', () => {
+  const narrow = (value: unknown): { n: number } | null =>
+    typeof value === 'object' && value !== null && 'n' in value && typeof value.n === 'number'
+      ? { n: value.n }
+      : null;
+
+  it('drops an event larger than the limit and carries on with the next one', () => {
+    const parser = createSseParser(narrow);
+    const big = `data: {"n":1,"pad":"${'x'.repeat(SSE_BLOCK_MAX)}"}\n\n`;
+    expect(parser.push(`${big}data: {"n":2}\n\n`)).toEqual([{ n: 2 }]);
+  });
+
+  it('never buffers an event that does not end: it skips to the next blank line', () => {
+    const parser = createSseParser(narrow);
+    expect(parser.push('data: {"n":1,"pad":"')).toEqual([]);
+    expect(parser.push('x'.repeat(SSE_BLOCK_MAX))).toEqual([]);
+    // More of the same event: still skipped, nothing is kept.
+    expect(parser.push('y'.repeat(SSE_BLOCK_MAX))).toEqual([]);
+    expect(parser.push('"}\n\ndata: {"n":3}\n\n')).toEqual([{ n: 3 }]);
+    expect(parser.end()).toEqual([]);
+  });
+
+  it('keeps an event just under the limit', () => {
+    const parser = createSseParser(narrow);
+    const pad = 'x'.repeat(SSE_BLOCK_MAX - 40);
+    expect(parser.push(`data: {"n":4,"pad":"${pad}"}\n\n`)).toEqual([{ n: 4 }]);
   });
 });

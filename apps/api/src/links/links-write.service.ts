@@ -25,6 +25,7 @@ import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { TagsService } from '../tags/tags.service';
 import { LinkCreateService } from './create/link-create.service';
+import type { LinkCreateOptions } from './create/models/link-create-options.interface';
 import { requireLiveLink } from './link-ownership';
 import { savedUrl } from './link-save-prefs';
 import { mapVanishedLinkError } from './map-vanished-link-error';
@@ -34,6 +35,7 @@ import { LINK_INCLUDE } from './models/link-include.const';
 import { normalizeLinkUrl } from './normalize-link-url';
 import { noteOrNull } from './note-or-null';
 import { toLinkResponse } from './to-link-response';
+import { loadHighlightSummaries } from './link-highlight-summaries';
 import { assertTagNamesFit } from './validation/assert-tag-names-fit';
 
 /**
@@ -52,16 +54,18 @@ export class LinksWriteService {
   ) {}
 
   /**
+   * `options.source` is where the save came from (rules, AI and folder follow `linkSavePolicy`).
    * `isDemo` comes from the session (never the request): demo sandboxes have a lower link cap.
    * `context` carries what the AI step needs from the request (the summary language fallback).
    */
   create(
     userId: string,
     request: CreateLinkRequest,
+    options: LinkCreateOptions,
     isDemo = false,
     context: AiRequestContext = {},
   ): Promise<CreateLinkResult> {
-    return this.creator.create(userId, request, isDemo, context);
+    return this.creator.create(userId, request, options, isDemo, context);
   }
 
   /**
@@ -120,6 +124,8 @@ export class LinksWriteService {
           await tx.linkImage.deleteMany({ where: { linkId: id, userId } });
           // Reader: the stored article and the reading progress belong to the old page.
           await tx.linkReaderArticle.deleteMany({ where: { linkId: id, userId } });
+          // The public share names the old page; highlights stay and re-anchor on the next copy.
+          await tx.linkShare.deleteMany({ where: { linkId: id, userId } });
           await tx.readingProgress.deleteMany({ where: { linkId: id, userId } });
           data.faviconSourceUrl = null;
           data.imageSourceUrl = null;
@@ -170,7 +176,8 @@ export class LinksWriteService {
         if (ai.touched) {
           row = await tx.link.findFirstOrThrow({ where: { id, userId }, include: LINK_INCLUDE });
         }
-        return toLinkResponse(row);
+        const summaries = await loadHighlightSummaries(tx, userId, [row.id]);
+        return toLinkResponse(row, summaries.get(row.id) ?? null);
       });
     } catch (error) {
       throw mapVanishedLinkError(error);
@@ -200,7 +207,8 @@ export class LinksWriteService {
     const result = touched[0];
     if (!result) throw new NotFoundException(LINK_ERROR_MESSAGE.NotFound);
     const row = await requireLiveLink(this.prisma, userId, id, { include: LINK_INCLUDE });
-    return { ...toLinkResponse(row), recorded: !result.paused };
+    const summaries = await loadHighlightSummaries(this.prisma, userId, [row.id]);
+    return { ...toLinkResponse(row, summaries.get(row.id) ?? null), recorded: !result.paused };
   }
 
   /** Drops one link from the history (`last_opened_at` to NULL, `updated_at` untouched); idempotent. */

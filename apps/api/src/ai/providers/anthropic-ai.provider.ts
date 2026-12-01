@@ -15,6 +15,16 @@ import type { ImportGroupNamesOutcome } from '../models/import-group-names-outco
 import { TAG_SYNONYMS_LIMIT } from '../models/tag-synonyms-limit.const';
 import type { TagSynonymsInput } from '../models/tag-synonyms-input.interface';
 import type { TagSynonymsOutcome } from '../models/tag-synonyms-outcome.type';
+import { buildArticleAskPrompt } from '../prompt/build-article-ask-prompt';
+import { ARTICLE_ASK_SYSTEM_PROMPT } from '../prompt/article-ask-system-prompt.const';
+import { buildDigestPrompt } from '../prompt/build-digest-prompt';
+import { DIGEST_OUTPUT_SCHEMA } from '../prompt/digest.schema';
+import { DIGEST_SYSTEM_PROMPT } from '../prompt/digest-system-prompt.const';
+import { ARTICLE_PROMPT_LIMIT } from '../models/article-prompt-limit.const';
+import type { ArticleAskChunk } from '../models/article-ask-chunk.type';
+import type { ArticleAskInput } from '../models/article-ask-input.interface';
+import type { DigestDraftInput } from '../models/digest-draft-input.interface';
+import type { DigestDraftModelOutcome } from '../models/digest-draft-model-outcome.type';
 import { buildViewDraftPrompt } from '../prompt/build-view-draft-prompt';
 import { VIEW_DRAFT_OUTPUT_SCHEMA } from '../prompt/view-draft.schema';
 import { VIEW_DRAFT_SYSTEM_PROMPT } from '../prompt/view-draft-system-prompt.const';
@@ -119,6 +129,47 @@ export function viewDraftParamsFor(input: ViewDraftInput): MessageParams {
 
 const STOP_REASON_TOOL_USE = 'tool_use';
 const CACHE: Anthropic.Messages.CacheControlEphemeral = { type: 'ephemeral' };
+
+/**
+ * Ask about this article (ADR 0063): Haiku 5.5, no tools, no thinking. One user message of two text
+ * blocks: the saved copy (a cache breakpoint, so follow-up questions read it from the cache) and the
+ * turn (earlier turns, quote, question). The earlier turns are fenced data in the second block,
+ * never assistant messages, so a forged history cannot speak in the model's voice.
+ */
+export function articleAskParamsFor(input: ArticleAskInput): StreamParams {
+  const prompt = buildArticleAskPrompt(input);
+  return {
+    model: AI_MODEL.ArticleAsk,
+    max_tokens: ARTICLE_PROMPT_LIMIT.AnswerMaxTokens,
+    system: [{ type: 'text', text: ARTICLE_ASK_SYSTEM_PROMPT, cache_control: CACHE }],
+    messages: [
+      {
+        role: 'user',
+        content: [
+          { type: 'text', text: prompt.article, cache_control: CACHE },
+          { type: 'text', text: prompt.turn },
+        ],
+      },
+    ],
+    thinking: { type: 'disabled' },
+    output_config: { effort: AI_EFFORT.ArticleAsk },
+  };
+}
+
+/** A Digest draft (ADR 0063): Haiku 5.5 at low effort, structured output, the article and the goal. */
+export function digestParamsFor(input: DigestDraftInput): MessageParams {
+  return {
+    model: AI_MODEL.Digest,
+    max_tokens: ARTICLE_PROMPT_LIMIT.DigestMaxTokens,
+    system: DIGEST_SYSTEM_PROMPT,
+    messages: [{ role: 'user', content: buildDigestPrompt(input) }],
+    thinking: { type: 'disabled' },
+    output_config: {
+      effort: AI_EFFORT.Digest,
+      format: { type: 'json_schema', schema: DIGEST_OUTPUT_SCHEMA },
+    },
+  };
+}
 
 function askStopReason(reason: string | null): AskStopReason {
   if (reason === STOP_REASON_REFUSAL) return ASK_STOP_REASON.Refusal;
@@ -366,6 +417,58 @@ export class AnthropicAiProvider implements AiProvider {
       finished = true;
       const outcome = outcomeOfError(error);
       ASK_LOG.warn(`Ask round provider error: status ${statusOf(error) ?? 'none'}`);
+      yield { type: 'error', retryable: outcome.type === 'error' && outcome.retryable };
+    } finally {
+      if (!finished) stream?.abort();
+    }
+  }
+
+  async draftDigest(input: DigestDraftInput): Promise<DigestDraftModelOutcome> {
+    try {
+      const message = await this.client.messages.create(digestParamsFor(input), {
+        timeout: ANTHROPIC_LIMIT.TimeoutMs,
+        maxRetries: ANTHROPIC_LIMIT.MaxRetries,
+      });
+      return outcomeOfMessage(message);
+    } catch (error) {
+      return outcomeOfError(error);
+    }
+  }
+
+  /**
+   * One article answer through `client.messages.stream` (SDK timeout = what is left of the budget,
+   * retries off, the caller's abort signal). Yields text deltas, then `end` with the stop reason and
+   * the usage; any failure, an abort included, ends with one `error`.
+   */
+  async *askArticle(input: ArticleAskInput, signal: AbortSignal): AsyncGenerator<ArticleAskChunk> {
+    let stream: ReturnType<AnthropicClient['messages']['stream']> | null = null;
+    let finished = false;
+    try {
+      stream = this.client.messages.stream(articleAskParamsFor(input), {
+        timeout: Math.max(1, input.timeoutMs),
+        maxRetries: ANTHROPIC_LIMIT.MaxRetries,
+        signal,
+      });
+      for await (const event of stream) {
+        if (
+          event.type === 'content_block_delta' &&
+          event.delta.type === 'text_delta' &&
+          event.delta.text !== ''
+        ) {
+          yield { type: 'text', text: event.delta.text };
+        }
+      }
+      const message = await stream.finalMessage();
+      finished = true;
+      yield {
+        type: 'end',
+        stopReason: askStopReason(message.stop_reason),
+        usage: usageOf(message.usage),
+      };
+    } catch (error) {
+      finished = true;
+      const outcome = outcomeOfError(error);
+      ASK_LOG.warn(`Article ask provider error: status ${statusOf(error) ?? 'none'}`);
       yield { type: 'error', retryable: outcome.type === 'error' && outcome.retryable };
     } finally {
       if (!finished) stream?.abort();

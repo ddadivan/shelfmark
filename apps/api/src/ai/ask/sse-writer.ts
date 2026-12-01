@@ -1,4 +1,4 @@
-import type { AskEvent } from '@shelfmark/contracts';
+import type { ArticleAskEvent, AskEvent } from '@shelfmark/contracts';
 import type { Response } from 'express';
 import type { AskSink } from '../models/ask-sink.interface';
 
@@ -31,7 +31,7 @@ export class SseWriter implements AskSink {
     return this.ended || this.aborted || this.res.destroyed;
   }
 
-  send(event: AskEvent): void {
+  send(event: AskEvent | ArticleAskEvent): void {
     if (this.closed) return;
     this.res.write(`data: ${JSON.stringify(event)}\n\n`);
   }

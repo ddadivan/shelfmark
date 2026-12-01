@@ -2,8 +2,10 @@ import { computed, inject, Service, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
 import { LINK_KIND, READER_LIMIT, type ReaderArticle } from '@shelfmark/contracts';
+import { TOAST_KIND, ToastService } from '@shelfmark/ui';
 import { firstValueFrom } from 'rxjs';
 import { LocaleService } from '../../../core/i18n/locale.service';
+import { Translate } from '../../../core/i18n/translate.service';
 import { READER_API } from '../../reader/models/reader-api.const';
 import { READER_SAMPLE } from '../../reader/models/reader-sample.const';
 import type { ReaderSettings } from '../../reader/models/reader-settings.interface';
@@ -30,10 +32,14 @@ export class PreviewReaderService {
   private readonly readerSettings = inject(ReaderSettingsService);
   private readonly transloco = inject(TranslocoService);
   private readonly locale = inject(LocaleService);
+  private readonly toasts = inject(ToastService);
+  private readonly translate = inject(Translate);
 
   private readonly modes = signal<Readonly<Record<string, PreviewMode>>>({});
   /** The last share stored per link (fewer writes while scrolling). */
   private readonly saved = new Map<string, number>();
+  /** The shares stored by this page (the server's answer for them is older). */
+  private readonly stored = signal<ReadonlyMap<string, number>>(new Map());
 
   readonly mode = computed<PreviewMode>(
     () => this.modes()[this.preview.host()] ?? PREVIEW_MODE.Site,
@@ -55,6 +61,27 @@ export class PreviewReaderService {
   readonly article = computed<ReaderArticle | null>(() =>
     this.articleResource.hasValue() ? (this.articleResource.value()?.article ?? null) : null,
   );
+  /** What the server stored for the link on screen, read once its text is there. */
+  private readonly progressResource = rxResource({
+    params: () =>
+      this.reading() && this.article() ? (this.preview.currentId() ?? undefined) : undefined,
+    stream: ({ params: id }) => this.api.linkProgress(id),
+  });
+
+  /**
+   * The link on screen is stored as read to the end ("Marked as read"): from the stored progress,
+   * so it survives a reload; what this page stored since wins over what the server said before.
+   */
+  readonly isFinished = computed(() => {
+    const id = this.preview.currentId();
+    if (id === null) {
+      return false;
+    }
+    const remote = this.progressResource.hasValue()
+      ? (this.progressResource.value()?.progress?.fraction ?? null)
+      : null;
+    return (this.stored().get(id) ?? remote ?? 0) >= READER_LIMIT.DoneFraction;
+  });
   /** Loaded and without text: the picture, description and note instead. */
   readonly empty = computed(() => this.reading() && !this.loading() && this.article() === null);
 
@@ -93,6 +120,11 @@ export class PreviewReaderService {
       : '';
   });
 
+  /** Reads the article again (the saved copy changed under a highlight, ADR 0063). */
+  reloadArticle(): void {
+    this.articleResource.reload();
+  }
+
   setMode(mode: PreviewMode): void {
     const host = this.preview.host();
     this.modes.update((all) => ({ ...all, [host]: mode }));
@@ -124,9 +156,43 @@ export class PreviewReaderService {
           ),
         }),
       );
+      this.remember(link.id, share);
     } catch {
       // Progress is a convenience: a failed write is retried by the next scroll step.
       this.saved.delete(link.id);
     }
+  }
+
+  /**
+   * "Mark as read" at the end of the article: the reading progress is set to done (until read /
+   * unread states exist, #396, ADR 0063 section 7), so the link leaves "Continue reading".
+   */
+  async markAsRead(): Promise<void> {
+    const link = this.preview.link();
+    if (!link || !this.article()) {
+      return;
+    }
+    try {
+      await firstValueFrom(this.api.saveProgress(link.id, { fraction: 1, minutesLeft: 0 }));
+      this.saved.set(link.id, 1);
+      this.remember(link.id, 1);
+      this.toasts.show({
+        kind: TOAST_KIND.Success,
+        title: this.translate.t('preview.reader.markedRead'),
+      });
+    } catch {
+      this.toasts.show({
+        kind: TOAST_KIND.Danger,
+        title: this.translate.t('preview.reader.markFailed'),
+        action: {
+          label: this.translate.t('preview.reader.markRetry'),
+          run: () => void this.markAsRead(),
+        },
+      });
+    }
+  }
+
+  private remember(linkId: string, share: number): void {
+    this.stored.update((all) => new Map(all).set(linkId, share));
   }
 }

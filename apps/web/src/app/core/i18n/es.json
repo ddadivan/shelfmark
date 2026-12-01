@@ -583,7 +583,15 @@
         "recent": "No se puede soltar aquí — «Abiertos recientemente» se llena al abrir enlaces",
         "trash": "No se puede soltar aquí — usa Eliminar para mover un enlace a la papelera",
         "pinnedLink": "No se puede soltar aquí — un enlace fijado no es una carpeta",
-        "reminders": "No se puede soltar aquí — usa «Recordármelo» en el menú del enlace"
+        "reminders": "No se puede soltar aquí — usa «Recordármelo» en el menú del enlace",
+        "highlights": "No se puede soltar aquí — Resaltados reúne los pasajes que marcas"
+      }
+    },
+    "highlightLine": {
+      "label": {
+        "one": "{{count}} resaltado. Primero: {{text}}",
+        "many": "{{count}} de resaltados. Primero: {{text}}",
+        "other": "{{count}} resaltados. Primero: {{text}}"
       }
     }
   },
@@ -1294,7 +1302,8 @@
         "folder": "Carpeta",
         "date": "Fecha",
         "description": "Descripción",
-        "site": "Mostrar el sitio"
+        "site": "Mostrar el sitio",
+        "highlights": "Resaltados"
       },
       "preview": {
         "label": "Imagen de vista previa",
@@ -1360,7 +1369,9 @@
       "savedRemove": "Quitar filtro: {{period}}",
       "favoritesRemove": "Quitar filtro: solo favoritos",
       "menuItem": "Filtrar…",
-      "menuItemCount": "Filtrar… ({{count}})"
+      "menuItemCount": "Filtrar… ({{count}})",
+      "highlights": "Con resaltados",
+      "highlightsRemove": "Quitar filtro: con resaltados"
     },
     "folderMenu": {
       "label": "Acciones de la carpeta",
@@ -2379,6 +2390,11 @@
       "count": "{{count}} para «{{query}}»",
       "countIn": "{{count}} para «{{query}}» en {{scope}}",
       "nothing": "Nada para «{{query}}»"
+    },
+    "highlights": {
+      "title": "En tus resaltados",
+      "showAll": "Mostrar todo en Resaltados",
+      "open": "Abrir en este punto: {{text}} ({{title}})"
     }
   },
   "share": {
@@ -2771,7 +2787,8 @@
       },
       "only": {
         "label": "Solo",
-        "favorites": "Favoritos"
+        "favorites": "Favoritos",
+        "highlights": "Con resaltados"
       },
       "icon": {
         "label": "Icono",
@@ -4214,7 +4231,8 @@
         "count": "Contando…",
         "read": "Leyendo un enlace…",
         "browse": "Revisando carpetas y etiquetas…",
-        "deep": "Mirando con más detalle…"
+        "deep": "Mirando con más detalle…",
+        "highlights": "Revisando tus subrayados…"
       },
       "cards": {
         "label": "Enlaces encontrados",
@@ -4259,7 +4277,13 @@
         "count": "Conté tus enlaces",
         "read": "Leí un enlace",
         "browse": "Revisé carpetas y etiquetas",
-        "deep": "Miré con más detalle"
+        "deep": "Miré con más detalle",
+        "highlights": {
+          "one": "Primero revisé tu {{count}} subrayado",
+          "many": "Primero revisé tus {{count}} subrayados",
+          "other": "Primero revisé tus {{count}} subrayados"
+        },
+        "highlightsPlain": "Primero revisé tus subrayados"
       },
       "found": {
         "one": "{{count}} encontrado",
@@ -4298,7 +4322,8 @@
         "unsaved": "Esta conversación no está guardada en tu historial de Ask. Si sales, se pierde.",
         "stay": "Quedarme",
         "leave": "Salir"
-      }
+      },
+      "openHighlights": "Abrir en Subrayados"
     },
     "connect": {
       "title": "Conecta tu asistente",
@@ -4740,7 +4765,13 @@
       "openOriginal": "Abrir el original",
       "newTab": "(se abre en una pestaña nueva)",
       "table": "Tabla",
-      "sampleNote": "Texto de ejemplo: ejecuta la API para ver artículos reales"
+      "sampleNote": "Texto de ejemplo: ejecuta la API para ver artículos reales",
+      "end": "Llegaste al final · {{minutes}} min",
+      "markRead": "Marcar como leído",
+      "markedReadButton": "Marcado como leído",
+      "markedRead": "Marcado como leído",
+      "markFailed": "No se pudo marcar como leído.",
+      "markRetry": "Reintentar"
     },
     "details": {
       "toggle": "Detalles",
@@ -4758,6 +4789,7 @@
       "address": "Dirección",
       "saved": "Guardado",
       "savedOpened": "{{saved}} · abierto {{opened}}",
+      "savedVia": "Guardado con {{name}}",
       "saveFailed": "No se pudo guardar el cambio",
       "retry": "Reintentar"
     }
@@ -4805,6 +4837,13 @@
       "clear": "Borrar historial",
       "clearTitle": "¿Borrar el historial?",
       "clearText": "Tus enlaces siguen guardados; solo se borra la lista de lo que abriste."
+    },
+    "highlights": {
+      "title": "De tus resaltados",
+      "hint": "marcados hace un mes o antes",
+      "others": "Mostrar otros",
+      "open": "Abrir en este punto",
+      "openLabel": "Abrir en este punto en {{title}}"
     }
   },
   "notifications": {
@@ -5373,9 +5412,395 @@
       "settingsShortcuts": "Ajustes › Atajos de teclado"
     }
   },
-  "highlights": {},
-  "notebook": {},
-  "digest": {},
-  "articleAsk": {},
-  "sharedHighlights": {}
+  "highlights": {
+    "toolbar": {
+      "label": "Selección",
+      "highlight": "Resaltar",
+      "note": "Nota",
+      "copy": "Copiar",
+      "ask": "Preguntar"
+    },
+    "toast": {
+      "saved": "Resaltado guardado",
+      "undo": "Deshacer",
+      "removed": "Resaltado eliminado"
+    },
+    "select": {
+      "overlap": "Ese pasaje ya está resaltado",
+      "tooLong": "Selecciona un pasaje más corto",
+      "empty": "Primero selecciona algo de texto"
+    },
+    "error": {
+      "stale": "La copia guardada ha cambiado. Vuelve a cargar el artículo.",
+      "overlap": "Este pasaje se superpone con un resaltado existente",
+      "noCopy": "Este enlace no tiene una copia guardada para resaltar",
+      "limit": "Límite de resaltados alcanzado",
+      "failed": "No se pudo guardar. Inténtalo de nuevo."
+    },
+    "item": {
+      "note": "Nota",
+      "meta": "Párrafo {{number}} · {{date}}",
+      "from": "de {{name}}",
+      "fromSomeone": "compartido contigo",
+      "show": "Mostrar en el artículo: {{text}}",
+      "addNote": "Añadir nota",
+      "editNote": "Editar nota",
+      "copyQuote": "Copiar como cita",
+      "addToDigest": "Añadir al resumen",
+      "remove": "Eliminar resaltado",
+      "actions": "Acciones del resaltado"
+    },
+    "page": {
+      "title": "Resaltados",
+      "lead": "{{passages}} que marcaste en {{articles}}.",
+      "leadEmpty": "Los pasajes que marcas en un artículo se reúnen aquí.",
+      "passages": {
+        "one": "{{count}} pasaje",
+        "many": "{{count}} de pasajes",
+        "other": "{{count}} pasajes"
+      },
+      "articlesCount": {
+        "one": "{{count}} artículo",
+        "many": "{{count}} de artículos",
+        "other": "{{count}} artículos"
+      },
+      "count": {
+        "one": "{{count}} resaltado",
+        "many": "{{count}} de resaltados",
+        "other": "{{count}} resaltados"
+      },
+      "more": "+{{count}} más",
+      "openAtPlace": "Abrir en este punto: {{text}}",
+      "sort": {
+        "label": "Agrupar por",
+        "article": "Por artículo",
+        "newest": "Más recientes primero"
+      },
+      "search": {
+        "label": "Buscar en tus resaltados y notas",
+        "placeholder": "Una palabra de un pasaje o una nota",
+        "clear": "Borrar la búsqueda"
+      },
+      "loading": "Cargando resaltados",
+      "loadingMore": "Cargando más resaltados",
+      "loadMore": "Cargar más",
+      "failed": {
+        "title": "No se pudieron cargar tus resaltados",
+        "text": "Comprueba tu conexión e inténtalo de nuevo.",
+        "retry": "Reintentar"
+      },
+      "noMatch": {
+        "title": "Ningún resaltado coincide",
+        "text": "Nada en tus pasajes o notas tiene «{{query}}».",
+        "clear": "Borrar la búsqueda"
+      },
+      "empty": {
+        "title": "Aún no hay resaltados",
+        "text": "Selecciona texto en un artículo y elige Resaltar. Tus pasajes y notas se reúnen aquí.",
+        "action": "Ir a tus enlaces"
+      }
+    }
+  },
+  "notebook": {
+    "title": "Cuaderno",
+    "close": "Cerrar el cuaderno",
+    "button": {
+      "label": "Cuaderno",
+      "count": {
+        "one": "{{count}} resaltado",
+        "many": "{{count}} de resaltados",
+        "other": "{{count}} resaltados"
+      }
+    },
+    "tabs": {
+      "label": "Secciones del cuaderno",
+      "highlights": "Resaltados",
+      "digest": "Resumen",
+      "ask": "Preguntar"
+    },
+    "highlights": {
+      "loading": "Cargando los resaltados",
+      "failed": "No se pudieron cargar tus resaltados",
+      "empty": {
+        "heading": "Aún no hay resaltados",
+        "text": "Selecciona texto del artículo para resaltarlo o añadir una nota."
+      },
+      "orphaned": {
+        "heading": "No están en la copia actual",
+        "hint": "La página cambió, así que estos pasajes ya no se pueden marcar en el texto. Aún puedes copiarlos o eliminarlos."
+      }
+    },
+    "footer": {
+      "share": "Compartir con resaltados",
+      "copyAll": "Copiar todo"
+    },
+    "editor": {
+      "label": "Nota",
+      "placeholder": "¿Por qué es importante?",
+      "counter": "caracteres",
+      "save": "Guardar",
+      "cancel": "Cancelar"
+    },
+    "copy": {
+      "noteLabel": "Nota",
+      "done": "Copiado",
+      "failed": "No se pudo copiar"
+    }
+  },
+  "digest": {
+    "kind": {
+      "key-points": "Puntos clave",
+      "summary": "Resumen",
+      "action-steps": "Pasos a seguir",
+      "terms": "Términos",
+      "questions": "Preguntas",
+      "goal": "Mi objetivo…"
+    },
+    "kindLabel": "Tipo de resumen",
+    "goal": {
+      "title": "Mi objetivo",
+      "label": "¿Qué quieres sacar de este artículo?",
+      "placeholder": "Por ejemplo: decidir si uso signals"
+    },
+    "draft": "Redactar con IA",
+    "draftAgain": "Redactar de nuevo",
+    "drafting": "Redactando…",
+    "points": {
+      "point": "Punto {{n}}",
+      "add": "Añadir punto",
+      "remove": "Quitar el punto {{n}}",
+      "empty": "Redacta puntos con IA o escribe los tuyos."
+    },
+    "quotes": {
+      "heading": "Citas de tus subrayados",
+      "added": "Añadido a tu resumen",
+      "full": "Un resumen puede citar hasta {{count}} subrayados."
+    },
+    "notice": {
+      "failed": "No se pudo redactar un borrador ahora. No contó para tu límite.",
+      "quota": "Has usado tus preguntas por ahora. Los borradores cuentan como preguntas.",
+      "quotaDay": "Has usado las preguntas de hoy. Redacta de nuevo mañana; aun así puedes escribir los puntos tú.",
+      "quotaMonth": "Has usado las preguntas de este mes. Redacta de nuevo el {{date}}; aun así puedes escribir los puntos tú.",
+      "noCopy": "Este enlace no tiene texto guardado para redactar un borrador."
+    },
+    "share": {
+      "label": "Mostrar en la página compartida",
+      "hint": "Tus puntos y las citas marcadas aparecen en el enlace para compartir de este artículo, bajo los subrayados",
+      "switch": "Mostrar mi resumen en la página compartida"
+    },
+    "footer": {
+      "save": "Guardar en la tarjeta",
+      "copy": "Copiar como texto",
+      "saved": "Guardado",
+      "unsaved": "Sin guardar"
+    },
+    "saveFailed": "No se pudo guardar el resumen. Tus puntos siguen aquí.",
+    "retry": "Reintentar",
+    "replace": {
+      "title": "¿Reemplazar tus puntos?",
+      "message": "Un nuevo borrador reemplaza los puntos que cambiaste y no guardaste.",
+      "confirm": "Reemplazar",
+      "cancel": "Conservar los míos"
+    },
+    "loading": "Cargando el resumen",
+    "loadFailed": "No se pudo cargar tu resumen.",
+    "remove": {
+      "title": "¿Quitar el resumen?",
+      "message": "Quitaste todos los puntos, así que al guardar se quita el resumen de este artículo, con sus citas marcadas.",
+      "confirm": "Quitar resumen",
+      "cancel": "Seguir editando"
+    },
+    "discarded": "Los puntos sin guardar de tu resumen no se conservaron.",
+    "discardedSave": "Guardarlos",
+    "discardedSaved": "Resumen guardado"
+  },
+  "articleAsk": {
+    "label": "Preguntar sobre este artículo",
+    "placeholder": "Preguntar sobre este artículo",
+    "followUp": "Hacer otra pregunta",
+    "send": "Preguntar",
+    "stop": "Detener",
+    "scope": "Las respuestas usan solo la copia guardada de este artículo, las escribe una IA y pueden ser incorrectas.",
+    "reading": "Leyendo el artículo…",
+    "cite": "Ir al párrafo {{n}}",
+    "about": "Sobre: “{{text}}”",
+    "removeQuote": "Quitar la cita",
+    "historyTrimmed": "En este chat solo se recuerdan las preguntas más recientes.",
+    "startersLabel": "Preguntas sugeridas",
+    "starter": {
+      "keyPoints": "Puntos clave en 5 líneas",
+      "next": "¿Qué hago después de leer?",
+      "explain": "Explica la idea principal con sencillez"
+    },
+    "allowance": {
+      "month": {
+        "one": "{{left}} de {{total}} pregunta restante este mes",
+        "many": "{{left}} de {{total}} preguntas restantes este mes",
+        "other": "{{left}} de {{total}} preguntas restantes este mes"
+      },
+      "day": {
+        "one": "{{left}} de {{total}} pregunta restante hoy",
+        "many": "{{left}} de {{total}} preguntas restantes hoy",
+        "other": "{{left}} de {{total}} preguntas restantes hoy"
+      }
+    },
+    "shared": "compartidas con Preguntar a tu estantería",
+    "noCopy": {
+      "heading": "Todavía no hay nada que preguntar",
+      "text": "Este enlace aún no tiene texto guardado, así que no hay nada que preguntar.",
+      "line": "Este enlace no tiene texto guardado para responder."
+    },
+    "limit": {
+      "day": "Has usado las preguntas de hoy. Vuelve a preguntar mañana; leer y subrayar funcionan como siempre.",
+      "month": "Has usado las preguntas de este mes. Vuelve a preguntar el {{date}}; leer y subrayar funcionan como siempre."
+    },
+    "error": {
+      "counted": "No se pudo obtener una respuesta ahora."
+    },
+    "open": "Preguntar sobre este artículo",
+    "actions": {
+      "copy": "Copiar",
+      "addToDigest": "Añadir al resumen",
+      "saveAsNote": "Guardar como nota"
+    },
+    "digest": {
+      "added": "Añadido a tu resumen",
+      "view": "Ver",
+      "full": "Tu resumen está lleno ({{count}} puntos)."
+    },
+    "note": {
+      "confirmTitle": "¿Añadir esta respuesta a tu nota?",
+      "confirmMessage": "Se añade al final de tu nota de este enlace. Lo que escribiste queda como está.",
+      "confirm": "Añadir a la nota",
+      "cancel": "Cancelar",
+      "tooLongTitle": "Esta respuesta no cabe en tu nota",
+      "tooLongMessage": "Tu nota tiene sitio para {{left}} caracteres más y esta respuesta necesita {{needed}}. No se cambió nada.",
+      "copyAnswer": "Copiar respuesta",
+      "close": "Cerrar",
+      "saved": "Añadido a tu nota"
+    },
+    "counter": "caracteres",
+    "tooLong": "La pregunta es demasiado larga. Manténla por debajo de {{max}} caracteres.",
+    "tooShort": "Escribe al menos {{min}} caracteres para preguntar."
+  },
+  "sharedHighlights": {
+    "menu": {
+      "share": "Compartir con resaltados"
+    },
+    "digestSwitchFailed": "No se pudo cambiar la página compartida. Inténtalo de nuevo.",
+    "dialog": {
+      "title": "Compartir con resaltados",
+      "close": "Cerrar",
+      "intro": "Quien tenga el enlace ve los pasajes que elijas y un enlace al original. Nunca la copia guardada del artículo.",
+      "loading": "Cargando tus resaltados…",
+      "loadFailed": "No se pudieron cargar los ajustes para compartir.",
+      "retry": "Reintentar",
+      "empty": "Primero resalta un pasaje en el artículo y luego compártelo.",
+      "listLabel": "Resaltados para compartir",
+      "count": {
+        "one": "{{selected}} de {{total}} resaltado",
+        "many": "{{selected}} de {{total}} resaltados",
+        "other": "{{selected}} de {{total}} resaltados"
+      },
+      "selectAll": "Seleccionar todo",
+      "clearAll": "Quitar selección",
+      "notes": {
+        "label": "Mostrar mis notas",
+        "hint": "Tus notas aparecen bajo los pasajes"
+      },
+      "name": {
+        "label": "Mostrar mi nombre",
+        "hint": "«Compartido por {{name}}», o ningún nombre",
+        "nobody": "tu nombre"
+      },
+      "digest": {
+        "label": "Mostrar mi resumen",
+        "hint": "Tus puntos clave bajo los pasajes"
+      },
+      "linkLabel": "Enlace a la página compartida",
+      "create": "Crear enlace",
+      "copy": "Copiar enlace",
+      "copied": "Enlace copiado",
+      "copyFallback": "El enlace está seleccionado. Pulsa Ctrl+C o ⌘C para copiarlo.",
+      "noPicks": "Elige al menos un pasaje. Hasta entonces, el enlace conserva tu última selección.",
+      "footnote": "No aparece en los buscadores · los cambios se aplican al mismo enlace",
+      "footnoteNew": "Nada es público hasta que crees el enlace.",
+      "limit": "Puedes compartir hasta {{max}} artículos. Deja de compartir uno para compartir otro.",
+      "demo": "Las cuentas de demostración no pueden compartir resaltados. Inicia sesión para compartir los tuyos.",
+      "saveFailed": "No se pudo actualizar el enlace. Inténtalo de nuevo.",
+      "stop": {
+        "action": "Dejar de compartir",
+        "question": "¿Dejar de compartir este enlace? Quien lo abra verá que ya no está compartido.",
+        "keep": "Seguir compartiendo",
+        "confirm": "Dejar de compartir",
+        "done": "Se dejó de compartir",
+        "doneDetail": "El enlace ya no funciona."
+      }
+    },
+    "page": {
+      "home": "Inicio de Shelfmark",
+      "openShelf": "Abrir mi estante",
+      "startOwn": "Crea tu propio estante",
+      "sharedBy": "Compartido por {{name}}",
+      "sharedAnonymous": "Compartido en Shelfmark",
+      "count": {
+        "one": "{{count}} resaltado",
+        "many": "{{count}} resaltados",
+        "other": "{{count}} resaltados"
+      },
+      "minutes": "{{minutes}} min de lectura",
+      "read": "Leer el artículo",
+      "save": "Guardar en mi estante",
+      "saved": "Guardado",
+      "note": "{{name}}: {{note}}",
+      "attribution": "Pasajes breves citados de {{host}}. El artículo completo está en el sitio original.",
+      "cta": {
+        "lead": "Guarda lo que lees.",
+        "text": "Shelfmark reúne tus enlaces, resaltados y notas en un lugar tranquilo. Gratis."
+      },
+      "notFound": {
+        "title": "Este enlace ya no está compartido",
+        "text": "Puede que el enlace esté mal escrito o que se haya dejado de compartir.",
+        "action": "Ir a Shelfmark"
+      },
+      "failed": "No se pudo cargar esta página.",
+      "retry": "Reintentar",
+      "loading": "Cargando la página compartida…",
+      "madeWith": "Hecho con Shelfmark"
+    },
+    "saved": {
+      "new": {
+        "named": {
+          "one": "Guardado en Sin carpeta con {{count}} resaltado de {{name}}",
+          "many": "Guardado en Sin carpeta con {{count}} resaltados de {{name}}",
+          "other": "Guardado en Sin carpeta con {{count}} resaltados de {{name}}"
+        },
+        "anonymous": {
+          "one": "Guardado en Sin carpeta con {{count}} resaltado",
+          "many": "Guardado en Sin carpeta con {{count}} resaltados",
+          "other": "Guardado en Sin carpeta con {{count}} resaltados"
+        }
+      },
+      "existing": {
+        "named": {
+          "one": "{{count}} resaltado de {{name}} añadido a tu copia",
+          "many": "{{count}} resaltados de {{name}} añadidos a tu copia",
+          "other": "{{count}} resaltados de {{name}} añadidos a tu copia"
+        },
+        "anonymous": {
+          "one": "{{count}} resaltado añadido a tu copia",
+          "many": "{{count}} resaltados añadidos a tu copia",
+          "other": "{{count}} resaltados añadidos a tu copia"
+        }
+      },
+      "plain": "Guardado en Sin carpeta",
+      "already": "Ya tienes este artículo",
+      "open": "Abrir"
+    },
+    "saveFailed": {
+      "notShared": "Este enlace ya no está compartido",
+      "full": "Tu estante está lleno. Elimina un enlace para hacer sitio.",
+      "failed": "No se pudo guardar en tu estante. Inténtalo de nuevo."
+    }
+  }
 }

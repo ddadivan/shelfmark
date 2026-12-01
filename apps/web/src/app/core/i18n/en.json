@@ -570,7 +570,14 @@
         "recent": "Can't drop here — Recently opened fills as you open links",
         "trash": "Can't drop here — use Delete to move a link to Trash",
         "pinnedLink": "Can't drop here — a pinned link is not a folder",
-        "reminders": "Can't drop here — use “Remind me” in the link's menu"
+        "reminders": "Can't drop here — use “Remind me” in the link's menu",
+        "highlights": "Can’t drop here — Highlights collects the passages you mark"
+      }
+    },
+    "highlightLine": {
+      "label": {
+        "one": "{{count}} highlight. First: {{text}}",
+        "other": "{{count}} highlights. First: {{text}}"
       }
     }
   },
@@ -1271,7 +1278,8 @@
         "folder": "Folder",
         "date": "Date",
         "description": "Description",
-        "site": "Show site"
+        "site": "Show site",
+        "highlights": "Highlights"
       },
       "preview": {
         "label": "Preview image",
@@ -1337,7 +1345,9 @@
       "savedRemove": "Remove filter: {{period}}",
       "favoritesRemove": "Remove filter: only favorites",
       "menuItem": "Filter…",
-      "menuItemCount": "Filter… ({{count}})"
+      "menuItemCount": "Filter… ({{count}})",
+      "highlights": "Has highlights",
+      "highlightsRemove": "Remove filter: has highlights"
     },
     "folderMenu": {
       "label": "Folder actions",
@@ -2326,6 +2336,11 @@
       "count": "{{count}} for “{{query}}”",
       "countIn": "{{count}} for “{{query}}” in {{scope}}",
       "nothing": "Nothing for “{{query}}”"
+    },
+    "highlights": {
+      "title": "In your highlights",
+      "showAll": "Show all in Highlights",
+      "open": "Open at this place: {{text}} ({{title}})"
     }
   },
   "share": {
@@ -2708,7 +2723,8 @@
       },
       "only": {
         "label": "Only",
-        "favorites": "Favorites"
+        "favorites": "Favorites",
+        "highlights": "Has highlights"
       },
       "icon": {
         "label": "Icon",
@@ -4111,7 +4127,8 @@
         "count": "Counting…",
         "read": "Reading a link…",
         "browse": "Looking through folders and tags…",
-        "deep": "Looking closer…"
+        "deep": "Looking closer…",
+        "highlights": "Looking through your highlights…"
       },
       "cards": {
         "label": "Links found",
@@ -4154,7 +4171,12 @@
         "count": "Counted your links",
         "read": "Read a link",
         "browse": "Looked through folders and tags",
-        "deep": "Looked closer"
+        "deep": "Looked closer",
+        "highlights": {
+          "one": "Looked through your {{count}} highlight first",
+          "other": "Looked through your {{count}} highlights first"
+        },
+        "highlightsPlain": "Looked through your highlights first"
       },
       "found": {
         "one": "{{count}} found",
@@ -4192,7 +4214,8 @@
         "unsaved": "This conversation isn’t saved to your Ask history. If you leave, it’s gone.",
         "stay": "Stay",
         "leave": "Leave"
-      }
+      },
+      "openHighlights": "Open in Highlights"
     },
     "connect": {
       "title": "Connect your assistant",
@@ -4625,7 +4648,13 @@
       "openOriginal": "Open original",
       "newTab": "(opens in a new tab)",
       "table": "Table",
-      "sampleNote": "Sample text: run the API for real articles"
+      "sampleNote": "Sample text: run the API for real articles",
+      "end": "You reached the end · {{minutes}} min",
+      "markRead": "Mark as read",
+      "markedReadButton": "Marked as read",
+      "markedRead": "Marked as read",
+      "markFailed": "Couldn’t mark it as read.",
+      "markRetry": "Try again"
     },
     "details": {
       "toggle": "Details",
@@ -4643,6 +4672,7 @@
       "address": "Address",
       "saved": "Saved",
       "savedOpened": "{{saved}} · opened {{opened}}",
+      "savedVia": "Saved via {{name}}",
       "saveFailed": "Couldn't save the change",
       "retry": "Try again"
     }
@@ -4689,6 +4719,13 @@
       "clear": "Clear history",
       "clearTitle": "Clear the history?",
       "clearText": "Your links stay saved; only the list of what you opened goes."
+    },
+    "highlights": {
+      "title": "From your highlights",
+      "hint": "marked a month ago and earlier",
+      "others": "Show others",
+      "open": "Open at this place",
+      "openLabel": "Open at this place in {{title}}"
     }
   },
   "notifications": {
@@ -5254,9 +5291,383 @@
       "settingsShortcuts": "Settings › Keyboard shortcuts"
     }
   },
-  "highlights": {},
-  "notebook": {},
-  "digest": {},
-  "articleAsk": {},
-  "sharedHighlights": {}
+  "highlights": {
+    "toolbar": {
+      "label": "Selection",
+      "highlight": "Highlight",
+      "note": "Note",
+      "copy": "Copy",
+      "ask": "Ask"
+    },
+    "toast": {
+      "saved": "Highlight saved",
+      "undo": "Undo",
+      "removed": "Highlight removed"
+    },
+    "select": {
+      "overlap": "That passage is already highlighted",
+      "tooLong": "Select a shorter passage",
+      "empty": "Select some text first"
+    },
+    "error": {
+      "stale": "The saved copy has changed. Reload the article.",
+      "overlap": "This passage overlaps an existing highlight",
+      "noCopy": "This link has no saved copy to highlight",
+      "limit": "Highlight limit reached",
+      "failed": "Couldn’t save that. Try again."
+    },
+    "item": {
+      "note": "Note",
+      "meta": "Paragraph {{number}} · {{date}}",
+      "from": "from {{name}}",
+      "fromSomeone": "shared with you",
+      "show": "Show in the article: {{text}}",
+      "addNote": "Add note",
+      "editNote": "Edit note",
+      "copyQuote": "Copy as quote",
+      "addToDigest": "Add to digest",
+      "remove": "Remove highlight",
+      "actions": "Highlight actions"
+    },
+    "page": {
+      "title": "Highlights",
+      "lead": "{{passages}} you marked in {{articles}}.",
+      "leadEmpty": "Passages you mark in an article collect here.",
+      "passages": {
+        "one": "{{count}} passage",
+        "other": "{{count}} passages"
+      },
+      "articlesCount": {
+        "one": "{{count}} article",
+        "other": "{{count}} articles"
+      },
+      "count": {
+        "one": "{{count}} highlight",
+        "other": "{{count}} highlights"
+      },
+      "more": "+{{count}} more",
+      "openAtPlace": "Open at this place: {{text}}",
+      "sort": {
+        "label": "Group by",
+        "article": "By article",
+        "newest": "Newest first"
+      },
+      "search": {
+        "label": "Search your highlights and notes",
+        "placeholder": "A word from a passage or a note",
+        "clear": "Clear search"
+      },
+      "loading": "Loading highlights",
+      "loadingMore": "Loading more highlights",
+      "loadMore": "Load more",
+      "failed": {
+        "title": "Couldn’t load your highlights",
+        "text": "Check your connection and try again.",
+        "retry": "Try again"
+      },
+      "noMatch": {
+        "title": "No highlights match",
+        "text": "Nothing in your passages or notes has “{{query}}”.",
+        "clear": "Clear search"
+      },
+      "empty": {
+        "title": "No highlights yet",
+        "text": "Select text in an article and choose Highlight. Your passages and notes collect here.",
+        "action": "Go to your links"
+      }
+    }
+  },
+  "notebook": {
+    "title": "Notebook",
+    "close": "Close Notebook",
+    "button": {
+      "label": "Notebook",
+      "count": {
+        "one": "{{count}} highlight",
+        "other": "{{count}} highlights"
+      }
+    },
+    "tabs": {
+      "label": "Notebook sections",
+      "highlights": "Highlights",
+      "digest": "Digest",
+      "ask": "Ask"
+    },
+    "highlights": {
+      "loading": "Loading highlights",
+      "failed": "Couldn’t load your highlights",
+      "empty": {
+        "heading": "No highlights yet",
+        "text": "Select text in the article to highlight it or add a note."
+      },
+      "orphaned": {
+        "heading": "Not in the current copy",
+        "hint": "The page changed, so these passages can’t be marked in the text. You can still copy or remove them."
+      }
+    },
+    "footer": {
+      "share": "Share with highlights",
+      "copyAll": "Copy all"
+    },
+    "editor": {
+      "label": "Note",
+      "placeholder": "Why does this matter?",
+      "counter": "characters",
+      "save": "Save",
+      "cancel": "Cancel"
+    },
+    "copy": {
+      "noteLabel": "Note",
+      "done": "Copied",
+      "failed": "Couldn’t copy"
+    }
+  },
+  "digest": {
+    "kind": {
+      "key-points": "Key points",
+      "summary": "Summary",
+      "action-steps": "Action steps",
+      "terms": "Terms",
+      "questions": "Questions",
+      "goal": "My goal…"
+    },
+    "kindLabel": "Digest kind",
+    "goal": {
+      "title": "My goal",
+      "label": "What do you want from this article?",
+      "placeholder": "For example: decide whether to use signals"
+    },
+    "draft": "Draft with AI",
+    "draftAgain": "Draft again",
+    "drafting": "Drafting…",
+    "points": {
+      "point": "Point {{n}}",
+      "add": "Add point",
+      "remove": "Remove point {{n}}",
+      "empty": "Draft points with AI or write your own."
+    },
+    "quotes": {
+      "heading": "Quotes from your highlights",
+      "added": "Added to your digest",
+      "full": "A digest can quote up to {{count}} highlights."
+    },
+    "notice": {
+      "failed": "Couldn’t write a draft right now. This didn’t count toward your limit.",
+      "quota": "You’ve used your questions for now. Drafts count like questions.",
+      "quotaDay": "You’ve used today’s questions. Draft again tomorrow; you can still write points yourself.",
+      "quotaMonth": "You’ve used this month’s questions. Draft again on {{date}}; you can still write points yourself.",
+      "noCopy": "There is no saved text for this link to draft from."
+    },
+    "share": {
+      "label": "Show on the shared page",
+      "hint": "Your points and ticked quotes appear on this article’s share link, under the highlights",
+      "switch": "Show my digest on the shared page"
+    },
+    "footer": {
+      "save": "Save to card",
+      "copy": "Copy as text",
+      "saved": "Saved",
+      "unsaved": "Not saved yet"
+    },
+    "saveFailed": "Couldn’t save the digest. Your points are still here.",
+    "retry": "Try again",
+    "replace": {
+      "title": "Replace your points?",
+      "message": "A new draft replaces the points you changed and haven’t saved.",
+      "confirm": "Replace",
+      "cancel": "Keep mine"
+    },
+    "loading": "Loading the digest",
+    "loadFailed": "Couldn’t load your digest.",
+    "remove": {
+      "title": "Remove the digest?",
+      "message": "You removed every point, so saving removes the digest for this article, with its ticked quotes.",
+      "confirm": "Remove digest",
+      "cancel": "Keep editing"
+    },
+    "discarded": "Your unsaved digest points were not kept.",
+    "discardedSave": "Save them",
+    "discardedSaved": "Digest saved"
+  },
+  "articleAsk": {
+    "label": "Ask about this article",
+    "placeholder": "Ask about this article",
+    "followUp": "Ask a follow-up",
+    "send": "Ask",
+    "stop": "Stop",
+    "scope": "Answers use the saved copy of this article only, are written by AI and can be wrong.",
+    "reading": "Reading the article…",
+    "cite": "Go to paragraph {{n}}",
+    "about": "About: “{{text}}”",
+    "removeQuote": "Remove quote",
+    "historyTrimmed": "Only the most recent questions are remembered in this chat.",
+    "startersLabel": "Suggested questions",
+    "starter": {
+      "keyPoints": "Key points in 5 lines",
+      "next": "What should I do after reading?",
+      "explain": "Explain the main idea simply"
+    },
+    "allowance": {
+      "month": {
+        "one": "{{left}} of {{total}} question left this month",
+        "other": "{{left}} of {{total}} questions left this month"
+      },
+      "day": {
+        "one": "{{left}} of {{total}} question left today",
+        "other": "{{left}} of {{total}} questions left today"
+      }
+    },
+    "shared": "shared with Ask your shelf",
+    "noCopy": {
+      "heading": "Nothing to ask about yet",
+      "text": "There is no saved text for this link yet, so there is nothing to ask about.",
+      "line": "There is no saved text for this link to answer from."
+    },
+    "limit": {
+      "day": "You’ve used today’s questions. Ask again tomorrow; reading and highlighting work as usual.",
+      "month": "You’ve used this month’s questions. Ask again on {{date}}; reading and highlighting work as usual."
+    },
+    "error": {
+      "counted": "Couldn’t get an answer right now."
+    },
+    "open": "Ask about this article",
+    "actions": {
+      "copy": "Copy",
+      "addToDigest": "Add to digest",
+      "saveAsNote": "Save as note"
+    },
+    "digest": {
+      "added": "Added to your digest",
+      "view": "View",
+      "full": "Your digest is full ({{count}} points)."
+    },
+    "note": {
+      "confirmTitle": "Add this answer to your note?",
+      "confirmMessage": "It goes at the end of your note for this link. What you wrote stays as it is.",
+      "confirm": "Add to note",
+      "cancel": "Cancel",
+      "tooLongTitle": "This answer doesn’t fit in your note",
+      "tooLongMessage": "Your note has room for {{left}} more characters and this answer needs {{needed}}. Nothing was changed.",
+      "copyAnswer": "Copy answer",
+      "close": "Close",
+      "saved": "Added to your note"
+    },
+    "counter": "characters",
+    "tooLong": "That question is too long. Keep it under {{max}} characters.",
+    "tooShort": "Write at least {{min}} characters to ask."
+  },
+  "sharedHighlights": {
+    "menu": {
+      "share": "Share with highlights"
+    },
+    "digestSwitchFailed": "Couldn’t change the shared page. Try again.",
+    "dialog": {
+      "title": "Share with highlights",
+      "close": "Close",
+      "intro": "Anyone with the link sees the passages you pick and a link to the original. Never the saved copy of the article.",
+      "loading": "Loading your highlights…",
+      "loadFailed": "Couldn’t load the sharing settings.",
+      "retry": "Try again",
+      "empty": "Highlight a passage in the article first, then share it.",
+      "listLabel": "Highlights to share",
+      "count": {
+        "one": "{{selected}} of {{total}} highlight",
+        "other": "{{selected}} of {{total}} highlights"
+      },
+      "selectAll": "Select all",
+      "clearAll": "Clear all",
+      "notes": {
+        "label": "Show my notes",
+        "hint": "Your notes appear under the passages"
+      },
+      "name": {
+        "label": "Show my name",
+        "hint": "“Shared by {{name}}”, or no name at all",
+        "nobody": "your first name"
+      },
+      "digest": {
+        "label": "Show my digest",
+        "hint": "Your key points under the passages"
+      },
+      "linkLabel": "Link to the shared page",
+      "create": "Create link",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "copyFallback": "The link is selected. Press Ctrl+C or ⌘C to copy it.",
+      "noPicks": "Pick at least one passage. The link keeps your last picks until you do.",
+      "footnote": "Not shown in search engines · changes apply to the same link",
+      "footnoteNew": "Nothing is public until you create the link.",
+      "limit": "You can share up to {{max}} articles. Stop sharing one to share another.",
+      "demo": "Demo accounts can’t share highlights. Sign in to share yours.",
+      "saveFailed": "Couldn’t update the link. Try again.",
+      "stop": {
+        "action": "Stop sharing",
+        "question": "Stop sharing this link? People who open it will see that it is no longer shared.",
+        "keep": "Keep sharing",
+        "confirm": "Stop sharing",
+        "done": "Sharing stopped",
+        "doneDetail": "The link no longer works."
+      }
+    },
+    "page": {
+      "home": "Shelfmark home",
+      "openShelf": "Open my shelf",
+      "startOwn": "Start your own shelf",
+      "sharedBy": "Shared by {{name}}",
+      "sharedAnonymous": "Shared on Shelfmark",
+      "count": {
+        "one": "{{count}} highlight",
+        "other": "{{count}} highlights"
+      },
+      "minutes": "{{minutes}} min read",
+      "read": "Read the article",
+      "save": "Save to my shelf",
+      "saved": "Saved",
+      "note": "{{name}}: {{note}}",
+      "attribution": "Short passages quoted from {{host}}. The full article lives on the original site.",
+      "cta": {
+        "lead": "Keep what you read.",
+        "text": "Shelfmark saves your links, highlights and notes in one quiet place. Free."
+      },
+      "notFound": {
+        "title": "This link is no longer shared",
+        "text": "The link may be mistyped, or the owner stopped sharing it.",
+        "action": "Go to Shelfmark"
+      },
+      "failed": "Couldn’t load this page.",
+      "retry": "Try again",
+      "loading": "Loading the shared page…",
+      "madeWith": "Made with Shelfmark"
+    },
+    "saved": {
+      "new": {
+        "named": {
+          "one": "Saved to Unsorted with {{name}}’s {{count}} highlight",
+          "other": "Saved to Unsorted with {{name}}’s {{count}} highlights"
+        },
+        "anonymous": {
+          "one": "Saved to Unsorted with {{count}} highlight",
+          "other": "Saved to Unsorted with {{count}} highlights"
+        }
+      },
+      "existing": {
+        "named": {
+          "one": "Added {{name}}’s {{count}} highlight to your saved copy",
+          "other": "Added {{name}}’s {{count}} highlights to your saved copy"
+        },
+        "anonymous": {
+          "one": "Added {{count}} highlight to your saved copy",
+          "other": "Added {{count}} highlights to your saved copy"
+        }
+      },
+      "plain": "Saved to Unsorted",
+      "already": "You already have this article",
+      "open": "Open"
+    },
+    "saveFailed": {
+      "notShared": "This link is no longer shared",
+      "full": "Your shelf is full. Delete a link to make room.",
+      "failed": "Couldn’t save this to your shelf. Try again."
+    }
+  }
 }

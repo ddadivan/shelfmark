@@ -26,7 +26,13 @@
       [lineSpacing]="settings.lineSpacing"
       [width]="settings.width"
       [theme]="settings.theme"
+      [marks]="highlights.marks()"
+      [notes]="highlights.notes()"
+      [noteLabel]="'highlights.item.note' | transloco"
       (progressed)="reader.onProgress($event)"
+      (selected)="selection.select($event)"
+      (selectionCleared)="selection.clear()"
+      (markActivated)="selection.openMark($event)"
     >
       @if (article && link.summary) {
         <p slot="summary" class="preview-reader__summary">
@@ -40,6 +46,25 @@
           }
           <span>{{ link.summary }}</span>
         </p>
+      }
+      @if (article) {
+        <div class="preview-reader__end">
+          <span class="preview-reader__end-text">
+            {{ 'preview.reader.end' | transloco: { minutes: article.minutes } }}
+          </span>
+          <ui-button
+            variant="secondary"
+            size="sm"
+            iconLeft="check"
+            [disabled]="reader.isFinished()"
+            (click)="reader.markAsRead()"
+          >
+            {{
+              (reader.isFinished() ? 'preview.reader.markedReadButton' : 'preview.reader.markRead')
+                | transloco
+            }}
+          </ui-button>
+        </div>
       }
       @if (!article) {
         @if (link.summary) {
@@ -68,3 +93,4 @@
     </ui-reader>
   }
 }
+<app-highlight-toolbar />

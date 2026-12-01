@@ -1,9 +1,12 @@
+import type { LinkSaveSource } from '@shelfmark/contracts';
 import type { Prisma } from '../../generated/prisma/client';
 
-/** What only the import (ADR 0056) changes about a batch create; paste many passes none of it. */
+/** Where a batch create came from, plus what only the import (ADR 0056) adds; paste many passes the source only. */
 export interface LinksBatchOptions {
+  /** Rules, AI and folder of the batch follow `linkSavePolicy(source)`. */
+  source: LinkSaveSource;
   /**
-   * The import the batch belongs to: created links get `import_id`, domain rules are off, the tags
+   * The import the batch belongs to: created links get `import_id`, the tags
    * this batch creates get `import_id`, and the import's `links_created` grows by the links created
    * (all in the batch transaction).
    */
@@ -16,9 +19,4 @@ export interface LinksBatchOptions {
    * is still open.
    */
   afterLock?: (tx: Prisma.TransactionClient) => Promise<void>;
-  /**
-   * `true` enqueues no AI job for the created links (an import never uses the monthly link
-   * allowance, ADR 0056 decision 9); the embed pass still runs so search by meaning finds them.
-   */
-  skipAi?: boolean;
 }

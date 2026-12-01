@@ -28,6 +28,7 @@ export const DEMO_SEED_LINKS: readonly DemoSeedLink[] = [
       'Practical NgRx SignalStore patterns: entity collections, computed selectors, optimistic updates with rollback and sharing stores between features.',
     kind: LINK_KIND.Article,
     tags: ['angular', 'reading'],
+    savedVia: 'Claude desktop',
     daysAgo: 8,
     openedDaysAgo: 5,
   },
