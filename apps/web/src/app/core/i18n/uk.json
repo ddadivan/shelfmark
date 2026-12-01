@@ -4867,6 +4867,7 @@
       "address": "Адреса",
       "saved": "Збережено",
       "savedOpened": "{{saved}} · відкрито {{opened}}",
+      "savedVia": "Збережено через {{name}}",
       "saveFailed": "Не вдалося зберегти зміну",
       "retry": "Спробувати ще"
     }

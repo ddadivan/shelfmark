@@ -4752,6 +4752,7 @@
       "address": "Indirizzo",
       "saved": "Salvato",
       "savedOpened": "{{saved}} · aperto {{opened}}",
+      "savedVia": "Salvato tramite {{name}}",
       "saveFailed": "Impossibile salvare la modifica",
       "retry": "Riprova"
     }

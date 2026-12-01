@@ -47,6 +47,8 @@ export function generateMockLinks(): LinkResponse[] {
       summary: null,
       summarySource: null,
       aiStatus: null,
+      // MOCK: one link saved through an MCP token, so the Details line shows in `npm start`.
+      savedVia: i === MOCK_LINKS.length ? 'Claude desktop' : null,
       createdAt: created,
       updatedAt: created,
     });
