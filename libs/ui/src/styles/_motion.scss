@@ -559,6 +559,19 @@ $leave-presets: (
     }
   }
 
+  // A Reader block that an Ask answer cites flashes sage once and fades (Reader next).
+  @keyframes ui-flash {
+    from {
+      background-color: var(--highlight-bg);
+      box-shadow: 0 0 0 #{rem(6px)} var(--highlight-bg);
+    }
+
+    to {
+      background-color: transparent;
+      box-shadow: 0 0 0 #{rem(6px)} transparent;
+    }
+  }
+
   // A suggestion chip that was just accepted swells a little at the middle of its 200 ms.
   @keyframes ui-suggest-accept {
     50% {
@@ -644,6 +657,17 @@ $land-ring-duration: 1.8s;
     animation:
       ui-reveal var(--duration-base) var(--ease-out) var(--ui-land-delay, 0s) both,
       ui-land-ring $land-ring-duration var(--ease-out) var(--ui-land-delay, 0s) both;
+  }
+}
+
+// The flash of a cited Reader block (Reader next): the sage fills the block and fades once over
+// the same longer moment as the landing ring, so the eye can find it after the scroll. Movement
+// free, but it is still motion: reduced motion (OS and the Animations setting) shows nothing.
+@mixin flash {
+  animation: ui-flash $land-ring-duration var(--ease-out) both;
+
+  @include reduced-motion {
+    animation: none;
   }
 }
 

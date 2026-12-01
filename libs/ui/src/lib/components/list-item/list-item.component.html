@@ -1,6 +1,15 @@
 <ng-template #main>
   <span class="ui-list-item__title"><ng-content select="[slot=title]" /></span>
   <span class="ui-list-item__meta"><ng-content select="[slot=meta]" /></span>
+  @if (headline() ? highlightCount() > 0 : highlight()) {
+    <ui-highlight-line
+      class="ui-list-item__highlight"
+      [size]="headline() ? LINE_SIZE.Count : LINE_SIZE.Row"
+      [text]="highlight() ?? ''"
+      [count]="highlightCount()"
+      [label]="highlightLabel()"
+    />
+  }
 </ng-template>
 
 <div class="ui-list-item__select"><ng-content select="[slot=select]" /></div>

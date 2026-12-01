@@ -1,0 +1,163 @@
+@use '../../../styles/ui' as *;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  color: var(--text);
+}
+
+// Notebook / Highlights page entry: a divider below; the one in focus in the article is filled.
+:host(.ui-highlight-card--item) {
+  padding-block: var(--space-3);
+  border-block-end: 1px solid var(--sep);
+
+  &.ui-highlight-card--active {
+    padding-inline: var(--space-3);
+    margin-inline: calc(var(--space-3) * -1);
+    background: var(--surface-hover);
+    border-block-end-color: transparent;
+    border-radius: var(--radius-md);
+  }
+}
+
+// Revisit: a boxed card.
+:host(.ui-highlight-card--card) {
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-card);
+}
+
+// The shared page: a larger passage between dividers, no controls.
+:host(.ui-highlight-card--public) {
+  gap: var(--space-2-5);
+  padding-block: var(--space-6);
+  border-block-end: 1px solid var(--sep);
+}
+
+.ui-highlight-card__from {
+  @include type(caption);
+
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.ui-highlight-card__quote {
+  @include type(body);
+
+  margin: 0;
+}
+
+:host(.ui-highlight-card--public) .ui-highlight-card__quote {
+  font-size: var(--font-size-title-m);
+  line-height: var(--line-height-title-m);
+}
+
+// The passage sits on the sage; a wrapped passage keeps the box on every line.
+.ui-highlight-card__mark {
+  padding: 0 rem(2px);
+  color: var(--highlight-text);
+  background: var(--highlight-bg);
+  border-radius: var(--radius-xs);
+  box-decoration-break: clone;
+}
+
+.ui-highlight-card__quote-button {
+  display: block;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-xs);
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.ui-highlight-card__note {
+  @include type(secondary);
+
+  display: flex;
+  gap: var(--space-1-5);
+  align-items: flex-start;
+  margin: 0;
+  color: var(--note-text);
+}
+
+.ui-highlight-card__note-icon {
+  flex: none;
+  margin-block-start: rem(3px);
+}
+
+.ui-highlight-card__note-label {
+  @include visually-hidden;
+}
+
+.ui-highlight-card__note-text {
+  min-width: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.ui-highlight-card__add {
+  @include type(caption);
+
+  display: inline-flex;
+  gap: var(--space-1-5);
+  align-items: center;
+  align-self: flex-start;
+  padding: 0;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-xs);
+
+  @include hover {
+    color: var(--text);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  @include coarse {
+    @include touch-target;
+  }
+}
+
+.ui-highlight-card__foot {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+  min-height: 0;
+
+  &:not(:has(.ui-highlight-card__meta:not(:empty)), :has(.ui-highlight-card__actions:not(:empty))) {
+    display: none;
+  }
+}
+
+.ui-highlight-card__meta {
+  @include type(caption);
+
+  min-width: 0;
+  color: var(--text-muted);
+}
+
+.ui-highlight-card__actions {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+:host(.ui-highlight-card--public) .ui-highlight-card__actions {
+  display: none;
+}

@@ -10,3 +10,20 @@
   background: var(--highlight-bg);
   border-radius: var(--radius-xs);
 }
+
+// A match inside a person's own highlight: the passage keeps the sage and the match is bold and
+// underlined over it, so it reads without colour.
+.ui-highlight__passage {
+  padding: 0 rem(2px);
+  color: var(--highlight-text);
+  background: var(--highlight-bg);
+  border-radius: var(--radius-xs);
+  box-decoration-break: clone;
+}
+
+.ui-highlight__match {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: rem(2px);
+  text-underline-offset: 0.2em;
+}

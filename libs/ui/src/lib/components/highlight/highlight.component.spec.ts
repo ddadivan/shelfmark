@@ -73,6 +73,15 @@ class HostComponent {
   readonly query = signal<string | string[]>('signal');
 }
 
+@Component({
+  imports: [HighlightComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<p><ui-highlight [text]="text()" query="drift" variant="passage" /></p>`,
+})
+class PassageHostComponent {
+  readonly text = signal('Content drift is quiet');
+}
+
 describe('HighlightComponent', () => {
   function setup() {
     const fixture = TestBed.createComponent(HostComponent);
@@ -106,6 +115,28 @@ describe('HighlightComponent', () => {
     fixture.componentInstance.query.set('');
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('mark')).toBeNull();
+  });
+
+  it('draws a match inside a passage as a bold underline on one sage mark', () => {
+    const f = TestBed.createComponent(PassageHostComponent);
+    f.detectChanges();
+    const root: HTMLElement = f.nativeElement;
+    expect(root.querySelectorAll('mark')).toHaveLength(1);
+    expect([...root.querySelectorAll('b')].map((b) => b.textContent)).toEqual(['drift']);
+    expect(root.querySelector('mark')?.textContent).toBe('Content drift is quiet');
+  });
+
+  it('shows plain text for a passage without text', () => {
+    const f = TestBed.createComponent(PassageHostComponent);
+    f.componentInstance.text.set('');
+    f.detectChanges();
+    expect(f.nativeElement.querySelector('mark')).toBeNull();
+  });
+
+  it('has no axe violations in the passage variant', async () => {
+    const f = TestBed.createComponent(PassageHostComponent);
+    f.detectChanges();
+    expect(await axeViolations(f.nativeElement)).toEqual([]);
   });
 
   it('has no axe violations', async () => {

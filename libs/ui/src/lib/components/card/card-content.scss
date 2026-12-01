@@ -165,6 +165,12 @@
   @include card-tags-row;
 }
 
+// The highlight line (marker, first highlight, count): plain text under the tags; the note below
+// it stays the one green block.
+.ui-card__highlight {
+  margin-block-start: var(--space-1-5);
+}
+
 // The person's note: a pen and the text on the sage `ai-bg`.
 .ui-card__note {
   @include type(secondary);

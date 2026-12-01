@@ -1,0 +1,25 @@
+<div
+  ngTabList
+  class="ui-tabs__list"
+  selectionMode="follow"
+  [attr.aria-label]="ariaLabel() ?? null"
+  [selectedTab]="value() ?? items()[0]?.value"
+  (selectedTabChange)="select($event)"
+>
+  @for (item of items(); track item.value) {
+    <button
+      ngTab
+      type="button"
+      class="ui-tabs__tab"
+      [value]="item.value"
+      [disabled]="item.disabled ?? false"
+      [attr.aria-label]="item.ariaLabel ?? null"
+    >
+      <span class="ui-tabs__label">{{ item.label }}</span>
+      @if (item.count) {
+        <span class="ui-tabs__count">{{ item.count }}</span>
+      }
+    </button>
+  }
+</div>
+<div class="ui-tabs__panels"><ng-content /></div>

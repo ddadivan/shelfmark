@@ -1,0 +1,121 @@
+@use '../../../styles/ui' as *;
+
+// The host is the positioning box: fixed over the selection (floating) or docked at the bottom
+// (bar). The inner `box` is the visible surface and plays the pop-in.
+:host {
+  position: fixed;
+  z-index: 20;
+}
+
+// Floating: placed by `left` / `top` from the component; hidden until the first placement so it
+// never flashes in the corner.
+:host(.ui-selection-toolbar--floating) {
+  visibility: hidden;
+
+  &[data-placed] {
+    visibility: visible;
+  }
+}
+
+:host(.ui-selection-toolbar--below) .ui-selection-toolbar__box {
+  --ui-origin: 50% 0;
+}
+
+:host(.ui-selection-toolbar--floating) .ui-selection-toolbar__box {
+  --ui-origin: 50% 100%;
+}
+
+// Phone: docked, above the keyboard and the safe area.
+:host(.ui-selection-toolbar--bar) {
+  inset-inline: var(--space-3);
+  inset-block-end: calc(
+    var(--space-6) + env(safe-area-inset-bottom, 0rem) + var(--ui-keyboard-inset, 0rem)
+  );
+}
+
+.ui-selection-toolbar__box {
+  @include float-surface;
+
+  display: flex;
+  gap: 0;
+  align-items: center;
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+
+  &--enter {
+    @include enter(pop);
+    @include origin;
+  }
+}
+
+:host(.ui-selection-toolbar--bar) .ui-selection-toolbar__box {
+  gap: var(--space-1);
+  border-radius: var(--radius-card);
+}
+
+.ui-selection-toolbar__button {
+  @include type(label);
+
+  display: inline-flex;
+  gap: var(--space-1-5);
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--control-md);
+  padding: 0 var(--space-2-5);
+  color: var(--text);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+
+  @include hover {
+    background: var(--surface-hover);
+  }
+
+  &:active {
+    background: var(--surface-pressed);
+  }
+
+  &:focus-visible {
+    @include focus-ring(-2px);
+  }
+
+  @include coarse {
+    @include touch-target;
+  }
+}
+
+// Ask carries the AI sage like every Ask mark.
+.ui-selection-toolbar__button--ask {
+  color: var(--ai);
+}
+
+.ui-selection-toolbar__divider {
+  align-self: center;
+  block-size: rem(20px);
+  margin-inline: var(--space-1);
+  border-inline-start: 1px solid var(--sep);
+}
+
+// Floating: Copy is an icon with its name in `aria-label`.
+:host(.ui-selection-toolbar--floating) .ui-selection-toolbar__label--copy {
+  display: none;
+}
+
+// Phone: four equal buttons, glyph over word.
+:host(.ui-selection-toolbar--bar) {
+  .ui-selection-toolbar__button {
+    @include type(caption);
+
+    flex: 1;
+    flex-direction: column;
+    gap: 0;
+    min-block-size: rem(56px);
+    font-weight: 500;
+    border-radius: var(--radius-md);
+  }
+
+  .ui-selection-toolbar__divider {
+    display: none;
+  }
+}

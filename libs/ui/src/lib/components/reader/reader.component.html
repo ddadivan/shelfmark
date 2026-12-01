@@ -37,136 +37,224 @@
       }
     }
     @for (block of blocks(); track $index; let blockIndex = $index) {
-      @switch (block.kind) {
-        @case (BLOCK.Heading) {
-          @switch (block.level) {
-            @case (3) {
-              <h4 class="ui-reader__heading ui-reader__heading--3">
-                <ui-reader-spans [spans]="spansOf(block)" [newTabLabel]="newTabLabel()" />
-              </h4>
-            }
-            @case (4) {
-              <h5 class="ui-reader__heading ui-reader__heading--4">
-                <ui-reader-spans [spans]="spansOf(block)" [newTabLabel]="newTabLabel()" />
-              </h5>
-            }
-            @default {
-              <h3 class="ui-reader__heading">
-                <ui-reader-spans [spans]="spansOf(block)" [newTabLabel]="newTabLabel()" />
-              </h3>
-            }
-          }
-        }
-        @case (BLOCK.List) {
+      @if (notesAt(blockIndex); as notes) {
+        <!-- A block with notes sits in a box that the margin notes hang beside (80rem and up)
+             or follow (narrower). -->
+        <div class="ui-reader__noted">
           <ng-container
-            *ngTemplateOutlet="
-              listTemplate;
-              context: { $implicit: block.items ?? [], ordered: block.ordered }
-            "
+            *ngTemplateOutlet="blockTemplate; context: { $implicit: block, index: blockIndex }"
           />
-        }
-        @case (BLOCK.Quote) {
-          <blockquote class="ui-reader__quote">
-            <ui-reader-spans [spans]="spansOf(block)" [newTabLabel]="newTabLabel()" />
-          </blockquote>
-        }
-        @case (BLOCK.Note) {
-          <aside class="ui-reader__note" role="note">
-            @if (block.label) {
-              <p class="ui-reader__note-label">{{ block.label }}</p>
+          <aside class="ui-reader__margin-notes">
+            @for (note of notes; track note.id) {
+              <p
+                class="ui-reader__margin-note"
+                [class.ui-reader__margin-note--active]="note.active"
+              >
+                <ui-icon class="ui-reader__margin-note-icon" name="edit" [size]="ICON_SIZE.Sm" />
+                @if (noteLabel()) {
+                  <span class="ui-reader__margin-note-label">{{ noteLabel() }}</span>
+                }
+                <span class="ui-reader__margin-note-text">{{ note.text }}</span>
+              </p>
             }
-            <p class="ui-reader__note-text">
-              <ui-reader-spans [spans]="spansOf(block)" [newTabLabel]="newTabLabel()" />
-            </p>
           </aside>
-        }
-        @case (BLOCK.Code) {
-          <div class="ui-reader__code-box">
-            @if (block.language) {
-              <span class="ui-reader__code-language">{{ block.language }}</span>
-            }
-            <pre class="ui-reader__code" tabindex="0"><code>{{ block.text }}</code></pre>
-          </div>
-        }
-        @case (BLOCK.Table) {
-          <div
-            class="ui-reader__table-scroll"
-            tabindex="0"
-            role="region"
-            [attr.aria-label]="tableLabels()[blockIndex]"
-          >
-            <table class="ui-reader__table">
-              @for (row of block.rows ?? []; track $index; let rowIndex = $index) {
-                <tr>
-                  @for (cell of row; track $index) {
-                    @if (block.header && rowIndex === 0) {
-                      <th scope="col">{{ cell }}</th>
-                    } @else {
-                      <td>{{ cell }}</td>
-                    }
-                  }
-                </tr>
-              }
-            </table>
-          </div>
-        }
-        @case (BLOCK.Image) {
-          <!-- The app's CSP is img-src 'self': the page's own picture cannot load, so a captioned
-               placeholder with a link to the original stands in (image proxy: issue #57). -->
-          <figure class="ui-reader__figure">
-            <div class="ui-reader__placeholder">
-              <ui-icon name="image" [size]="ICON_SIZE.Lg" />
-              @if (block.alt || block.text) {
-                <span class="ui-reader__placeholder-text">{{ block.alt || block.text }}</span>
-              }
-              @if (block.imageUrl; as src) {
-                <a
-                  class="ui-reader__placeholder-link"
-                  [href]="src"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  >{{ openOriginalLabel() }}</a
-                >
-              }
-            </div>
-            @if (block.text) {
-              <figcaption class="ui-reader__caption">{{ block.text }}</figcaption>
-            }
-          </figure>
-        }
-        @default {
-          <p class="ui-reader__paragraph">
-            <ui-reader-spans [spans]="spansOf(block)" [newTabLabel]="newTabLabel()" />
-          </p>
-        }
+        </div>
+      } @else {
+        <ng-container
+          *ngTemplateOutlet="blockTemplate; context: { $implicit: block, index: blockIndex }"
+        />
       }
     }
     <ng-content />
   </article>
 </div>
 
-<ng-template #listTemplate let-items let-ordered="ordered">
+<ng-template #blockTemplate let-block let-blockIndex="index">
+  @switch (block.kind) {
+    @case (BLOCK.Heading) {
+      @let leaf = leafOf(blockIndex, '');
+      @switch (block.level) {
+        @case (3) {
+          <h4 class="ui-reader__heading ui-reader__heading--3" [attr.data-block]="blockIndex">
+            <ui-reader-spans
+              [spans]="leaf.spans"
+              [seg]="leaf.start"
+              [newTabLabel]="newTabLabel()"
+            />
+          </h4>
+        }
+        @case (4) {
+          <h5 class="ui-reader__heading ui-reader__heading--4" [attr.data-block]="blockIndex">
+            <ui-reader-spans
+              [spans]="leaf.spans"
+              [seg]="leaf.start"
+              [newTabLabel]="newTabLabel()"
+            />
+          </h5>
+        }
+        @default {
+          <h3 class="ui-reader__heading" [attr.data-block]="blockIndex">
+            <ui-reader-spans
+              [spans]="leaf.spans"
+              [seg]="leaf.start"
+              [newTabLabel]="newTabLabel()"
+            />
+          </h3>
+        }
+      }
+    }
+    @case (BLOCK.List) {
+      <ng-container
+        *ngTemplateOutlet="
+          listTemplate;
+          context: {
+            $implicit: block.items ?? [],
+            ordered: block.ordered,
+            blockIndex: blockIndex,
+            prefix: '',
+            top: true,
+          }
+        "
+      />
+    }
+    @case (BLOCK.Quote) {
+      @let leaf = leafOf(blockIndex, '');
+      <blockquote class="ui-reader__quote" [attr.data-block]="blockIndex">
+        <ui-reader-spans [spans]="leaf.spans" [seg]="leaf.start" [newTabLabel]="newTabLabel()" />
+      </blockquote>
+    }
+    @case (BLOCK.Note) {
+      @let leaf = leafOf(blockIndex, '');
+      <aside class="ui-reader__note" role="note" [attr.data-block]="blockIndex">
+        @if (block.label) {
+          <p class="ui-reader__note-label">{{ block.label }}</p>
+        }
+        <p class="ui-reader__note-text">
+          <ui-reader-spans [spans]="leaf.spans" [seg]="leaf.start" [newTabLabel]="newTabLabel()" />
+        </p>
+      </aside>
+    }
+    @case (BLOCK.Code) {
+      @let leaf = leafOf(blockIndex, '');
+      <div class="ui-reader__code-box" [attr.data-block]="blockIndex">
+        @if (block.language) {
+          <span class="ui-reader__code-language">{{ block.language }}</span>
+        }
+        <!-- prettier-ignore -->
+        <pre class="ui-reader__code" tabindex="0"><code><ui-reader-spans [spans]="leaf.spans" [seg]="leaf.start" /></code></pre>
+      </div>
+    }
+    @case (BLOCK.Table) {
+      <div
+        class="ui-reader__table-scroll"
+        tabindex="0"
+        role="region"
+        [attr.data-block]="blockIndex"
+        [attr.aria-label]="tableLabels()[blockIndex]"
+      >
+        <table class="ui-reader__table">
+          @for (row of block.rows ?? []; track $index; let rowIndex = $index) {
+            <tr>
+              @for (cell of row; track $index; let cellIndex = $index) {
+                @let leaf = leafOf(blockIndex, rowIndex + '.' + cellIndex);
+                @if (block.header && rowIndex === 0) {
+                  <th scope="col">
+                    <ui-reader-spans [spans]="leaf.spans" [seg]="leaf.start" />
+                  </th>
+                } @else {
+                  <td><ui-reader-spans [spans]="leaf.spans" [seg]="leaf.start" /></td>
+                }
+              }
+            </tr>
+          }
+        </table>
+      </div>
+    }
+    @case (BLOCK.Image) {
+      <!-- The app's CSP is img-src 'self': the page's own picture cannot load, so a captioned
+           placeholder with a link to the original stands in (image proxy: issue #57). -->
+      @let leaf = leafOf(blockIndex, '');
+      <figure class="ui-reader__figure" [attr.data-block]="blockIndex">
+        <div class="ui-reader__placeholder">
+          <ui-icon name="image" [size]="ICON_SIZE.Lg" />
+          @if (block.alt || block.text) {
+            <span class="ui-reader__placeholder-text">{{ block.alt || block.text }}</span>
+          }
+          @if (block.imageUrl; as src) {
+            <a
+              class="ui-reader__placeholder-link"
+              [href]="src"
+              target="_blank"
+              rel="noopener noreferrer"
+              >{{ openOriginalLabel() }}</a
+            >
+          }
+        </div>
+        @if (block.text) {
+          <figcaption class="ui-reader__caption">
+            <ui-reader-spans [spans]="leaf.spans" [seg]="leaf.start" />
+          </figcaption>
+        }
+      </figure>
+    }
+    @default {
+      @let leaf = leafOf(blockIndex, '');
+      <p class="ui-reader__paragraph" [attr.data-block]="blockIndex">
+        <ui-reader-spans [spans]="leaf.spans" [seg]="leaf.start" [newTabLabel]="newTabLabel()" />
+      </p>
+    }
+  }
+</ng-template>
+
+<ng-template
+  #listTemplate
+  let-items
+  let-ordered="ordered"
+  let-blockIndex="blockIndex"
+  let-prefix="prefix"
+  let-top="top"
+>
   @if (ordered) {
-    <ol class="ui-reader__list">
+    <ol class="ui-reader__list" [attr.data-block]="top ? blockIndex : null">
       @for (item of items; track $index) {
+        @let leaf = leafOf(blockIndex, prefix + $index);
         <li>
-          <ui-reader-spans [spans]="item.spans" [newTabLabel]="newTabLabel()" />
+          <ui-reader-spans [spans]="leaf.spans" [seg]="leaf.start" [newTabLabel]="newTabLabel()" />
           @if (item.items.length > 0) {
             <ng-container
-              *ngTemplateOutlet="listTemplate; context: { $implicit: item.items, ordered: false }"
+              *ngTemplateOutlet="
+                listTemplate;
+                context: {
+                  $implicit: item.items,
+                  ordered: false,
+                  blockIndex: blockIndex,
+                  prefix: prefix + $index + '.',
+                  top: false,
+                }
+              "
             />
           }
         </li>
       }
     </ol>
   } @else {
-    <ul class="ui-reader__list">
+    <ul class="ui-reader__list" [attr.data-block]="top ? blockIndex : null">
       @for (item of items; track $index) {
+        @let leaf = leafOf(blockIndex, prefix + $index);
         <li>
-          <ui-reader-spans [spans]="item.spans" [newTabLabel]="newTabLabel()" />
+          <ui-reader-spans [spans]="leaf.spans" [seg]="leaf.start" [newTabLabel]="newTabLabel()" />
           @if (item.items.length > 0) {
             <ng-container
-              *ngTemplateOutlet="listTemplate; context: { $implicit: item.items, ordered: false }"
+              *ngTemplateOutlet="
+                listTemplate;
+                context: {
+                  $implicit: item.items,
+                  ordered: false,
+                  blockIndex: blockIndex,
+                  prefix: prefix + $index + '.',
+                  top: false,
+                }
+              "
             />
           }
         </li>

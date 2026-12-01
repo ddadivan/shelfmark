@@ -228,6 +228,17 @@
   }
 }
 
+// The highlight line sits between the title and the meta line (Cards board); in a Headlines row,
+// between the title and the date columns.
+.ui-list-item__highlight {
+  order: 1;
+  margin-block-start: var(--space-1);
+}
+
+.ui-list-item__meta {
+  order: 2;
+}
+
 .ui-list-item__description {
   @include visually-hidden;
 }

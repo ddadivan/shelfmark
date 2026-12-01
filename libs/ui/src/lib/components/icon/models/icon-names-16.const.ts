@@ -77,6 +77,7 @@ export const ICON_NAMES_16 = [
   'lock',
   'logout',
   'map-pin',
+  'marker',
   'masonry',
   'menu',
   'message',

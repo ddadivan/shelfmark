@@ -8,6 +8,8 @@ import {
   linkedSignal,
   output,
 } from '@angular/core';
+import { HIGHLIGHT_LINE_SIZE } from '../highlight-line/models/highlight-line-size.const';
+import { HighlightLineComponent } from '../highlight-line/highlight-line.component';
 import { IconComponent } from '../icon/icon.component';
 import { UI_RIPPLE_IGNORE } from '../../directives/ripple/models/ui-ripple-ignore.const';
 import { RippleDirective } from '../../directives/ripple/ripple.directive';
@@ -40,7 +42,7 @@ let nextId = 0;
  */
 @Component({
   selector: 'ui-list-item',
-  imports: [NgTemplateOutlet, IconComponent],
+  imports: [NgTemplateOutlet, IconComponent, HighlightLineComponent],
   hostDirectives: [{ directive: RippleDirective, inputs: ['uiRipple: ripple'] }],
   providers: [
     { provide: UI_RIPPLE_IGNORE, useValue: '.ui-list-item__trailing, .ui-list-item__select' },
@@ -62,6 +64,7 @@ let nextId = 0;
 })
 export class ListItemComponent {
   protected readonly ICON_SIZE = ICON_SIZE;
+  protected readonly LINE_SIZE = HIGHLIGHT_LINE_SIZE;
   /** Id of the visually hidden description that the link points to. */
   protected readonly descriptionId = `ui-list-item-description-${nextId++}`;
 
@@ -101,6 +104,16 @@ export class ListItemComponent {
   readonly thumb = input<string>();
   /** Extra text for screen readers after the title, for example "opens in a new tab". */
   readonly description = input<string>();
+  /**
+   * The first highlight of the link as plain text (one line) with the sage marker, under the
+   * title. In a `headline` row there is no room for text: the marker and the count show instead,
+   * from `highlightCount` (at least 1).
+   */
+  readonly highlight = input<string | null | undefined>(null);
+  /** How many highlights the link has: the number shows from 2. */
+  readonly highlightCount = input(0);
+  /** Visually hidden text for the highlight line ("3 highlights. First: ..."), translated. */
+  readonly highlightLabel = input('');
   /** Plays the 200 ms fade-in; set it on rows that replace a skeleton. */
   readonly reveal = input(false, { transform: booleanAttribute });
 

@@ -27,6 +27,8 @@ const APP_ICONS = [
   'hash',
   // Shelf Link page: "Wider preview" (two edge bars with a left-right arrow between them).
   'widen',
+  // Reader next (ADR 0063): the highlighter, the mark of a highlight on cards and in the toolbar.
+  'marker',
   // Shelf: the library's Filter… item (three lines, shortest last).
   'filter',
   // The Masonry view of the library feed (Shelf, ADR 0061).
