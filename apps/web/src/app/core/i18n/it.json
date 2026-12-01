@@ -583,7 +583,15 @@
         "recent": "Non puoi rilasciarlo qui — «Aperti di recente» si riempie quando apri i link",
         "trash": "Non puoi rilasciarlo qui — usa Elimina per spostare un link nel cestino",
         "pinnedLink": "Non puoi rilasciarlo qui — un link fissato non è una cartella",
-        "reminders": "Non si può rilasciare qui — usa “Ricordamelo” nel menu del link"
+        "reminders": "Non si può rilasciare qui — usa “Ricordamelo” nel menu del link",
+        "highlights": "Non puoi rilasciare qui — Evidenziazioni raccoglie i passaggi che evidenzi"
+      }
+    },
+    "highlightLine": {
+      "label": {
+        "one": "{{count}} evidenziazione. Prima: {{text}}",
+        "many": "{{count}} di evidenziazioni. Prima: {{text}}",
+        "other": "{{count}} evidenziazioni. Prima: {{text}}"
       }
     }
   },
@@ -1294,7 +1302,8 @@
         "folder": "Cartella",
         "date": "Data",
         "description": "Descrizione",
-        "site": "Mostra il sito"
+        "site": "Mostra il sito",
+        "highlights": "Evidenziazioni"
       },
       "preview": {
         "label": "Immagine di anteprima",
@@ -1360,7 +1369,9 @@
       "savedRemove": "Rimuovi filtro: {{period}}",
       "favoritesRemove": "Rimuovi filtro: solo preferiti",
       "menuItem": "Filtra…",
-      "menuItemCount": "Filtra… ({{count}})"
+      "menuItemCount": "Filtra… ({{count}})",
+      "highlights": "Con evidenziazioni",
+      "highlightsRemove": "Rimuovi filtro: con evidenziazioni"
     },
     "folderMenu": {
       "label": "Azioni cartella",
@@ -2379,6 +2390,11 @@
       "count": "{{count}} per «{{query}}»",
       "countIn": "{{count}} per «{{query}}» in {{scope}}",
       "nothing": "Niente per «{{query}}»"
+    },
+    "highlights": {
+      "title": "Nelle tue evidenziazioni",
+      "showAll": "Mostra tutto in Evidenziazioni",
+      "open": "Apri in questo punto: {{text}} ({{title}})"
     }
   },
   "share": {
@@ -2765,7 +2781,8 @@
       },
       "only": {
         "label": "Solo",
-        "favorites": "Preferiti"
+        "favorites": "Preferiti",
+        "highlights": "Con evidenziazioni"
       },
       "icon": {
         "label": "Icona",
@@ -4814,6 +4831,13 @@
       "clear": "Cancella cronologia",
       "clearTitle": "Cancellare la cronologia?",
       "clearText": "I tuoi link restano salvati; sparisce solo l'elenco di quelli aperti."
+    },
+    "highlights": {
+      "title": "Dalle tue evidenziazioni",
+      "hint": "evidenziate un mese fa o prima",
+      "others": "Mostra altri",
+      "open": "Apri in questo punto",
+      "openLabel": "Apri in questo punto in {{title}}"
     }
   },
   "notifications": {
@@ -5419,6 +5443,56 @@
       "addToDigest": "Aggiungi al riepilogo",
       "remove": "Rimuovi evidenziazione",
       "actions": "Azioni per l’evidenziazione"
+    },
+    "page": {
+      "title": "Evidenziazioni",
+      "lead": "{{passages}} che hai evidenziato in {{articles}}.",
+      "leadEmpty": "I passaggi che evidenzi in un articolo si raccolgono qui.",
+      "passages": {
+        "one": "{{count}} passaggio",
+        "many": "{{count}} di passaggi",
+        "other": "{{count}} passaggi"
+      },
+      "articlesCount": {
+        "one": "{{count}} articolo",
+        "many": "{{count}} di articoli",
+        "other": "{{count}} articoli"
+      },
+      "count": {
+        "one": "{{count}} evidenziazione",
+        "many": "{{count}} di evidenziazioni",
+        "other": "{{count}} evidenziazioni"
+      },
+      "more": "+{{count}} altri",
+      "openAtPlace": "Apri in questo punto: {{text}}",
+      "sort": {
+        "label": "Raggruppa per",
+        "article": "Per articolo",
+        "newest": "Più recenti prima"
+      },
+      "search": {
+        "label": "Cerca nelle evidenziazioni e nelle note",
+        "placeholder": "Una parola di un passaggio o di una nota",
+        "clear": "Cancella la ricerca"
+      },
+      "loading": "Caricamento delle evidenziazioni",
+      "loadingMore": "Caricamento di altre evidenziazioni",
+      "loadMore": "Carica altro",
+      "failed": {
+        "title": "Impossibile caricare le evidenziazioni",
+        "text": "Controlla la connessione e riprova.",
+        "retry": "Riprova"
+      },
+      "noMatch": {
+        "title": "Nessuna evidenziazione corrisponde",
+        "text": "Nei tuoi passaggi o nelle note non c’è «{{query}}».",
+        "clear": "Cancella la ricerca"
+      },
+      "empty": {
+        "title": "Ancora nessuna evidenziazione",
+        "text": "Seleziona del testo in un articolo e scegli Evidenzia. Passaggi e note si raccolgono qui.",
+        "action": "Vai ai tuoi link"
+      }
     }
   },
   "notebook": {

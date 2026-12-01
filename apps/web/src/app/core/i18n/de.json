@@ -570,7 +570,14 @@
         "recent": "Hier nicht ablegbar — „Zuletzt geöffnet“ füllt sich beim Öffnen von Links",
         "trash": "Hier nicht ablegbar — nutze „Löschen“, um einen Link in den Papierkorb zu legen",
         "pinnedLink": "Hier nicht ablegbar — ein angehefteter Link ist kein Ordner",
-        "reminders": "Hier nicht ablegen — nutze „Erinnern“ im Menü des Links"
+        "reminders": "Hier nicht ablegen — nutze „Erinnern“ im Menü des Links",
+        "highlights": "Hier nicht ablegbar — Markierungen sammelt die Stellen, die du markierst"
+      }
+    },
+    "highlightLine": {
+      "label": {
+        "one": "{{count}} Markierung. Erste: {{text}}",
+        "other": "{{count}} Markierungen. Erste: {{text}}"
       }
     }
   },
@@ -1271,7 +1278,8 @@
         "folder": "Ordner",
         "date": "Datum",
         "description": "Beschreibung",
-        "site": "Website zeigen"
+        "site": "Website zeigen",
+        "highlights": "Markierungen"
       },
       "preview": {
         "label": "Vorschaubild",
@@ -1337,7 +1345,9 @@
       "savedRemove": "Filter entfernen: {{period}}",
       "favoritesRemove": "Filter entfernen: nur Favoriten",
       "menuItem": "Filtern…",
-      "menuItemCount": "Filtern… ({{count}})"
+      "menuItemCount": "Filtern… ({{count}})",
+      "highlights": "Mit Markierungen",
+      "highlightsRemove": "Filter entfernen: mit Markierungen"
     },
     "folderMenu": {
       "label": "Ordneraktionen",
@@ -2326,6 +2336,11 @@
       "count": "{{count}} für „{{query}}“",
       "countIn": "{{count}} für „{{query}}“ in {{scope}}",
       "nothing": "Nichts für „{{query}}“"
+    },
+    "highlights": {
+      "title": "In deinen Markierungen",
+      "showAll": "Alle in Markierungen zeigen",
+      "open": "An dieser Stelle öffnen: {{text}} ({{title}})"
     }
   },
   "share": {
@@ -2702,7 +2717,8 @@
       },
       "only": {
         "label": "Nur",
-        "favorites": "Favoriten"
+        "favorites": "Favoriten",
+        "highlights": "Mit Markierungen"
       },
       "icon": {
         "label": "Symbol",
@@ -4697,6 +4713,13 @@
       "clear": "Verlauf löschen",
       "clearTitle": "Verlauf löschen?",
       "clearText": "Deine Links bleiben gespeichert; nur die Liste der geöffneten verschwindet."
+    },
+    "highlights": {
+      "title": "Aus deinen Markierungen",
+      "hint": "vor einem Monat oder früher markiert",
+      "others": "Andere zeigen",
+      "open": "An dieser Stelle öffnen",
+      "openLabel": "An dieser Stelle in {{title}} öffnen"
     }
   },
   "notifications": {
@@ -5299,6 +5322,53 @@
       "addToDigest": "Zur Zusammenfassung hinzufügen",
       "remove": "Markierung entfernen",
       "actions": "Aktionen für die Markierung"
+    },
+    "page": {
+      "title": "Markierungen",
+      "lead": "{{passages}}, die du in {{articles}} markiert hast.",
+      "leadEmpty": "Stellen, die du in einem Artikel markierst, sammeln sich hier.",
+      "passages": {
+        "one": "{{count}} Stelle",
+        "other": "{{count}} Stellen"
+      },
+      "articlesCount": {
+        "one": "{{count}} Artikel",
+        "other": "{{count}} Artikeln"
+      },
+      "count": {
+        "one": "{{count}} Markierung",
+        "other": "{{count}} Markierungen"
+      },
+      "more": "+{{count}} weitere",
+      "openAtPlace": "An dieser Stelle öffnen: {{text}}",
+      "sort": {
+        "label": "Gruppieren nach",
+        "article": "Nach Artikel",
+        "newest": "Neueste zuerst"
+      },
+      "search": {
+        "label": "Markierungen und Notizen durchsuchen",
+        "placeholder": "Ein Wort aus einer Stelle oder Notiz",
+        "clear": "Suche löschen"
+      },
+      "loading": "Markierungen werden geladen",
+      "loadingMore": "Weitere Markierungen werden geladen",
+      "loadMore": "Mehr laden",
+      "failed": {
+        "title": "Deine Markierungen konnten nicht geladen werden",
+        "text": "Prüfe deine Verbindung und versuche es erneut.",
+        "retry": "Erneut versuchen"
+      },
+      "noMatch": {
+        "title": "Keine Markierung passt",
+        "text": "In deinen Stellen und Notizen kommt „{{query}}“ nicht vor.",
+        "clear": "Suche löschen"
+      },
+      "empty": {
+        "title": "Noch keine Markierungen",
+        "text": "Wähle in einem Artikel Text aus und tippe auf Markieren. Deine Stellen und Notizen sammeln sich hier.",
+        "action": "Zu deinen Links"
+      }
     }
   },
   "notebook": {

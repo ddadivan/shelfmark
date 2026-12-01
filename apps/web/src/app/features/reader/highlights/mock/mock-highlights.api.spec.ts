@@ -7,6 +7,7 @@ import {
   type CreateHighlightRequest,
 } from '@shelfmark/contracts';
 import { firstValueFrom, type Observable } from 'rxjs';
+import { MockHighlightsData } from '../../../highlights/mock/mock-highlights-data';
 import { MockLibraryData } from '../../../links/mock/mock-library-data';
 import { mockReaderArticle } from '../../mock/mock-reader-article';
 import { MockHighlightsApi } from './mock-highlights.api';
@@ -30,10 +31,13 @@ async function failure(source: Observable<unknown>): Promise<HttpErrorResponse> 
 }
 
 function setup() {
-  const injector = Injector.create({ providers: [MockLibraryData, MockHighlightsApi] });
+  const injector = Injector.create({
+    providers: [MockLibraryData, MockHighlightsData, MockHighlightsApi],
+  });
   const library = injector.get(MockLibraryData);
   const readable = library.links.filter((link) => mockReaderArticle(link) !== null);
-  const link = readable[1]!;
+  // The last readable link has no seeded highlights of the mock library.
+  const link = readable.at(-1)!;
   const article = mockReaderArticle(link)!;
   const text = readerArticleText(article).text;
   const phrase = text.slice(10, 30);
@@ -105,7 +109,13 @@ describe('MockHighlightsApi', () => {
   it('keeps an orphaned highlight on the first readable link, last in the list', async () => {
     const { api, readable, request } = setup();
     const first = readable[0]!;
-    await run(api.create(first.id, request()));
+    const firstText = readerArticleText(mockReaderArticle(first)!).text;
+    await run(
+      api.create(
+        first.id,
+        request({ startOffset: 10, endOffset: 30, text: firstText.slice(10, 30) }),
+      ),
+    );
     const items = (await run(api.list(first.id))).items;
     expect(items.map((item) => item.anchored)).toEqual([true, false]);
     expect(items[1]?.blockNumber).toBeNull();

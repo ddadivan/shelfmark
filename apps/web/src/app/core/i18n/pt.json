@@ -583,7 +583,15 @@
         "recent": "Não dá para soltar aqui — «Abertos recentemente» enche ao abrir links",
         "trash": "Não dá para soltar aqui — use Excluir para mover um link para a lixeira",
         "pinnedLink": "Não dá para soltar aqui — um link fixado não é uma pasta",
-        "reminders": "Não dá para soltar aqui — use “Lembrar-me” no menu do link"
+        "reminders": "Não dá para soltar aqui — use “Lembrar-me” no menu do link",
+        "highlights": "Não dá para soltar aqui — Destaques reúne os trechos que você marca"
+      }
+    },
+    "highlightLine": {
+      "label": {
+        "one": "{{count}} destaque. Primeiro: {{text}}",
+        "many": "{{count}} de destaques. Primeiro: {{text}}",
+        "other": "{{count}} destaques. Primeiro: {{text}}"
       }
     }
   },
@@ -1294,7 +1302,8 @@
         "folder": "Pasta",
         "date": "Data",
         "description": "Descrição",
-        "site": "Mostrar o site"
+        "site": "Mostrar o site",
+        "highlights": "Destaques"
       },
       "preview": {
         "label": "Imagem de prévia",
@@ -1360,7 +1369,9 @@
       "savedRemove": "Remover filtro: {{period}}",
       "favoritesRemove": "Remover filtro: só favoritos",
       "menuItem": "Filtrar…",
-      "menuItemCount": "Filtrar… ({{count}})"
+      "menuItemCount": "Filtrar… ({{count}})",
+      "highlights": "Com destaques",
+      "highlightsRemove": "Remover filtro: com destaques"
     },
     "folderMenu": {
       "label": "Ações da pasta",
@@ -2379,6 +2390,11 @@
       "count": "{{count}} para “{{query}}”",
       "countIn": "{{count}} para “{{query}}” em {{scope}}",
       "nothing": "Nada para “{{query}}”"
+    },
+    "highlights": {
+      "title": "Nos seus destaques",
+      "showAll": "Mostrar tudo em Destaques",
+      "open": "Abrir neste ponto: {{text}} ({{title}})"
     }
   },
   "share": {
@@ -2765,7 +2781,8 @@
       },
       "only": {
         "label": "Só",
-        "favorites": "Favoritos"
+        "favorites": "Favoritos",
+        "highlights": "Com destaques"
       },
       "icon": {
         "label": "Ícone",
@@ -4814,6 +4831,13 @@
       "clear": "Limpar histórico",
       "clearTitle": "Limpar o histórico?",
       "clearText": "Seus links continuam salvos; só a lista do que você abriu é apagada."
+    },
+    "highlights": {
+      "title": "Dos seus destaques",
+      "hint": "marcados há um mês ou mais",
+      "others": "Mostrar outros",
+      "open": "Abrir neste ponto",
+      "openLabel": "Abrir neste ponto em {{title}}"
     }
   },
   "notifications": {
@@ -5419,6 +5443,56 @@
       "addToDigest": "Adicionar ao resumo",
       "remove": "Remover destaque",
       "actions": "Ações do destaque"
+    },
+    "page": {
+      "title": "Destaques",
+      "lead": "{{passages}} que você marcou em {{articles}}.",
+      "leadEmpty": "Os trechos que você marca em um artigo ficam reunidos aqui.",
+      "passages": {
+        "one": "{{count}} trecho",
+        "many": "{{count}} de trechos",
+        "other": "{{count}} trechos"
+      },
+      "articlesCount": {
+        "one": "{{count}} artigo",
+        "many": "{{count}} de artigos",
+        "other": "{{count}} artigos"
+      },
+      "count": {
+        "one": "{{count}} destaque",
+        "many": "{{count}} de destaques",
+        "other": "{{count}} destaques"
+      },
+      "more": "+{{count}} mais",
+      "openAtPlace": "Abrir neste ponto: {{text}}",
+      "sort": {
+        "label": "Agrupar por",
+        "article": "Por artigo",
+        "newest": "Mais recentes primeiro"
+      },
+      "search": {
+        "label": "Pesquisar nos seus destaques e notas",
+        "placeholder": "Uma palavra de um trecho ou nota",
+        "clear": "Limpar a pesquisa"
+      },
+      "loading": "Carregando destaques",
+      "loadingMore": "Carregando mais destaques",
+      "loadMore": "Carregar mais",
+      "failed": {
+        "title": "Não foi possível carregar seus destaques",
+        "text": "Verifique sua conexão e tente de novo.",
+        "retry": "Tentar de novo"
+      },
+      "noMatch": {
+        "title": "Nenhum destaque corresponde",
+        "text": "Nada nos seus trechos ou notas tem “{{query}}”.",
+        "clear": "Limpar a pesquisa"
+      },
+      "empty": {
+        "title": "Ainda não há destaques",
+        "text": "Selecione um texto em um artigo e escolha Destacar. Seus trechos e notas ficam reunidos aqui.",
+        "action": "Ir para seus links"
+      }
     }
   },
   "notebook": {

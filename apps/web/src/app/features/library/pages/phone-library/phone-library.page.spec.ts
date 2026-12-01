@@ -1,3 +1,4 @@
+import { provideHighlightsLibraryForTest } from '../../../../../testing/highlights-providers';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
@@ -28,6 +29,7 @@ async function setup(phone = true, ai?: FakeAiApi, forgotten = 0) {
   const open = vi.fn();
   TestBed.configureTestingModule({
     providers: [
+      ...provideHighlightsLibraryForTest(),
       provideTranslocoForTest(),
       provideRouter([
         { path: 'links', children: [] },
@@ -71,18 +73,27 @@ async function setup(phone = true, ai?: FakeAiApi, forgotten = 0) {
 }
 
 describe('PhoneLibraryPage', () => {
-  it('has the title, six tiles with their routes and the folder tree', async () => {
+  it('has the title, seven tiles with their routes and the folder tree', async () => {
     const { element } = await setup();
 
     expect(element.querySelector('h1')?.textContent?.trim()).toBe('Library');
     const tiles = [...element.querySelectorAll<HTMLAnchorElement>('a.library-tile')];
     expect(
       tiles.map((tile) => tile.querySelector('.library-tile__label')?.textContent?.trim()),
-    ).toEqual(['All links', 'Unsorted', 'Favorites', 'Recently opened', 'Reminders', 'Trash']);
+    ).toEqual([
+      'All links',
+      'Unsorted',
+      'Favorites',
+      'Highlights',
+      'Recently opened',
+      'Reminders',
+      'Trash',
+    ]);
     expect(tiles.map((tile) => tile.getAttribute('href'))).toEqual([
       '/links',
       '/unsorted',
       '/favorites',
+      '/highlights',
       '/recent',
       '/reminders',
       '/trash',

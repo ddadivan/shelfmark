@@ -583,7 +583,15 @@
         "recent": "Impossible de déposer ici — « Ouverts récemment » se remplit quand vous ouvrez des liens",
         "trash": "Impossible de déposer ici — utilisez Supprimer pour mettre un lien à la corbeille",
         "pinnedLink": "Impossible de déposer ici — un lien épinglé n’est pas un dossier",
-        "reminders": "Impossible de déposer ici — utilisez « Me le rappeler » dans le menu du lien"
+        "reminders": "Impossible de déposer ici — utilisez « Me le rappeler » dans le menu du lien",
+        "highlights": "Dépôt impossible — Surlignages rassemble les passages que vous marquez"
+      }
+    },
+    "highlightLine": {
+      "label": {
+        "one": "{{count}} surlignage. Premier : {{text}}",
+        "many": "{{count}} de surlignages. Premier : {{text}}",
+        "other": "{{count}} surlignages. Premier : {{text}}"
       }
     }
   },
@@ -1294,7 +1302,8 @@
         "folder": "Dossier",
         "date": "Date",
         "description": "Description",
-        "site": "Afficher le site"
+        "site": "Afficher le site",
+        "highlights": "Surlignages"
       },
       "preview": {
         "label": "Image d’aperçu",
@@ -1360,7 +1369,9 @@
       "savedRemove": "Retirer le filtre : {{period}}",
       "favoritesRemove": "Retirer le filtre : favoris uniquement",
       "menuItem": "Filtrer…",
-      "menuItemCount": "Filtrer… ({{count}})"
+      "menuItemCount": "Filtrer… ({{count}})",
+      "highlights": "Avec surlignages",
+      "highlightsRemove": "Retirer le filtre : avec surlignages"
     },
     "folderMenu": {
       "label": "Actions du dossier",
@@ -2379,6 +2390,11 @@
       "count": "{{count}} pour « {{query}} »",
       "countIn": "{{count}} pour « {{query}} » dans {{scope}}",
       "nothing": "Rien pour « {{query}} »"
+    },
+    "highlights": {
+      "title": "Dans vos surlignages",
+      "showAll": "Tout afficher dans Surlignages",
+      "open": "Ouvrir à cet endroit : {{text}} ({{title}})"
     }
   },
   "share": {
@@ -2765,7 +2781,8 @@
       },
       "only": {
         "label": "Seulement",
-        "favorites": "Favoris"
+        "favorites": "Favoris",
+        "highlights": "Avec surlignages"
       },
       "icon": {
         "label": "Icône",
@@ -4814,6 +4831,13 @@
       "clear": "Effacer l'historique",
       "clearTitle": "Effacer l'historique ?",
       "clearText": "Vos liens restent enregistrés ; seule la liste de ce que vous avez ouvert disparaît."
+    },
+    "highlights": {
+      "title": "De vos surlignages",
+      "hint": "marqués il y a un mois ou plus",
+      "others": "Voir d’autres",
+      "open": "Ouvrir à cet endroit",
+      "openLabel": "Ouvrir à cet endroit dans {{title}}"
     }
   },
   "notifications": {
@@ -5419,6 +5443,56 @@
       "addToDigest": "Ajouter au résumé",
       "remove": "Supprimer le surlignage",
       "actions": "Actions du surlignage"
+    },
+    "page": {
+      "title": "Surlignages",
+      "lead": "{{passages}} que vous avez marqués dans {{articles}}.",
+      "leadEmpty": "Les passages que vous marquez dans un article se rassemblent ici.",
+      "passages": {
+        "one": "{{count}} passage",
+        "many": "{{count}} de passages",
+        "other": "{{count}} passages"
+      },
+      "articlesCount": {
+        "one": "{{count}} article",
+        "many": "{{count}} de articles",
+        "other": "{{count}} articles"
+      },
+      "count": {
+        "one": "{{count}} surlignage",
+        "many": "{{count}} de surlignages",
+        "other": "{{count}} surlignages"
+      },
+      "more": "+{{count}} de plus",
+      "openAtPlace": "Ouvrir à cet endroit : {{text}}",
+      "sort": {
+        "label": "Regrouper par",
+        "article": "Par article",
+        "newest": "Les plus récents d’abord"
+      },
+      "search": {
+        "label": "Rechercher dans vos surlignages et notes",
+        "placeholder": "Un mot d’un passage ou d’une note",
+        "clear": "Effacer la recherche"
+      },
+      "loading": "Chargement des surlignages",
+      "loadingMore": "Chargement de surlignages supplémentaires",
+      "loadMore": "Charger plus",
+      "failed": {
+        "title": "Impossible de charger vos surlignages",
+        "text": "Vérifiez votre connexion et réessayez.",
+        "retry": "Réessayer"
+      },
+      "noMatch": {
+        "title": "Aucun surlignage ne correspond",
+        "text": "Rien dans vos passages ou notes ne contient « {{query}} ».",
+        "clear": "Effacer la recherche"
+      },
+      "empty": {
+        "title": "Pas encore de surlignages",
+        "text": "Sélectionnez du texte dans un article et choisissez Surligner. Vos passages et notes se rassemblent ici.",
+        "action": "Aller à vos liens"
+      }
     }
   },
   "notebook": {

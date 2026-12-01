@@ -200,6 +200,9 @@ test.describe('drag a link to a folder (mock API)', () => {
     await first.locator('.ui-checkbox__box').click();
     await settled(page);
 
+    // The first card has a highlight line now, so the second starts lower: bring it to the top,
+    // clear of the selection bar that covers the bottom of the window.
+    await items.nth(1).evaluate((element) => element.scrollIntoView({ block: 'start' }));
     await dragOver(page, items.nth(1), treeRow(page, READING));
     await expect(page.locator('.cdk-drag-preview .library__drag-badge')).toHaveText('Move 1 link');
     await expect(page.locator('.cdk-drag-preview .library__drag-stack')).toHaveCount(0);

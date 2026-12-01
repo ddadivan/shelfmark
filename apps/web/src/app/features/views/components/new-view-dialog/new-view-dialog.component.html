@@ -202,10 +202,16 @@
             <span class="nv__row-label"
               ><span aria-hidden="true">{{ 'views.new.only.label' | transloco }}</span></span
             >
-            <ui-checkbox
-              [label]="'views.new.only.favorites' | transloco"
-              [formField]="form.favorite"
-            />
+            <div class="nv__checks">
+              <ui-checkbox
+                [label]="'views.new.only.favorites' | transloco"
+                [formField]="form.favorite"
+              />
+              <ui-checkbox
+                [label]="'views.new.only.highlights' | transloco"
+                [formField]="form.hasHighlights"
+              />
+            </div>
           </div>
 
           <div class="nv__row">

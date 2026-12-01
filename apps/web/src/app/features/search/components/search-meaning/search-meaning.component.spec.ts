@@ -36,6 +36,7 @@ class LinkCardStub {
   readonly showFolder = input(true);
   readonly showDate = input(true);
   readonly showDescription = input(true);
+  readonly showHighlights = input(true);
   readonly folder = input<unknown>(null);
   readonly previewable = input(false);
   readonly previewRequested = output<void>();

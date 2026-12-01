@@ -570,7 +570,14 @@
         "recent": "Can't drop here — Recently opened fills as you open links",
         "trash": "Can't drop here — use Delete to move a link to Trash",
         "pinnedLink": "Can't drop here — a pinned link is not a folder",
-        "reminders": "Can't drop here — use “Remind me” in the link's menu"
+        "reminders": "Can't drop here — use “Remind me” in the link's menu",
+        "highlights": "Can’t drop here — Highlights collects the passages you mark"
+      }
+    },
+    "highlightLine": {
+      "label": {
+        "one": "{{count}} highlight. First: {{text}}",
+        "other": "{{count}} highlights. First: {{text}}"
       }
     }
   },
@@ -1271,7 +1278,8 @@
         "folder": "Folder",
         "date": "Date",
         "description": "Description",
-        "site": "Show site"
+        "site": "Show site",
+        "highlights": "Highlights"
       },
       "preview": {
         "label": "Preview image",
@@ -1337,7 +1345,9 @@
       "savedRemove": "Remove filter: {{period}}",
       "favoritesRemove": "Remove filter: only favorites",
       "menuItem": "Filter…",
-      "menuItemCount": "Filter… ({{count}})"
+      "menuItemCount": "Filter… ({{count}})",
+      "highlights": "Has highlights",
+      "highlightsRemove": "Remove filter: has highlights"
     },
     "folderMenu": {
       "label": "Folder actions",
@@ -2326,6 +2336,11 @@
       "count": "{{count}} for “{{query}}”",
       "countIn": "{{count}} for “{{query}}” in {{scope}}",
       "nothing": "Nothing for “{{query}}”"
+    },
+    "highlights": {
+      "title": "In your highlights",
+      "showAll": "Show all in Highlights",
+      "open": "Open at this place: {{text}} ({{title}})"
     }
   },
   "share": {
@@ -2702,7 +2717,8 @@
       },
       "only": {
         "label": "Only",
-        "favorites": "Favorites"
+        "favorites": "Favorites",
+        "highlights": "Has highlights"
       },
       "icon": {
         "label": "Icon",
@@ -4697,6 +4713,13 @@
       "clear": "Clear history",
       "clearTitle": "Clear the history?",
       "clearText": "Your links stay saved; only the list of what you opened goes."
+    },
+    "highlights": {
+      "title": "From your highlights",
+      "hint": "marked a month ago and earlier",
+      "others": "Show others",
+      "open": "Open at this place",
+      "openLabel": "Open at this place in {{title}}"
     }
   },
   "notifications": {
@@ -5299,6 +5322,53 @@
       "addToDigest": "Add to digest",
       "remove": "Remove highlight",
       "actions": "Highlight actions"
+    },
+    "page": {
+      "title": "Highlights",
+      "lead": "{{passages}} you marked in {{articles}}.",
+      "leadEmpty": "Passages you mark in an article collect here.",
+      "passages": {
+        "one": "{{count}} passage",
+        "other": "{{count}} passages"
+      },
+      "articlesCount": {
+        "one": "{{count}} article",
+        "other": "{{count}} articles"
+      },
+      "count": {
+        "one": "{{count}} highlight",
+        "other": "{{count}} highlights"
+      },
+      "more": "+{{count}} more",
+      "openAtPlace": "Open at this place: {{text}}",
+      "sort": {
+        "label": "Group by",
+        "article": "By article",
+        "newest": "Newest first"
+      },
+      "search": {
+        "label": "Search your highlights and notes",
+        "placeholder": "A word from a passage or a note",
+        "clear": "Clear search"
+      },
+      "loading": "Loading highlights",
+      "loadingMore": "Loading more highlights",
+      "loadMore": "Load more",
+      "failed": {
+        "title": "Couldn’t load your highlights",
+        "text": "Check your connection and try again.",
+        "retry": "Try again"
+      },
+      "noMatch": {
+        "title": "No highlights match",
+        "text": "Nothing in your passages or notes has “{{query}}”.",
+        "clear": "Clear search"
+      },
+      "empty": {
+        "title": "No highlights yet",
+        "text": "Select text in an article and choose Highlight. Your passages and notes collect here.",
+        "action": "Go to your links"
+      }
     }
   },
   "notebook": {

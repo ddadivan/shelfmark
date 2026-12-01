@@ -1,0 +1,67 @@
+@use 'ui' as *;
+
+:host {
+  display: block;
+}
+
+// `AllHighlights` board: a hairline group of 16px radius, a header row with the favicon, the
+// 16/24 500 title and the muted "host · N highlights", then the entries.
+.hl-group {
+  overflow: hidden;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.hl-group__head {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+  border-block-end: 1px solid var(--sep);
+}
+
+.hl-group__title {
+  @include type(body);
+
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-weight: 500;
+}
+
+.hl-group__link {
+  display: block;
+  overflow: hidden;
+  color: var(--text);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: rem(3px);
+  }
+}
+
+.hl-group__meta {
+  @include type(caption);
+
+  flex: none;
+  color: var(--text-muted);
+
+  @include phone {
+    display: none;
+  }
+}
+
+.hl-group__list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.hl-group__more {
+  padding: var(--space-1) var(--space-3);
+  border-block-start: 1px solid var(--sep);
+}

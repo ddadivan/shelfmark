@@ -11,6 +11,8 @@ import { DigestStore } from '../app/features/reader/digest/services/digest.store
 import { HighlightSelectionService } from '../app/features/reader/highlights/services/highlight-selection.service';
 import { HighlightsStore } from '../app/features/reader/highlights/services/highlights.store';
 import { HIGHLIGHTS_API } from '../app/features/reader/highlights/models/highlights-api.const';
+import { HIGHLIGHTS_LIBRARY_API } from '../app/features/highlights/models/highlights-library-api.const';
+import type { HighlightsLibraryApi } from '../app/features/highlights/models/highlights-library-api.interface';
 import type { HighlightsApi } from '../app/features/reader/highlights/models/highlights-api.interface';
 import { NotebookActionsService } from '../app/features/reader/notebook/services/notebook-actions.service';
 import { NotebookService } from '../app/features/reader/notebook/services/notebook.service';
@@ -54,4 +56,20 @@ export function provideHighlightsForTest(
     NotebookActionsService,
     HighlightSelectionService,
   ];
+}
+
+/**
+ * A `HighlightsLibraryApi` with no highlights, for specs of pages that read the counts or the
+ * groups across links (the sidebar, Revisit, Search, the Highlights page). Pass `api` to give a
+ * call something.
+ */
+export function provideHighlightsLibraryForTest(api?: Partial<HighlightsLibraryApi>): Provider[] {
+  const fake: HighlightsLibraryApi = {
+    list: () => of({ items: [], nextCursor: null }),
+    articles: () => of({ groups: [], nextCursor: null, total: 0, articles: 0 }),
+    summary: () => of({ highlights: 0, articles: 0 }),
+    revisit: () => of({ items: [] }),
+    ...api,
+  };
+  return [{ provide: HIGHLIGHTS_LIBRARY_API, useValue: fake }];
 }

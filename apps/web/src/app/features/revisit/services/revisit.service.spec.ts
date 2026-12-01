@@ -1,3 +1,4 @@
+import { RevisitHighlights } from './revisit-highlights.service';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { LinkResponse, ReaderProgress } from '@shelfmark/contracts';
@@ -58,6 +59,10 @@ function setup(progress: ReaderProgress[] | 'fail' = []) {
   TestBed.configureTestingModule({
     providers: [
       RevisitService,
+      {
+        provide: RevisitHighlights,
+        useValue: { loaded: signal(true), shown: signal(false), load: () => Promise.resolve() },
+      },
       { provide: RemindersStore, useValue: reminders },
       { provide: RediscoverStore, useValue: rediscover },
       { provide: LinksStore, useValue: links },

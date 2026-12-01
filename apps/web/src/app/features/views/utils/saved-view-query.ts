@@ -15,6 +15,8 @@ import type { LinksFilter } from '../../links/models/links-filter.type';
 import { LINKS_SCOPE } from '../../links/models/links-scope.const';
 import { FAVORITE_QUERY_PARAM } from '../../links/models/favorite-query-param.const';
 import { FAVORITE_QUERY_VALUE } from '../../links/models/favorite-query-value.const';
+import { HIGHLIGHTS_QUERY_PARAM } from '../../links/models/highlights-query-param.const';
+import { HIGHLIGHTS_QUERY_VALUE } from '../../links/models/highlights-query-value.const';
 import { KIND_QUERY_PARAM } from '../../links/models/kind-query-param.const';
 import { SAVED_QUERY_PARAM } from '../../links/models/saved-query-param.const';
 import { SEARCH_QUERY_PARAM } from '../../links/models/search-query-param.const';
@@ -36,7 +38,7 @@ export function viewQueryOf(filter: LinksFilter): SavedViewQuery {
     saved: filter.saved ?? null,
     // On the Favorites feed the scope already says it.
     favorite: filter.scope !== LINKS_SCOPE.Favorites && filter.favorite === true,
-    hasHighlights: false,
+    hasHighlights: filter.hasHighlights === true,
   };
 }
 
@@ -86,7 +88,8 @@ export function sameViewQuery(query: SavedViewQuery, filter: LinksFilter): boole
     query.order === current.order &&
     query.q.trim() === current.q.trim() &&
     query.saved === current.saved &&
-    (query.favorite && query.scope !== SAVED_VIEW_SCOPE.Favorites) === current.favorite
+    (query.favorite && query.scope !== SAVED_VIEW_SCOPE.Favorites) === current.favorite &&
+    (query.hasHighlights ?? false) === current.hasHighlights
   );
 }
 
@@ -98,7 +101,8 @@ export function isAllFilter(filter: LinksFilter): boolean {
     !filter.q &&
     filter.kind === undefined &&
     filter.saved === undefined &&
-    filter.favorite !== true
+    filter.favorite !== true &&
+    filter.hasHighlights !== true
   );
 }
 
@@ -126,6 +130,9 @@ export function listQueryOf(query: SavedViewQuery): ListLinksQuery {
   }
   if (query.favorite) {
     list.favorite = true;
+  }
+  if (query.hasHighlights === true) {
+    list.hasHighlights = true;
   }
   return list;
 }
@@ -156,6 +163,9 @@ export function viewNavigation(query: SavedViewQuery): ViewNavigation {
   }
   if (query.favorite && query.scope !== SAVED_VIEW_SCOPE.Favorites) {
     queryParams[FAVORITE_QUERY_PARAM] = FAVORITE_QUERY_VALUE;
+  }
+  if (query.hasHighlights === true) {
+    queryParams[HIGHLIGHTS_QUERY_PARAM] = HIGHLIGHTS_QUERY_VALUE;
   }
   if (sort !== FEED_SORT.Newest) {
     queryParams[SORT_QUERY_PARAM] = sort;

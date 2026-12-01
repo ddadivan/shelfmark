@@ -1,3 +1,4 @@
+import { provideHighlightsLibraryForTest } from '../../../testing/highlights-providers';
 import { STORAGE_KEY } from '../../core/storage/models/storage-key.const';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
@@ -48,6 +49,7 @@ async function setup(first: Observable<ListLinksResponse> | null = null) {
   TestBed.configureTestingModule({
     providers: [
       provideTranslocoForTest(),
+      ...provideHighlightsLibraryForTest(),
       { provide: LINKS_API, useValue: api },
       { provide: DialogService, useValue: { confirm: vi.fn(() => Promise.resolve(false)) } },
     ],
@@ -253,7 +255,7 @@ describe('LibraryPage', () => {
       element.querySelector<HTMLButtonElement>('ui-empty-state button')?.click();
       // The empty filtered state clears the kind too (a saved view may have set it).
       expect(navigate).toHaveBeenCalledWith([], {
-        queryParams: { tag: null, kind: null, saved: null, fav: null },
+        queryParams: { tag: null, kind: null, saved: null, fav: null, hl: null },
         queryParamsHandling: 'merge',
       });
     });
@@ -325,7 +327,7 @@ describe('LibraryPage', () => {
       element.querySelector<HTMLButtonElement>('ui-empty-state button')?.click();
       // The empty filtered state clears the kind too (a saved view may have set it).
       expect(navigate).toHaveBeenCalledWith([], {
-        queryParams: { tag: null, kind: null, saved: null, fav: null },
+        queryParams: { tag: null, kind: null, saved: null, fav: null, hl: null },
         queryParamsHandling: 'merge',
       });
     });
@@ -372,6 +374,7 @@ describe('LibraryPage', () => {
     TestBed.configureTestingModule({
       providers: [
         provideTranslocoForTest(),
+        ...provideHighlightsLibraryForTest(),
         { provide: LINKS_API, useValue: api },
         { provide: DialogService, useValue: { confirm: vi.fn(() => Promise.resolve(false)) } },
       ],
@@ -498,6 +501,7 @@ describe('LibraryPage of a folder', () => {
     TestBed.configureTestingModule({
       providers: [
         provideTranslocoForTest(),
+        ...provideHighlightsLibraryForTest(),
         { provide: LINKS_API, useValue: linksApi },
         { provide: FOLDERS_API, useValue: foldersApi },
         { provide: DialogService, useValue: { confirm: vi.fn(() => Promise.resolve(false)) } },
@@ -807,7 +811,7 @@ describe('LibraryPage of a folder', () => {
         ?.click();
 
       expect(navigate).toHaveBeenCalledWith([], {
-        queryParams: { tag: null, kind: null, saved: null, fav: null },
+        queryParams: { tag: null, kind: null, saved: null, fav: null, hl: null },
         queryParamsHandling: 'merge',
       });
     });
@@ -940,6 +944,7 @@ describe('LibraryPage breadcrumbs', () => {
     TestBed.configureTestingModule({
       providers: [
         provideTranslocoForTest(),
+        ...provideHighlightsLibraryForTest(),
         { provide: LINKS_API, useValue: linksApi },
         { provide: FOLDERS_API, useValue: foldersApi },
         { provide: DialogService, useValue: { confirm: vi.fn(() => Promise.resolve(false)) } },
@@ -983,6 +988,7 @@ describe('LibraryPage breadcrumbs', () => {
     TestBed.configureTestingModule({
       providers: [
         provideTranslocoForTest(),
+        ...provideHighlightsLibraryForTest(),
         {
           provide: LINKS_API,
           useValue: { list: () => of(page([link(1)])), recent: () => of({ items: [] }) },

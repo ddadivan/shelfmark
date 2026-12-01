@@ -137,9 +137,10 @@ export class MockSavedViewsApi implements SavedViewsApi {
     if (
       (query?.saved != null && !PERIODS.includes(query.saved)) ||
       (query?.favorite !== undefined && typeof query.favorite !== 'boolean') ||
+      (query?.hasHighlights !== undefined && typeof query.hasHighlights !== 'boolean') ||
       (icon != null && !ICONS.includes(icon))
     ) {
-      return failure(HttpStatusCode.BadRequest, ['invalid saved, favorite or icon']);
+      return failure(HttpStatusCode.BadRequest, ['invalid saved, favorite, hasHighlights or icon']);
     }
     if (name === '' || name.length > SAVED_VIEW_LIMIT.NameMax) {
       return failure(HttpStatusCode.BadRequest, ['name must be 1 to 40 characters']);

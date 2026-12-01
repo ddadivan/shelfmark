@@ -117,9 +117,23 @@ describe('LibraryFilterPanelComponent', () => {
     expect(last()).toEqual({ fav: '1' });
   });
 
+  it('turns Has highlights on from its own switch', async () => {
+    const { dialog, last } = await setup();
+    const switches = [...dialog().querySelectorAll<HTMLButtonElement>('[role="switch"]')];
+    expect(switches.map((item) => item.getAttribute('aria-label'))).toEqual([
+      'Only favorites',
+      'Has highlights',
+    ]);
+    switches[1]?.click();
+    expect(last()).toEqual({ hl: '1' });
+  });
+
   it('has no Only favorites switch on the Favorites feed', async () => {
     const { dialog } = await setup(LINKS_SCOPE.Favorites);
-    expect(dialog().querySelector('[role="switch"]')).toBeNull();
+    const labels = [...dialog().querySelectorAll('[role="switch"]')].map((item) =>
+      item.getAttribute('aria-label'),
+    );
+    expect(labels).toEqual(['Has highlights']);
   });
 
   it('opens as a bottom sheet below 64em, with Saved as chips', async () => {

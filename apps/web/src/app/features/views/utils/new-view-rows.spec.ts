@@ -38,11 +38,15 @@ describe('new view rows', () => {
       sort: FEED_SORT.Title,
       saved: VIEW_SAVED_ANY,
       favorite: false,
+      hasHighlights: false,
     });
     expect(queryOfRows(rows)).toEqual(QUERY);
     const fresh = { ...QUERY, saved: SAVED_WITHIN.Week, favorite: true };
     expect(rowsOfQuery(fresh)).toMatchObject({ saved: SAVED_WITHIN.Week, favorite: true });
     expect(queryOfRows(rowsOfQuery(fresh))).toEqual(fresh);
+    const marked = { ...QUERY, hasHighlights: true };
+    expect(rowsOfQuery(marked).hasHighlights).toBe(true);
+    expect(queryOfRows(rowsOfQuery(marked))).toEqual(marked);
     expect(queryOfRows({ ...rows, saved: 'year' }).saved).toBeNull();
     expect(queryOfRows({ ...rows, where: VIEW_WHERE.Favorites, favorite: true }).favorite).toBe(
       false,

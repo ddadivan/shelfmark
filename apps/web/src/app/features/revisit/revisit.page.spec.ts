@@ -1,3 +1,5 @@
+import { provideHighlightsLibraryForTest } from '../../../testing/highlights-providers';
+import { RevisitHighlights } from './services/revisit-highlights.service';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -67,6 +69,7 @@ async function setup(empty = false) {
     providers: [
       provideTranslocoForTest(),
       provideRouter([]),
+      ...provideHighlightsLibraryForTest(),
       { provide: ReminderActionsService, useValue: reminderActions },
       { provide: RediscoverStore, useValue: rediscover },
       { provide: LinksStore, useValue: links },
@@ -75,7 +78,15 @@ async function setup(empty = false) {
     ],
   });
   TestBed.overrideComponent(RevisitPage, {
-    set: { providers: [{ provide: RevisitService, useValue: revisit }] },
+    set: {
+      providers: [
+        {
+          provide: RevisitHighlights,
+          useValue: { loaded: signal(true), shown: signal(false), items: signal([]) },
+        },
+        { provide: RevisitService, useValue: revisit },
+      ],
+    },
   });
   await loadEnglish();
   const fixture = TestBed.createComponent(RevisitPage);

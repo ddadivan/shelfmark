@@ -12,6 +12,8 @@ export interface LinksFilterOptions {
   readonly saved?: SavedWithin;
   /** Only favorites, on a feed that is not Favorites itself (`?fav=1`). */
   readonly favorite?: true;
+  /** Only links with a highlight (`?hl=1`). */
+  readonly hasHighlights?: true;
   readonly sort?: LinkSortField;
   readonly order?: SortOrder;
 }

@@ -1,9 +1,11 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   effect,
   inject,
+  Injector,
   untracked,
   viewChild,
 } from '@angular/core';
@@ -26,6 +28,9 @@ import { linkHost, ownImageUrl, siteColour, siteLetter } from '../../../links/ut
 import { SITE_COLOURS } from '../../../links/models/site-colours.const';
 import { LinkPreviewService } from '../../services/link-preview.service';
 import { PreviewReaderService } from '../../services/preview-reader.service';
+
+/** How many frames a scroll to a highlight waits for its mark to be drawn (about half a second). */
+const SCROLL_MARK_FRAMES = 30;
 
 /**
  * Reader on the Link page (Shelf `01-library.html`): the article as clean text with the summary on
@@ -56,6 +61,7 @@ export class PreviewReaderComponent {
   protected readonly highlights = inject(HighlightsStore);
   protected readonly selection = inject(HighlightSelectionService);
   private readonly notebook = inject(NotebookService);
+  private readonly injector = inject(Injector);
   private readonly articleAsk = inject(ArticleAskStore);
   private readonly digest = inject(DigestActionsService);
   private readonly view = viewChild(ReaderComponent);
@@ -82,6 +88,27 @@ export class PreviewReaderComponent {
   protected readonly aiSummary = computed(
     () => this.preview.link()?.summarySource === SUMMARY_SOURCE.Ai,
   );
+
+  /**
+   * Scrolls the text to the active highlight once its mark is drawn: `scrollToMark` is tried on
+   * each frame for a short while (the marks follow the highlights list, which may land after the
+   * request) while it answers `false`, then the text leaf (`scrollToOffset`) is the fallback.
+   */
+  private scrollToHighlight(offset: number): void {
+    const id = this.highlights.activeId();
+    const attempt = (framesLeft: number): void => {
+      const reader = this.view();
+      if (id !== null && reader?.scrollToMark(id)) {
+        return;
+      }
+      if (framesLeft > 0) {
+        requestAnimationFrame(() => attempt(framesLeft - 1));
+      } else {
+        reader?.scrollToOffset(offset);
+      }
+    };
+    afterNextRender(() => attempt(SCROLL_MARK_FRAMES), { injector: this.injector });
+  }
 
   constructor() {
     // A new link starts at the top of its text.
@@ -123,11 +150,11 @@ export class PreviewReaderComponent {
         untracked(() => this.view()?.flash(request.block - 1));
       }
     });
-    // A highlight chosen in the Notebook: scroll the article to it.
+    // A highlight chosen in the Notebook or opened from another page: scroll the article to it.
     effect(() => {
       const request = this.notebook.scrollRequest();
       if (request) {
-        untracked(() => this.view()?.scrollToOffset(request.offset));
+        untracked(() => this.scrollToHighlight(request.offset));
       }
     });
   }

@@ -11,8 +11,14 @@ import type { FeedSort } from '../../links/models/feed-sort.type';
 import { KIND_QUERY_PARAM } from '../../links/models/kind-query-param.const';
 import { FAVORITE_QUERY_PARAM } from '../../links/models/favorite-query-param.const';
 import { FAVORITE_QUERY_VALUE } from '../../links/models/favorite-query-value.const';
+import { HIGHLIGHTS_QUERY_PARAM } from '../../links/models/highlights-query-param.const';
+import { HIGHLIGHTS_QUERY_VALUE } from '../../links/models/highlights-query-value.const';
 import { SAVED_QUERY_PARAM } from '../../links/models/saved-query-param.const';
-import { parseFavoriteParam, parseSavedWithin } from '../../links/utils/filter-params';
+import {
+  parseFavoriteParam,
+  parseHighlightsParam,
+  parseSavedWithin,
+} from '../../links/utils/filter-params';
 import type { AddLinkData } from '../../links/models/add-link-data.interface';
 import type { LinksFilter } from '../../links/models/links-filter.type';
 import { LINKS_SCOPE } from '../../links/models/links-scope.const';
@@ -118,6 +124,8 @@ export class LibraryFilterService {
   readonly favoriteFilter = computed(
     () => this.scope() !== LINKS_SCOPE.Favorites && this.onlyFavorites(),
   );
+  /** Filter › Has highlights: only links with a highlight. */
+  readonly hasHighlights = computed(() => parseHighlightsParam(this.inputs().hl?.()));
   readonly searching = computed(() => this.query() !== '');
   readonly filtered = computed(
     () =>
@@ -125,15 +133,17 @@ export class LibraryFilterService {
       this.searching() ||
       this.linkKind() !== undefined ||
       this.saved() !== undefined ||
-      this.favoriteFilter(),
+      this.favoriteFilter() ||
+      this.hasHighlights(),
   );
-  /** How many Filter settings are on (the ⋯ menu's "Filter…" count): type, saved, tags, favorites. */
+  /** How many Filter settings are on (the ⋯ menu's "Filter…" count): type, saved, tags, favorites, highlights. */
   readonly filterCount = computed(
     () =>
       (this.linkKind() === undefined ? 0 : 1) +
       (this.saved() === undefined ? 0 : 1) +
       this.tags().length +
-      (this.favoriteFilter() ? 1 : 0),
+      (this.favoriteFilter() ? 1 : 0) +
+      (this.hasHighlights() ? 1 : 0),
   );
 
   /** The folder of the page, once the folder list has it. */
@@ -191,6 +201,7 @@ export class LibraryFilterService {
         ...(kind === undefined ? {} : { kind }),
         ...(saved === undefined ? {} : { saved }),
         ...(this.favoriteFilter() ? { favorite: true as const } : {}),
+        ...(this.hasHighlights() ? { hasHighlights: true as const } : {}),
         ...(sort === FEED_SORT.Newest ? {} : feedSortQuery(sort)),
       };
       if (scope !== LINKS_SCOPE.Folder) {
@@ -217,7 +228,7 @@ export class LibraryFilterService {
     await this.setQueryParams({ [SEARCH_QUERY_PARAM]: null });
   }
 
-  /** Clears everything the filter holds: the search, the tags, the kind, Saved and favorites. */
+  /** Clears everything the filter holds: the search, the tags, the kind, Saved, favorites and highlights. */
   async clearAll(): Promise<void> {
     await this.setQueryParams({
       [SEARCH_QUERY_PARAM]: null,
@@ -247,6 +258,11 @@ export class LibraryFilterService {
   /** Filter › Only favorites (on any feed but Favorites, where it is the feed itself). */
   async setOnlyFavorites(on: boolean): Promise<void> {
     await this.setQueryParams({ [FAVORITE_QUERY_PARAM]: on ? FAVORITE_QUERY_VALUE : null });
+  }
+
+  /** Filter › Has highlights. */
+  async setHasHighlights(on: boolean): Promise<void> {
+    await this.setQueryParams({ [HIGHLIGHTS_QUERY_PARAM]: on ? HIGHLIGHTS_QUERY_VALUE : null });
   }
 
   /** Takes the kind out of the filter. */

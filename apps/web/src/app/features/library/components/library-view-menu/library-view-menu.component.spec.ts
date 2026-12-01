@@ -45,7 +45,7 @@ describe('LibraryViewMenuComponent', () => {
   beforeEach(() => localStorage.removeItem(STORAGE_KEY.FeedMemory));
   afterAll(() => localStorage.removeItem(STORAGE_KEY.FeedMemory));
 
-  it('is the "View" button with the default step and Show site and the five fields switched on', async () => {
+  it('is the "View" button with the default step and Show site and the six fields switched on', async () => {
     const { menu } = await setup();
 
     expect(await menu.getLabel()).toBe('View');
@@ -58,6 +58,7 @@ describe('LibraryViewMenuComponent', () => {
       { label: 'Folder', checked: true },
       { label: 'Date', checked: true },
       { label: 'Description', checked: true },
+      { label: 'Highlights', checked: true },
     ]);
   });
 

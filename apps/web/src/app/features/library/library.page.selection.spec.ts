@@ -1,3 +1,4 @@
+import { provideHighlightsLibraryForTest } from '../../../testing/highlights-providers';
 import { STORAGE_KEY } from '../../core/storage/models/storage-key.const';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import type { LinkResponse, ListLinksResponse } from '@shelfmark/contracts';
@@ -41,6 +42,7 @@ async function setup() {
   TestBed.configureTestingModule({
     providers: [
       provideTranslocoForTest(),
+      ...provideHighlightsLibraryForTest(),
       { provide: LINKS_API, useValue: api },
       { provide: DialogService, useValue: { confirm: vi.fn(() => Promise.resolve(false)) } },
       { provide: BulkLinkActionsService, useValue: bulk },
