@@ -1,25 +1,120 @@
 {
   "v": 3,
-  "createdOnFiles": { "v": 1, "at": "2026-12-01T12:00:00Z" },
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-01T12:00:00Z"
+  },
   "title": "Reader next — highlights, AI chat, digest, dead link",
-  "launch": { "view": "canvas" },
+  "launch": {
+    "view": "canvas"
+  },
   "pages": [],
   "boards": {
-    "Main.dc.html": { "x": 0, "y": 0, "w": 1440, "h": 900, "title": "1 · Select text → Highlight, Note, Ask, Copy" },
-    "Highlights.dc.html": { "x": 1520, "y": 0, "w": 1440, "h": 900, "title": "2 · Notebook panel: Highlights tab" },
-    "Ask.dc.html": { "x": 3040, "y": 0, "w": 1440, "h": 900, "title": "3 · Notebook panel: Ask about this article" },
-    "Digest.dc.html": { "x": 0, "y": 1420, "w": 1440, "h": 900, "title": "4 · Notebook panel: Digest" },
-    "DeadLink.dc.html": { "x": 1520, "y": 1420, "w": 1440, "h": 900, "title": "5 · Original gone: read the saved copy" },
-    "PhoneSelect.dc.html": { "x": 0, "y": 2840, "w": 390, "h": 844, "title": "6 · Phone: highlight bar" },
-    "PhoneAsk.dc.html": { "x": 470, "y": 2840, "w": 390, "h": 844, "title": "7 · Phone, dark: Ask sheet" },
-    "Cards.dc.html": { "x": 0, "y": 4204, "w": 1440, "h": 900, "title": "8 · Highlights on cards, List, Headlines, View menu" },
-    "Search.dc.html": { "x": 1520, "y": 4204, "w": 1440, "h": 900, "title": "9 · Search finds your highlights" },
-    "AllHighlights.dc.html": { "x": 3040, "y": 4204, "w": 1440, "h": 900, "title": "10 · Highlights page" },
-    "Revisit.dc.html": { "x": 0, "y": 5224, "w": 1440, "h": 900, "title": "11 · Revisit: From your highlights" },
-    "AskShelf.dc.html": { "x": 1520, "y": 5224, "w": 1440, "h": 900, "title": "12 · Ask your shelf reads highlights first" },
-    "ShareDialog.dc.html": { "x": 0, "y": 6644, "w": 1440, "h": 900, "title": "13 · Share with highlights: pick passages, copy link" },
-    "SharePage.dc.html": { "x": 1520, "y": 6644, "w": 1440, "h": 900, "title": "14 · Public page the recipient opens" },
-    "SharePhone.dc.html": { "x": 3040, "y": 6644, "w": 390, "h": 844, "title": "15 · Phone: recipient saved it" }
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "1 · Select text → Highlight, Note, Ask, Copy"
+    },
+    "Highlights.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "2 · Notebook panel: Highlights tab"
+    },
+    "Ask.dc.html": {
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "3 · Notebook panel: Ask about this article"
+    },
+    "Digest.dc.html": {
+      "x": 0,
+      "y": 1420,
+      "w": 1440,
+      "h": 900,
+      "title": "4 · Notebook panel: Digest"
+    },
+    "DeadLink.dc.html": {
+      "x": 1520,
+      "y": 1420,
+      "w": 1440,
+      "h": 900,
+      "title": "5 · Original gone: read the saved copy"
+    },
+    "PhoneSelect.dc.html": {
+      "x": 0,
+      "y": 2840,
+      "w": 390,
+      "h": 844,
+      "title": "6 · Phone: highlight bar"
+    },
+    "PhoneAsk.dc.html": {
+      "x": 470,
+      "y": 2840,
+      "w": 390,
+      "h": 844,
+      "title": "7 · Phone, dark: Ask sheet"
+    },
+    "Cards.dc.html": {
+      "x": 0,
+      "y": 4204,
+      "w": 1440,
+      "h": 900,
+      "title": "8 · Highlights on cards, List, Headlines, View menu"
+    },
+    "Search.dc.html": {
+      "x": 1520,
+      "y": 4204,
+      "w": 1440,
+      "h": 900,
+      "title": "9 · Search finds your highlights"
+    },
+    "AllHighlights.dc.html": {
+      "x": 3040,
+      "y": 4204,
+      "w": 1440,
+      "h": 900,
+      "title": "10 · Highlights page"
+    },
+    "Revisit.dc.html": {
+      "x": 0,
+      "y": 5224,
+      "w": 1440,
+      "h": 900,
+      "title": "11 · Revisit: From your highlights"
+    },
+    "AskShelf.dc.html": {
+      "x": 1520,
+      "y": 5224,
+      "w": 1440,
+      "h": 900,
+      "title": "12 · Ask your shelf reads highlights first"
+    },
+    "ShareDialog.dc.html": {
+      "x": 0,
+      "y": 6644,
+      "w": 1440,
+      "h": 900,
+      "title": "13 · Share with highlights: pick passages, copy link"
+    },
+    "SharePage.dc.html": {
+      "x": 1520,
+      "y": 6644,
+      "w": 1440,
+      "h": 900,
+      "title": "14 · Public page the recipient opens"
+    },
+    "SharePhone.dc.html": {
+      "x": 3040,
+      "y": 6644,
+      "w": 390,
+      "h": 844,
+      "title": "15 · Phone: recipient saved it"
+    }
   },
   "order": [
     "Main.dc.html",
@@ -39,29 +134,84 @@
     "SharePhone.dc.html"
   ],
   "notes": {
-    "t1": { "x": 0, "y": -300, "text": "Reading: highlights, notes and Ask", "kind": "title1", "maxW": 4480 },
-    "t2": { "x": 0, "y": 1120, "text": "Digest and dead links", "kind": "title1", "maxW": 2960 },
-    "t3": { "x": 0, "y": 2540, "text": "Phone", "kind": "title1", "maxW": 860 },
-    "t4": { "x": 0, "y": 3904, "text": "Highlights across the app", "kind": "title1", "maxW": 4480 },
-    "t5": { "x": 0, "y": 6344, "text": "Sharing a link with highlights", "kind": "title1", "maxW": 4080 },
+    "t1": {
+      "x": 0,
+      "y": -300,
+      "text": "Reading: highlights, notes and Ask",
+      "kind": "title1",
+      "maxW": 4480
+    },
+    "t2": {
+      "x": 0,
+      "y": 1120,
+      "text": "Digest and dead links",
+      "kind": "title1",
+      "maxW": 2960
+    },
+    "t3": {
+      "x": 0,
+      "y": 2540,
+      "text": "Phone",
+      "kind": "title1",
+      "maxW": 860
+    },
+    "t4": {
+      "x": 0,
+      "y": 3904,
+      "text": "Highlights across the app",
+      "kind": "title1",
+      "maxW": 4480
+    },
+    "t5": {
+      "x": 0,
+      "y": 6344,
+      "text": "Sharing a link with highlights",
+      "kind": "title1",
+      "maxW": 4080
+    },
     "q3": {
-      "x": 3510, "y": 6644, "w": 560, "fill": "orange",
+      "x": 3510,
+      "y": 6644,
+      "w": 560,
+      "fill": "orange",
       "text": "Sharing — how it works and questions\n\n• Entry points: \"Share with highlights\" in the Notebook panel footer and in the card ⋯ menu.\n• One link per article; editing the selection updates the same link. \"Stop sharing\" turns it off at once.\n• The page shows only the picked passages, optional notes and name, and a link to the original. Never the saved copy. noindex, like public collections (ADR 0040).\n• Recipient with an account: \"Save to my shelf\" adds the link to Unsorted with the sender's highlights, marked as theirs.\n• Recipient without an account: \"Save to my shelf\" → sign up → then saved.\n\n11. Sender's highlights in the recipient's library — DECIDED Dec 1: read-only, labelled \"from Sam\"; the recipient adds their own next to them.\n12. Sender's name — DECIDED Dec 1: shown by default, can be turned off.\n13. Later: send to a Shelfmark user directly (inbox, notifications) — not now."
     },
     "q1": {
-      "x": 3040, "y": 1420, "w": 560, "fill": "orange",
+      "x": 3040,
+      "y": 1420,
+      "w": 560,
+      "fill": "orange",
       "text": "Open questions for the author\n\n1. Highlight colour — DECIDED Dec 1: one sage green.\n2. One Notebook panel with tabs Highlights · Digest · Ask — DECIDED Dec 1.\n3. AI — DECIDED Dec 1: on by default for everyone (Ask about the article, Draft with AI). Paid-plan limits come later; only the cost-safety caps stay now.\n4. Card in the feed — DECIDED Dec 1: marker icon + first highlight (plain text, 2 lines) + count. See board 8.\n5. Images in Reader — DECIDED Dec 1: placeholders until an image proxy (#57).\n6. Export — DECIDED Dec 1: no export UI. Copy per highlight and Copy all stay; highlights go into the existing account data export."
     },
     "n1": {
-      "x": 3680, "y": 1420, "w": 560, "fill": "green",
-      "text": "What stays as it is\n\nHead, Site | Reader, Aa reading settings, full screen, progress line, themes Light / Sepia / Dark / Black — all from the shipped ReaderView. New in the head: Notebook (panel icon, count) and the Ask spark (AI on only).\n\nMotion: the panel slides in from the right (200 ms), a cited paragraph flashes sage once; reduced motion: no slide, no flash. Existing animations untouched."
+      "x": 3680,
+      "y": 1420,
+      "w": 560,
+      "fill": "green",
+      "text": "What stays as it is\n\nHead, Site | Reader, Aa reading settings, full screen, progress line, themes Light / Sepia / Dark / Black — all from the shipped ReaderView. New in the head: Notebook (panel icon, count) and the Ask spark (AI on only).\n\nMotion: the panel slides in from the right (200 ms), a cited paragraph flashes sage once; reduced motion or Animations off: no slide, the cited paragraph shows a static sage background for about 2 s. Existing animations untouched."
     },
     "q2": {
-      "x": 3040, "y": 5224, "w": 560, "fill": "orange",
+      "x": 3040,
+      "y": 5224,
+      "w": 560,
+      "fill": "orange",
       "text": "Highlights across the app — questions\n\n7. Sidebar entry \"Highlights\" with its own page (board 10) — DECIDED Dec 1; the \"Has highlights\" filter stays too.\n8. Search: a match inside a highlight shows bold + underline over the green, so it is told apart from the search match marking on titles.\n9. Revisit: 3 random highlights older than a month, \"Show others\" reshuffles. Also in the weekly email later?\n10. Ask your shelf and MCP read highlights first (\"what did I mark about…\"). MCP gets a read-only get_highlights tool."
+    },
+    "a1": {
+      "x": 4320,
+      "y": 1420,
+      "w": 560,
+      "fill": "green",
+      "text": "Design audit, Dec 1 (fixed on the boards)\n\n• Highlights in the text: sage fill + 1px sage underline (fill alone is 1.12:1); with a note: 2px dotted.\n• Notebook panel 400px on every board.\n• Text on the type scale (15→16, 13→14, 17/19→18 Reader, 22/28 headings).\n• Switch 28×16 as in the design system.\n• Digest: no /d/ link; \"Show on the shared page\" + Share with highlights. Share dialog: Show my digest.\n• Highlights footer: Share with highlights + Copy all.\n• Ask allowance shows the real quota (4 of 5 this month).\n• Toast bottom centre; phone header buttons 44px.\n• Sepia / Black Reader highlight tokens added in libs/ui."
     }
   },
   "designSystems": [
-    { "title": "Shelfmark Shelf", "namespace": "shelfmark-shelf", "artifact": "https://claude.ai/artifact/Nsi8PFQJDRTWaKQyN912GK", "version": "1795524973-31f7", "copiedAt": "2026-12-01T12:00:00Z" }
+    {
+      "title": "Shelfmark Shelf",
+      "namespace": "shelfmark-shelf",
+      "artifact": "https://claude.ai/artifact/Nsi8PFQJDRTWaKQyN912GK",
+      "version": "1795524973-31f7",
+      "copiedAt": "2026-12-01T12:00:00Z"
+    }
   ]
 }

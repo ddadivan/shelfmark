@@ -31,7 +31,7 @@ body{margin:0}
   <header style="height:56px;display:flex;align-items:center;gap:6px;padding:0 16px;border-bottom:1px solid rgba(0,0,0,0.08)">
     <button class="ib" aria-label="Previous link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
     <button class="ib" aria-label="Next link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-    <div style="display:flex;flex-direction:column;margin-left:6px"><span style="font-size:14px;line-height:18px;font-weight:600">Why links break, and how to keep what you saved</span><span style="font-size:12px;line-height:16px;color:#6B6B70">slowweb.blog · 3 of 17</span></div>
+    <div style="display:flex;flex-direction:column;margin-left:6px"><span style="font-size:14px;line-height:20px;font-weight:600">Why links break, and how to keep what you saved</span><span style="font-size:12px;line-height:16px;color:#6B6B70">slowweb.blog · 3 of 17</span></div>
     <div style="flex:1"></div>
     <div class="seg" role="group" aria-label="View"><button>Site</button><button class="on">Reader</button></div>
     <button class="ib" aria-label="Reading settings">Aa</button>
@@ -61,7 +61,7 @@ body{margin:0}
   <section role="dialog" aria-modal="true" aria-labelledby="sh-t" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:520px;background:#FFFFFF;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,0.2);display:flex;flex-direction:column">
     <div style="display:flex;align-items:flex-start;gap:12px;padding:20px 20px 8px">
       <div style="flex:1">
-        <h2 id="sh-t" style="margin:0;font-size:18px;line-height:26px;font-weight:600">Share with highlights</h2>
+        <h2 id="sh-t" style="margin:0;font-size:16px;line-height:24px;font-weight:600">Share with highlights</h2>
         <p style="margin:4px 0 0;font-size:14px;line-height:20px;color:#6B6B70">Anyone with the link sees the passages you pick and a link to the original. Never the saved copy of the article.</p>
       </div>
       <button class="ib" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
@@ -69,22 +69,26 @@ body{margin:0}
 
     <div style="padding:4px 8px;display:flex;flex-direction:column;gap:2px">
       <div style="display:flex;justify-content:space-between;padding:6px 12px" class="mt"><span>2 of 3 highlights</span><button style="border:0;background:transparent;padding:0;font:500 12px/16px 'Hanken Grotesk',sans-serif;color:#1C1C1F">Select all</button></div>
-      <label class="pick" style="background:#F5F5F5"><span class="cb" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span style="display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:22px"><span><span class="mark">The address still works, but the page now says something else</span></span><span style="font-size:13px;line-height:18px;color:#4A6C06">This is what happened to my old Figma tutorials.</span></span></label>
-      <label class="pick"><span class="cb" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span style="font-size:15px;line-height:22px"><span class="mark">Keep a copy of the text you care about, not only the address.</span></span></label>
-      <label class="pick"><span class="cb off" aria-hidden="true"></span><span style="font-size:15px;line-height:22px;color:#6B6B70">Researchers call this link rot.</span></label>
+      <label class="pick" style="background:#F5F5F5"><span class="cb" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span style="display:flex;flex-direction:column;gap:4px;font-size:16px;line-height:24px"><span><span class="mark">The address still works, but the page now says something else</span></span><span style="font-size:14px;line-height:22px;color:#4A6C06">This is what happened to my old Figma tutorials.</span></span></label>
+      <label class="pick"><span class="cb" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span style="font-size:16px;line-height:24px"><span class="mark">Keep a copy of the text you care about, not only the address.</span></span></label>
+      <label class="pick"><span class="cb off" aria-hidden="true"></span><span style="font-size:16px;line-height:24px;color:#6B6B70">Researchers call this link rot.</span></label>
     </div>
 
     <div style="margin:8px 20px 0;padding-top:12px;border-top:1px solid rgba(0,0,0,0.08);display:flex;flex-direction:column;gap:12px">
       <div style="display:flex;align-items:center;justify-content:space-between">
         <span style="display:flex;flex-direction:column"><span style="font-size:14px;line-height:20px;font-weight:500">Show my notes</span><span class="mt">Your green notes appear under the passages</span></span>
-        <span role="switch" aria-checked="true" aria-label="Show my notes" style="width:36px;height:20px;border-radius:999px;background:#1C1C1F;position:relative;display:inline-block"><span style="position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:999px;background:#FFFFFF"></span></span>
+        <span role="switch" aria-checked="true" aria-label="Show my notes" style="width:28px;height:16px;border-radius:999px;background:#1C1C1F;position:relative;display:inline-block;flex:none"><span style="position:absolute;right:2px;top:2px;width:12px;height:12px;border-radius:999px;background:#FFFFFF"></span></span>
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between">
         <span style="display:flex;flex-direction:column"><span style="font-size:14px;line-height:20px;font-weight:500">Show my name</span><span class="mt">“Shared by Sam”, or no name at all</span></span>
-        <span role="switch" aria-checked="true" aria-label="Show my name" style="width:36px;height:20px;border-radius:999px;background:#1C1C1F;position:relative;display:inline-block"><span style="position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:999px;background:#FFFFFF"></span></span>
+        <span role="switch" aria-checked="true" aria-label="Show my name" style="width:28px;height:16px;border-radius:999px;background:#1C1C1F;position:relative;display:inline-block;flex:none"><span style="position:absolute;right:2px;top:2px;width:12px;height:12px;border-radius:999px;background:#FFFFFF"></span></span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="display:flex;flex-direction:column"><span style="font-size:14px;line-height:20px;font-weight:500">Show my digest</span><span class="mt">Your key points under the passages (only when the article has a digest)</span></span>
+        <span role="switch" aria-checked="false" aria-label="Show my digest" style="width:28px;height:16px;border-radius:999px;background:#D9D9DE;position:relative;display:inline-block;flex:none"><span style="position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:999px;background:#FFFFFF"></span></span>
       </div>
       <div style="display:flex;gap:8px;align-items:center">
-        <span style="flex:1;height:40px;border-radius:10px;background:#F5F5F5;display:flex;align-items:center;padding:0 12px;font:400 13px/18px 'JetBrains Mono',ui-monospace,monospace">shelfmark.app/s/r4n8w2</span>
+        <span style="flex:1;height:40px;border-radius:10px;background:#FFFFFF;border:1px solid rgba(20,20,24,0.14);display:flex;align-items:center;padding:0 12px;font:400 14px/22px 'JetBrains Mono',ui-monospace,monospace">shelfmark.app/s/r4n8w2</span>
         <button class="pill" style="height:40px;background:#1C1C1F;color:#FFFFFF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>Copy link</button>
       </div>
     </div>

@@ -20,7 +20,7 @@ body{margin:0}
 .seg{display:inline-flex;background:#F5F5F5;border-radius:10px;padding:2px}
 .seg button{height:28px;border:0;background:transparent;border-radius:8px;padding:0 14px;font:500 14px/20px 'Hanken Grotesk',sans-serif;color:#6B6B70}
 .seg .on{background:#FFFFFF;color:#1C1C1F;box-shadow:0 1px 2px rgba(0,0,0,0.08)}
-.hl{background:#EEF6D6;border-radius:3px}
+.hl{background:#EEF6D6;border-radius:3px;text-decoration:underline solid 1px #4A6C06;text-underline-offset:4px}
 .sel{background:rgba(42,91,215,0.18)}
 .tb{height:36px;border:0;background:transparent;border-radius:10px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;font:500 14px/20px 'Hanken Grotesk',sans-serif;color:#1C1C1F}
 .tb svg{width:16px;height:16px}
@@ -32,7 +32,7 @@ body{margin:0}
     <button class="ib" aria-label="Previous link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
     <button class="ib" aria-label="Next link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
     <div style="display:flex;flex-direction:column;margin-left:6px;min-width:0">
-      <span style="font-size:14px;line-height:18px;font-weight:600">Why links break, and how to keep what you saved</span>
+      <span style="font-size:14px;line-height:20px;font-weight:600">Why links break, and how to keep what you saved</span>
       <span style="font-size:12px;line-height:16px;color:#6B6B70;display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:#3F6B3B;color:#fff;font-size:9px;line-height:12px;text-align:center;font-weight:600">S</span>slowweb.blog · 3 of 17</span>
     </div>
     <div style="flex:1"></div>
@@ -56,9 +56,9 @@ body{margin:0}
       <div style="font-size:18px;line-height:29px">
         <p style="margin:0 0 20px">Every link is a promise that a page will still be there when you come back. Most of the time that promise holds for <span class="sel">a few years, then quietly breaks.</span></p>
         <p style="margin:0 0 20px"><span class="hl">Researchers call this link rot.</span> A page moves, a domain expires, a publisher rebuilds the site and drops the old addresses. The link still looks fine in your notes; it just leads nowhere.</p>
-        <h2 style="margin:32px 0 12px;font-size:22px;line-height:30px;font-weight:600">How fast pages disappear</h2>
+        <h2 style="margin:32px 0 12px;font-size:22px;line-height:28px;font-weight:600">How fast pages disappear</h2>
         <p style="margin:0 0 20px">Studies that follow large sets of links find the same pattern: a steady loss every year, faster for news and personal sites, slower for documentation and archives. The exact numbers vary; the direction never does.</p>
-        <p style="margin:0 0 20px">Content drift is the quieter cousin. <span class="hl" style="border-bottom:2px dotted #4A6C06">The address still works, but the page now says something else</span>: an updated article, a paywall, a different product.</p>
+        <p style="margin:0 0 20px">Content drift is the quieter cousin. <span class="hl" style="text-decoration-style:dotted;text-decoration-thickness:2px">The address still works, but the page now says something else</span>: an updated article, a paywall, a different product.</p>
       </div>
 
       <div role="toolbar" aria-label="Selection" style="position:absolute;left:300px;top:150px;display:flex;align-items:center;gap:2px;padding:4px;background:#FFFFFF;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.14)">
@@ -69,14 +69,14 @@ body{margin:0}
         <button class="tb" aria-label="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg></button>
       </div>
 
-      <aside style="position:absolute;left:720px;top:520px;width:220px;font-size:13px;line-height:19px;color:#4A6C06;display:flex;gap:6px">
+      <aside style="position:absolute;left:720px;top:520px;width:220px;font-size:14px;line-height:22px;color:#4A6C06;display:flex;gap:6px">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>
         <span>This is what happened to my old Figma tutorials.</span>
       </aside>
     </article>
   </main>
 
-  <div style="position:absolute;right:24px;bottom:24px;display:flex;align-items:center;gap:10px;padding:10px 14px;background:#1C1C1F;color:#FFFFFF;border-radius:12px;font-size:14px;line-height:20px;box-shadow:0 8px 24px rgba(0,0,0,0.14)">
+  <div style="position:absolute;left:50%;transform:translateX(-50%);bottom:24px;display:flex;align-items:center;gap:10px;padding:10px 14px;background:#1C1C1F;color:#FFFFFF;border-radius:12px;font-size:14px;line-height:20px;box-shadow:0 8px 24px rgba(0,0,0,0.14)">
     Highlight saved <button style="border:0;background:transparent;color:#FFFFFF;font:600 14px/20px 'Hanken Grotesk',sans-serif;text-decoration:underline;padding:0">Undo</button>
   </div>
 </div>
