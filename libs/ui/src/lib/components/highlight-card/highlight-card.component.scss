@@ -77,8 +77,13 @@
   border: 0;
   border-radius: var(--radius-xs);
 
-  // A short passage is one line of 24px; on a touch screen the invisible hit area reaches 44px.
-  @include hit-area(0, -10px 0);
+  // A short passage is one line of 24px; on a touch screen it is 44px high (real box, text centred:
+  // only a one-line passage grows).
+  @include coarse {
+    display: flex;
+    align-items: center;
+    min-block-size: rem(44px);
+  }
 
   &:focus-visible {
     @include focus-ring;
@@ -129,8 +134,15 @@
     color: var(--text);
   }
 
-  // 16px of text: an invisible hit area makes it 24px on a pointer and 44px on a touch screen.
-  @include hit-area(-4px -4px, -14px -8px);
+  // 16px of text: an invisible hit area makes it 24px on a pointer. The 8px gap above it is shared
+  // with the passage button, which has no hit area, so the two never overlap. On a touch screen
+  // the button itself is 44px: a real box cannot steal a neighbour's tap.
+  @include hit-area(-4px -4px);
+
+  @include coarse {
+    min-block-size: rem(44px);
+    min-inline-size: rem(44px);
+  }
 
   &:focus-visible {
     @include focus-ring;

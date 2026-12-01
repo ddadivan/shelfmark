@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
+import { expect, within } from 'storybook/test';
 import { ButtonComponent } from '../button/button.component';
 import { THEME, THEME_ATTRIBUTE } from '../../models/theme';
 import { HighlightCardComponent } from './highlight-card.component';
@@ -103,4 +104,43 @@ export const AllVariants: Story = {
         }
       </div>`,
   }),
+};
+
+/**
+ * Hit areas of the passage and "Add note" in both themes. The play function proves they do not
+ * overlap or steal each other's clicks: the boxes are apart, and the point just above "Add note"
+ * and the passage's last line hit the right button. On a touch screen (`pointer: coarse`, which
+ * Storybook cannot force) both are real 44px boxes, so they cannot overlap either; the CSS spec
+ * `highlight-card-hit-area.spec.ts` covers that.
+ */
+export const HitAreas: Story = {
+  render: () => ({
+    props: { themes: Object.values(THEME), passage: PASSAGE },
+    template: `
+      <div class="rn-themes">
+        @for (theme of themes; track theme) {
+          <div [attr.${THEME_ATTRIBUTE}]="theme" class="rn-pane">
+            <ui-highlight-card [text]="passage" addNoteLabel="Add note" quoteLabel="Show in the article" meta="Paragraph 2 · Nov 30" />
+          </div>
+        }
+      </div>`,
+  }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const add of canvas.getAllByRole('button', { name: 'Add note' })) {
+      const passage = within(add.closest('ui-highlight-card') as HTMLElement).getByRole('button', {
+        name: 'Show in the article',
+      });
+      const addBox = add.getBoundingClientRect();
+      const passageBox = passage.getBoundingClientRect();
+      await expect(passageBox.bottom).toBeLessThanOrEqual(addBox.top);
+      await expect(addBox.height).toBeGreaterThanOrEqual(16);
+      const x = addBox.left + addBox.width / 2;
+      // Inside the invisible 4px above "Add note": still "Add note", never the passage.
+      await expect(document.elementFromPoint(x, addBox.top - 3)?.closest('button')).toBe(add);
+      await expect(document.elementFromPoint(x, passageBox.bottom - 2)?.closest('button')).toBe(
+        passage,
+      );
+    }
+  },
 };

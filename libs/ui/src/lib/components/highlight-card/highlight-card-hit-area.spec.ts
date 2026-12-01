@@ -16,17 +16,21 @@ describe('HighlightCard hit areas', () => {
   const plain = withoutMedia(css, COARSE);
   const coarse = mediaBlocks(css, COARSE).join('\n');
 
-  it('"Add note" grows from 16px to 24px with an invisible ::after, 44px on touch', () => {
-    expect(rule(plain, '.ui-highlight-card__add::after')).toContain('inset: -0.25rem');
-    expect(coarse).toMatch(/__add::after\s*\{[^}]*inset: -0\.875rem -0\.5rem/);
+  it('"Add note" grows from 16px to 24px with an invisible ::after that stays inside the 8px gap', () => {
+    const inset = /inset: -0\.25rem -0\.25rem/.exec(rule(plain, '.ui-highlight-card__add::after'));
+    expect(inset).not.toBeNull();
+    // 4px up: half of the 8px (`space-2`) gap above it, the passage button taking none.
+    expect(plain).toMatch(/:host \{[^}]*gap: var\(--space-2\)/);
+    expect(plain).not.toMatch(/__quote-button::after/);
   });
 
-  it('"Add note" keeps its resting look on touch: no minimum size on the button itself', () => {
-    expect(coarse).not.toMatch(/__add\s*\{[^}]*min-(width|height)/);
+  it("on touch both are real 44px boxes, so neither can steal the other's tap", () => {
+    expect(coarse).toMatch(/__add\s*\{[^}]*min-block-size: 2\.75rem/);
+    expect(coarse).toMatch(/__quote-button\s*\{[^}]*min-block-size: 2\.75rem/);
+    expect(coarse).not.toMatch(/::after/);
   });
 
-  it('the passage button is at least 24px high and reaches 44px on touch', () => {
+  it('the passage button is at least 24px high on a pointer', () => {
     expect(rule(plain, '.ui-highlight-card__quote-button')).toContain('min-block-size: 1.5rem');
-    expect(coarse).toMatch(/__quote-button::after\s*\{[^}]*inset: -0\.625rem 0/);
   });
 });
