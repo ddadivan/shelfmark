@@ -131,7 +131,29 @@ describe('PreviewReaderComponent', () => {
     const scroll = vi.spyOn(ReaderComponent.prototype, 'scrollToOffset');
     TestBed.inject(NotebookService).scrollTo(12);
     await fixture.whenStable();
-    expect(scroll).toHaveBeenCalledWith(12);
+    // No mark came: after the frames it waits, the leaf is the fallback.
+    await vi.waitFor(() => expect(scroll).toHaveBeenCalledWith(12), { timeout: 3_000 });
+  });
+
+  it('waits for a mark that is drawn a few frames after the request', async () => {
+    const { reader, fixture, element } = await setup();
+    reader.article.set({
+      version: 2,
+      title: 'The article',
+      author: null,
+      publishedAt: null,
+      minutes: 3,
+      blocks: [readerBlock(READER_BLOCK_KIND.Paragraph, 'A paragraph of the article text.')],
+    });
+    await fixture.whenStable();
+    TestBed.inject(HighlightsStore).setActive('late');
+    TestBed.inject(NotebookService).scrollTo(12);
+    await fixture.whenStable();
+    const mark = document.createElement('mark');
+    mark.setAttribute('data-mark-id', 'late');
+    mark.scrollIntoView = vi.fn();
+    element.querySelector('ui-reader')?.append(mark);
+    await vi.waitFor(() => expect(mark.scrollIntoView).toHaveBeenCalled(), { timeout: 3_000 });
   });
 
   it('scrolls to the mark of the active highlight, which has a box (a text leaf has none)', async () => {

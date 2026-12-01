@@ -17,6 +17,7 @@ import {
   SUMMARY_SOURCE,
 } from '@shelfmark/contracts';
 import { firstValueFrom, type Observable } from 'rxjs';
+import { MockHighlightsData } from '../../highlights/mock/mock-highlights-data';
 import { MockHighlightsApi } from '../../reader/highlights/mock/mock-highlights.api';
 import { MockLibraryData } from '../../links/mock/mock-library-data';
 import { MockLinksApi } from '../../links/mock/mock-links.api';
@@ -56,6 +57,7 @@ function setup() {
       MockAiTidy,
       MockAiMeaning,
       MockAiAsk,
+      MockHighlightsData,
       MockHighlightsApi,
       MockAskHistory,
       MockAiViewDraft,

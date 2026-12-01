@@ -1,5 +1,9 @@
-@if (highlights.shown()) {
-  <section class="revisit-hl" aria-labelledby="revisit-highlights">
+@if (!highlights.loaded() || highlights.shown()) {
+  <section
+    class="revisit-hl"
+    aria-labelledby="revisit-highlights"
+    [attr.aria-busy]="!highlights.loaded()"
+  >
     <div class="revisit-hl__head">
       <h2 class="revisit-hl__heading" id="revisit-highlights">
         {{ 'revisit.highlights.title' | transloco }}
@@ -9,35 +13,46 @@
         variant="ghost"
         size="sm"
         iconLeft="refresh"
-        [disabled]="highlights.loading()"
+        [disabled]="!highlights.loaded() || highlights.loading()"
         (click)="highlights.others()"
       >
         {{ 'revisit.highlights.others' | transloco }}
       </ui-button>
     </div>
-    <ul class="revisit-hl__cards">
-      @for (item of highlights.items(); track item.id) {
-        <li class="revisit-hl__card">
-          <ui-highlight-card
-            [variant]="CARD.Card"
-            [text]="item.text"
-            [note]="item.note"
-            [noteLabel]="'highlights.item.note' | transloco"
-            [meta]="meta(item)"
-          >
-            <div class="revisit-hl__action">
-              <ui-button
-                size="sm"
-                variant="secondary"
-                [ariaLabel]="openLabel(item)"
-                (click)="open(item)"
-              >
-                {{ 'revisit.highlights.open' | transloco }}
-              </ui-button>
-            </div>
-          </ui-highlight-card>
-        </li>
-      }
-    </ul>
+    @if (!highlights.loaded()) {
+      <!-- The room of the three cards, so the page does not move when they arrive. -->
+      <ul class="revisit-hl__cards" aria-hidden="true">
+        @for (n of placeholders; track n) {
+          <li class="revisit-hl__card">
+            <ui-skeleton class="revisit-hl__sk" [shape]="SKELETON_SHAPE.Block" />
+          </li>
+        }
+      </ul>
+    } @else {
+      <ul class="revisit-hl__cards">
+        @for (item of highlights.items(); track item.id) {
+          <li class="revisit-hl__card">
+            <ui-highlight-card
+              [variant]="CARD.Card"
+              [text]="passage(item)"
+              [note]="note(item)"
+              [noteLabel]="'highlights.item.note' | transloco"
+              [meta]="meta(item)"
+            >
+              <div class="revisit-hl__action">
+                <ui-button
+                  size="sm"
+                  variant="secondary"
+                  [ariaLabel]="openLabel(item)"
+                  (click)="open(item)"
+                >
+                  {{ 'revisit.highlights.open' | transloco }}
+                </ui-button>
+              </div>
+            </ui-highlight-card>
+          </li>
+        }
+      </ul>
+    }
   </section>
 }

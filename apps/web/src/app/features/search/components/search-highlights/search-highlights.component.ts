@@ -38,6 +38,10 @@ export class SearchHighlightsComponent {
   protected readonly VARIANT = HIGHLIGHT_VARIANT;
   protected readonly linksPath = ['/', APP_PATH.Links];
   protected readonly highlightsPath = ['/', APP_PATH.Highlights];
+  /** "3", or "3+" when more match than shown. */
+  protected readonly countLabel = computed(
+    () => `${this.search.items().length}${this.search.more() ? '+' : ''}`,
+  );
   protected readonly highlightsParams = computed(() => ({ q: this.query() }));
 
   constructor() {

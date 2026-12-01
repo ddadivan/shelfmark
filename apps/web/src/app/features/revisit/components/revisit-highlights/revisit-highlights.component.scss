@@ -46,9 +46,12 @@
   grid-template-columns: repeat(auto-fit, minmax(rem(240px), 1fr));
 }
 
+// Every card (and its placeholder) is at least this tall; the text is cut to fit, so a card never
+// grows past it and the loading page keeps the exact room.
 .revisit-hl__card {
   display: flex;
   min-width: 0;
+  min-block-size: rem(288px);
 
   > * {
     flex: 1;
@@ -58,4 +61,11 @@
 .revisit-hl__action {
   display: flex;
   gap: var(--space-1);
+}
+
+.revisit-hl__sk {
+  --ui-skeleton-height: 100%;
+  --ui-skeleton-radius: var(--radius-lg);
+
+  inline-size: 100%;
 }

@@ -8,6 +8,7 @@ import {
   type AskTurn,
 } from '@shelfmark/contracts';
 import { MOCK_SESSION_STORAGE_KEY } from '../../../core/auth/models/mock-session-storage-key.const';
+import { MockHighlightsData } from '../../highlights/mock/mock-highlights-data';
 import { MockHighlightsApi } from '../../reader/highlights/mock/mock-highlights.api';
 import { MockLibraryData } from '../../links/mock/mock-library-data';
 import { MockAiAsk } from './mock-ai-ask';
@@ -21,7 +22,14 @@ const NOW = Date.UTC(2026, 10, 18, 12);
 function setup() {
   localStorage.setItem(MOCK_SESSION_STORAGE_KEY, JSON.stringify({ isDemo: true }));
   const injector = Injector.create({
-    providers: [MockLibraryData, MockAiData, MockAskHistory, MockHighlightsApi, MockAiAsk],
+    providers: [
+      MockLibraryData,
+      MockAiData,
+      MockAskHistory,
+      MockHighlightsData,
+      MockHighlightsApi,
+      MockAiAsk,
+    ],
   });
   return { ask: injector.get(MockAiAsk), data: injector.get(MockAiData) };
 }

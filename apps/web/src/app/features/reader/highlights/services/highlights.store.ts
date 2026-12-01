@@ -2,6 +2,7 @@ import { computed, inject } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import {
   HIGHLIGHT_ERROR_MESSAGE,
+  HIGHLIGHT_LIMIT,
   HIGHLIGHT_ORIGIN,
   type CreateHighlightRequest,
   type Highlight,
@@ -75,6 +76,20 @@ export const HighlightsStore = signalStore(
       return store.linkId() === linkId;
     }
 
+    /** Tells the app the link's new summary (count and first passage) from the list on screen. */
+    function announce(linkId: string): void {
+      if (!onLink(linkId)) {
+        change.changed();
+        return;
+      }
+      const items = store.items();
+      change.changed({
+        linkId,
+        count: items.length,
+        first: items[0]?.text.slice(0, HIGHLIGHT_LIMIT.SummaryFirstMax) ?? null,
+      });
+    }
+
     function isPending(id: string): boolean {
       return id.startsWith(PENDING_PREFIX);
     }
@@ -141,10 +156,10 @@ export const HighlightsStore = signalStore(
       const { linkId } = pending;
       try {
         const created = await firstValueFrom(api.create(linkId, request));
-        change.changed();
         if (onLink(linkId)) {
           replaceItem(pending.id, created);
         }
+        announce(linkId);
         return created;
       } catch (error) {
         if (onLink(linkId)) {
@@ -213,7 +228,7 @@ export const HighlightsStore = signalStore(
       removeItem(id);
       try {
         await firstValueFrom(api.remove(id));
-        change.changed();
+        announce(linkId);
         if (!quiet && onLink(linkId)) {
           toasts.show({ kind: TOAST_KIND.Info, title: translate.t('highlights.toast.removed') });
         }

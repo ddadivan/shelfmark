@@ -3,9 +3,7 @@
     <div class="search-highlights__head">
       <h2 id="search-highlights-heading" class="search-highlights__heading">
         {{ 'search.highlights.title' | transloco }}
-        <span class="search-highlights__count"
-          >{{ search.items().length }}{{ search.more() ? '+' : '' }}</span
-        >
+        <span class="search-highlights__count">{{ countLabel() }}</span>
       </h2>
       <a
         class="search-highlights__all"

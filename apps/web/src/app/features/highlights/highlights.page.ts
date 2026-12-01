@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
   inject,
   input,
@@ -112,6 +113,7 @@ export default class HighlightsPageComponent {
   });
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
     void this.summary.load();
     effect(() => {
       const sort = this.sortValue();
@@ -134,8 +136,13 @@ export default class HighlightsPageComponent {
   }
 
   protected chooseSort(value: string): void {
+    // A search still waiting for its debounce goes into the same navigation.
+    clearTimeout(this.timer);
     void this.router.navigate([], {
-      queryParams: { [SORT_QUERY_PARAM]: value === HIGHLIGHT_SORT.Newest ? value : null },
+      queryParams: {
+        [SORT_QUERY_PARAM]: value === HIGHLIGHT_SORT.Newest ? value : null,
+        [SEARCH_QUERY_PARAM]: parseSearchQuery(this.text()) || null,
+      },
       queryParamsHandling: 'merge',
     });
   }
@@ -161,6 +168,7 @@ export default class HighlightsPageComponent {
   }
 
   protected clearSearch(): void {
+    clearTimeout(this.timer);
     this.text.set('');
     void this.router.navigate([], {
       queryParams: { [SEARCH_QUERY_PARAM]: null },

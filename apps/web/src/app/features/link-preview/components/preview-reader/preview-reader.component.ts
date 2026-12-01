@@ -31,6 +31,9 @@ import { SITE_COLOURS } from '../../../links/models/site-colours.const';
 import { LinkPreviewService } from '../../services/link-preview.service';
 import { PreviewReaderService } from '../../services/preview-reader.service';
 
+/** How many frames a scroll to a highlight waits for its mark to be drawn (about half a second). */
+const SCROLL_MARK_FRAMES = 30;
+
 /**
  * Reader on the Link page (Shelf `01-library.html`): the article as clean text with the summary on
  * top, or, for a page without article text, the link's own picture, its description (the summary)
@@ -91,30 +94,32 @@ export class PreviewReaderComponent {
   );
 
   /**
-   * Scrolls the text to the active highlight once its mark is drawn. The mark is the target:
-   * `ReaderComponent.scrollToOffset` scrolls to a text leaf, a `display: contents` element that
-   * has no box, so on its own it does nothing (reported as a libs/ui gap); it stays the fallback
-   * for a highlight without a mark.
+   * Scrolls the text to the active highlight once its mark is drawn: the mark is looked for on
+   * each frame for a short while (the marks follow the highlights list, which may land after
+   * the request), then the leaf is the fallback.
+   * TODO(libs/ui): `ReaderComponent.scrollToOffset` scrolls to a text leaf, a `display: contents`
+   * element without a box, so on its own it does nothing; the fix is in progress
+   * (`redesign/shelf-reader-scroll-fix`). Drop this mark lookup once it lands.
    */
   private scrollToHighlight(offset: number): void {
     const id = this.highlights.activeId();
-    afterNextRender(
-      () => {
-        const mark =
-          id === null
-            ? null
-            : this.host.querySelector<HTMLElement>(`mark[data-mark-id="${CSS.escape(id)}"]`);
-        if (mark) {
-          mark.scrollIntoView({
-            block: 'center',
-            behavior: this.motion.reduced() ? 'auto' : 'smooth',
-          });
-        } else {
-          this.view()?.scrollToOffset(offset);
-        }
-      },
-      { injector: this.injector },
-    );
+    const attempt = (framesLeft: number): void => {
+      const mark =
+        id === null
+          ? null
+          : this.host.querySelector<HTMLElement>(`mark[data-mark-id="${CSS.escape(id)}"]`);
+      if (mark) {
+        mark.scrollIntoView({
+          block: 'center',
+          behavior: this.motion.reduced() ? 'auto' : 'smooth',
+        });
+      } else if (framesLeft > 0) {
+        requestAnimationFrame(() => attempt(framesLeft - 1));
+      } else {
+        this.view()?.scrollToOffset(offset);
+      }
+    };
+    afterNextRender(() => attempt(SCROLL_MARK_FRAMES), { injector: this.injector });
   }
 
   constructor() {

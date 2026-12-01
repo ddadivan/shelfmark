@@ -6,6 +6,7 @@ import { MOCK_SESSION_STORAGE_KEY } from '../../../../core/auth/models/mock-sess
 import { MockAiData } from '../../../ai/mock/mock-ai-data';
 import { MockLibraryData } from '../../../links/mock/mock-library-data';
 import { MockAskLease } from '../../ask/mock/mock-ask-lease';
+import { MockHighlightsData } from '../../../highlights/mock/mock-highlights-data';
 import { MockHighlightsApi } from '../../highlights/mock/mock-highlights.api';
 import { mockReaderArticle } from '../../mock/mock-reader-article';
 import { MockDigestApi } from './mock-digest.api';
@@ -13,7 +14,14 @@ import { MockDigestApi } from './mock-digest.api';
 function setup() {
   localStorage.setItem(MOCK_SESSION_STORAGE_KEY, JSON.stringify({ isDemo: true }));
   const injector = Injector.create({
-    providers: [MockLibraryData, MockAiData, MockAskLease, MockHighlightsApi, MockDigestApi],
+    providers: [
+      MockLibraryData,
+      MockAiData,
+      MockAskLease,
+      MockHighlightsData,
+      MockHighlightsApi,
+      MockDigestApi,
+    ],
   });
   const library = injector.get(MockLibraryData);
   return {

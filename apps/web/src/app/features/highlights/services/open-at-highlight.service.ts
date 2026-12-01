@@ -14,8 +14,9 @@ import { highlightIdOfUrl } from '../utils/highlight-id-of-url';
  * "Open at this place" (Reader next): `?preview=<linkId>&highlight=<highlightId>` on a library
  * page opens the link in Reader (not Site), makes the highlight the active one and scrolls the
  * text to it; a highlight that is not in the current copy opens the Notebook on it instead. The
- * parameter is dropped once it was used (Back and a reload do not scroll again), also when the
- * highlight no longer exists. Page-scoped (`provideLibraryPage`), the page injects it.
+ * parameter is dropped once the Reader text and the link's highlights are there and it was used
+ * (Back and a reload do not scroll again), also when the highlight no longer exists, the page has
+ * no text, or no preview is open at all. Page-scoped (`provideLibraryPage`), the page injects it.
  */
 @Service({ autoProvided: false })
 export class OpenAtHighlight {
@@ -41,21 +42,30 @@ export class OpenAtHighlight {
         }
       });
     });
-    // The highlights of the link are in: go to it.
+    // The Reader text and the highlights of the link are in: go to it, then drop the parameter.
     effect(() => {
       const target = this.target();
       if (target === null) {
         return;
       }
-      const highlights = this.injector.get(HighlightsStore);
       const linkId = this.injector.get(LinkPreviewService).currentId();
-      const ready = linkId !== null && highlights.linkId() === linkId && !highlights.loading();
+      if (linkId === null) {
+        // No preview to open it in: nothing to wait for.
+        untracked(() => void this.drop());
+        return;
+      }
+      const highlights = this.injector.get(HighlightsStore);
+      const reader = this.injector.get(PreviewReaderService);
+      const ready =
+        highlights.linkId() === linkId && highlights.canonical() !== null && !highlights.loading();
+      // The page has no article text: there is no place to go to.
+      const textless = reader.reading() && !reader.loading() && reader.article() === null;
       const placed = highlights.placed();
-      if (!ready) {
+      if (!ready && !textless) {
         return;
       }
       untracked(() => {
-        const found = placed.find((entry) => entry.highlight.id === target);
+        const found = ready ? placed.find((entry) => entry.highlight.id === target) : undefined;
         if (found) {
           const notebook = this.injector.get(NotebookService);
           highlights.setActive(target);

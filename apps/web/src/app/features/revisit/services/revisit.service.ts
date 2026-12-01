@@ -51,8 +51,7 @@ export class RevisitService {
       this.reminders.loaded() &&
       this.rediscover.loaded() &&
       this.links.recentLoaded() &&
-      this.continueLoaded() &&
-      this.highlights.loaded(),
+      this.continueLoaded(),
   );
   /** Nothing in any group. */
   readonly empty = computed(
@@ -60,6 +59,7 @@ export class RevisitService {
       this.loaded() &&
       this.waiting() === 0 &&
       this.recent().length === 0 &&
+      this.highlights.loaded() &&
       !this.highlights.shown(),
   );
 

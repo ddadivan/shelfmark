@@ -12,6 +12,7 @@ import { UndoToastService } from '../../../../core/undo/undo-toast.service';
 import { fixtureText, highlightOf } from '../../../../../testing/highlights-fixture';
 import { HIGHLIGHTS_API } from '../models/highlights-api.const';
 import type { HighlightsApi } from '../models/highlights-api.interface';
+import { HighlightsChange } from '../../../highlights/services/highlights-change.service';
 import { HighlightsStore } from './highlights.store';
 
 const canonical = fixtureText();
@@ -283,5 +284,39 @@ describe('HighlightsStore', () => {
     reply.complete();
     await removing;
     expect(toasts.show).not.toHaveBeenCalled();
+  });
+
+  describe('tells the app the new summary of the link', () => {
+    it('after a create: the count and the first passage in reading order', async () => {
+      const { store } = setup([
+        highlightOf({
+          id: 'a',
+          text: 'Later passage',
+          startOffset: ROT_AT + 20,
+          endOffset: ROT_AT + 33,
+        }),
+      ]);
+      store.load('link-1', canonical);
+      await vi.waitFor(() => expect(store.loading()).toBe(false));
+      const change = TestBed.inject(HighlightsChange);
+      const before = change.serial();
+      await store.create(REQUEST, { undo: false });
+      expect(change.serial()).toBe(before + 1);
+      expect(change.last()).toEqual({ linkId: 'link-1', count: 2, first: 'link rot' });
+    });
+
+    it('after a remove: one less, and none left is count 0', async () => {
+      const { store } = setup([
+        highlightOf({ id: 'a', startOffset: ROT_AT, endOffset: ROT_AT + 8 }),
+      ]);
+      store.load('link-1', canonical);
+      await vi.waitFor(() => expect(store.loading()).toBe(false));
+      await store.remove('a');
+      expect(TestBed.inject(HighlightsChange).last()).toEqual({
+        linkId: 'link-1',
+        count: 0,
+        first: null,
+      });
+    });
   });
 });

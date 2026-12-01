@@ -78,7 +78,15 @@ async function setup(empty = false) {
     ],
   });
   TestBed.overrideComponent(RevisitPage, {
-    set: { providers: [RevisitHighlights, { provide: RevisitService, useValue: revisit }] },
+    set: {
+      providers: [
+        {
+          provide: RevisitHighlights,
+          useValue: { loaded: signal(true), shown: signal(false), items: signal([]) },
+        },
+        { provide: RevisitService, useValue: revisit },
+      ],
+    },
   });
   await loadEnglish();
   const fixture = TestBed.createComponent(RevisitPage);

@@ -112,7 +112,7 @@ describe('HighlightsPageComponent', () => {
     const { element, navigate } = await setup();
     element.querySelectorAll<HTMLInputElement>('input[type="radio"]')[1]?.click();
     expect(navigate).toHaveBeenLastCalledWith([], {
-      queryParams: { sort: 'newest' },
+      queryParams: { sort: 'newest', q: null },
       queryParamsHandling: 'merge',
     });
   });
@@ -160,6 +160,29 @@ describe('HighlightsPageComponent', () => {
     await fixture.whenStable();
     expect(element.querySelectorAll('app-highlights-group')).toHaveLength(2);
     expect(element.textContent).not.toContain('Load more');
+  });
+
+  it('does not touch the URL after it is destroyed, and a sort change carries the typed search', async () => {
+    const { fixture, element, navigate } = await setup();
+    vi.useFakeTimers();
+    try {
+      const field = element.querySelector('input[type="search"]') as HTMLInputElement;
+      field.value = 'drift';
+      field.dispatchEvent(new Event('input'));
+      element.querySelectorAll<HTMLInputElement>('input[type="radio"]')[1]?.click();
+      expect(navigate).toHaveBeenLastCalledWith([], {
+        queryParams: { sort: 'newest', q: 'drift' },
+        queryParamsHandling: 'merge',
+      });
+      navigate.mockClear();
+      field.value = 'rot';
+      field.dispatchEvent(new Event('input'));
+      fixture.destroy();
+      await vi.advanceTimersByTimeAsync(1_000);
+      expect(navigate).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('has no axe violations', async () => {

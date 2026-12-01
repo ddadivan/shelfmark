@@ -19,6 +19,7 @@ import { FoldersStore } from '../../../../stores/folders.store';
 import { LinksStore } from '../../../../stores/links.store';
 import { RediscoverStore } from '../../../rediscover/services/rediscover.store';
 import { TrashStore } from '../../../../stores/trash.store';
+import { UserSettingsStore } from '../../../../stores/user-settings.store';
 import { HighlightsSummary } from '../../../highlights/services/highlights-summary.store';
 import { RemindersStore } from '../../../../stores/reminders.store';
 import { groupByDay } from '../../../links/utils/history-days';
@@ -55,6 +56,7 @@ export default class PhoneLibraryPage {
   private readonly reminders = inject(RemindersStore);
   private readonly rediscover = inject(RediscoverStore);
   private readonly highlightsSummary = inject(HighlightsSummary);
+  private readonly settings = inject(UserSettingsStore);
   private readonly transloco = inject(TranslocoService);
   private readonly dialogs = inject(DialogService);
   private readonly router = inject(Router);
@@ -75,9 +77,9 @@ export default class PhoneLibraryPage {
       : undefined;
   });
 
-  /** The passages marked, once the counts are there and there are some. */
+  /** The passages marked, once there are some (and Settings › Library › Show folder counts is on). */
   protected readonly highlightsMeta = computed(() =>
-    this.highlightsSummary.highlights() > 0
+    this.settings.countsShown() && this.highlightsSummary.highlights() > 0
       ? this.highlightsSummary.highlights().toString()
       : undefined,
   );
@@ -120,6 +122,7 @@ export default class PhoneLibraryPage {
 
   constructor() {
     void this.folders.load();
+    void this.highlightsSummary.load();
     void this.rediscover.load();
     void this.links.loadRecent();
     void this.trash.load();
