@@ -40,12 +40,12 @@ export class NotebookButtonComponent {
     });
   }
 
-  /** "Notebook, 3 highlights": the whole name (the visible count alone says little). */
-  protected readonly name = computed(() => {
+  /** "3 highlights": what a screen reader says for the count (the button adds it to the name). */
+  protected readonly countLabel = computed(() => {
     this.i18n();
     const count = this.store.count();
     return count === 0
-      ? this.transloco.translate('notebook.button.empty')
+      ? ''
       : this.transloco.translate(pluralKey('notebook.button.count', count), { count });
   });
 }

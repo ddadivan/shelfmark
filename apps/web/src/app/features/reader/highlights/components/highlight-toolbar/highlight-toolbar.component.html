@@ -1,8 +1,7 @@
-<span #origin class="highlight-toolbar__origin" aria-hidden="true"></span>
-@if (selection.selection()) {
+@if (selection.selection(); as selected) {
   <ui-selection-toolbar
     [variant]="viewport.phone() ? VARIANT.Bar : VARIANT.Floating"
-    [anchor]="anchor()"
+    [anchor]="selected.rect"
     [ariaLabel]="'highlights.toolbar.label' | transloco"
     [highlightLabel]="'highlights.toolbar.highlight' | transloco"
     [noteLabel]="'highlights.toolbar.note' | transloco"
