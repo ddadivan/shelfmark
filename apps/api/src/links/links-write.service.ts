@@ -25,6 +25,7 @@ import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { TagsService } from '../tags/tags.service';
 import { LinkCreateService } from './create/link-create.service';
+import type { LinkCreateOptions } from './create/models/link-create-options.interface';
 import { requireLiveLink } from './link-ownership';
 import { savedUrl } from './link-save-prefs';
 import { mapVanishedLinkError } from './map-vanished-link-error';
@@ -52,16 +53,18 @@ export class LinksWriteService {
   ) {}
 
   /**
+   * `options.source` is where the save came from (rules, AI and folder follow `linkSavePolicy`).
    * `isDemo` comes from the session (never the request): demo sandboxes have a lower link cap.
    * `context` carries what the AI step needs from the request (the summary language fallback).
    */
   create(
     userId: string,
     request: CreateLinkRequest,
+    options: LinkCreateOptions,
     isDemo = false,
     context: AiRequestContext = {},
   ): Promise<CreateLinkResult> {
-    return this.creator.create(userId, request, isDemo, context);
+    return this.creator.create(userId, request, options, isDemo, context);
   }
 
   /**

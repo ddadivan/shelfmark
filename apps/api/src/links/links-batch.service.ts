@@ -29,6 +29,10 @@ import type { PlannedBatchItem } from './models/planned-batch-item.interface';
 import { fallbackTitle } from './title-or-url';
 import { toLinkResponse } from './to-link-response';
 import { assertLinkQuotaFits } from './link-quota';
+import { linkSavePolicy, narrowPolicy, policyMatcher } from './save/link-save-policy';
+import { LINK_SAVE_FOLDER } from './save/models/link-save-folder.const';
+import { LINK_SAVE_RULES } from './save/models/link-save-rules.const';
+import type { LinkSavePolicy } from './save/models/link-save-policy.interface';
 import { assertTagNamesFit } from './validation/assert-tag-names-fit';
 import { buildLinkDerivedColumns } from './build-link-derived-columns';
 
@@ -53,15 +57,17 @@ export class LinksBatchService {
 
   /**
    * `isDemo` comes from the session (never the request): demo sandboxes have a lower link cap.
-   * Every created link gets an AI job while AI is on (started after the commit).
+   * `options.source` decides what the batch may do on its own (`linkSavePolicy`). Every created link
+   * gets an AI job while AI is on and the source allows it (started after the commit).
    */
   async create(
     userId: string,
     request: LinksBatchInput,
+    options: LinksBatchOptions,
     isDemo = false,
     context: AiRequestContext = {},
-    options: LinksBatchOptions = {},
   ): Promise<CreateLinksBatchResult> {
+    const policy = narrowPolicy(linkSavePolicy(options.source), request);
     assertTagNamesFit([
       ...(request.tags ?? []),
       ...request.items.flatMap((item) => item.tags ?? []),
@@ -89,24 +95,24 @@ export class LinksBatchService {
         if (fresh.length > 0) {
           // The batch folder and every item folder must be live folders of the user.
           const folderIds = new Set(
-            [request.folderId, ...fresh.map((entry) => entry.item.folderId)].filter(
-              (id): id is string => id !== undefined,
-            ),
+            (policy.folder === LINK_SAVE_FOLDER.Unsorted
+              ? []
+              : [request.folderId, ...fresh.map((entry) => entry.item.folderId)]
+            ).filter((id): id is string => id !== undefined),
           );
           for (const folderId of folderIds) {
             await this.folders.requireOwned(tx, userId, folderId);
           }
           await assertLinkQuotaFits(tx, userId, fresh.length, isDemo, 'room');
           // Draft job rows are locked after `folders:` and before `tags:` (ADR 0049 point 4).
-          const drafts =
-            options.skipAi === true ? new Map() : await this.lockDrafts(tx, userId, fresh);
+          const drafts = policy.ai ? await this.lockDrafts(tx, userId, fresh) : new Map();
           const inserted = await this.insert(
             tx,
             userId,
-            await this.targets(tx, userId, request, fresh, options.importId),
+            await this.targets(tx, userId, request, fresh, policy, options.importId),
             context,
             options.importId,
-            options.skipAi === true,
+            policy.ai,
             drafts,
           );
           created = inserted.links;
@@ -198,8 +204,8 @@ export class LinksBatchService {
     userId: string,
     fresh: readonly BatchTarget[],
     context: AiRequestContext,
-    importId?: string,
-    skipAi = false,
+    importId: string | undefined,
+    ai: boolean,
     drafts: ReadonlyMap<string, LockedDraft> = new Map(),
   ): Promise<BatchInsertResult> {
     const now = Date.now();
@@ -259,7 +265,7 @@ export class LinksBatchService {
     const draftOf = (row: { id: string; idempotencyKey: string | null }) =>
       row.idempotencyKey === null ? undefined : drafts.get(row.idempotencyKey.toLowerCase());
     const aiJobIds: string[] = [];
-    if (!skipAi) {
+    if (ai) {
       // An item with a draft picks it up like a single save; the others get a job each.
       const open = rows.filter((row) => draftOf(row) === undefined);
       for (const row of rows) {
@@ -311,7 +317,8 @@ export class LinksBatchService {
 
   /**
    * Folder and tags of each new link: the item's own, else the batch's, else the domain rule of
-   * the link (#398, unless `applyRules` is false or the batch is an import's). Tag lists are
+   * the link (#398; as much of it as the policy allows: an import gets the rule's tags, never its
+   * folder; `applyRules: false` turns the rules off). Tag lists are
    * resolved once per distinct list (the tags lock is taken there, after the folders lock); with an
    * `importId` the tags this batch creates get it.
    */
@@ -320,13 +327,18 @@ export class LinksBatchService {
     userId: string,
     request: LinksBatchInput,
     fresh: readonly PlannedBatchItem[],
+    policy: LinkSavePolicy,
     importId?: string,
   ): Promise<BatchTarget[]> {
-    const rulesOff = request.applyRules === false || importId !== undefined;
-    const match = rulesOff ? () => null : await this.rules.matcher(tx, userId);
+    const unsorted = policy.folder === LINK_SAVE_FOLDER.Unsorted;
+    const match =
+      policy.rules === LINK_SAVE_RULES.Off
+        ? () => null
+        : policyMatcher(await this.rules.matcher(tx, userId), policy);
     // Tags that exist before this batch (read under the tags lock): the others are this batch's.
+    // Rule tags can create tags too, so an import always reads them (Undo removes what it made).
     let before: Set<string> | undefined;
-    if (importId !== undefined && fresh.some((entry) => (entry.item.tags?.length ?? 0) > 0)) {
+    if (importId !== undefined) {
       await this.tags.lockUserTags(tx, userId);
       const rows = await tx.tag.findMany({ where: { userId }, select: { id: true } });
       before = new Set(rows.map((row) => row.id));
@@ -345,7 +357,7 @@ export class LinksBatchService {
       }
       targets.push({
         entry,
-        folderId: item.folderId ?? request.folderId ?? rule?.folderId ?? null,
+        folderId: unsorted ? null : (item.folderId ?? request.folderId ?? rule?.folderId ?? null),
         tagIds,
       });
     }
