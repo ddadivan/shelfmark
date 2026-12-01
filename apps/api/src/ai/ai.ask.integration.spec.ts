@@ -466,9 +466,8 @@ describe('POST /api/ai/ask (AI-4 chat, ADR 0055)', () => {
       deadlines.roundFirstOutputMs = 150;
       await library(owner());
       await turnOn();
-      const started = Date.now();
+      // A missed deadline ends the stream with `unavailable`; a hang would hit the test timeout.
       const { events } = await ask('ramen ai-slow');
-      expect(Date.now() - started).toBeLessThan(5000);
       expect(last<AskErrorEvent>(events)).toMatchObject({ reason: 'unavailable', counted: false });
       expect(await usage()).toBe(0);
     });

@@ -146,6 +146,16 @@ function setup(scripts: Script[], tools: AskTool[], overrides: Partial<AskLoopPa
 }
 
 describe('AskLoop (ADR 0055 point 5)', () => {
+  // Frozen clock: deadlines are crossed by advancing it, never by waiting.
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-06-01T12:00:00.000Z'));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('streams an answer through the citations', async () => {
     const { loop, events, citations } = setup([answer('See [1].')], []);
     const result = await loop.run();
@@ -220,7 +230,7 @@ describe('AskLoop (ADR 0055 point 5)', () => {
     });
     await loop.run();
     expect(inputs[0]?.toolChoice).toBe('none');
-    expect(inputs[0]?.timeoutMs).toBeLessThanOrEqual(40);
+    expect(inputs[0]?.timeoutMs).toBe(40);
   });
 
   it('answers extra calls of a round with an error result', async () => {
@@ -241,7 +251,9 @@ describe('AskLoop (ADR 0055 point 5)', () => {
 
   it('stops when a model call gives no first output in time', async () => {
     const { loop } = setup([hang()], []);
-    expect((await loop.run()).outcome).toBe('first-output');
+    const run = loop.run();
+    await vi.advanceTimersByTimeAsync(DEADLINES.roundFirstOutputMs);
+    expect((await run).outcome).toBe('first-output');
   });
 
   it('answers a slow tool with an error result after the tool round deadline', async () => {
@@ -256,7 +268,9 @@ describe('AskLoop (ADR 0055 point 5)', () => {
       [calls({ name: ASK_TOOL_NAME.SearchLinks }), answer('ok')],
       [slow],
     );
-    await loop.run();
+    const run = loop.run();
+    await vi.advanceTimersByTimeAsync(DEADLINES.toolRoundMs);
+    await run;
     expect(inputs[1]?.messages[2]?.content[0]).toMatchObject({
       isError: true,
       content: 'The tool took too long; answer with what you have',
