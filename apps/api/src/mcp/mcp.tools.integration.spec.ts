@@ -89,7 +89,7 @@ describe('MCP tools', () => {
   const folder = (userId: string, name: string, parentId: string | null = null, position = 0) =>
     t.db.prisma.folder.create({ data: { userId, name, parentId, position } });
 
-  it('lists exactly the four read-only tools', async () => {
+  it('lists exactly the five read-only tools', async () => {
     const { result } = await rpc(mine, 'tools/list');
     const tools = result?.['tools'] as {
       name: string;
@@ -102,6 +102,7 @@ describe('MCP tools', () => {
       'get_link',
       'list_folders',
       'list_tags',
+      'get_highlights',
     ]);
     for (const tool of tools) {
       expect(tool.annotations).toEqual({

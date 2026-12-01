@@ -6,6 +6,7 @@ import type { McpTool } from '../models/mcp-tool.interface';
 import type { McpToolCall } from '../models/mcp-tool-call.type';
 import type { McpToolDefinition } from '../models/mcp-tool-definition.interface';
 import type { McpToolEntry } from '../models/mcp-tool-entry.interface';
+import { GetHighlightsTool } from './get-highlights.tool';
 import { GetLinkTool } from './get-link.tool';
 import { ListFoldersTool } from './list-folders.tool';
 import { ListTagsTool } from './list-tags.tool';
@@ -29,7 +30,7 @@ function allowed(entry: McpToolEntry, principal: McpPrincipal): boolean {
 }
 
 /**
- * The tools of the MCP server, in `tools/list` order: the four read-only tools for every token, then
+ * The tools of the MCP server, in `tools/list` order: the five read-only tools for every token, then
  * `save_link` for "Read and save" tokens only. `definitions` leaves a tool out for a token that may
  * not call it, and `call` refuses it with a permission error before any argument is looked at.
  */
@@ -42,9 +43,17 @@ export class McpToolRegistry {
     get: GetLinkTool,
     folders: ListFoldersTool,
     tags: ListTagsTool,
+    highlights: GetHighlightsTool,
     save: SaveLinkTool,
   ) {
-    this.entries = [toEntry(search), toEntry(get), toEntry(folders), toEntry(tags), toEntry(save)];
+    this.entries = [
+      toEntry(search),
+      toEntry(get),
+      toEntry(folders),
+      toEntry(tags),
+      toEntry(highlights),
+      toEntry(save),
+    ];
   }
 
   definitions(principal: McpPrincipal): McpToolDefinition[] {

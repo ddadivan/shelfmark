@@ -681,6 +681,7 @@ export type { ArticleAskTurn } from './ai/article-ask-turn.interface';
 export type { ArticleAskQuote } from './ai/article-ask-quote.interface';
 export type { ArticleAskRequest } from './ai/article-ask-request.interface';
 export type { ArticleAskCiteEvent } from './ai/article-ask-cite-event.interface';
+export type { ArticleAskEvent } from './ai/article-ask-event.type';
 
 export type { ExportHighlight } from './export/export-highlight.interface';
 export type { ExportDigest } from './export/export-digest.interface';

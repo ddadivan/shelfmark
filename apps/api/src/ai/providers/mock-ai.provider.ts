@@ -23,6 +23,11 @@ import type { ImportGroupNamesOutcome } from '../models/import-group-names-outco
 import { mockTagSynonyms } from './mock-tag-synonyms';
 import type { TagSynonymsInput } from '../models/tag-synonyms-input.interface';
 import type { TagSynonymsOutcome } from '../models/tag-synonyms-outcome.type';
+import { MOCK_ARTICLE } from '../models/mock-article.const';
+import type { ArticleAskChunk } from '../models/article-ask-chunk.type';
+import type { ArticleAskInput } from '../models/article-ask-input.interface';
+import type { DigestDraftInput } from '../models/digest-draft-input.interface';
+import type { DigestDraftModelOutcome } from '../models/digest-draft-model-outcome.type';
 import type { ViewDraftInput } from '../models/view-draft-input.interface';
 import type { ViewDraftModelOutcome } from '../models/view-draft-model-outcome.type';
 import { LINK_KIND, planMockViewDraft, type LinkKind, linkSiteKey } from '@shelfmark/contracts';
@@ -146,6 +151,58 @@ export class MockAiProvider implements AiProvider {
       type: 'output',
       output: planMockViewDraft(input.phrase, { folders, tags: input.tags }),
     });
+  }
+
+  /**
+   * The mock article answer (ADR 0063): a fixed sentence citing the quote's block (else `¶1`), word
+   * by word. Triggers in `MOCK_ARTICLE` and `MOCK_ASK` (`ai-fail`, `ai-refuse`). An abort ends with `error`.
+   */
+  async *askArticle(input: ArticleAskInput, signal: AbortSignal): AsyncGenerator<ArticleAskChunk> {
+    const usage = { input: 0, cacheRead: 0, cacheWrite: 0, output: 0 };
+    if (input.question.includes(MOCK_ASK.FailMarker)) {
+      yield { type: 'error', retryable: true };
+      return;
+    }
+    if (input.question.includes(MOCK_ASK.RefuseMarker)) {
+      yield { type: 'end', stopReason: ASK_STOP_REASON.Refusal, usage };
+      return;
+    }
+    const block = input.quote?.blockNumber ?? 1;
+    const bad = input.question.includes(MOCK_ARTICLE.BadCiteMarker)
+      ? ` It also says more [¶${MOCK_ARTICLE.BadBlock}].`
+      : '';
+    const answer = `The article covers this in the passage you mean [¶${block}].${bad} That is all it says on the point.`;
+    let sent = 0;
+    for (const text of mockAskChunks(answer)) {
+      const cut = input.question.includes(MOCK_ARTICLE.CutMarker);
+      if (signal.aborted || (cut && sent === MOCK_ARTICLE.CutAfterChunks)) {
+        yield { type: 'error', retryable: true };
+        return;
+      }
+      await this.delay(this.chunkMs, signal);
+      if (signal.aborted) {
+        yield { type: 'error', retryable: true };
+        return;
+      }
+      yield { type: 'text', text };
+      sent += 1;
+    }
+    yield { type: 'end', stopReason: ASK_STOP_REASON.Done, usage: { ...usage, output: sent } };
+  }
+
+  /** The first lines of the article as points (kind and goal do not change them); markers in the goal fail or refuse. */
+  draftDigest(input: DigestDraftInput): Promise<DigestDraftModelOutcome> {
+    if (input.goal.includes(MOCK_AI.RefuseMarker)) return Promise.resolve({ type: 'refusal' });
+    if (input.goal.includes(MOCK_AI.FailMarker)) {
+      return Promise.resolve({ type: 'error', retryable: true });
+    }
+    const points = input.article
+      .split('\n')
+      .map((line) => line.replace(/^¶\d+\s*/u, '').trim())
+      .filter((line) => line !== '' && !line.startsWith('<'))
+      .slice(0, MOCK_ARTICLE.PointsMax)
+      .map((line) => line.slice(0, MOCK_ARTICLE.PointChars));
+    return Promise.resolve({ type: 'output', output: { points } });
   }
 
   /**

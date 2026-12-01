@@ -9,6 +9,10 @@ export const AI_MODEL = {
   AskDeep: 'claude-sonnet-5-5',
   /** A saved view from a phrase (#535, ADR 0057): one short structured call. */
   ViewDraft: 'claude-haiku-5-5',
+  /** Ask about this article (ADR 0063): the quick model, one streamed call, no tools. */
+  ArticleAsk: 'claude-haiku-5-5',
+  /** A Digest draft (ADR 0063): one short structured call. */
+  Digest: 'claude-haiku-5-5',
 } as const;
 
 /** Effort by job (`output_config.effort`). */
@@ -18,4 +22,6 @@ export const AI_EFFORT = {
   AskQuick: 'medium',
   AskDeep: 'medium',
   ViewDraft: 'low',
+  ArticleAsk: 'low',
+  Digest: 'low',
 } as const;

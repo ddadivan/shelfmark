@@ -10,7 +10,17 @@ export const MOCK_ASK_WORDS = {
   First: ['the first one', 'first one', 'the first'],
   Deep: ['compare', 'in depth', 'explain', 'think harder', 'summarise', 'summarize'],
   GroupBy: ['folder', 'tag', 'site', 'kind', 'month'],
+  /** Questions about the person's own highlights and notes (the `search_highlights` tool). */
+  Highlights: ['highlight', 'highlighted', 'highlights', 'mark', 'marked', 'noted', 'notes'],
   Planner: [
+    'highlight',
+    'highlighted',
+    'highlights',
+    'mark',
+    'marked',
+    'note',
+    'noted',
+    'notes',
     'many',
     'count',
     'number',

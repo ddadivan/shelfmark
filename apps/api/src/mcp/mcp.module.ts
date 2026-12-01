@@ -10,6 +10,7 @@ import { McpTokensController } from './mcp-tokens.controller';
 import { MCP_AUTH_RESOLVER } from './models/mcp-auth-resolver.token';
 import { MCP_MEANING_SEARCH } from './models/mcp-meaning-search.token';
 import { NoMeaningSearch } from './search/no-meaning-search';
+import { GetHighlightsTool } from './tools/get-highlights.tool';
 import { GetLinkTool } from './tools/get-link.tool';
 import { ListFoldersTool } from './tools/list-folders.tool';
 import { ListTagsTool } from './tools/list-tags.tool';
@@ -37,6 +38,7 @@ import { McpUsageService } from './usage/mcp-usage.service';
     GetLinkTool,
     ListFoldersTool,
     ListTagsTool,
+    GetHighlightsTool,
     SaveLinkTool,
     McpToolRegistry,
     McpDispatcher,

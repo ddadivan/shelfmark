@@ -155,6 +155,17 @@ function finalText(t: MockAskTranscript, deep: boolean): string {
     const lead = `You have ${total} ${total === 1 ? 'link' : 'links'}${topic === '' ? '' : ` about ${topic}`}.`;
     return groups.length > 0 ? `${lead} Most are in ${groups.join(', ')}.` : lead;
   }
+  const marked = lastOf(t, ASK_TOOL_NAME.SearchHighlights);
+  if (marked !== undefined && !marked.isError) {
+    const total = numberOf(marked.data, 'total');
+    const refs = [...new Set(itemsOf(marked).map((item) => item.ref))].slice(
+      0,
+      MOCK_ASK.TemplateSourcesMax,
+    );
+    if (total === 0 || refs.length === 0) return "I couldn't find a highlight about this.";
+    const topic = mockTopic(q);
+    return `You marked ${total} ${total === 1 ? 'passage' : 'passages'}${topic === '' ? '' : ` about ${topic}`} ${refs.map((ref) => `[${ref}]`).join('')}.`;
+  }
   const read = lastOf(t, ASK_TOOL_NAME.GetLink);
   if (read !== undefined && !read.isError && typeof read.data === 'object' && read.data !== null) {
     const item = itemsOf({ ...read, data: { items: [read.data] } })[0];
@@ -238,6 +249,9 @@ function nextRound(input: AskRoundInput, t: MockAskTranscript): MockAskRound {
     last?.name === ASK_TOOL_NAME.RequestDeeperAnswer ||
     (q.includes(MOCK_ASK.BadArgsMarker) && t.rounds === 1)
   ) {
+    if (has(q, MOCK_ASK_WORDS.Highlights) && topic !== '') {
+      return reply('', [{ name: ASK_TOOL_NAME.SearchHighlights, input: { query: topic } }]);
+    }
     if (has(q, MOCK_ASK_WORDS.Count)) {
       const groupBy = MOCK_ASK_WORDS.GroupBy.find((group) =>
         has(q, [`by ${group}`, `per ${group}`, `each ${group}`]),

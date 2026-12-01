@@ -1,6 +1,10 @@
 import type { AiProviderName } from './ai-provider-name.type';
+import type { ArticleAskChunk } from './article-ask-chunk.type';
+import type { ArticleAskInput } from './article-ask-input.interface';
 import type { AskRoundChunk } from './ask-round-chunk.type';
 import type { AskRoundInput } from './ask-round-input.interface';
+import type { DigestDraftInput } from './digest-draft-input.interface';
+import type { DigestDraftModelOutcome } from './digest-draft-model-outcome.type';
 import type { ImportGroupNamesInput } from './import-group-names-input.interface';
 import type { ImportGroupNamesOutcome } from './import-group-names-outcome.type';
 import type { LinkBatchItem } from './link-batch-item.interface';
@@ -51,4 +55,17 @@ export interface AiProvider {
    * only. Never throws; the output is narrowed by `parseViewDraftOutput`.
    */
   draftView(input: ViewDraftInput): Promise<ViewDraftModelOutcome>;
+
+  /**
+   * One streamed answer about one saved article (ADR 0063 section 5): the stored copy as numbered
+   * blocks, the selected quote and the client-held turns as fenced data, no tools. `text` chunks,
+   * then exactly one `end` or `error`. Never throws; stops promptly when `signal` aborts.
+   */
+  askArticle(input: ArticleAskInput, signal: AbortSignal): AsyncIterable<ArticleAskChunk>;
+
+  /**
+   * A Digest draft from the stored copy (ADR 0063 section 3). Never throws; the output is narrowed
+   * by `parseDigestOutput`.
+   */
+  draftDigest(input: DigestDraftInput): Promise<DigestDraftModelOutcome>;
 }

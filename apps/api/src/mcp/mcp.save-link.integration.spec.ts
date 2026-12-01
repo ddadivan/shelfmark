@@ -115,12 +115,14 @@ describe('MCP save_link', () => {
         'get_link',
         'list_folders',
         'list_tags',
+        'get_highlights',
       ]);
       expect(await toolNames(saver)).toEqual([
         'search_links',
         'get_link',
         'list_folders',
         'list_tags',
+        'get_highlights',
         'save_link',
       ]);
       const tools = (await rpc(saver, 'tools/list')).result?.['tools'] as {
