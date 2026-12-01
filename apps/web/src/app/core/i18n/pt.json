@@ -585,6 +585,13 @@
         "pinnedLink": "Não dá para soltar aqui — um link fixado não é uma pasta",
         "reminders": "Não dá para soltar aqui — use “Lembrar-me” no menu do link"
       }
+    },
+    "highlightLine": {
+      "label": {
+        "one": "{{count}} destaque. Primeiro: {{text}}",
+        "many": "{{count}} de destaques. Primeiro: {{text}}",
+        "other": "{{count}} destaques. Primeiro: {{text}}"
+      }
     }
   },
   "privacy": {
@@ -1294,7 +1301,8 @@
         "folder": "Pasta",
         "date": "Data",
         "description": "Descrição",
-        "site": "Mostrar o site"
+        "site": "Mostrar o site",
+        "highlights": "Destaques"
       },
       "preview": {
         "label": "Imagem de prévia",
@@ -1360,7 +1368,9 @@
       "savedRemove": "Remover filtro: {{period}}",
       "favoritesRemove": "Remover filtro: só favoritos",
       "menuItem": "Filtrar…",
-      "menuItemCount": "Filtrar… ({{count}})"
+      "menuItemCount": "Filtrar… ({{count}})",
+      "highlights": "Com destaques",
+      "highlightsRemove": "Remover filtro: com destaques"
     },
     "folderMenu": {
       "label": "Ações da pasta",
@@ -2765,7 +2775,8 @@
       },
       "only": {
         "label": "Só",
-        "favorites": "Favoritos"
+        "favorites": "Favoritos",
+        "highlights": "Com destaques"
       },
       "icon": {
         "label": "Ícone",

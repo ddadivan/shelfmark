@@ -483,6 +483,16 @@
         >
           {{ 'library.filterPanel.favorites' | transloco }}
         </ui-chip>
+        } @if (filters.hasHighlights()) {
+        <ui-chip
+          variant="neutral"
+          icon="marker"
+          removable
+          [removeLabel]="'library.filterPanel.highlightsRemove' | transloco"
+          (removed)="filters.setHasHighlights(false)"
+        >
+          {{ 'library.filterPanel.highlights' | transloco }}
+        </ui-chip>
         } @for (name of filters.tags(); track name) {
         <ui-chip
           removable
@@ -681,6 +691,7 @@
               [link]="link"
               [headline]="view() === UI_VIEW.Headlines"
               [showDescription]="filters.fieldShown(CARD_FIELD.Description)"
+              [showHighlights]="filters.fieldShown(CARD_FIELD.Highlights)"
               [dense]="preview.split()"
               [thumbs]="view() === UI_VIEW.List"
               [folder]="showFolderChips() && !preview.split() ? folderChips.of(link.folderId) : null"
@@ -773,6 +784,7 @@
               [showFolder]="filters.fieldShown(CARD_FIELD.Folder)"
               [showDate]="filters.fieldShown(CARD_FIELD.Date)"
               [showDescription]="filters.fieldShown(CARD_FIELD.Description)"
+              [showHighlights]="filters.fieldShown(CARD_FIELD.Highlights)"
               [folder]="showFolderChips() ? folderChips.of(link.folderId) : null"
               [pinnable]="filters.isFolder()"
               [selecting]="selection.selecting()"

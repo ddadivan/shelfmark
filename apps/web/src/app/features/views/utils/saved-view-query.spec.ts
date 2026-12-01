@@ -71,6 +71,21 @@ describe('saved view queries', () => {
     expect(isAllFilter({ scope: LINKS_SCOPE.All, saved: SAVED_WITHIN.Week })).toBe(false);
   });
 
+  it('stores, lists and leads a has-highlights view (Reader next)', () => {
+    const filter = { scope: LINKS_SCOPE.All, hasHighlights: true } as const;
+    expect(viewQueryOf(filter).hasHighlights).toBe(true);
+    const query = { ...BASE, hasHighlights: true };
+    expect(listQueryOf(query)).toEqual({ hasHighlights: true });
+    expect(viewNavigation(query).queryParams).toEqual({ hl: '1' });
+    expect(sameViewQuery(query, filter)).toBe(true);
+    expect(sameViewQuery(query, { scope: LINKS_SCOPE.All })).toBe(false);
+    expect(sameViewQuery(BASE, { scope: LINKS_SCOPE.All })).toBe(true);
+    expect(isAllFilter(filter)).toBe(false);
+    expect(normalizeViewQuery({ scope: LINKS_SCOPE.All, hasHighlights: true }).hasHighlights).toBe(
+      true,
+    );
+  });
+
   it('normalizes a request like the API', () => {
     expect(normalizeViewQuery({ scope: LINKS_SCOPE.Favorites })).toEqual({
       ...BASE,

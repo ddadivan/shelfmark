@@ -19,6 +19,8 @@ export interface LibraryRouteInputs {
   readonly saved?: Signal<unknown>;
   /** From the query (`?fav=1`): "Only favorites"; see `parseFavoriteParam`. */
   readonly fav?: Signal<unknown>;
+  /** From the query (`?hl=1`): "Has highlights"; see `parseHighlightsParam`. */
+  readonly hl?: Signal<unknown>;
   /** From the query (`?split=<folder id>`): the right half of the side-by-side view; see `parseSplitParam`. */
   readonly split?: Signal<unknown>;
   /** From the query (`?related=<link id>`): "Show related" (AI-3); read by `SplitRelatedService`. */

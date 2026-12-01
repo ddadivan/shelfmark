@@ -44,6 +44,7 @@ export function rowsOfQuery(query: SavedViewQuery): NewViewRows {
     sort: feedSortOf(query),
     saved: query.saved ?? VIEW_SAVED_ANY,
     favorite: query.favorite,
+    hasHighlights: query.hasHighlights ?? false,
   };
 }
 
@@ -64,6 +65,7 @@ export function queryOfRows(rows: NewViewRows): SavedViewQuery {
     saved: isSavedWithin(rows.saved) ? rows.saved : null,
     // On Favorites the place already says it.
     favorite: rows.favorite && rows.where !== VIEW_WHERE.Favorites,
+    hasHighlights: rows.hasHighlights,
   });
   return { ...normalized, tags: normalized.tags.slice(0, SAVED_VIEW_LIMIT.TagsMax) };
 }

@@ -585,6 +585,13 @@
         "pinnedLink": "Impossible de déposer ici — un lien épinglé n’est pas un dossier",
         "reminders": "Impossible de déposer ici — utilisez « Me le rappeler » dans le menu du lien"
       }
+    },
+    "highlightLine": {
+      "label": {
+        "one": "{{count}} surlignage. Premier : {{text}}",
+        "many": "{{count}} de surlignages. Premier : {{text}}",
+        "other": "{{count}} surlignages. Premier : {{text}}"
+      }
     }
   },
   "privacy": {
@@ -1294,7 +1301,8 @@
         "folder": "Dossier",
         "date": "Date",
         "description": "Description",
-        "site": "Afficher le site"
+        "site": "Afficher le site",
+        "highlights": "Surlignages"
       },
       "preview": {
         "label": "Image d’aperçu",
@@ -1360,7 +1368,9 @@
       "savedRemove": "Retirer le filtre : {{period}}",
       "favoritesRemove": "Retirer le filtre : favoris uniquement",
       "menuItem": "Filtrer…",
-      "menuItemCount": "Filtrer… ({{count}})"
+      "menuItemCount": "Filtrer… ({{count}})",
+      "highlights": "Avec surlignages",
+      "highlightsRemove": "Retirer le filtre : avec surlignages"
     },
     "folderMenu": {
       "label": "Actions du dossier",
@@ -2765,7 +2775,8 @@
       },
       "only": {
         "label": "Seulement",
-        "favorites": "Favoris"
+        "favorites": "Favoris",
+        "highlights": "Avec surlignages"
       },
       "icon": {
         "label": "Icône",

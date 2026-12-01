@@ -55,6 +55,28 @@ describe('LinkRowComponent', () => {
     expect(meta?.getAttribute('title')).toBe('angular.dev');
   });
 
+  describe('highlights line (Reader next)', () => {
+    const MARKED: LinkResponse = { ...LINK, highlights: { count: 3, first: 'A marked passage.' } };
+
+    it('shows the first passage and the count under the title', async () => {
+      const { element } = await setup(MARKED);
+      const line = element.querySelector('ui-highlight-line');
+      expect(line?.textContent).toContain('A marked passage.');
+      expect(line?.textContent).toContain('3 highlights. First: A marked passage.');
+    });
+
+    it('shows only the marker and the count in Headlines, and nothing with the field off', async () => {
+      const { fixture, element } = await setup(MARKED);
+      fixture.componentRef.setInput('headline', true);
+      await fixture.whenStable();
+      expect(element.querySelector('.ui-highlight-line--count')).not.toBeNull();
+      expect(element.querySelector('.ui-highlight-line__text')).toBeNull();
+      fixture.componentRef.setInput('showHighlights', false);
+      await fixture.whenStable();
+      expect(element.querySelector('ui-highlight-line')).toBeNull();
+    });
+  });
+
   it('is a headline: title, domain and date in columns, no tags or summary', async () => {
     TestBed.configureTestingModule({
       providers: [

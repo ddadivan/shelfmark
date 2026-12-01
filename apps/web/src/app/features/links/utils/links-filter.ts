@@ -35,6 +35,9 @@ export function linksQuery(filter: LinksFilter, cursor?: string): ListLinksQuery
   if (filter.favorite === true) {
     query.favorite = true;
   }
+  if (filter.hasHighlights === true) {
+    query.hasHighlights = true;
+  }
   if (filter.sort !== undefined) {
     query.sort = filter.sort;
   }
@@ -71,7 +74,8 @@ export function inFilter(filter: LinksFilter, link: LinkResponse): boolean {
   const kindMatch = filter.kind === undefined || link.kind === filter.kind;
   const savedMatch = filter.saved === undefined || savedWithin(link.createdAt, filter.saved);
   const favoriteMatch = filter.favorite !== true || link.isFavorite;
-  return tagsMatch && queryMatch && kindMatch && savedMatch && favoriteMatch;
+  const highlightsMatch = filter.hasHighlights !== true || link.highlights !== null;
+  return tagsMatch && queryMatch && kindMatch && savedMatch && favoriteMatch && highlightsMatch;
 }
 
 /** Two filters list the same links (the same request). */

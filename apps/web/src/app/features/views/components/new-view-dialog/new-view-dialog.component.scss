@@ -78,6 +78,13 @@ ui-dialog {
   color: var(--text-muted);
 }
 
+// The "Only" row holds one checkbox per narrowing (favorites, has highlights).
+.nv__checks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
 // The spark of an AI row sits right after its label.
 .nv__row-spark {
   margin-inline-start: var(--space-1);

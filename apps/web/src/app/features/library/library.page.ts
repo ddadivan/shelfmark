@@ -267,6 +267,8 @@ export default class LibraryPage {
   readonly saved = input<unknown>();
   /** From the query (`?fav=1`): see `parseFavoriteParam`. */
   readonly fav = input<unknown>();
+  /** From the query (`?hl=1`): see `parseHighlightsParam`. */
+  readonly hl = input<unknown>();
   /** From the query (`?split=<folder id>`): the right half of the side-by-side view. */
   readonly split = input<unknown>();
   /** From the query (`?related=<link id>`): "Show related" fills the split picker (AI-3). */
@@ -340,6 +342,7 @@ export default class LibraryPage {
       kind: this.kind,
       saved: this.saved,
       fav: this.fav,
+      hl: this.hl,
       split: this.split,
       related: this.related,
     });

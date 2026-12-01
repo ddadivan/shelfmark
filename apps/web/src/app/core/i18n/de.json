@@ -572,6 +572,12 @@
         "pinnedLink": "Hier nicht ablegbar — ein angehefteter Link ist kein Ordner",
         "reminders": "Hier nicht ablegen — nutze „Erinnern“ im Menü des Links"
       }
+    },
+    "highlightLine": {
+      "label": {
+        "one": "{{count}} Markierung. Erste: {{text}}",
+        "other": "{{count}} Markierungen. Erste: {{text}}"
+      }
     }
   },
   "privacy": {
@@ -1271,7 +1277,8 @@
         "folder": "Ordner",
         "date": "Datum",
         "description": "Beschreibung",
-        "site": "Website zeigen"
+        "site": "Website zeigen",
+        "highlights": "Markierungen"
       },
       "preview": {
         "label": "Vorschaubild",
@@ -1337,7 +1344,9 @@
       "savedRemove": "Filter entfernen: {{period}}",
       "favoritesRemove": "Filter entfernen: nur Favoriten",
       "menuItem": "Filtern…",
-      "menuItemCount": "Filtern… ({{count}})"
+      "menuItemCount": "Filtern… ({{count}})",
+      "highlights": "Mit Markierungen",
+      "highlightsRemove": "Filter entfernen: mit Markierungen"
     },
     "folderMenu": {
       "label": "Ordneraktionen",
@@ -2702,7 +2711,8 @@
       },
       "only": {
         "label": "Nur",
-        "favorites": "Favoriten"
+        "favorites": "Favoriten",
+        "highlights": "Mit Markierungen"
       },
       "icon": {
         "label": "Symbol",

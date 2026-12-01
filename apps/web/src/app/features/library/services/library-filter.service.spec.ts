@@ -121,13 +121,13 @@ describe('LibraryFilterService', () => {
 
     await service.clearAll();
     expect(router.navigate).toHaveBeenLastCalledWith([], {
-      queryParams: { q: null, tag: null, kind: null, saved: null, fav: null },
+      queryParams: { q: null, tag: null, kind: null, saved: null, fav: null, hl: null },
       queryParamsHandling: 'merge',
     });
 
     await service.clearFilters();
     expect(router.navigate).toHaveBeenLastCalledWith([], {
-      queryParams: { tag: null, kind: null, saved: null, fav: null },
+      queryParams: { tag: null, kind: null, saved: null, fav: null, hl: null },
       queryParamsHandling: 'merge',
     });
   });
@@ -137,6 +137,7 @@ describe('LibraryFilterService', () => {
       const base = setup();
       const saved = signal<unknown>(undefined);
       const fav = signal<unknown>(undefined);
+      const hl = signal<unknown>(undefined);
       base.service.connect({
         scope: base.scope,
         folderId: base.folderId,
@@ -146,8 +147,9 @@ describe('LibraryFilterService', () => {
         kind: base.kind,
         saved,
         fav,
+        hl,
       });
-      return { ...base, saved, fav };
+      return { ...base, saved, fav, hl };
     }
 
     it('reads ?saved and ?fav into the filter and counts the settings that are on', () => {
@@ -167,6 +169,22 @@ describe('LibraryFilterService', () => {
       expect(service.filter()).not.toHaveProperty('favorite');
       saved.set('year');
       expect(service.saved()).toBeUndefined();
+    });
+
+    it('reads ?hl into the filter, counts it and turns it on and off in the URL', async () => {
+      const { service, router, hl } = withFilterInputs();
+      hl.set('1');
+      expect(service.hasHighlights()).toBe(true);
+      expect(service.filter()).toMatchObject({ hasHighlights: true });
+      expect(service.filtered()).toBe(true);
+      expect(service.filterCount()).toBe(1);
+      hl.set('yes');
+      expect(service.hasHighlights()).toBe(false);
+      const last = () => router.navigate.mock.lastCall?.[1]?.queryParams;
+      await service.setHasHighlights(true);
+      expect(last()).toEqual({ hl: '1' });
+      await service.setHasHighlights(false);
+      expect(last()).toEqual({ hl: null });
     });
 
     it('toggles a kind and a tag, sets Saved and Only favorites in the URL', async () => {

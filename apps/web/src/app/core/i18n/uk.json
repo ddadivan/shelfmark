@@ -598,6 +598,14 @@
         "pinnedLink": "Сюди не можна — закріплене посилання не є папкою",
         "reminders": "Сюди не можна перетягнути — скористайтеся «Нагадати» в меню посилання"
       }
+    },
+    "highlightLine": {
+      "label": {
+        "one": "{{count}} виділення. Перше: {{text}}",
+        "few": "{{count}} виділення. Перше: {{text}}",
+        "many": "{{count}} виділень. Перше: {{text}}",
+        "other": "{{count}} виділення. Перше: {{text}}"
+      }
     }
   },
   "privacy": {
@@ -1317,7 +1325,8 @@
         "folder": "Папка",
         "date": "Дата",
         "description": "Опис",
-        "site": "Показувати сайт"
+        "site": "Показувати сайт",
+        "highlights": "Виділення"
       },
       "preview": {
         "label": "Зображення прев’ю",
@@ -1383,7 +1392,9 @@
       "savedRemove": "Прибрати фільтр: {{period}}",
       "favoritesRemove": "Прибрати фільтр: лише обране",
       "menuItem": "Фільтр…",
-      "menuItemCount": "Фільтр… ({{count}})"
+      "menuItemCount": "Фільтр… ({{count}})",
+      "highlights": "З виділеннями",
+      "highlightsRemove": "Прибрати фільтр: з виділеннями"
     },
     "folderMenu": {
       "label": "Дії з папкою",
@@ -2828,7 +2839,8 @@
       },
       "only": {
         "label": "Лише",
-        "favorites": "Обране"
+        "favorites": "Обране",
+        "highlights": "З виділеннями"
       },
       "icon": {
         "label": "Значок",

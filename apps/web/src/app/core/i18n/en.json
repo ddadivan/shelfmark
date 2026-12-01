@@ -572,6 +572,12 @@
         "pinnedLink": "Can't drop here — a pinned link is not a folder",
         "reminders": "Can't drop here — use “Remind me” in the link's menu"
       }
+    },
+    "highlightLine": {
+      "label": {
+        "one": "{{count}} highlight. First: {{text}}",
+        "other": "{{count}} highlights. First: {{text}}"
+      }
     }
   },
   "privacy": {
@@ -1271,7 +1277,8 @@
         "folder": "Folder",
         "date": "Date",
         "description": "Description",
-        "site": "Show site"
+        "site": "Show site",
+        "highlights": "Highlights"
       },
       "preview": {
         "label": "Preview image",
@@ -1337,7 +1344,9 @@
       "savedRemove": "Remove filter: {{period}}",
       "favoritesRemove": "Remove filter: only favorites",
       "menuItem": "Filter…",
-      "menuItemCount": "Filter… ({{count}})"
+      "menuItemCount": "Filter… ({{count}})",
+      "highlights": "Has highlights",
+      "highlightsRemove": "Remove filter: has highlights"
     },
     "folderMenu": {
       "label": "Folder actions",
@@ -2702,7 +2711,8 @@
       },
       "only": {
         "label": "Only",
-        "favorites": "Favorites"
+        "favorites": "Favorites",
+        "highlights": "Has highlights"
       },
       "icon": {
         "label": "Icon",

@@ -12,6 +12,13 @@ export type LinkCardItem = Pick<
   Partial<
     Pick<
       LinkResponse,
-      'id' | 'kind' | 'createdAt' | 'remindAt' | 'summary' | 'summarySource' | 'aiStatus'
+      | 'id'
+      | 'kind'
+      | 'createdAt'
+      | 'remindAt'
+      | 'summary'
+      | 'summarySource'
+      | 'aiStatus'
+      | 'highlights'
     >
   >;

@@ -13,6 +13,7 @@ export interface NewViewModel {
   sort: string;
   saved: string;
   favorite: boolean;
+  hasHighlights: boolean;
   name: string;
   icon: string;
 }

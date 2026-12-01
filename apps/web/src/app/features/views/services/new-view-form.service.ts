@@ -111,8 +111,8 @@ export class NewViewFormService {
   /** The filter rows as the controls hold them. */
   readonly rows = computed<NewViewRows>(
     () => {
-      const { where, kind, tags, q, sort, saved, favorite } = this.model();
-      return { where, kind, tags, q, sort, saved, favorite };
+      const { where, kind, tags, q, sort, saved, favorite, hasHighlights } = this.model();
+      return { where, kind, tags, q, sort, saved, favorite, hasHighlights };
     },
     { equal: sameJson },
   );
