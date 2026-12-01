@@ -12,7 +12,7 @@ import {
 } from '@shelfmark/contracts';
 import type { Prisma } from '../../generated/prisma/client';
 import { LINK_INCLUDE } from '../../links/models/link-include.const';
-import { toLinkResponse } from '../../links/to-link-response';
+import { linkResponsesById } from '../../links/link-highlight-summaries';
 import { PrismaService } from '../../prisma/prisma.service';
 import { ASK_HISTORY_LOCK_PREFIX } from '../models/ask-history-lock-prefix.const';
 import type { AskTurnRecord } from '../models/ask-turn-record.interface';
@@ -293,6 +293,6 @@ export class AskHistoryService {
       where: { userId, deletedAt: null, id: { in: unique } },
       include: LINK_INCLUDE,
     });
-    return new Map(rows.map((row) => [row.id, toLinkResponse(row)]));
+    return linkResponsesById(this.prisma, userId, rows);
   }
 }

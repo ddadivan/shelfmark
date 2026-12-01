@@ -15,7 +15,7 @@ import {
   type LinkResponse,
 } from '@shelfmark/contracts';
 import { LINK_INCLUDE } from '../../links/models/link-include.const';
-import { toLinkResponse } from '../../links/to-link-response';
+import { linkResponsesById } from '../../links/link-highlight-summaries';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AiSearchStatusService } from '../embeddings/ai-search-status.service';
 import { ASK_DEADLINES } from '../models/ask-deadlines.token';
@@ -474,11 +474,11 @@ export class AskService {
       where: { userId, deletedAt: null, id: { in: ids } },
       include: LINK_INCLUDE,
     });
-    const byId = new Map(rows.map((row) => [row.id, row]));
+    const byId = await linkResponsesById(this.prisma, userId, rows);
     return new Map(
       wanted.flatMap((ref) => {
-        const row = byId.get(refs.idFor(ref) ?? '');
-        return row === undefined ? [] : [[ref, toLinkResponse(row)] as const];
+        const link = byId.get(refs.idFor(ref) ?? '');
+        return link === undefined ? [] : [[ref, link] as const];
       }),
     );
   }

@@ -32,7 +32,7 @@ export function imagePath(
  */
 export function toLinkResponse(
   row: LinkWithTags,
-  highlights: LinkHighlightSummary | null = null,
+  highlights: LinkHighlightSummary | null,
 ): LinkResponse {
   return {
     id: row.id,

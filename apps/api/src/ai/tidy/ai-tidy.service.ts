@@ -21,7 +21,7 @@ import { PRISMA_ERROR_CODE } from '../../common/prisma/prisma-error-code.const';
 import { FoldersService } from '../../folders/folders.service';
 import type { Prisma } from '../../generated/prisma/client';
 import { LINK_INCLUDE } from '../../links/models/link-include.const';
-import { toLinkResponse } from '../../links/to-link-response';
+import { linkResponsesById } from '../../links/link-highlight-summaries';
 import { PrismaService } from '../../prisma/prisma.service';
 import { RulesService } from '../../rules/rules.service';
 import { TagsService } from '../../tags/tags.service';
@@ -81,7 +81,7 @@ export class AiTidyService {
       where: { userId, deletedAt: null, id: { in: page.map((entry) => entry.id) } },
       include: LINK_INCLUDE,
     });
-    const byId = new Map(rows.map((row) => [row.id, toLinkResponse(row)]));
+    const byId = await linkResponsesById(this.prisma, userId, rows);
     const items: TidyItem[] = [];
     for (const entry of page) {
       const link = byId.get(entry.id);
@@ -396,7 +396,7 @@ export class AiTidyService {
       where: { userId, deletedAt: null, id: { in: [...linkIds] } },
       include: LINK_INCLUDE,
     });
-    const byId = new Map(rows.map((row) => [row.id, toLinkResponse(row)]));
+    const byId = await linkResponsesById(db, userId, rows);
     return linkIds.flatMap((id) => {
       const link = byId.get(id);
       return link === undefined ? [] : [link];

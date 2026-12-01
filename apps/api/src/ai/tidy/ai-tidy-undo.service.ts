@@ -5,7 +5,7 @@ import { markEmbeddingsStale } from '../embeddings/mark-embeddings-stale';
 import { FoldersService } from '../../folders/folders.service';
 import type { Prisma } from '../../generated/prisma/client';
 import { LINK_INCLUDE } from '../../links/models/link-include.const';
-import { toLinkResponse } from '../../links/to-link-response';
+import { linkResponsesById } from '../../links/link-highlight-summaries';
 import { PrismaService } from '../../prisma/prisma.service';
 import { TagsService } from '../../tags/tags.service';
 import { SUGGESTION_ROW_STATE } from '../models/suggestion-row-state.const';
@@ -100,7 +100,7 @@ export class AiTidyUndoService {
       where: { userId, deletedAt: null, id: { in: items.map((item) => item.linkId) } },
       include: LINK_INCLUDE,
     });
-    const byId = new Map(rows.map((row) => [row.id, toLinkResponse(row)]));
+    const byId = await linkResponsesById(tx, userId, rows);
     const links = items.flatMap((item): LinkResponse[] => {
       const link = byId.get(item.linkId);
       return link === undefined ? [] : [link];
