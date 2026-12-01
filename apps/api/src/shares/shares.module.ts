@@ -4,6 +4,8 @@ import { FolderSharesController } from './folder-shares.controller';
 import { FolderSharesService } from './folder-shares.service';
 import { LinkSharesController } from './link-shares/link-shares.controller';
 import { LinkSharesService } from './link-shares/link-shares.service';
+import { PublicHighlightsController } from './link-shares/public-highlights.controller';
+import { PublicHighlightsService } from './link-shares/public-highlights.service';
 import { PublicCollectionsController } from './public-collections.controller';
 import { PublicCollectionsService } from './public-collections.service';
 
@@ -13,7 +15,17 @@ import { PublicCollectionsService } from './public-collections.service';
  */
 @Module({
   imports: [FoldersModule],
-  controllers: [FolderSharesController, LinkSharesController, PublicCollectionsController],
-  providers: [FolderSharesService, LinkSharesService, PublicCollectionsService],
+  controllers: [
+    FolderSharesController,
+    LinkSharesController,
+    PublicCollectionsController,
+    PublicHighlightsController,
+  ],
+  providers: [
+    FolderSharesService,
+    LinkSharesService,
+    PublicCollectionsService,
+    PublicHighlightsService,
+  ],
 })
 export class SharesModule {}
