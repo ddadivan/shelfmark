@@ -311,6 +311,7 @@ describe('motion mixins', () => {
       'ui-ripple-fade',
       'ui-land',
       'ui-land-ring',
+      'ui-flash',
       'ui-suggest-accept',
       'ui-text-swap-in',
       'ui-text-swap-out',
@@ -355,6 +356,13 @@ describe('motion mixins', () => {
     expect(reduced).toContain('ui-reveal var(--duration-base)');
     expect(reduced).toContain('ui-land-ring');
     expect(reduced).not.toMatch(/(^|[\s,])ui-land\s/);
+  });
+
+  it('flash fades the sage over the landing ring duration, once, and does nothing under reduced motion', () => {
+    const out = css('.a { @include flash; }');
+    expect(out).toContain('ui-flash 1.8s var(--ease-out) both');
+    expect(out).not.toContain('infinite');
+    expect(reducedMotionBlock(out)).toContain('animation: none');
   });
 });
 
