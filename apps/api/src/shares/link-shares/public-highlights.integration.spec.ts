@@ -237,7 +237,9 @@ describe('link shares: public routes', () => {
 
     it('are rate limited per client', async () => {
       for (let n = 0; n < RATE_LIMIT.PublicHighlights.limit; n++) await page().expect(200);
-      await page().expect(429);
+      const res = await page().expect(429);
+      expect(res.headers['x-robots-tag']).toBe(NOINDEX);
+      expect(res.headers['cache-control']).toBe('no-store');
     });
   });
 
@@ -289,6 +291,22 @@ describe('link shares: public routes', () => {
       const res = await favicon();
       expect(res.status).toBe(404);
       expect(res.headers['x-robots-tag']).toBe(NOINDEX);
+      expect(res.headers['cache-control']).toBe('no-store');
+    });
+
+    it('carries the headers on a malformed token, an unknown sub-path and a 429 too', async () => {
+      const malformed = await favicon('short');
+      expect(malformed.status).toBe(404);
+      expect(malformed.headers['x-robots-tag']).toBe(NOINDEX);
+      expect(malformed.headers['cache-control']).toBe('no-store');
+      const route = await guest.get(`/api/public/highlights/${token}/a/b`);
+      expect(route.status).toBe(404);
+      expect(route.headers['x-robots-tag']).toBe(NOINDEX);
+      expect(route.headers['cache-control']).toBe('no-store');
+      for (let n = 0; n < RATE_LIMIT.PublicHighlightsFavicon.limit; n++) await favicon();
+      const limited = await favicon().expect(429);
+      expect(limited.headers['x-robots-tag']).toBe(NOINDEX);
+      expect(limited.headers['cache-control']).toBe('no-store');
     });
 
     it('is served for a live token, referenced by faviconPath, and stops at once', async () => {
