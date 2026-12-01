@@ -29,6 +29,8 @@ const APP_ICONS = [
   'widen',
   // Reader next (ADR 0063): the highlighter, the mark of a highlight on cards and in the toolbar.
   'marker',
+  // Reader next: the Notebook panel toggle (panel-right stays the Details panel's).
+  'panel-notebook',
   // Shelf: the library's Filter… item (three lines, shortest last).
   'filter',
   // The Masonry view of the library feed (Shelf, ADR 0061).
