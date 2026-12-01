@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { Prisma } from '../../generated/prisma/client';
 import {
   AI_BACKFILL_STATE,
   AI_ERROR_MESSAGE,
@@ -26,7 +27,6 @@ import { AiSearchStatusService } from '../embeddings/ai-search-status.service';
 import { AiProviderRegistry } from '../providers/ai-provider.registry';
 import { stopScopedRun } from '../backfill/close-import-pass';
 import { AiUsageService } from '../usage/ai-usage.service';
-import { ensureAiSettingsRow } from './ensure-ai-settings-row';
 import { aiEntitlements } from './ai-entitlements';
 import { toBackfillStatus } from './to-backfill-status';
 import { toStoredAiSettings } from './to-ai-settings';
@@ -53,10 +53,11 @@ const SETTINGS_SELECT = {
 } as const;
 
 /**
- * Settings › AI (#389). A user without an `ai_settings` row has the defaults with AI on (ADR 0063 section 7);
- * the row is written the first time it is needed (`read`) or by the first `PATCH`. Turning AI off stops what is queued: pending and running jobs are
- * skipped (`off`; a running job's result is discarded when it finishes, see `AiApplyService`), a
- * running backfill stops and open batches are cancelled. What was generated stays.
+ * Settings › AI (#389). A user without an `ai_settings` row has the defaults with AI on (ADR 0063
+ * section 7); the row is written the first time it is needed (`read`) or by the first `PATCH`.
+ * Turning AI off stops what is queued: pending and running jobs are skipped (`off`; a running job's
+ * result is discarded when it finishes, see `AiApplyService`), a running backfill stops and open
+ * batches are cancelled. What was generated stays.
  */
 @Injectable()
 export class AiSettingsService {
@@ -72,15 +73,27 @@ export class AiSettingsService {
   ) {}
 
   /**
-   * The stored settings of the user. A missing row is created with the defaults (AI on) first: the
-   * leases, the allowance and the backfill update it in plain SQL and need it to exist.
+   * The stored settings of the user. A missing row is created with AI on (an account that never
+   * decided) in the same statement that reads it: the leases, the allowance and the backfill update
+   * the row in plain SQL and need it to exist. A user that is gone reads as the defaults.
    */
   async read(db: AiDbClient, userId: string): Promise<StoredAiSettings> {
     const found = await db.aiSettings.findUnique({ where: { userId }, select: SETTINGS_SELECT });
     if (found) return toStoredAiSettings(found);
-    await ensureAiSettingsRow(db, userId);
-    const row = await db.aiSettings.findUnique({ where: { userId }, select: SETTINGS_SELECT });
-    return toStoredAiSettings(row);
+    try {
+      const created = await db.aiSettings.upsert({
+        where: { userId },
+        create: { userId, enabled: true },
+        update: {},
+        select: SETTINGS_SELECT,
+      });
+      return toStoredAiSettings(created);
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003') {
+        return toStoredAiSettings(null);
+      }
+      throw error;
+    }
   }
 
   /** Entitlements from the account and `AI_FULL_ACCESS_EMAILS` (read now, never stored). */
@@ -170,7 +183,7 @@ export class AiSettingsService {
       }
       await tx.aiSettings.upsert({
         where: { userId },
-        create: { userId, ...changes },
+        create: { userId, enabled: true, ...changes },
         update: changes,
       });
       return request.enabled === false ? this.stopQueued(tx, userId) : null;

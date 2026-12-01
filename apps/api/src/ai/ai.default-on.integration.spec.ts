@@ -1,0 +1,127 @@
+import { randomUUID } from 'node:crypto';
+import {
+  IMPORT_AI_STATE,
+  IMPORT_ENDPOINT,
+  IMPORT_SOURCE,
+  type ImportGroupLink,
+  type LinkResponse,
+  type StartImportResponse,
+} from '@shelfmark/contracts';
+import { AwaitableDeferrer } from '../../test-utils/awaitable-deferrer';
+import { createAuthTestApp } from '../../test-utils/auth-test-app';
+import { asUser } from '../../test-utils/isolation/test-agent';
+import type { AuthTestApp } from '../../test-utils/models/auth-test-app.interface';
+import type { TestAgent } from '../../test-utils/models/test-agent.interface';
+import { resetRateLimits } from '../../test-utils/reset-rate-limits';
+import { seedLink } from '../../test-utils/seed-link';
+import { signInAs } from '../../test-utils/sign-in-as';
+import { AiBackgroundService } from './background/ai-background.service';
+import { AiEmbedService } from './embeddings/ai-embed.service';
+import { AI_ENV } from './models/ai-env.const';
+
+const BASE = IMPORT_ENDPOINT.Base;
+
+/**
+ * A fresh account as production creates it (ADR 0063 section 7): no `ai_settings` row yet, AI on.
+ * Every path that reads or updates the row must work for it, and write `enabled = true` itself (the
+ * column default stays false until only the new code runs).
+ */
+describe('AI on by default: a fresh account with no settings row', () => {
+  let t: AuthTestApp;
+  let agent: TestAgent;
+  let userId: string;
+  const deferrer = new AwaitableDeferrer();
+
+  beforeAll(async () => {
+    t = await createAuthTestApp({
+      env: { [AI_ENV.FullAccessEmails]: undefined },
+      overrides: [{ provide: AiBackgroundService, useValue: deferrer }],
+    });
+  });
+
+  beforeEach(async () => {
+    resetRateLimits(t.app);
+    const user = await signInAs(t.app, t.baseUrl, {
+      email: 'fresh@example.com',
+      name: 'Fresh',
+      aiOn: true,
+    });
+    userId = user.userId;
+    agent = asUser(t.app, user);
+    await t.db.prisma.user.update({ where: { id: userId }, data: { aiPack: true } });
+    expect(await row()).toBeNull();
+  });
+
+  afterEach(async () => {
+    deferrer.clear();
+    vi.restoreAllMocks();
+    await t.db.truncateAll();
+  });
+
+  afterAll(async () => {
+    await t.close();
+  });
+
+  const row = () => t.db.prisma.aiSettings.findUnique({ where: { userId } });
+
+  it('enqueues the AI job of a saved link and writes the row with AI on', async () => {
+    const saved = (
+      await agent
+        .post('/api/links')
+        .send({ url: 'https://example.com/design', title: 'Design systems' })
+        .expect(201)
+    ).body as LinkResponse;
+    const jobs = await t.db.prisma.aiJob.findMany({ where: { linkId: saved.id } });
+    expect(jobs).toHaveLength(1);
+    expect(await row()).toMatchObject({ enabled: true, enabledAt: null, announcementSeenAt: null });
+  });
+
+  it('starts the embed pass: kick writes the row and defers the pass, the sweep finds the user', async () => {
+    await seedLink(t.db.prisma, userId, { title: 'Embed me' });
+    await t.app.get(AiEmbedService).kick(userId);
+    expect(await row()).toMatchObject({ enabled: true, meaningSearch: true });
+    expect(deferrer.size).toBe(1);
+    expect(await t.app.get(AiEmbedService).usersWithCandidates(10)).toEqual([userId]);
+  });
+
+  it('takes the units of an import grouping instead of answering AiUnavailable', async () => {
+    const links: ImportGroupLink[] = Array.from({ length: 6 }, (_, i) => ({
+      title: `Ramen number ${i}`,
+      url: `https://noodles.example/${i}`,
+    }));
+    await agent.post(IMPORT_ENDPOINT.Groups).send({ links, folderNames: [] }).expect(200);
+    expect(await row()).toMatchObject({ enabled: true, backfillUsed: 6, importAiPrepaid: 6 });
+  });
+
+  it('begins the import AI pass when the row is missing at finish', async () => {
+    const created = (
+      await agent
+        .post(BASE)
+        .send({
+          source: IMPORT_SOURCE.Browser,
+          fileName: 'bookmarks.html',
+          folders: [],
+          aiPass: true,
+        })
+        .expect(201)
+    ).body as StartImportResponse;
+    await agent
+      .post(`${BASE}/${created.id}${IMPORT_ENDPOINT.Links}`)
+      .send({
+        items: [0, 1, 2].map((i) => ({
+          url: `https://pass.example/${i}`,
+          idempotencyKey: randomUUID(),
+          title: `Design systems ${i}`,
+        })),
+      })
+      .expect(200);
+    await t.db.prisma.aiSettings.deleteMany({ where: { userId } });
+    await agent
+      .post(`${BASE}/${created.id}${IMPORT_ENDPOINT.Finish}`)
+      .send({ skipped: 0, failed: 0 })
+      .expect(204);
+    const record = await t.db.prisma.import.findUniqueOrThrow({ where: { id: created.id } });
+    expect(record).toMatchObject({ aiState: IMPORT_AI_STATE.Running, aiTotal: 3 });
+    expect(await row()).toMatchObject({ enabled: true, backfillState: 'running' });
+  });
+});

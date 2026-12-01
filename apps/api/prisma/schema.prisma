@@ -546,9 +546,7 @@ model RuleOfferDismissal {
 // CHECKs in the migration keep the modes and the state to the contract allow-lists.
 model AiSettings {
   userId             String    @id @map("user_id") @db.Uuid
-  // On for an account that never turned AI off (ADR 0063 section 7); the migration set existing rows
-  // that never decided (`enabled_at` and `announcement_seen_at` unset) to true.
-  enabled            Boolean   @default(true)
+  enabled            Boolean   @default(false)
   folderMode         String    @default("suggest") @map("folder_mode") @db.VarChar(8)
   tagsMode           String    @default("suggest") @map("tags_mode") @db.VarChar(8)
   summaries          Boolean   @default(true)

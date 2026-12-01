@@ -82,9 +82,9 @@ describe('migration 20270102120000_ai_default_on (AI on by default, ADR 0063 sec
     expect(rows).toHaveLength(0);
   });
 
-  it('makes AI on the column default for a row created afterwards', async () => {
+  it('keeps the column default false: a row an old deploy creates never turns AI on', async () => {
     const id = await user('later@example.test');
     await db.query(`INSERT INTO ai_settings (user_id, updated_at) VALUES ($1, now())`, [id]);
-    expect((await read())['later@example.test']).toBe(true);
+    expect((await read())['later@example.test']).toBe(false);
   });
 });
