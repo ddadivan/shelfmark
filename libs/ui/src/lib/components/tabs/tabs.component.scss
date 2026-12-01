@@ -1,0 +1,81 @@
+@use '../../../styles/ui' as *;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+// The Notebook's segmented look: a 2px track of `surface-hover`, the selected tab on `surface`.
+.ui-tabs__list {
+  display: inline-flex;
+  gap: rem(2px);
+  align-self: flex-start;
+  max-width: 100%;
+  padding: rem(2px);
+  background: var(--surface-hover);
+  border-radius: var(--radius-sm);
+}
+
+.ui-tabs__tab {
+  @include type(label);
+
+  display: inline-flex;
+  gap: var(--space-1-5);
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: var(--control-xs);
+  padding: 0 var(--space-3);
+  color: var(--text-muted);
+  white-space: nowrap;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-tile);
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
+
+  @include coarse {
+    @include touch-target;
+  }
+
+  @include hover {
+    color: var(--text);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &[aria-selected='true'] {
+    color: var(--text);
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--line);
+  }
+
+  &[aria-disabled='true'],
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  @include reduced-motion {
+    transition: none;
+  }
+}
+
+.ui-tabs__count {
+  @include type(caption);
+
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.ui-tabs__panels {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}

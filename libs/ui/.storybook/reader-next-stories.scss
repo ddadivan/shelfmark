@@ -1,0 +1,50 @@
+@use '../src/styles/ui' as *;
+
+// Layout of the Reader next stories only (tabs, selection toolbar, highlight card, reader
+// highlights); never shipped with the library. Class names start with `rn-`.
+
+.rn-themes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+
+  @include phone {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rn-pane {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  padding: var(--space-6);
+  color: var(--text);
+  background: var(--bg);
+  border-radius: var(--radius-lg);
+}
+
+.rn-panel {
+  margin: var(--space-3) 0 0;
+  color: var(--text-muted);
+}
+
+// A stage the toolbar floats over: a fixed box to anchor to.
+.rn-stage {
+  position: relative;
+  min-width: rem(360px);
+  min-height: rem(220px);
+  padding: var(--space-6);
+  color: var(--text);
+  background: var(--bg);
+}
+
+.rn-stage--phone {
+  inline-size: rem(360px);
+  min-height: rem(320px);
+}
+
+.rn-column {
+  display: grid;
+  gap: var(--space-3);
+  inline-size: min(100%, rem(360px));
+}
