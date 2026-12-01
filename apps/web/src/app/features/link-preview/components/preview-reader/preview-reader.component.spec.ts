@@ -79,6 +79,28 @@ describe('PreviewReaderComponent', () => {
     expect(element.querySelector('.preview-reader__note')).toBeNull();
   });
 
+  it('ends the article with "Mark as read", which sets the progress to done, then shows it was', async () => {
+    const { element, loader, reader, fixture } = await setup();
+    reader.article.set({
+      version: 2,
+      title: 'The article',
+      author: null,
+      publishedAt: null,
+      minutes: 6,
+      blocks: [readerBlock(READER_BLOCK_KIND.Paragraph, 'Some text of the article.')],
+    });
+    await fixture.whenStable();
+    expect(element.querySelector('.preview-reader__end')?.textContent).toContain(
+      'You reached the end \u00b7 6 min',
+    );
+    await (await loader.getHarness(UiButtonHarness.with({ text: 'Mark as read' }))).click();
+    expect(reader.markAsRead).toHaveBeenCalledTimes(1);
+    reader.isFinished.set(true);
+    await fixture.whenStable();
+    const done = await loader.getHarness(UiButtonHarness.with({ text: 'Marked as read' }));
+    expect(await done.isDisabled()).toBe(true);
+  });
+
   it('shows a progress bar while the text loads and passes the scroll on', async () => {
     const { element, reader, fixture } = await setup();
     reader.loading.set(true);

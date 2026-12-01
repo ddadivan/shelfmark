@@ -4208,7 +4208,8 @@
         "count": "Comptage…",
         "read": "Lecture d’un lien…",
         "browse": "Parcours des dossiers et des tags…",
-        "deep": "Analyse plus poussée…"
+        "deep": "Analyse plus poussée…",
+        "highlights": "Parcours de vos surlignages…"
       },
       "cards": {
         "label": "Liens trouvés",
@@ -4253,7 +4254,13 @@
         "count": "Liens comptés",
         "read": "Lien lu",
         "browse": "Dossiers et tags parcourus",
-        "deep": "Analyse approfondie faite"
+        "deep": "Analyse approfondie faite",
+        "highlights": {
+          "one": "D’abord parcouru votre {{count}} surlignage",
+          "many": "D’abord parcouru vos {{count}} surlignages",
+          "other": "D’abord parcouru vos {{count}} surlignages"
+        },
+        "highlightsPlain": "D’abord parcouru vos surlignages"
       },
       "found": {
         "one": "{{count}} trouvé",
@@ -4292,7 +4299,8 @@
         "unsaved": "Cette conversation n’est pas enregistrée dans votre historique d’Ask. Si vous partez, elle disparaît.",
         "stay": "Rester",
         "leave": "Quitter"
-      }
+      },
+      "openHighlights": "Ouvrir dans Surlignages"
     },
     "connect": {
       "title": "Connecter votre assistant",
@@ -4734,7 +4742,13 @@
       "openOriginal": "Ouvrir l'original",
       "newTab": "(s'ouvre dans un nouvel onglet)",
       "table": "Tableau",
-      "sampleNote": "Texte d'exemple : lancez l'API pour de vrais articles"
+      "sampleNote": "Texte d'exemple : lancez l'API pour de vrais articles",
+      "end": "Vous êtes arrivé à la fin · {{minutes}} min",
+      "markRead": "Marquer comme lu",
+      "markedReadButton": "Marqué comme lu",
+      "markedRead": "Marqué comme lu",
+      "markFailed": "Impossible de le marquer comme lu.",
+      "markRetry": "Réessayer"
     },
     "details": {
       "toggle": "Détails",
@@ -5373,7 +5387,8 @@
       "label": "Sélection",
       "highlight": "Surligner",
       "note": "Note",
-      "copy": "Copier"
+      "copy": "Copier",
+      "ask": "Demander"
     },
     "toast": {
       "saved": "Surlignage enregistré",
@@ -5451,17 +5466,144 @@
       "noteLabel": "Note",
       "done": "Copié",
       "failed": "Copie impossible"
-    },
-    "digest": {
-      "heading": "Le résumé arrive bientôt",
-      "text": "Transformez vos surlignages et vos notes en quelques points à garder."
-    },
-    "ask": {
-      "heading": "Les questions sur cet article arrivent bientôt",
-      "text": "Posez une question et obtenez une réponse tirée du texte enregistré."
     }
   },
-  "digest": {},
-  "articleAsk": {},
+  "digest": {
+    "kind": {
+      "key-points": "Points clés",
+      "summary": "Résumé",
+      "action-steps": "Actions à mener",
+      "terms": "Termes",
+      "questions": "Questions",
+      "goal": "Mon objectif…"
+    },
+    "kindLabel": "Type de synthèse",
+    "goal": {
+      "title": "Mon objectif",
+      "label": "Qu’attendez-vous de cet article ?",
+      "placeholder": "Par exemple : décider d’utiliser les signals"
+    },
+    "draft": "Rédiger avec l’IA",
+    "draftAgain": "Rédiger à nouveau",
+    "drafting": "Rédaction…",
+    "points": {
+      "point": "Point {{n}}",
+      "add": "Ajouter un point",
+      "remove": "Supprimer le point {{n}}",
+      "empty": "Rédigez des points avec l’IA ou écrivez les vôtres."
+    },
+    "quotes": {
+      "heading": "Citations de vos surlignages",
+      "added": "Ajouté à votre synthèse",
+      "full": "Une synthèse peut citer jusqu’à {{count}} surlignages."
+    },
+    "notice": {
+      "failed": "Impossible de rédiger un brouillon pour le moment. Cela n’a pas été compté dans votre limite.",
+      "quota": "Vous avez utilisé vos questions pour l’instant. Les brouillons comptent comme des questions.",
+      "quotaDay": "Vous avez utilisé les questions du jour. Rédigez à nouveau demain ; vous pouvez toujours écrire vos points.",
+      "quotaMonth": "Vous avez utilisé les questions du mois. Rédigez à nouveau le {{date}} ; vous pouvez toujours écrire vos points.",
+      "noCopy": "Ce lien n’a pas de texte enregistré pour rédiger un brouillon."
+    },
+    "share": {
+      "label": "Afficher sur la page partagée",
+      "hint": "Vos points et les citations cochées apparaissent sur le lien de partage de cet article, sous les surlignages",
+      "soon": "Le partage arrive bientôt",
+      "switch": "Afficher ma synthèse sur la page partagée"
+    },
+    "footer": {
+      "save": "Enregistrer sur la fiche",
+      "copy": "Copier en texte",
+      "saved": "Enregistré",
+      "unsaved": "Pas encore enregistré"
+    },
+    "saveFailed": "Impossible d’enregistrer la synthèse. Vos points sont toujours là.",
+    "retry": "Réessayer",
+    "replace": {
+      "title": "Remplacer vos points ?",
+      "message": "Un nouveau brouillon remplace les points que vous avez modifiés sans les enregistrer.",
+      "confirm": "Remplacer",
+      "cancel": "Garder les miens"
+    },
+    "loading": "Chargement de la synthèse",
+    "loadFailed": "Impossible de charger votre synthèse.",
+    "remove": {
+      "title": "Supprimer la synthèse ?",
+      "message": "Vous avez retiré tous les points : enregistrer supprime la synthèse de cet article, avec ses citations cochées.",
+      "confirm": "Supprimer la synthèse",
+      "cancel": "Continuer à modifier"
+    },
+    "discarded": "Vos points non enregistrés n’ont pas été conservés.",
+    "discardedSave": "Les enregistrer",
+    "discardedSaved": "Synthèse enregistrée"
+  },
+  "articleAsk": {
+    "label": "Poser une question sur cet article",
+    "placeholder": "Poser une question sur cet article",
+    "followUp": "Poser une question de suivi",
+    "send": "Demander",
+    "stop": "Arrêter",
+    "scope": "Les réponses s’appuient uniquement sur la copie enregistrée de cet article, sont écrites par une IA et peuvent être fausses.",
+    "reading": "Lecture de l’article…",
+    "cite": "Aller au paragraphe {{n}}",
+    "about": "À propos de : « {{text}} »",
+    "removeQuote": "Retirer la citation",
+    "historyTrimmed": "Seules les questions les plus récentes sont retenues dans ce chat.",
+    "startersLabel": "Questions suggérées",
+    "starter": {
+      "keyPoints": "Points clés en 5 lignes",
+      "next": "Que faire après la lecture ?",
+      "explain": "Expliquer l’idée principale simplement"
+    },
+    "allowance": {
+      "month": {
+        "one": "{{left}} question sur {{total}} restante ce mois-ci",
+        "many": "{{left}} questions sur {{total}} restantes ce mois-ci",
+        "other": "{{left}} questions sur {{total}} restantes ce mois-ci"
+      },
+      "day": {
+        "one": "{{left}} question sur {{total}} restante aujourd’hui",
+        "many": "{{left}} questions sur {{total}} restantes aujourd’hui",
+        "other": "{{left}} questions sur {{total}} restantes aujourd’hui"
+      }
+    },
+    "shared": "partagées avec “Demander à votre étagère”",
+    "noCopy": {
+      "heading": "Rien à demander pour l’instant",
+      "text": "Ce lien n’a pas encore de texte enregistré : il n’y a rien à interroger.",
+      "line": "Ce lien n’a pas de texte enregistré pour répondre."
+    },
+    "limit": {
+      "day": "Vous avez utilisé les questions du jour. Revenez demain ; la lecture et les surlignages fonctionnent comme d’habitude.",
+      "month": "Vous avez utilisé les questions du mois. Revenez le {{date}} ; la lecture et les surlignages fonctionnent comme d’habitude."
+    },
+    "error": {
+      "counted": "Impossible d’obtenir une réponse pour le moment."
+    },
+    "open": "Poser une question sur cet article",
+    "actions": {
+      "copy": "Copier",
+      "addToDigest": "Ajouter à la synthèse",
+      "saveAsNote": "Enregistrer comme note"
+    },
+    "digest": {
+      "added": "Ajouté à votre synthèse",
+      "view": "Voir",
+      "full": "Votre synthèse est pleine ({{count}} points)."
+    },
+    "note": {
+      "confirmTitle": "Ajouter cette réponse à votre note ?",
+      "confirmMessage": "Elle est ajoutée à la fin de votre note pour ce lien. Ce que vous avez écrit reste tel quel.",
+      "confirm": "Ajouter à la note",
+      "cancel": "Annuler",
+      "tooLongTitle": "Cette réponse ne tient pas dans votre note",
+      "tooLongMessage": "Votre note peut encore recevoir {{left}} caractères et cette réponse en demande {{needed}}. Rien n’a été modifié.",
+      "copyAnswer": "Copier la réponse",
+      "close": "Fermer",
+      "saved": "Ajouté à votre note"
+    },
+    "counter": "caractères",
+    "tooLong": "Cette question est trop longue. Gardez-la sous {{max}} caractères.",
+    "tooShort": "Écrivez au moins {{min}} caractères pour demander."
+  },
   "sharedHighlights": {}
 }

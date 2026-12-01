@@ -1,6 +1,7 @@
 import type {
   ReaderArticleResponse,
   ReaderProgress,
+  ReaderProgressResponse,
   ReaderProgressRequest,
 } from '@shelfmark/contracts';
 import type { Observable } from 'rxjs';
@@ -15,6 +16,8 @@ export interface ReaderApi {
   article(linkId: string): Observable<ReaderArticleResponse>;
   /** Links started in Reader and not finished, the most recent first. */
   progress(): Observable<ReaderProgress[]>;
+  /** How far one link was read (also when finished); `progress: null` when never. */
+  linkProgress(linkId: string): Observable<ReaderProgressResponse>;
   /** Stores how far a link was read (the server stamps the time). */
   saveProgress(linkId: string, request: ReaderProgressRequest): Observable<void>;
 }

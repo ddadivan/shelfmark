@@ -8,6 +8,7 @@ import {
   type AskTurn,
 } from '@shelfmark/contracts';
 import { MOCK_SESSION_STORAGE_KEY } from '../../../core/auth/models/mock-session-storage-key.const';
+import { MockHighlightsApi } from '../../reader/highlights/mock/mock-highlights.api';
 import { MockLibraryData } from '../../links/mock/mock-library-data';
 import { MockAiAsk } from './mock-ai-ask';
 import { MockAskHistory } from './mock-ask-history';
@@ -20,7 +21,7 @@ const NOW = Date.UTC(2026, 10, 18, 12);
 function setup() {
   localStorage.setItem(MOCK_SESSION_STORAGE_KEY, JSON.stringify({ isDemo: true }));
   const injector = Injector.create({
-    providers: [MockLibraryData, MockAiData, MockAskHistory, MockAiAsk],
+    providers: [MockLibraryData, MockAiData, MockAskHistory, MockHighlightsApi, MockAiAsk],
   });
   return { ask: injector.get(MockAiAsk), data: injector.get(MockAiData) };
 }
@@ -84,6 +85,16 @@ describe('MockAiAsk (chat, ADR 0055 point 10)', () => {
     expect(done(seen).turn.answer).toBe(text(seen));
     expect(done(seen).turn.links.map((l) => l.n)).toEqual(done(seen).sources.map((s) => s.n));
     expect(data.askAllowance()).toMatchObject({ questionsLeft: 4, period: ASK_PERIOD.Month });
+  });
+
+  it('looks through the highlights first when asked what was marked', async () => {
+    const { ask } = setup();
+    const seen = await events(ask, 'What did I mark about ramen?');
+    const steps = seen.filter((e) => e.type === 'activity' && e.activity === 'highlights');
+    expect(steps).toHaveLength(2);
+    expect(steps[1]).toMatchObject({ phase: 'end', found: expect.any(Number) });
+    const order = seen.flatMap((e) => (e.type === 'activity' ? [e.activity] : []));
+    expect(order.indexOf('highlights')).toBeLessThan(order.indexOf('search'));
   });
 
   it('counts with the count activity', async () => {

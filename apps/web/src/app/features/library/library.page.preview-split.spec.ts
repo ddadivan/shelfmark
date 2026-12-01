@@ -65,6 +65,7 @@ async function setup(items: LinkResponse[] = [link(1), link(2), link(3)], kind?:
         useValue: {
           article: () => NEVER,
           progress: () => of([]),
+          linkProgress: () => of({ progress: null }),
           saveProgress: () => of(undefined),
         },
       },

@@ -5,6 +5,7 @@ import {
   type ReaderArticleResponse,
   type ReaderProgress,
   type ReaderProgressRequest,
+  type ReaderProgressResponse,
 } from '@shelfmark/contracts';
 import { defer, delay, of, throwError, type Observable } from 'rxjs';
 import { mockHttpError } from '../../../core/api/mock-http-error';
@@ -79,6 +80,15 @@ export class MockReaderApi implements ReaderApi {
         .toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt))
         .slice(0, READER_LIMIT.ContinueMax);
       return of(items);
+    }).pipe(delay(MOCK_LATENCY_MS.List));
+  }
+
+  linkProgress(linkId: string): Observable<ReaderProgressResponse> {
+    return defer(() => {
+      if (!this.library.links.some((link) => link.id === linkId)) {
+        return throwError(() => mockHttpError(HttpStatusCode.NotFound));
+      }
+      return of({ progress: read().find((item) => item.linkId === linkId) ?? null });
     }).pipe(delay(MOCK_LATENCY_MS.List));
   }
 

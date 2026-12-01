@@ -6,9 +6,11 @@
     [highlightLabel]="'highlights.toolbar.highlight' | transloco"
     [noteLabel]="'highlights.toolbar.note' | transloco"
     [copyLabel]="'highlights.toolbar.copy' | transloco"
+    [askLabel]="ai.askOn() ? ('highlights.toolbar.ask' | transloco) : ''"
     (highlightRequested)="selection.highlight()"
     (noteRequested)="selection.note()"
     (copyRequested)="selection.copy()"
+    (askRequested)="selection.ask()"
     (dismissed)="selection.dismiss()"
   />
 }

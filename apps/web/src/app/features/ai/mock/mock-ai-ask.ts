@@ -15,6 +15,7 @@ import {
 import { defer, Observable, throwError } from 'rxjs';
 import { mockHttpError } from '../../../core/api/mock-http-error';
 import { MockLibraryData } from '../../links/mock/mock-library-data';
+import { MockHighlightsApi } from '../../reader/highlights/mock/mock-highlights.api';
 import { MockAiData } from './mock-ai-data';
 import { MockAskHistory } from './mock-ask-history';
 import type { MockAskTurnRecord } from './models/mock-ask-turn-record.interface';
@@ -72,6 +73,7 @@ export class MockAiAsk {
   private readonly data = inject(MockAiData);
   private readonly library = inject(MockLibraryData);
   private readonly history = inject(MockAskHistory);
+  private readonly highlights = inject(MockHighlightsApi);
   private inFlight = false;
 
   ask(
@@ -147,6 +149,7 @@ export class MockAiAsk {
     const plan = planMockAsk(question, history, {
       links: this.library.links,
       rank: (text) => this.retrieve(text),
+      highlightCount: () => this.highlights.count(),
       view: (link) => this.library.linkView(link),
     });
     const onDone = (event: AskDoneEvent): AskDoneEvent => ({

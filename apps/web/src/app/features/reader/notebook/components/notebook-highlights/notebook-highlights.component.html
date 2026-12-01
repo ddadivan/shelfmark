@@ -123,10 +123,15 @@
       <ui-menu-item icon="copy" (activated)="actions.copyQuote(highlight, source())">
         {{ 'highlights.item.copyQuote' | transloco }}
       </ui-menu-item>
-      <!-- Digest is built by reader-ai-web. -->
-      <ui-menu-item icon="add" disabled>
-        {{ 'highlights.item.addToDigest' | transloco }}
-      </ui-menu-item>
+      @if (highlight.origin === HIGHLIGHT_ORIGIN.Own) {
+        <ui-menu-item
+          icon="add"
+          [disabled]="pending(highlight.id)"
+          (activated)="digest.addQuote(highlight)"
+        >
+          {{ 'highlights.item.addToDigest' | transloco }}
+        </ui-menu-item>
+      }
       <ui-menu-separator />
       <ui-menu-item
         icon="trash"
