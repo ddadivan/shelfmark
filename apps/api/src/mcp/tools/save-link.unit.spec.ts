@@ -148,6 +148,7 @@ describe('McpToolRegistry scopes', () => {
     { ...plain, definition: { name: 'get_link' }, parse: vi.fn(), run: vi.fn() } as never,
     { ...plain, definition: { name: 'list_folders' }, parse: vi.fn(), run: vi.fn() } as never,
     { ...plain, definition: { name: 'list_tags' }, parse: vi.fn(), run: vi.fn() } as never,
+    { ...plain, definition: { name: 'get_highlights' }, parse: vi.fn(), run: vi.fn() } as never,
     saveTool as never,
   );
 
@@ -157,6 +158,7 @@ describe('McpToolRegistry scopes', () => {
       'get_link',
       'list_folders',
       'list_tags',
+      'get_highlights',
     ]);
     expect(registry.definitions(save).map((d) => d.name)).toContain('save_link');
   });
