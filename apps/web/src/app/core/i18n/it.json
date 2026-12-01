@@ -4208,7 +4208,8 @@
         "count": "Conteggio…",
         "read": "Lettura di un link…",
         "browse": "Uno sguardo a cartelle e tag…",
-        "deep": "Analisi più approfondita…"
+        "deep": "Analisi più approfondita…",
+        "highlights": "Esamino le tue evidenziazioni…"
       },
       "cards": {
         "label": "Link trovati",
@@ -4253,7 +4254,13 @@
         "count": "Contati i tuoi link",
         "read": "Letto un link",
         "browse": "Guardato cartelle e tag",
-        "deep": "Analizzato più a fondo"
+        "deep": "Analizzato più a fondo",
+        "highlights": {
+          "one": "Prima ho esaminato la tua {{count}} evidenziazione",
+          "many": "Prima ho esaminato le tue {{count}} evidenziazioni",
+          "other": "Prima ho esaminato le tue {{count}} evidenziazioni"
+        },
+        "highlightsPlain": "Prima ho esaminato le tue evidenziazioni"
       },
       "found": {
         "one": "{{count}} trovato",
@@ -4292,7 +4299,8 @@
         "unsaved": "Questa conversazione non è salvata nella cronologia di Ask. Se esci, va persa.",
         "stay": "Resta",
         "leave": "Esci"
-      }
+      },
+      "openHighlights": "Apri in Evidenziazioni"
     },
     "connect": {
       "title": "Collega il tuo assistente",
@@ -4734,7 +4742,13 @@
       "openOriginal": "Apri l'originale",
       "newTab": "(si apre in una nuova scheda)",
       "table": "Tabella",
-      "sampleNote": "Testo di esempio: avvia l'API per articoli veri"
+      "sampleNote": "Testo di esempio: avvia l'API per articoli veri",
+      "end": "Sei arrivato alla fine · {{minutes}} min",
+      "markRead": "Segna come letto",
+      "markedReadButton": "Segnato come letto",
+      "markedRead": "Segnato come letto",
+      "markFailed": "Impossibile segnarlo come letto.",
+      "markRetry": "Riprova"
     },
     "details": {
       "toggle": "Dettagli",
@@ -5373,7 +5387,8 @@
       "label": "Selezione",
       "highlight": "Evidenzia",
       "note": "Nota",
-      "copy": "Copia"
+      "copy": "Copia",
+      "ask": "Chiedi"
     },
     "toast": {
       "saved": "Evidenziazione salvata",
@@ -5451,17 +5466,132 @@
       "noteLabel": "Nota",
       "done": "Copiato",
       "failed": "Impossibile copiare"
-    },
-    "digest": {
-      "heading": "Il riepilogo arriva presto",
-      "text": "Trasforma evidenziazioni e note in pochi punti da conservare."
-    },
-    "ask": {
-      "heading": "Le domande su questo articolo arrivano presto",
-      "text": "Fai una domanda e ricevi una risposta dal testo salvato."
     }
   },
-  "digest": {},
-  "articleAsk": {},
+  "digest": {
+    "kind": {
+      "key-points": "Punti chiave",
+      "summary": "Sintesi",
+      "action-steps": "Azioni da fare",
+      "terms": "Termini",
+      "questions": "Domande",
+      "goal": "Il mio obiettivo…"
+    },
+    "kindLabel": "Tipo di riepilogo",
+    "goal": {
+      "title": "Il mio obiettivo",
+      "label": "Cosa vuoi ricavare da questo articolo?",
+      "placeholder": "Per esempio: decidere se usare i signals"
+    },
+    "draft": "Scrivi con l’IA",
+    "draftAgain": "Scrivi di nuovo",
+    "drafting": "Scrittura…",
+    "points": {
+      "point": "Punto {{n}}",
+      "add": "Aggiungi punto",
+      "remove": "Rimuovi il punto {{n}}",
+      "empty": "Scrivi i punti con l’IA o usa i tuoi."
+    },
+    "quotes": {
+      "heading": "Citazioni dalle tue evidenziazioni",
+      "added": "Aggiunto al tuo riepilogo",
+      "full": "Un riepilogo può citare fino a {{count}} evidenziazioni."
+    },
+    "notice": {
+      "failed": "Al momento non è stato possibile scrivere una bozza. Non conta nel tuo limite.",
+      "quota": "Per ora hai usato le tue domande. Le bozze contano come domande.",
+      "quotaDay": "Hai usato le domande di oggi. Riscrivi domani; i punti puoi sempre scriverli tu.",
+      "quotaMonth": "Hai usato le domande di questo mese. Riscrivi il {{date}}; i punti puoi sempre scriverli tu.",
+      "noCopy": "Questo link non ha un testo salvato da cui scrivere una bozza."
+    },
+    "share": {
+      "label": "Mostra nella pagina condivisa",
+      "hint": "I tuoi punti e le citazioni selezionate compaiono nel link di condivisione di questo articolo, sotto le evidenziazioni",
+      "soon": "La condivisione arriverà presto",
+      "switch": "Mostra il mio riepilogo nella pagina condivisa"
+    },
+    "footer": {
+      "save": "Salva nella scheda",
+      "copy": "Copia come testo",
+      "saved": "Salvato",
+      "unsaved": "Non ancora salvato"
+    },
+    "saveFailed": "Impossibile salvare il riepilogo. I tuoi punti sono ancora qui.",
+    "retry": "Riprova",
+    "replace": {
+      "title": "Sostituire i tuoi punti?",
+      "message": "Una nuova bozza sostituisce i punti che hai modificato e non salvato.",
+      "confirm": "Sostituisci",
+      "cancel": "Tieni i miei"
+    },
+    "loading": "Caricamento del riepilogo",
+    "loadFailed": "Impossibile caricare il tuo riepilogo."
+  },
+  "articleAsk": {
+    "label": "Chiedi su questo articolo",
+    "placeholder": "Chiedi su questo articolo",
+    "followUp": "Fai un’altra domanda",
+    "send": "Chiedi",
+    "stop": "Interrompi",
+    "scope": "Le risposte usano solo la copia salvata di questo articolo, sono scritte da un’IA e possono essere sbagliate.",
+    "reading": "Leggo l’articolo…",
+    "cite": "Vai al paragrafo {{n}}",
+    "about": "Su: “{{text}}”",
+    "removeQuote": "Rimuovi la citazione",
+    "historyTrimmed": "In questa chat si ricordano solo le domande più recenti.",
+    "startersLabel": "Domande suggerite",
+    "starter": {
+      "keyPoints": "I punti chiave in 5 righe",
+      "next": "Cosa devo fare dopo aver letto?",
+      "explain": "Spiega l’idea principale in modo semplice"
+    },
+    "allowance": {
+      "month": {
+        "one": "{{left}} domanda su {{total}} rimasta questo mese",
+        "many": "{{left}} domande su {{total}} rimaste questo mese",
+        "other": "{{left}} domande su {{total}} rimaste questo mese"
+      },
+      "day": {
+        "one": "{{left}} domanda su {{total}} rimasta oggi",
+        "many": "{{left}} domande su {{total}} rimaste oggi",
+        "other": "{{left}} domande su {{total}} rimaste oggi"
+      }
+    },
+    "shared": "condivise con Chiedi al tuo scaffale",
+    "noCopy": {
+      "heading": "Ancora niente da chiedere",
+      "text": "Questo link non ha ancora un testo salvato, quindi non c’è nulla da chiedere.",
+      "line": "Questo link non ha un testo salvato da cui rispondere."
+    },
+    "limit": {
+      "day": "Hai usato le domande di oggi. Chiedi di nuovo domani; leggere ed evidenziare funzionano come sempre.",
+      "month": "Hai usato le domande di questo mese. Chiedi di nuovo il {{date}}; leggere ed evidenziare funzionano come sempre."
+    },
+    "error": {
+      "counted": "Al momento non è stato possibile ottenere una risposta."
+    },
+    "open": "Chiedi su questo articolo",
+    "actions": {
+      "copy": "Copia",
+      "addToDigest": "Aggiungi al riepilogo",
+      "saveAsNote": "Salva come nota"
+    },
+    "digest": {
+      "added": "Aggiunto al tuo riepilogo",
+      "view": "Vedi",
+      "full": "Il tuo riepilogo è pieno ({{count}} punti)."
+    },
+    "note": {
+      "confirmTitle": "Aggiungere questa risposta alla nota?",
+      "confirmMessage": "Va in fondo alla tua nota per questo link. Quello che hai scritto resta com’è.",
+      "confirm": "Aggiungi alla nota",
+      "cancel": "Annulla",
+      "tooLongTitle": "Questa risposta non entra nella nota",
+      "tooLongMessage": "La nota ha spazio per altri {{left}} caratteri e la risposta ne richiede {{needed}}. Non è stato modificato nulla.",
+      "copyAnswer": "Copia la risposta",
+      "close": "Chiudi",
+      "saved": "Aggiunto alla tua nota"
+    }
+  },
   "sharedHighlights": {}
 }

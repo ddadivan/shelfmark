@@ -163,6 +163,11 @@ export class MockHighlightsApi implements HighlightsApi {
     }).pipe(delay(MOCK_LATENCY_MS.List));
   }
 
+  /** How many highlights the person has in all (Ask your shelf's "Looked through your N highlights"). */
+  count(): number {
+    return this.library.links.reduce((sum, link) => sum + this.itemsOf(link.id).length, 0);
+  }
+
   /** The ids of the person's highlights of a link now (the mock Digest keeps only those as quotes). */
   idsOf(linkId: string): ReadonlySet<string> {
     return new Set(this.itemsOf(linkId).map((item) => item.id));

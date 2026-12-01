@@ -15,7 +15,7 @@ import {
   type PutLinkDigestRequest,
   type ReaderArticle,
 } from '@shelfmark/contracts';
-import { defer, delay, of, throwError, type Observable } from 'rxjs';
+import { defer, delay, Observable, of, throwError } from 'rxjs';
 import { mockHttpError } from '../../../../core/api/mock-http-error';
 import { MockAiData } from '../../../ai/mock/mock-ai-data';
 import { MOCK_AI_URL_MARKER } from '../../../ai/mock/models/mock-ai-url-marker.const';

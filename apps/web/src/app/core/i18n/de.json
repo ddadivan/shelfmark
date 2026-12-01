@@ -4105,7 +4105,8 @@
         "count": "Wird gezählt…",
         "read": "Ein Link wird gelesen…",
         "browse": "Ordner und Tags werden durchgesehen…",
-        "deep": "Genauer hinsehen…"
+        "deep": "Genauer hinsehen…",
+        "highlights": "Durchsuche deine Markierungen…"
       },
       "cards": {
         "label": "Gefundene Links",
@@ -4148,7 +4149,12 @@
         "count": "Deine Links gezählt",
         "read": "Einen Link gelesen",
         "browse": "Ordner und Tags durchgesehen",
-        "deep": "Genauer hingesehen"
+        "deep": "Genauer hingesehen",
+        "highlights": {
+          "one": "Zuerst deine {{count}} Markierung durchsucht",
+          "other": "Zuerst deine {{count}} Markierungen durchsucht"
+        },
+        "highlightsPlain": "Zuerst deine Markierungen durchsucht"
       },
       "found": {
         "one": "{{count}} gefunden",
@@ -4186,7 +4192,8 @@
         "unsaved": "Diese Unterhaltung ist nicht in deinem Ask-Verlauf gespeichert. Wenn du gehst, ist sie weg.",
         "stay": "Bleiben",
         "leave": "Verlassen"
-      }
+      },
+      "openHighlights": "In Markierungen öffnen"
     },
     "connect": {
       "title": "Assistenten verbinden",
@@ -4619,7 +4626,13 @@
       "openOriginal": "Original öffnen",
       "newTab": "(öffnet in einem neuen Tab)",
       "table": "Tabelle",
-      "sampleNote": "Beispieltext: Starte die API für echte Artikel"
+      "sampleNote": "Beispieltext: Starte die API für echte Artikel",
+      "end": "Du hast das Ende erreicht · {{minutes}} Min.",
+      "markRead": "Als gelesen markieren",
+      "markedReadButton": "Als gelesen markiert",
+      "markedRead": "Als gelesen markiert",
+      "markFailed": "Konnte nicht als gelesen markiert werden.",
+      "markRetry": "Erneut versuchen"
     },
     "details": {
       "toggle": "Details",
@@ -5254,7 +5267,8 @@
       "label": "Auswahl",
       "highlight": "Markieren",
       "note": "Notiz",
-      "copy": "Kopieren"
+      "copy": "Kopieren",
+      "ask": "Fragen"
     },
     "toast": {
       "saved": "Markierung gespeichert",
@@ -5331,17 +5345,130 @@
       "noteLabel": "Notiz",
       "done": "Kopiert",
       "failed": "Kopieren nicht möglich"
-    },
-    "digest": {
-      "heading": "Die Zusammenfassung kommt bald",
-      "text": "Mach aus deinen Markierungen und Notizen ein paar Punkte zum Behalten."
-    },
-    "ask": {
-      "heading": "Fragen zu diesem Artikel kommen bald",
-      "text": "Stell eine Frage und bekomm eine Antwort aus dem gespeicherten Text."
     }
   },
-  "digest": {},
-  "articleAsk": {},
+  "digest": {
+    "kind": {
+      "key-points": "Kernpunkte",
+      "summary": "Zusammenfassung",
+      "action-steps": "Handlungsschritte",
+      "terms": "Begriffe",
+      "questions": "Fragen",
+      "goal": "Mein Ziel…"
+    },
+    "kindLabel": "Art der Zusammenfassung",
+    "goal": {
+      "title": "Mein Ziel",
+      "label": "Was willst du aus diesem Artikel mitnehmen?",
+      "placeholder": "Zum Beispiel: entscheiden, ob ich Signals nutze"
+    },
+    "draft": "Mit KI entwerfen",
+    "draftAgain": "Neu entwerfen",
+    "drafting": "Entwerfe…",
+    "points": {
+      "point": "Punkt {{n}}",
+      "add": "Punkt hinzufügen",
+      "remove": "Punkt {{n}} entfernen",
+      "empty": "Entwirf Punkte mit KI oder schreib eigene."
+    },
+    "quotes": {
+      "heading": "Zitate aus deinen Markierungen",
+      "added": "Zur Zusammenfassung hinzugefügt",
+      "full": "Eine Zusammenfassung kann bis zu {{count}} Markierungen zitieren."
+    },
+    "notice": {
+      "failed": "Gerade kein Entwurf möglich. Das zählt nicht zu deinem Limit.",
+      "quota": "Deine Fragen sind vorerst aufgebraucht. Entwürfe zählen wie Fragen.",
+      "quotaDay": "Die heutigen Fragen sind aufgebraucht. Entwirf morgen neu; Punkte kannst du weiter selbst schreiben.",
+      "quotaMonth": "Die Fragen dieses Monats sind aufgebraucht. Entwirf am {{date}} neu; Punkte kannst du weiter selbst schreiben.",
+      "noCopy": "Für diesen Link gibt es keinen gespeicherten Text für einen Entwurf."
+    },
+    "share": {
+      "label": "Auf der geteilten Seite zeigen",
+      "hint": "Deine Punkte und angehakten Zitate erscheinen unter den Markierungen im Freigabelink dieses Artikels",
+      "soon": "Teilen kommt bald",
+      "switch": "Meine Zusammenfassung auf der geteilten Seite zeigen"
+    },
+    "footer": {
+      "save": "Auf der Karte speichern",
+      "copy": "Als Text kopieren",
+      "saved": "Gespeichert",
+      "unsaved": "Noch nicht gespeichert"
+    },
+    "saveFailed": "Die Zusammenfassung konnte nicht gespeichert werden. Deine Punkte sind noch da.",
+    "retry": "Erneut versuchen",
+    "replace": {
+      "title": "Deine Punkte ersetzen?",
+      "message": "Ein neuer Entwurf ersetzt die Punkte, die du geändert und nicht gespeichert hast.",
+      "confirm": "Ersetzen",
+      "cancel": "Meine behalten"
+    },
+    "loading": "Zusammenfassung wird geladen",
+    "loadFailed": "Deine Zusammenfassung konnte nicht geladen werden."
+  },
+  "articleAsk": {
+    "label": "Zu diesem Artikel fragen",
+    "placeholder": "Zu diesem Artikel fragen",
+    "followUp": "Nachfrage stellen",
+    "send": "Fragen",
+    "stop": "Stopp",
+    "scope": "Antworten nutzen nur die gespeicherte Kopie dieses Artikels, stammen von KI und können falsch sein.",
+    "reading": "Lese den Artikel…",
+    "cite": "Zu Absatz {{n}}",
+    "about": "Zu: „{{text}}“",
+    "removeQuote": "Zitat entfernen",
+    "historyTrimmed": "In diesem Chat werden nur die letzten Fragen gemerkt.",
+    "startersLabel": "Vorgeschlagene Fragen",
+    "starter": {
+      "keyPoints": "Kernpunkte in 5 Zeilen",
+      "next": "Was sollte ich nach dem Lesen tun?",
+      "explain": "Die Hauptidee einfach erklärt"
+    },
+    "allowance": {
+      "month": {
+        "one": "{{left}} von {{total}} Frage übrig in diesem Monat",
+        "other": "{{left}} von {{total}} Fragen übrig in diesem Monat"
+      },
+      "day": {
+        "one": "{{left}} von {{total}} Frage übrig heute",
+        "other": "{{left}} von {{total}} Fragen übrig heute"
+      }
+    },
+    "shared": "geteilt mit „Regal fragen“",
+    "noCopy": {
+      "heading": "Noch nichts zu fragen",
+      "text": "Für diesen Link gibt es noch keinen gespeicherten Text, deshalb gibt es nichts zu fragen.",
+      "line": "Für diesen Link gibt es keinen gespeicherten Text zum Antworten."
+    },
+    "limit": {
+      "day": "Die heutigen Fragen sind aufgebraucht. Frag morgen wieder; Lesen und Markieren funktionieren wie gewohnt.",
+      "month": "Die Fragen dieses Monats sind aufgebraucht. Frag am {{date}} wieder; Lesen und Markieren funktionieren wie gewohnt."
+    },
+    "error": {
+      "counted": "Gerade keine Antwort möglich."
+    },
+    "open": "Zu diesem Artikel fragen",
+    "actions": {
+      "copy": "Kopieren",
+      "addToDigest": "Zur Zusammenfassung",
+      "saveAsNote": "Als Notiz speichern"
+    },
+    "digest": {
+      "added": "Zur Zusammenfassung hinzugefügt",
+      "view": "Ansehen",
+      "full": "Deine Zusammenfassung ist voll ({{count}} Punkte)."
+    },
+    "note": {
+      "confirmTitle": "Diese Antwort zur Notiz hinzufügen?",
+      "confirmMessage": "Sie kommt ans Ende deiner Notiz zu diesem Link. Was du geschrieben hast, bleibt unverändert.",
+      "confirm": "Zur Notiz hinzufügen",
+      "cancel": "Abbrechen",
+      "tooLongTitle": "Diese Antwort passt nicht in deine Notiz",
+      "tooLongMessage": "In deiner Notiz ist Platz für {{left}} weitere Zeichen, die Antwort braucht {{needed}}. Es wurde nichts geändert.",
+      "copyAnswer": "Antwort kopieren",
+      "close": "Schließen",
+      "saved": "Zur Notiz hinzugefügt"
+    }
+  },
   "sharedHighlights": {}
 }

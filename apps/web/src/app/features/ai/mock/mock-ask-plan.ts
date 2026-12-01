@@ -118,6 +118,9 @@ export function planMockAsk(
   const offset = more ? lastLinks.length : 0;
   const page = all.slice(offset, offset + MOCK_ASK.CardsMax * 2);
   const rounds = q.includes(MOCK_ASK.LoopMarker) ? 4 : 1;
+  if (has(q, MOCK_ASK_WORDS.Highlights)) {
+    composer.activity(ASK_ACTIVITY.Highlights, library.highlightCount());
+  }
   for (let round = 0; round < rounds; round += 1) {
     composer.activity(ASK_ACTIVITY.Search, all.length);
   }
