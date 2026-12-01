@@ -7,8 +7,8 @@ import { E2E_TAG } from './src/models/e2e-tag.const.ts';
 import type { E2eTag } from './src/models/e2e-tag.type.ts';
 
 const isCI = !!process.env['CI'];
-// Twice the cores (`E2E_WORKERS` overrides, a number or a percentage such as 100%).
-const WORKERS_SETTING = process.env['E2E_WORKERS'] ?? '200%';
+// One per core (`E2E_WORKERS` overrides, a number or a percentage such as 100%).
+const WORKERS_SETTING = process.env['E2E_WORKERS'] ?? '100%';
 const WORKERS = /^\d+$/u.test(WORKERS_SETTING) ? Number(WORKERS_SETTING) : WORKERS_SETTING;
 const port = process.env['E2E_PORT'] ?? '4200';
 const origin = `http://localhost:${port}`;
@@ -49,9 +49,10 @@ export default defineConfig({
   retries: isCI ? 1 : 0,
   // The Nx preset runs one worker on CI, so ~350 tests (desktop + phone) ran one by one for about
   // 10 minutes. The specs are `fullyParallel` and keep no shared state (the static server only
-  // serves files). A test spends most of its time waiting (mock latency, a page load, a repaint),
-  // not computing: measured on a 4-core box, four workers used about 15% of the CPU, so more
-  // workers than cores shorten the run (a worker is one Chromium, a few hundred MB).
+  // serves files), so one worker per core. Measured on a 4-core box: a test costs about 3 CPU
+  // seconds (a cold app start in a fresh Chromium is half of it) and four workers keep the cores
+  // 90% busy, so more workers only add contention and flaky timeouts (8 workers: no faster, 1 to 3
+  // failures per run that passed alone).
   workers: WORKERS,
   // An assertion waits for its condition and returns as soon as it holds, so the longer limit costs
   // nothing on a green run; with a worker per half core, a first paint can take longer than 5 s.
