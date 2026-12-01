@@ -48,6 +48,15 @@ describe('migration 20270102120000_ai_default_on (AI on by default, ADR 0063 sec
     );
   };
 
+  /** Whether the announcement is marked seen, by email. */
+  const announcements = async (): Promise<Record<string, boolean>> => {
+    const { rows } = await db.query<{ email: string; seen: boolean }>(
+      `SELECT u.email, s.announcement_seen_at IS NOT NULL AS seen
+       FROM ai_settings s JOIN users u ON u.id = s.user_id`,
+    );
+    return Object.fromEntries(rows.map((row) => [row.email, row.seen]));
+  };
+
   const read = async (): Promise<Record<string, boolean>> => {
     const { rows } = await db.query<Row>(
       `SELECT u.email, s.enabled FROM ai_settings s JOIN users u ON u.id = s.user_id`,
@@ -55,7 +64,7 @@ describe('migration 20270102120000_ai_default_on (AI on by default, ADR 0063 sec
     return Object.fromEntries(rows.map((row) => [row.email, row.enabled]));
   };
 
-  it('switches on only the rows that never decided and keeps every other choice', async () => {
+  it('switches on every row never turned on and off, and clears its announcement', async () => {
     const now = '2026-11-01T10:00:00Z';
     await settings('never@example.test', { enabled: false });
     await settings('turned-off@example.test', { enabled: false, enabledAt: now });
@@ -65,7 +74,7 @@ describe('migration 20270102120000_ai_default_on (AI on by default, ADR 0063 sec
       enabledAt: now,
       announcementSeenAt: now,
     });
-    await settings('on@example.test', { enabled: true, enabledAt: now });
+    await settings('on@example.test', { enabled: true, enabledAt: now, announcementSeenAt: now });
     const withoutRow = await user('no-row@example.test');
 
     await db.exec(readFileSync(join(MIGRATIONS_DIR, MIGRATION, 'migration.sql'), 'utf8'));
@@ -73,8 +82,17 @@ describe('migration 20270102120000_ai_default_on (AI on by default, ADR 0063 sec
     expect(await read()).toEqual({
       'never@example.test': true,
       'turned-off@example.test': false,
-      'declined@example.test': false,
+      // Saw the announcement and did not turn AI on: switched on too (option B).
+      'declined@example.test': true,
       'turned-off-after-announcement@example.test': false,
+      'on@example.test': true,
+    });
+    // The switched-on rows see the new informational notice once; every other row keeps its flag.
+    expect(await announcements()).toEqual({
+      'never@example.test': false,
+      'turned-off@example.test': false,
+      'declined@example.test': false,
+      'turned-off-after-announcement@example.test': true,
       'on@example.test': true,
     });
     // A user without a row gets none from the migration: the service reads it as on.

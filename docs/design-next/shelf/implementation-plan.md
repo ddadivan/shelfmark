@@ -338,7 +338,7 @@ Export (hl-api): JSON `links[].highlights` (text, note, origin, fromName, anchor
 ### Prisma schema and migrations
 
 - Foundation: one migration `20270101120000_highlights` with `highlights`, `link_shares`, `link_share_highlights`, `link_digests`, their composite FKs, CHECKs, indexes and the two trigram GIN indexes (ADR 0063 section 3). Expand-only, no backfill.
-- AI default on: one migration `20270102120000_ai_default_on` (see open question 1): `ai_settings.enabled` default `true`; existing rows with `enabled = false AND enabled_at IS NULL` set to `true`; "a missing row = off" becomes "a missing row = on" in `AiSettingsService` and PROJECT.md 5.8.
+- AI default on: one migration `20270102120000_ai_default_on` (see open question 1): `ai_settings.enabled` default `true`; existing rows with `enabled = false AND enabled_at IS NULL` set to `true` (accounts that saw the old announcement included, their "announcement seen" cleared so they see the informational notice once); the column default stays `false` in the migration and the code writes `enabled = true` explicitly; "a missing row = off" becomes "a missing row = on" in `AiSettingsService` and PROJECT.md 5.8.
 - `saved_via` (author, Dec 1): one migration `20270103120000_link_saved_via`, `links.saved_via varchar(40) NULL` (the MCP token name at save time; ADR 0063 section 7), built by the auto-tag branch after hl-foundation is merged.
 - No other branch touches `schema.prisma`.
 
@@ -406,7 +406,7 @@ Later, not in these branches: DeadLink (after #397), highlights in the weekly em
 
 ### Technical questions (decided by the author on Dec 1, 2026, as recommended in brackets; ADR 0063 section 7)
 
-1. **"AI on by default" for existing accounts:** `ai_settings.enabled` cannot tell "never decided" from "said no to the announcement". [New accounts on; existing rows with `enabled_at IS NULL` and no "No thanks" on the announcement switched on; anyone who turned AI off keeps it off. PROJECT.md 5.8 says opt-in, and the privacy page names the providers: both texts change with branch 5.]
+1. **"AI on by default" for existing accounts:** `ai_settings.enabled` cannot tell "never decided" from "said no to the announcement". [New accounts on; existing rows with `enabled_at IS NULL` switched on, accounts that saw the announcement included (author decision, option B: "No thanks" is not stored, the announcement is marked seen as it opens); anyone who turned AI on and then off keeps it off. PROJECT.md 5.8 says opt-in, and the privacy page names the providers: both texts change with branch 5.]
 2. **Free tier allowance vs the boards:** Free has 5 Ask questions a month; the boards show "8 of 20 questions left today", and Ask about the article and Draft with AI count against it. [Keep `AI_QUOTA` as is (author: limits later); the line shows the real allowance.]
 3. **Rules on imports:** ADR 0056 turned rules off for import batches; the auto-tag decision says rules for every way of saving. [Tags only from rules on imports, the file keeps the folder; amend ADR 0056.]
 4. **Digest public link** (`Digest` board, `shelfmark.app/d/…`) next to the highlights share (`/s/…`). [One share per article: the Digest board's link row opens the same share with an extra "Show my digest" switch; no second token kind.]
