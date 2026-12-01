@@ -1,6 +1,8 @@
 -- Highlights, shared highlights and digests (ADR 0063). Expand only, no backfill: four new tables,
 -- same-user composite FKs with cascade, CHECKs mirroring the contract limits, and two trigram GIN
--- indexes on the passage and the note ("In your highlights" search).
+-- indexes on the passage and the note ("In your highlights" search). A share can only pick OWN
+-- highlights of ITS OWN link: `link_share_highlights` repeats `link_id` and `origin` and both
+-- composite FKs include them. Received copies are deduplicated per link by a partial unique index.
 
 -- CreateTable
 CREATE TABLE "highlights" (
@@ -54,8 +56,11 @@ CREATE TABLE "link_share_highlights" (
     "share_id" UUID NOT NULL,
     "highlight_id" UUID NOT NULL,
     "user_id" UUID NOT NULL,
+    "link_id" UUID NOT NULL,
+    "origin" VARCHAR(8) NOT NULL DEFAULT 'own',
 
-    CONSTRAINT "link_share_highlights_pkey" PRIMARY KEY ("share_id","highlight_id")
+    CONSTRAINT "link_share_highlights_pkey" PRIMARY KEY ("share_id","highlight_id"),
+    CONSTRAINT "link_share_highlights_origin_check" CHECK ("origin" = 'own')
 );
 
 -- CreateTable
@@ -77,13 +82,21 @@ CREATE TABLE "link_digests" (
     CONSTRAINT "link_digests_points_check" CHECK (
         jsonb_typeof("points") = 'array' AND jsonb_array_length("points") <= 12
     ),
+    -- Every point is a string of at most 500 characters (`DIGEST_LIMIT.PointMax`); the regex counts
+    -- (strict, so a nested array counts as not a string) 501 = 3 x 167 characters because a regex repetition count is limited to 255.
+    CONSTRAINT "link_digests_point_length_check" CHECK (
+        NOT jsonb_path_exists("points", 'strict $[*] ? (@.type() != "string" || @ like_regex "^(.{167}){3}" flag "s")')
+    ),
     CONSTRAINT "link_digests_quote_ids_check" CHECK (
         "quote_ids" IS NULL OR coalesce(cardinality("quote_ids"), 0) <= 12
     )
 );
 
 -- CreateIndex
-CREATE UNIQUE INDEX "highlights_id_user_id_key" ON "highlights"("id", "user_id");
+CREATE UNIQUE INDEX "highlights_id_user_id_link_id_origin_key" ON "highlights"("id", "user_id", "link_id", "origin");
+
+-- CreateIndex (raw: Prisma cannot express a partial expression index)
+CREATE UNIQUE INDEX "highlights_received_text_key" ON "highlights"("user_id", "link_id", md5("text")) WHERE "origin" = 'received';
 
 -- CreateIndex
 CREATE INDEX "highlights_user_id_link_id_start_offset_idx" ON "highlights"("user_id", "link_id", "start_offset");
@@ -107,7 +120,7 @@ CREATE UNIQUE INDEX "link_shares_token_key" ON "link_shares"("token");
 CREATE INDEX "link_shares_user_id_idx" ON "link_shares"("user_id");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "link_shares_id_user_id_key" ON "link_shares"("id", "user_id");
+CREATE UNIQUE INDEX "link_shares_id_user_id_link_id_key" ON "link_shares"("id", "user_id", "link_id");
 
 -- CreateIndex
 CREATE INDEX "link_share_highlights_highlight_id_user_id_idx" ON "link_share_highlights"("highlight_id", "user_id");
@@ -131,10 +144,10 @@ ALTER TABLE "link_shares" ADD CONSTRAINT "link_shares_link_id_user_id_fkey" FORE
 ALTER TABLE "link_share_highlights" ADD CONSTRAINT "link_share_highlights_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "link_share_highlights" ADD CONSTRAINT "link_share_highlights_share_id_user_id_fkey" FOREIGN KEY ("share_id", "user_id") REFERENCES "link_shares"("id", "user_id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "link_share_highlights" ADD CONSTRAINT "link_share_highlights_share_id_user_id_link_id_fkey" FOREIGN KEY ("share_id", "user_id", "link_id") REFERENCES "link_shares"("id", "user_id", "link_id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "link_share_highlights" ADD CONSTRAINT "link_share_highlights_highlight_id_user_id_fkey" FOREIGN KEY ("highlight_id", "user_id") REFERENCES "highlights"("id", "user_id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "link_share_highlights" ADD CONSTRAINT "link_share_highlights_highlight_id_user_id_link_id_origin_fkey" FOREIGN KEY ("highlight_id", "user_id", "link_id", "origin") REFERENCES "highlights"("id", "user_id", "link_id", "origin") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "link_digests" ADD CONSTRAINT "link_digests_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;

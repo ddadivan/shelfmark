@@ -190,8 +190,8 @@ describe('migration 20270101120000_highlights', () => {
 
     it('allows only the two origins and a sender name only on received rows', async () => {
       await expect(highlight({ origin: 'shared' })).rejects.toThrow(/highlights_origin_check/);
-      await highlight({ origin: HIGHLIGHT_ORIGIN.Received, fromName: 'Sam' });
-      await highlight({ origin: HIGHLIGHT_ORIGIN.Received, fromName: null });
+      await highlight({ origin: HIGHLIGHT_ORIGIN.Received, fromName: 'Sam', text: 'one' });
+      await highlight({ origin: HIGHLIGHT_ORIGIN.Received, fromName: null, text: 'two' });
       await expect(highlight({ origin: HIGHLIGHT_ORIGIN.Own, fromName: 'Sam' })).rejects.toThrow(
         /highlights_from_name_check/,
       );
@@ -229,7 +229,7 @@ describe('migration 20270101120000_highlights', () => {
       expect(byName['highlights_note_trgm_idx']).toMatch(/USING gin \(note gin_trgm_ops\)/);
       expect(byName['highlights_user_id_link_id_start_offset_idx']).toBeDefined();
       expect(byName['highlights_user_id_created_at_id_idx']).toMatch(/created_at DESC, id DESC/);
-      expect(byName['highlights_id_user_id_key']).toMatch(/UNIQUE/);
+      expect(byName['highlights_id_user_id_link_id_origin_key']).toMatch(/UNIQUE/);
     });
 
     it('finds a passage by trigram search', async () => {
@@ -273,16 +273,17 @@ describe('migration 20270101120000_highlights', () => {
       const shareId = await share();
       const mine = await highlight();
       const theirs = await highlight({ user: USER_B, link: LINK_B });
-      const pick = (highlightId: string, user = USER_A) =>
+      const pick = (highlightId: string, user = USER_A, link = LINK_A, origin = 'own') =>
         db.query(
-          `INSERT INTO link_share_highlights (share_id, highlight_id, user_id) VALUES ($1, $2, $3)`,
-          [shareId, highlightId, user],
+          `INSERT INTO link_share_highlights (share_id, highlight_id, user_id, link_id, origin)
+           VALUES ($1, $2, $3, $4, $5)`,
+          [shareId, highlightId, user, link, origin],
         );
       await pick(mine);
       await expect(pick(mine)).rejects.toThrow(/link_share_highlights_pkey/);
-      await expect(pick(theirs)).rejects.toThrow(/link_share_highlights_highlight_id_user_id_fkey/);
-      await expect(pick(theirs, USER_B)).rejects.toThrow(
-        /link_share_highlights_share_id_user_id_fkey/,
+      await expect(pick(theirs)).rejects.toThrow(/link_share_highlights_highlight_id_/);
+      await expect(pick(theirs, USER_B, LINK_B)).rejects.toThrow(
+        /link_share_highlights_share_id_user_id_link_id_fkey/,
       );
 
       await db.query(`DELETE FROM highlights WHERE id = $1`, [mine]);
@@ -294,6 +295,57 @@ describe('migration 20270101120000_highlights', () => {
       expect((await db.query(`SELECT 1 FROM highlights WHERE id = $1`, [again])).rows).toHaveLength(
         1,
       );
+    });
+  });
+
+  describe('a share picks only own highlights of its own link', () => {
+    const pickRow = (
+      shareId: string,
+      highlightId: string,
+      link: string,
+      origin: string | null = null,
+    ) =>
+      db.query(
+        `INSERT INTO link_share_highlights (share_id, highlight_id, user_id, link_id, origin)
+         VALUES ($1, $2, $3, $4, COALESCE($5, 'own'))`,
+        [shareId, highlightId, USER_A, link, origin],
+      );
+
+    it('refuses a highlight of another link of the same owner', async () => {
+      const shareId = await share(LINK_A);
+      const other = await highlight({ link: LINK_A2 });
+      // Claiming the highlight's link: the share is not on that link.
+      await expect(pickRow(shareId, other, LINK_A2)).rejects.toThrow(
+        /link_share_highlights_share_id_user_id_link_id_fkey/,
+      );
+      // Claiming the share's link: the highlight is not on that link.
+      await expect(pickRow(shareId, other, LINK_A)).rejects.toThrow(
+        /link_share_highlights_highlight_id_user_id_link_id_origin_fkey/,
+      );
+    });
+
+    it('refuses a received highlight, however the origin is stated', async () => {
+      const shareId = await share(LINK_A);
+      const received = await highlight({ origin: HIGHLIGHT_ORIGIN.Received, fromName: 'Sam' });
+      await expect(pickRow(shareId, received, LINK_A)).rejects.toThrow(
+        /link_share_highlights_highlight_id_user_id_link_id_origin_fkey/,
+      );
+      await expect(pickRow(shareId, received, LINK_A, 'received')).rejects.toThrow(
+        /link_share_highlights_origin_check/,
+      );
+    });
+  });
+
+  describe('received copies', () => {
+    it('are unique per user, link and text, own highlights are not', async () => {
+      await highlight({ origin: HIGHLIGHT_ORIGIN.Received, text: 'Same words' });
+      await expect(
+        highlight({ origin: HIGHLIGHT_ORIGIN.Received, text: 'Same words', start: 5, end: 15 }),
+      ).rejects.toThrow(/highlights_received_text_key/);
+      await highlight({ origin: HIGHLIGHT_ORIGIN.Received, text: 'Other words' });
+      await highlight({ origin: HIGHLIGHT_ORIGIN.Received, text: 'Same words', link: LINK_A2 });
+      await highlight({ text: 'Same words' });
+      await highlight({ text: 'Same words' });
     });
   });
 
@@ -317,15 +369,40 @@ describe('migration 20270101120000_highlights', () => {
     it('refuses an unknown kind or source, a bad points array and too many quotes', async () => {
       await expect(digest({ kind: 'essay' })).rejects.toThrow(/link_digests_kind_check/);
       await expect(digest({ source: 'bot' })).rejects.toThrow(/link_digests_source_check/);
-      await expect(digest({ points: { a: 1 } })).rejects.toThrow(/link_digests_points_check/);
+      await expect(digest({ points: { a: 1 } })).rejects.toThrow(
+        /link_digests_points_check|link_digests_point_length_check|jsonpath/,
+      );
       await expect(
         digest({ points: Array.from({ length: DIGEST_LIMIT.PointsMax + 1 }, () => 'x') }),
-      ).rejects.toThrow(/link_digests_points_check/);
+      ).rejects.toThrow(/link_digests_points_check|link_digests_point_length_check|jsonpath/);
       await expect(
         digest({ quoteIds: Array.from({ length: DIGEST_LIMIT.QuotesMax + 1 }, () => id()) }),
       ).rejects.toThrow(/link_digests_quote_ids_check/);
       await expect(digest({ goal: 'g'.repeat(DIGEST_LIMIT.GoalMax + 1) })).rejects.toThrow(
         /too long/i,
+      );
+    });
+
+    it('holds every point to a string of 500 characters at most', async () => {
+      const max = 'p'.repeat(DIGEST_LIMIT.PointMax);
+      await digest({
+        points: [max, 'é'.repeat(DIGEST_LIMIT.PointMax), '😀'.repeat(DIGEST_LIMIT.PointMax)],
+      });
+      await db.query(`DELETE FROM link_digests`);
+      await expect(digest({ points: [`${max}x`] })).rejects.toThrow(
+        /link_digests_point_length_check/,
+      );
+      await expect(
+        digest({ points: ['ok', `${'é'.repeat(DIGEST_LIMIT.PointMax)}é`] }),
+      ).rejects.toThrow(/link_digests_point_length_check/);
+      await expect(digest({ points: ['ok', 7] })).rejects.toThrow(
+        /link_digests_point_length_check/,
+      );
+      await expect(digest({ points: [['nested']] })).rejects.toThrow(
+        /link_digests_point_length_check/,
+      );
+      await expect(digest({ points: ['ok', null] })).rejects.toThrow(
+        /link_digests_point_length_check/,
       );
     });
 

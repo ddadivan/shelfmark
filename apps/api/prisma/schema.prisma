@@ -994,7 +994,9 @@ model PushSubscription {
 // `origin` `own` is the person's selection, `received` a snapshot saved from a share (read-only,
 // `from_name` = the sender's first name or NULL). Composite FK to the link with cascade. The two
 // trigram GIN indexes feed "In your highlights"; the CHECKs (lengths, offsets, origin, `from_name`
-// only when received, `text_hash` is 64 hex characters) live in the migration. Caps (300 per link,
+// only when received, `text_hash` is 64 hex characters) live in the migration, and so does the
+// partial unique index `highlights_received_text_key` (`user_id, link_id, md5(text)` where
+// `origin = 'received'`: saving the same share twice adds nothing). Caps (300 per link,
 // 20,000 per user) are counted under the advisory lock `highlights:<userId>`.
 model Highlight {
   id              String               @id @default(uuid(7)) @db.Uuid
@@ -1016,7 +1018,7 @@ model Highlight {
   link            Link                 @relation(fields: [linkId, userId], references: [id, userId], onDelete: Cascade)
   shareHighlights LinkShareHighlight[]
 
-  @@unique([id, userId])
+  @@unique([id, userId, linkId, origin])
   @@index([userId, linkId, startOffset])
   @@index([userId, createdAt(sort: Desc), id(sort: Desc)])
   @@index([text(ops: raw("gin_trgm_ops"))], type: Gin, map: "highlights_text_trgm_idx")
@@ -1044,20 +1046,24 @@ model LinkShare {
   link       Link                 @relation(fields: [linkId, userId], references: [id, userId], onDelete: Cascade)
   highlights LinkShareHighlight[]
 
-  @@unique([id, userId])
+  @@unique([id, userId, linkId])
   @@index([userId])
   @@map("link_shares")
 }
 
-// A passage picked for a share. Composite FKs keep both sides on the same owner and make a removed
-// highlight or a revoked share drop the pick at once.
+// A passage picked for a share. `link_id` and `origin` repeat the share's link and the highlight's
+// origin so the composite FKs pin both sides to the same owner AND the same link, and the CHECK
+// (`origin = 'own'`, in the migration) keeps received copies out of a share. A removed highlight or
+// a revoked share drops the pick at once.
 model LinkShareHighlight {
   shareId     String    @map("share_id") @db.Uuid
   highlightId String    @map("highlight_id") @db.Uuid
   userId      String    @map("user_id") @db.Uuid
+  linkId      String    @map("link_id") @db.Uuid
+  origin      String    @default("own") @db.VarChar(8)
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  share       LinkShare @relation(fields: [shareId, userId], references: [id, userId], onDelete: Cascade)
-  highlight   Highlight @relation(fields: [highlightId, userId], references: [id, userId], onDelete: Cascade)
+  share       LinkShare @relation(fields: [shareId, userId, linkId], references: [id, userId, linkId], onDelete: Cascade)
+  highlight   Highlight @relation(fields: [highlightId, userId, linkId, origin], references: [id, userId, linkId, origin], onDelete: Cascade)
 
   @@id([shareId, highlightId])
   @@index([highlightId, userId])
@@ -1065,8 +1071,9 @@ model LinkShareHighlight {
 }
 
 // The Digest of a link (Notebook > Digest): one row per link. `points` is a jsonb array of strings
-// (CHECK: array, at most 12), `quote_ids` the ids of quoted highlights (no FK, filtered on read
-// against the user's live highlights of the link), `source` `ai` or `user`.
+// (CHECKs: an array of at most 12 strings of at most 500 characters), `quote_ids` the ids of quoted
+// highlights (no FK, filtered on read against the user's live highlights of the link), `source`
+// `ai` or `user`.
 model LinkDigest {
   linkId    String   @id @map("link_id") @db.Uuid
   userId    String   @map("user_id") @db.Uuid
