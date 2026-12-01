@@ -158,12 +158,18 @@
     }
   </div>
 
-  <div slot="footer" class="share-hl__foot" (keydown.escape)="cancelStop($event)">
+  <div slot="footer" class="share-hl__foot">
     @if (confirmingStop()) {
       <p class="share-hl__confirm" id="share-hl-stop-question" role="alert">
         {{ 'sharedHighlights.dialog.stop.question' | transloco }}
       </p>
-      <div class="share-hl__confirm-actions" role="group" aria-labelledby="share-hl-stop-question">
+      <div
+        class="share-hl__confirm-actions"
+        role="group"
+        tabindex="-1"
+        aria-labelledby="share-hl-stop-question"
+        (keydown.escape)="cancelStop($event)"
+      >
         <ui-button
           appFocusWhen
           [variant]="BUTTON_VARIANT.Secondary"
