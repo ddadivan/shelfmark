@@ -875,7 +875,9 @@ model McpTokenUsage {
   tokenId String   @map("token_id") @db.Uuid
   day     DateTime @db.Date
   calls   Int      @default(0)
-  token   McpToken @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+  // Links saved by the save_link tool that day (capped at MCP_LIMIT.SavesPerTokenPerDay).
+  saves   Int      @default(0)
+  token  McpToken @relation(fields: [tokenId], references: [id], onDelete: Cascade)
 
   @@id([tokenId, day])
   @@map("mcp_token_usage")

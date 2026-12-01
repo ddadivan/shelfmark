@@ -62,7 +62,9 @@ export class McpDispatcher {
       case MCP_METHOD.Ping:
         return { response: jsonRpcResult(request.id, {}) };
       case MCP_METHOD.ToolsList:
-        return { response: jsonRpcResult(request.id, { tools: this.tools.definitions() }) };
+        return {
+          response: jsonRpcResult(request.id, { tools: this.tools.definitions(principal) }),
+        };
       case MCP_METHOD.ToolsCall:
         return this.callTool(request, principal);
       default:
