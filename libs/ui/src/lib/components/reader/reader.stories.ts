@@ -276,6 +276,23 @@ export const FlashABlock: Story = {
   }),
 };
 
+/** The Notebook path: scroll to a highlight deep in the article by offset or by id (reduced motion: instant). */
+export const ScrollToHighlight: Story = {
+  render: (args) => ({
+    props: {
+      ...args,
+      marks: [{ id: 'c', ...range('Check third-party libraries that expect zone.js.') }],
+      offset: ARTICLE_TEXT.indexOf('Check third-party'),
+    },
+    moduleMetadata: { imports: [ButtonComponent] },
+    template: `
+      <ui-button style="margin: 0.5rem 1rem" variant="secondary" size="sm" (click)="reader.scrollToMark('c')">Go to highlight</ui-button>
+      <ui-button style="margin: 0.5rem 1rem" variant="secondary" size="sm" (click)="reader.scrollToOffset(offset)">Go to the offset</ui-button>
+      <ui-reader #reader style="block-size: 24rem" [site]="site" [faviconLetter]="faviconLetter"
+        [heading]="heading" [meta]="meta" [blocks]="blocks" [marks]="marks" />`,
+  }),
+};
+
 /** A docs article: inline code, links, emphasis, a callout, nested lists, code with its language, a table and a figure placeholder. */
 export const RichArticle: Story = {
   args: { heading: 'Async reactivity with resources', blocks: RICH_BLOCKS },

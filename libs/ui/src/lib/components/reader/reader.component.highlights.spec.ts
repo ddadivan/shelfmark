@@ -604,12 +604,70 @@ describe('ui-reader highlights', () => {
       expect(indexes).toEqual(['0', '1', '2', '3', '4']);
     });
 
-    it('scrolls to the leaf that holds an offset', () => {
-      const { el, host } = setup();
-      const scroll = stubScroll(el);
-      expect(host.reader().scrollToOffset(at('brave'))).toBe(true);
-      expect(scroll).toHaveBeenCalledTimes(1);
-      expect(host.reader().scrollToOffset(-5)).toBe(false);
+    describe('scrollToOffset and scrollToMark', () => {
+      function stubLayout(root: HTMLElement, top: number) {
+        const el = root.querySelector('ui-reader') as HTMLElement;
+        const scrollTo = vi.fn();
+        el.scrollTo = scrollTo;
+        Object.defineProperty(el, 'clientHeight', { value: 500, configurable: true });
+        el.scrollTop = 100;
+        el.getBoundingClientRect = () => new DOMRect(0, 10, 600, 500);
+        const box = new DOMRect(0, top, 50, 20);
+        const rangeProto = Range.prototype as { getBoundingClientRect?: () => DOMRect };
+        rangeProto.getBoundingClientRect = () => box;
+        root.querySelectorAll<HTMLElement>('mark').forEach((m) => {
+          m.getBoundingClientRect = () => new DOMRect(0, top + 1, 40, 20);
+        });
+        return scrollTo;
+      }
+
+      it('scrolls the host to the character box, a fifth down, smoothly', () => {
+        const { el, host } = setup();
+        const scrollTo = stubLayout(el, 410);
+        expect(host.reader().scrollToOffset(at('brave'))).toBe(true);
+        // 100 + (410 - 10) - 500 / 5
+        expect(scrollTo).toHaveBeenCalledWith({ top: 400, behavior: 'smooth' });
+        expect(host.reader().scrollToOffset(-5)).toBe(false);
+        expect(host.reader().scrollToOffset(9999)).toBe(false);
+      });
+
+      it('is instant under reduced motion and never scrolls above the start', () => {
+        const { el, host } = setup();
+        TestBed.inject(ReducedMotion).setAppReduced(true);
+        const scrollTo = stubLayout(el, -300);
+        host.reader().scrollToOffset(at('Hello'));
+        expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
+      });
+
+      it('falls back to the block when the character has no box', () => {
+        const { el, host } = setup();
+        const scrollTo = stubLayout(el, 0);
+        (Range.prototype as { getBoundingClientRect?: () => DOMRect }).getBoundingClientRect = () =>
+          new DOMRect();
+        const block = el.querySelector('[data-block="1"]') as HTMLElement;
+        block.getBoundingClientRect = () => new DOMRect(0, 210, 500, 80);
+        host.reader().scrollToOffset(at('brave'));
+        expect(scrollTo).toHaveBeenCalledWith({ top: 200, behavior: 'smooth' });
+      });
+
+      it('scrolls to a highlight by id and answers false for an unknown one', () => {
+        const { fixture, el, host } = setup();
+        host.marks.set([{ id: 'a', start: at('brave'), end: at('brave') + 5 }]);
+        fixture.detectChanges();
+        const scrollTo = stubLayout(el, 410);
+        expect(host.reader().scrollToMark('a')).toBe(true);
+        expect(scrollTo).toHaveBeenCalledWith({ top: 401, behavior: 'smooth' });
+        expect(host.reader().scrollToMark('nope')).toBe(false);
+      });
+
+      it('sets scrollTop where scrollTo is missing', () => {
+        const { el, host } = setup();
+        stubLayout(el, 410);
+        const reader = el.querySelector('ui-reader') as HTMLElement & { scrollTo?: unknown };
+        Object.defineProperty(reader, 'scrollTo', { value: undefined, configurable: true });
+        host.reader().scrollToOffset(at('brave'));
+        expect(reader.scrollTop).toBe(400);
+      });
     });
   });
 });
