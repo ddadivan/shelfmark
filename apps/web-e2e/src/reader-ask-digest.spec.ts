@@ -246,10 +246,10 @@ test.describe('Ask about this article and the Digest (mock API)', () => {
       await expect(notebook(page).getByRole('status').filter({ hasText: 'Saved' })).toBeVisible();
       await expect(notebook(page).getByRole('button', { name: 'Copy as text' })).toBeEnabled();
 
-      // The share switch waits for the share dialog (one share per article).
+      // The share switch is live (one share per article); shared-highlights.spec.ts covers it.
       await expect(
         notebook(page).getByRole('switch', { name: 'Show my digest on the shared page' }),
-      ).toBeDisabled();
+      ).toBeEnabled();
     },
   );
 

@@ -298,4 +298,26 @@ describe('SignInPage', () => {
     finish(USER);
     await harness.fixture.whenStable();
   });
+
+  describe('a shared page waiting for "Save to my shelf"', () => {
+    const KEY = 'sm-pending-shared-save';
+    const WAITING = JSON.stringify({ token: 'sampleToken-sampleToke', ts: Date.now() });
+    afterEach(() => sessionStorage.removeItem(KEY));
+
+    it('is forgotten when the person leaves the sign-in page without signing in', async () => {
+      const { harness, router } = await setup();
+      sessionStorage.setItem(KEY, WAITING);
+      await harness.navigateByUrl('/sign-in');
+      await router.navigateByUrl('/elsewhere');
+      expect(sessionStorage.getItem(KEY)).toBeNull();
+    });
+
+    it('stays for the save when the person signs in and moves on', async () => {
+      const { harness } = await setup();
+      sessionStorage.setItem(KEY, WAITING);
+      await harness.navigateByUrl('/sign-in');
+      button(harness.routeNativeElement as HTMLElement, 'GitHub').click();
+      await vi.waitFor(() => expect(sessionStorage.getItem(KEY)).toBe(WAITING));
+    });
+  });
 });

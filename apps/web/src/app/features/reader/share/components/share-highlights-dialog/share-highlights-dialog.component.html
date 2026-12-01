@@ -1,0 +1,204 @@
+<ui-dialog
+  [title]="'sharedHighlights.dialog.title' | transloco"
+  [closeLabel]="'sharedHighlights.dialog.close' | transloco"
+>
+  <div class="share-hl">
+    <p class="share-hl__muted">{{ 'sharedHighlights.dialog.intro' | transloco }}</p>
+
+    @if (isDemo()) {
+      <ui-notice [kind]="NOTICE_KIND.Info">{{
+        'sharedHighlights.dialog.demo' | transloco
+      }}</ui-notice>
+    } @else if (loading()) {
+      <p class="share-hl__muted" role="status">
+        {{ 'sharedHighlights.dialog.loading' | transloco }}
+      </p>
+    } @else if (loadFailed()) {
+      <ui-notice [kind]="NOTICE_KIND.Danger">{{
+        'sharedHighlights.dialog.loadFailed' | transloco
+      }}</ui-notice>
+      <ui-button class="share-hl__retry" (click)="retry()">{{
+        'sharedHighlights.dialog.retry' | transloco
+      }}</ui-button>
+    } @else if (own().length === 0) {
+      <p class="share-hl__muted">{{ 'sharedHighlights.dialog.empty' | transloco }}</p>
+    } @else {
+      <section
+        class="share-hl__picks"
+        [attr.aria-label]="'sharedHighlights.dialog.listLabel' | transloco"
+      >
+        <div class="share-hl__bar">
+          <span class="share-hl__muted" role="status">{{
+            countKey() | transloco: { selected: selected().size, total: own().length }
+          }}</span>
+          <ui-button
+            size="sm"
+            [variant]="BUTTON_VARIANT.Ghost"
+            [disabled]="confirmingStop()"
+            (click)="toggleAll()"
+            >{{
+              (allSelected()
+                ? 'sharedHighlights.dialog.clearAll'
+                : 'sharedHighlights.dialog.selectAll'
+              ) | transloco
+            }}</ui-button
+          >
+        </div>
+        <ul class="share-hl__list">
+          @for (item of own(); track item.id) {
+            <li class="share-hl__item">
+              <ui-checkbox
+                [label]="item.text"
+                [hint]="showNotes() ? (item.note ?? '') : ''"
+                [checked]="selected().has(item.id)"
+                [disabled]="confirmingStop()"
+                (checkedChange)="toggle(item.id, $event)"
+              />
+            </li>
+          }
+        </ul>
+      </section>
+
+      <div class="share-hl__settings" [attr.aria-busy]="store.busy()">
+        <ui-settings-row
+          [title]="'sharedHighlights.dialog.notes.label' | transloco"
+          [description]="'sharedHighlights.dialog.notes.hint' | transloco"
+        >
+          <ui-switch
+            [label]="'sharedHighlights.dialog.notes.label' | transloco"
+            [disabled]="confirmingStop()"
+            [checked]="showNotes()"
+            (checkedChange)="setNotes($event)"
+          />
+        </ui-settings-row>
+        <ui-settings-row
+          [title]="'sharedHighlights.dialog.name.label' | transloco"
+          [description]="'sharedHighlights.dialog.name.hint' | transloco: { name: nameHint() }"
+        >
+          <ui-switch
+            [label]="'sharedHighlights.dialog.name.label' | transloco"
+            [disabled]="confirmingStop()"
+            [checked]="showName()"
+            (checkedChange)="setName($event)"
+          />
+        </ui-settings-row>
+        @if (hasDigest()) {
+          <ui-settings-row
+            [title]="'sharedHighlights.dialog.digest.label' | transloco"
+            [description]="'sharedHighlights.dialog.digest.hint' | transloco"
+          >
+            <ui-switch
+              [label]="'sharedHighlights.dialog.digest.label' | transloco"
+              [disabled]="confirmingStop()"
+              [checked]="showDigest()"
+              (checkedChange)="setDigest($event)"
+            />
+          </ui-settings-row>
+        }
+      </div>
+
+      @if (store.enabled()) {
+        <div class="share-hl__link">
+          <ui-input
+            #linkField
+            class="share-hl__field"
+            type="url"
+            readonly
+            labelHidden
+            [label]="'sharedHighlights.dialog.linkLabel' | transloco"
+            [value]="url()"
+          />
+          <ui-button
+            class="share-hl__copy"
+            iconLeft="copy"
+            [variant]="BUTTON_VARIANT.Primary"
+            (click)="copy()"
+            >{{ 'sharedHighlights.dialog.copy' | transloco }}</ui-button
+          >
+        </div>
+        @if (copyFailed()) {
+          <ui-notice [kind]="NOTICE_KIND.Info">{{
+            'sharedHighlights.dialog.copyFallback' | transloco
+          }}</ui-notice>
+        }
+      } @else {
+        <ui-button
+          class="share-hl__create"
+          [variant]="BUTTON_VARIANT.Primary"
+          [loading]="store.busy()"
+          [disabled]="noPicks()"
+          (click)="create()"
+          >{{ 'sharedHighlights.dialog.create' | transloco }}</ui-button
+        >
+      }
+
+      @if (store.enabled() && noPicks()) {
+        <ui-notice [kind]="NOTICE_KIND.Info">{{
+          'sharedHighlights.dialog.noPicks' | transloco
+        }}</ui-notice>
+      }
+
+      @switch (store.failure()) {
+        @case (LINK_SHARE_FAILURE.Limit) {
+          <ui-notice [kind]="NOTICE_KIND.Danger">{{
+            'sharedHighlights.dialog.limit' | transloco: { max: LINK_SHARE_LIMIT.PerUserMax }
+          }}</ui-notice>
+        }
+        @case (LINK_SHARE_FAILURE.Demo) {
+          <ui-notice [kind]="NOTICE_KIND.Danger">{{
+            'sharedHighlights.dialog.demo' | transloco
+          }}</ui-notice>
+        }
+        @case (LINK_SHARE_FAILURE.Save) {
+          <ui-notice [kind]="NOTICE_KIND.Danger">{{
+            'sharedHighlights.dialog.saveFailed' | transloco
+          }}</ui-notice>
+        }
+      }
+    }
+  </div>
+
+  <div slot="footer" class="share-hl__foot">
+    @if (confirmingStop()) {
+      <p class="share-hl__confirm" id="share-hl-stop-question" role="alert">
+        {{ 'sharedHighlights.dialog.stop.question' | transloco }}
+      </p>
+      <div
+        class="share-hl__confirm-actions"
+        role="group"
+        tabindex="-1"
+        aria-labelledby="share-hl-stop-question"
+        (keydown.escape)="cancelStop($event)"
+      >
+        <ui-button
+          appFocusWhen
+          [variant]="BUTTON_VARIANT.Secondary"
+          [disabled]="store.stopping()"
+          (click)="cancelStop()"
+          >{{ 'sharedHighlights.dialog.stop.keep' | transloco }}</ui-button
+        >
+        <ui-button
+          [variant]="BUTTON_VARIANT.Danger"
+          [loading]="store.stopping()"
+          (click)="stop()"
+          >{{ 'sharedHighlights.dialog.stop.confirm' | transloco }}</ui-button
+        >
+      </div>
+    } @else {
+      <span class="share-hl__muted">{{
+        (store.enabled()
+          ? 'sharedHighlights.dialog.footnote'
+          : 'sharedHighlights.dialog.footnoteNew'
+        ) | transloco
+      }}</span>
+      @if (store.enabled()) {
+        <ui-button
+          [variant]="BUTTON_VARIANT.Ghost"
+          [appFocusWhen]="returnFocus()"
+          (click)="askStop()"
+          >{{ 'sharedHighlights.dialog.stop.action' | transloco }}</ui-button
+        >
+      }
+    }
+  </div>
+</ui-dialog>

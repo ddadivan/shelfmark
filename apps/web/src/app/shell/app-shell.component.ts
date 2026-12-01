@@ -46,6 +46,7 @@ import { PinsStore } from '../stores/pins.store';
 import { UserSettingsStore } from '../stores/user-settings.store';
 import { ADMIN_PATH } from '../features/admin/models/admin-path.const';
 import { HowItWorksService } from '../features/how-it-works/services/how-it-works.service';
+import { PendingSharedSave } from '../features/sharing/services/pending-shared-save.service';
 import { ReminderNoticeService } from '../features/reminders/services/reminder-notice.service';
 import { AiSettingsStore } from '../features/ai/services/ai-settings.store';
 import { AskHeaderButtonComponent } from '../features/ai/components/ask-header-button/ask-header-button.component';
@@ -206,6 +207,8 @@ export default class AppShellComponent {
   constructor() {
     void this.pins.load();
     void this.userSettings.load();
+    // A guest chose "Save to my shelf" on a shared page before signing in: it is saved now, once.
+    void inject(PendingSharedSave).resume();
     // The due reminders badge, and the note when some became due since the last visit (#275).
     void inject(ReminderNoticeService).check();
     // AI (#389): the switches the dialogs and cards follow, and the catch-up tick while jobs wait.

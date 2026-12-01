@@ -14,6 +14,9 @@ import { HIGHLIGHTS_API } from '../app/features/reader/highlights/models/highlig
 import { HIGHLIGHTS_LIBRARY_API } from '../app/features/highlights/models/highlights-library-api.const';
 import type { HighlightsLibraryApi } from '../app/features/highlights/models/highlights-library-api.interface';
 import type { HighlightsApi } from '../app/features/reader/highlights/models/highlights-api.interface';
+import { LINK_SHARE_API } from '../app/features/reader/share/models/link-share-api.const';
+import type { LinkShareApi } from '../app/features/reader/share/models/link-share-api.interface';
+import { LINK_SHARE_OFF } from '../app/features/reader/share/models/link-share-off.const';
 import { NotebookActionsService } from '../app/features/reader/notebook/services/notebook-actions.service';
 import { NotebookService } from '../app/features/reader/notebook/services/notebook.service';
 
@@ -21,12 +24,16 @@ import { NotebookService } from '../app/features/reader/notebook/services/notebo
  * The page-scoped highlight services of the Link page for component specs (the Reader, the panel
  * and the page now read them): a `HighlightsApi` that has no highlights, the real store and
  * services, and the Notebook's other tabs (Ask: an `ArticleAskApi` that never answers; Digest: a
- * `DigestApi` with no stored Digest). Pass `api` to give the list something, `ask` and `digest`
- * to give the tabs something.
+ * `DigestApi` with no stored Digest; Share: a `LinkShareApi` with nothing shared). Pass `api` to
+ * give the list something, `ask`, `digest` and `share` to give the tabs something.
  */
 export function provideHighlightsForTest(
   api?: Partial<HighlightsApi>,
-  tabs: { ask?: Partial<ArticleAskApi>; digest?: Partial<DigestApi> } = {},
+  tabs: {
+    ask?: Partial<ArticleAskApi>;
+    digest?: Partial<DigestApi>;
+    share?: Partial<LinkShareApi>;
+  } = {},
 ): Provider[] {
   const fake: HighlightsApi = {
     list: () => of({ items: [] }),
@@ -43,8 +50,15 @@ export function provideHighlightsForTest(
     draft: () => EMPTY,
     ...tabs.digest,
   };
+  const shareApi: LinkShareApi = {
+    get: () => of(LINK_SHARE_OFF),
+    put: () => EMPTY,
+    stop: () => of(undefined),
+    ...tabs.share,
+  };
   return [
     { provide: HIGHLIGHTS_API, useValue: fake },
+    { provide: LINK_SHARE_API, useValue: shareApi },
     { provide: ARTICLE_ASK_API, useValue: askApi },
     { provide: DIGEST_API, useValue: digestApi },
     ArticleAskStore,

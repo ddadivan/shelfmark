@@ -1,0 +1,103 @@
+@use 'ui' as *;
+
+:host {
+  display: block;
+}
+
+.share-hl {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+
+  // Room for the focus rings at the edge of the scrolling body.
+  padding: rem(2px);
+}
+
+.share-hl__muted {
+  margin: 0;
+  color: var(--text-muted);
+
+  @include type(caption);
+}
+
+.share-hl__retry,
+.share-hl__create {
+  align-self: flex-start;
+}
+
+.share-hl__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.share-hl__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.share-hl__item {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+}
+
+.share-hl__settings {
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--sep);
+}
+
+.share-hl__link {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-end;
+}
+
+.share-hl__field {
+  flex: 1;
+  min-width: 0;
+}
+
+.share-hl__foot {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.share-hl__confirm {
+  flex: 1 1 14rem;
+  margin: 0;
+  color: var(--text);
+
+  @include type(secondary);
+}
+
+.share-hl__confirm-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+@include phone {
+  .share-hl__link {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .share-hl__confirm-actions {
+    flex: 1 1 100%;
+    flex-direction: column-reverse;
+  }
+}

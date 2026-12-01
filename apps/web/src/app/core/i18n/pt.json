@@ -5526,8 +5526,7 @@
     },
     "footer": {
       "share": "Compartilhar com destaques",
-      "copyAll": "Copiar tudo",
-      "shareSoon": "O compartilhamento chega em breve"
+      "copyAll": "Copiar tudo"
     },
     "editor": {
       "label": "Nota",
@@ -5581,7 +5580,6 @@
     "share": {
       "label": "Mostrar na página partilhada",
       "hint": "Os seus pontos e as citações marcadas aparecem no link de partilha deste artigo, por baixo dos destaques",
-      "soon": "A partilha chega em breve",
       "switch": "Mostrar o meu resumo na página partilhada"
     },
     "footer": {
@@ -5679,5 +5677,124 @@
     "tooLong": "A pergunta é demasiado longa. Mantenha-a abaixo de {{max}} caracteres.",
     "tooShort": "Escreva pelo menos {{min}} caracteres para perguntar."
   },
-  "sharedHighlights": {}
+  "sharedHighlights": {
+    "menu": {
+      "share": "Compartilhar com destaques"
+    },
+    "digestSwitchFailed": "Não foi possível alterar a página compartilhada. Tente de novo.",
+    "dialog": {
+      "title": "Compartilhar com destaques",
+      "close": "Fechar",
+      "intro": "Quem tiver o link vê as passagens que você escolher e um link para o original. Nunca a cópia salva do artigo.",
+      "loading": "Carregando seus destaques…",
+      "loadFailed": "Não foi possível carregar as configurações de compartilhamento.",
+      "retry": "Tentar de novo",
+      "empty": "Primeiro destaque uma passagem no artigo, depois compartilhe.",
+      "listLabel": "Destaques para compartilhar",
+      "count": {
+        "one": "{{selected}} de {{total}} destaque",
+        "many": "{{selected}} de {{total}} destaques",
+        "other": "{{selected}} de {{total}} destaques"
+      },
+      "selectAll": "Selecionar tudo",
+      "clearAll": "Limpar seleção",
+      "notes": {
+        "label": "Mostrar minhas notas",
+        "hint": "Suas notas aparecem sob as passagens"
+      },
+      "name": {
+        "label": "Mostrar meu nome",
+        "hint": "“Compartilhado por {{name}}”, ou nenhum nome",
+        "nobody": "seu primeiro nome"
+      },
+      "digest": {
+        "label": "Mostrar meu resumo",
+        "hint": "Seus pontos principais sob as passagens"
+      },
+      "linkLabel": "Link da página compartilhada",
+      "create": "Criar link",
+      "copy": "Copiar link",
+      "copied": "Link copiado",
+      "copyFallback": "O link está selecionado. Pressione Ctrl+C ou ⌘C para copiar.",
+      "noPicks": "Escolha pelo menos uma passagem. Até lá, o link mantém suas últimas escolhas.",
+      "footnote": "Não aparece em mecanismos de busca · as mudanças valem para o mesmo link",
+      "footnoteNew": "Nada é público até você criar o link.",
+      "limit": "Você pode compartilhar até {{max}} artigos. Pare de compartilhar um para compartilhar outro.",
+      "demo": "Contas de demonstração não podem compartilhar destaques. Entre para compartilhar os seus.",
+      "saveFailed": "Não foi possível atualizar o link. Tente de novo.",
+      "stop": {
+        "action": "Parar de compartilhar",
+        "question": "Parar de compartilhar este link? Quem abrir verá que ele não está mais compartilhado.",
+        "keep": "Continuar compartilhando",
+        "confirm": "Parar de compartilhar",
+        "done": "Compartilhamento encerrado",
+        "doneDetail": "O link não funciona mais."
+      }
+    },
+    "page": {
+      "home": "Início do Shelfmark",
+      "openShelf": "Abrir minha estante",
+      "startOwn": "Comece sua própria estante",
+      "sharedBy": "Compartilhado por {{name}}",
+      "sharedAnonymous": "Compartilhado no Shelfmark",
+      "count": {
+        "one": "{{count}} destaque",
+        "many": "{{count}} destaques",
+        "other": "{{count}} destaques"
+      },
+      "minutes": "{{minutes}} min de leitura",
+      "read": "Ler o artigo",
+      "save": "Salvar na minha estante",
+      "saved": "Salvo",
+      "note": "{{name}}: {{note}}",
+      "attribution": "Trechos curtos citados de {{host}}. O artigo completo está no site original.",
+      "cta": {
+        "lead": "Guarde o que você lê.",
+        "text": "O Shelfmark reúne seus links, destaques e notas em um lugar tranquilo. Grátis."
+      },
+      "notFound": {
+        "title": "Este link não está mais compartilhado",
+        "text": "O link pode estar errado, ou o compartilhamento foi encerrado.",
+        "action": "Ir para o Shelfmark"
+      },
+      "failed": "Não foi possível carregar esta página.",
+      "retry": "Tentar de novo",
+      "loading": "Carregando a página compartilhada…",
+      "madeWith": "Feito com Shelfmark"
+    },
+    "saved": {
+      "new": {
+        "named": {
+          "one": "Salvo em Sem pasta com {{count}} destaque de {{name}}",
+          "many": "Salvo em Sem pasta com {{count}} destaques de {{name}}",
+          "other": "Salvo em Sem pasta com {{count}} destaques de {{name}}"
+        },
+        "anonymous": {
+          "one": "Salvo em Sem pasta com {{count}} destaque",
+          "many": "Salvo em Sem pasta com {{count}} destaques",
+          "other": "Salvo em Sem pasta com {{count}} destaques"
+        }
+      },
+      "existing": {
+        "named": {
+          "one": "{{count}} destaque de {{name}} adicionado à sua cópia",
+          "many": "{{count}} destaques de {{name}} adicionados à sua cópia",
+          "other": "{{count}} destaques de {{name}} adicionados à sua cópia"
+        },
+        "anonymous": {
+          "one": "{{count}} destaque adicionado à sua cópia",
+          "many": "{{count}} destaques adicionados à sua cópia",
+          "other": "{{count}} destaques adicionados à sua cópia"
+        }
+      },
+      "plain": "Salvo em Sem pasta",
+      "already": "Você já tem este artigo",
+      "open": "Abrir"
+    },
+    "saveFailed": {
+      "notShared": "Este link não está mais compartilhado",
+      "full": "Sua estante está cheia. Exclua um link para abrir espaço.",
+      "failed": "Não foi possível salvar na sua estante. Tente de novo."
+    }
+  }
 }

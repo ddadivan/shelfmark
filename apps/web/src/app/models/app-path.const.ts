@@ -43,4 +43,6 @@ export const APP_PATH = {
   Help: 'help',
   /** A public collection (`/c/:token`, #276): no guard, outside the app shell. */
   Collection: 'c',
+  /** A shared article with highlights (`/s/:token`, ADR 0063): no guard, outside the app shell. */
+  SharedHighlights: 's',
 } as const;

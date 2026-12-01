@@ -9,6 +9,7 @@ import { fixtureText, highlightOf } from '../../../../../../testing/highlights-f
 import { provideHighlightsForTest } from '../../../../../../testing/highlights-providers';
 import { loadEnglish, provideTranslocoForTest } from '../../../../../testing/transloco-testing';
 import { HighlightsStore } from '../../../highlights/services/highlights.store';
+import { ShareHighlightsActions } from '../../../share/services/share-highlights-actions.service';
 import { NotebookService } from '../../services/notebook.service';
 import { NotebookHighlightsComponent } from './notebook-highlights.component';
 
@@ -30,6 +31,7 @@ async function setup(
 ) {
   const remove = vi.fn(() => of(undefined));
   const show = vi.fn();
+  const open = vi.fn(() => Promise.resolve());
   TestBed.configureTestingModule({
     providers: [
       provideTranslocoForTest(),
@@ -39,6 +41,7 @@ async function setup(
         remove,
       }),
       { provide: ToastService, useValue: { show } },
+      { provide: ShareHighlightsActions, useValue: { open } },
     ],
   });
   await loadEnglish();
@@ -54,6 +57,7 @@ async function setup(
     store,
     remove,
     show,
+    open,
     loader,
     overlays,
     notebook: TestBed.inject(NotebookService),
@@ -94,14 +98,50 @@ describe('NotebookHighlightsComponent', () => {
     expect(await copyAll.isDisabled()).toBe(true);
   });
 
-  it('keeps Share with highlights in the footer, inert and described until the share dialog exists', async () => {
-    const { element } = await setup();
+  it('opens the Share dialog for this article from the footer', async () => {
+    const { element, open, fixture } = await setup();
     const share = [...element.querySelectorAll('button')].find((button) =>
       button.textContent?.includes('Share with highlights'),
     );
-    expect(share?.getAttribute('aria-disabled')).toBe('true');
-    const description = element.querySelector(`#${share?.getAttribute('aria-describedby')}`);
-    expect(description?.textContent).toContain('Sharing is coming soon');
+    expect(share?.disabled).toBe(false);
+    share?.click();
+    await fixture.whenStable();
+    expect(open).toHaveBeenCalledWith('link-1', SOURCE.title);
+  });
+
+  it('has nothing to share without an own highlight (received ones are not shareable)', async () => {
+    const { element } = await setup([
+      highlightOf({ id: 'r', origin: 'received', fromName: 'Sam', note: 'Theirs' }),
+    ]);
+    const share = [...element.querySelectorAll('button')].find((button) =>
+      button.textContent?.includes('Share with highlights'),
+    );
+    expect(share?.disabled).toBe(true);
+  });
+
+  it('shows a received highlight as "from Sam", read-only: no note editing, Remove works', async () => {
+    const { element, loader, overlays, remove, store } = await setup([
+      highlightOf({ id: 'r', origin: 'received', fromName: 'Sam', note: 'Their note' }),
+    ]);
+    const card = element.querySelector('ui-highlight-card');
+    expect(card?.textContent).toContain('from Sam');
+    expect(card?.textContent).toContain('Their note');
+    expect(card?.textContent).not.toContain('Add note');
+    const more = await loader.getHarness(UiButtonHarness.with({ name: 'Highlight actions' }));
+    await more.click();
+    const menu = await openMenu(overlays);
+    const labels = await Promise.all((await menu.getItems()).map((item) => item.getText()));
+    expect(labels.map((label) => label.trim())).toEqual(['Copy as quote', 'Remove highlight']);
+    await menu.clickItem({ text: 'Remove highlight' });
+    await vi.waitFor(() => expect(remove).toHaveBeenCalledWith('r'));
+    expect(store.items()).toEqual([]);
+  });
+
+  it('says "shared with you" for a received highlight whose sender hid the name', async () => {
+    const { element } = await setup([
+      highlightOf({ id: 'r', origin: 'received', fromName: null, note: null }),
+    ]);
+    expect(element.querySelector('ui-highlight-card')?.textContent).toContain('shared with you');
   });
 
   it('moves focus into the panel, onto the active highlight, when a mark opened it', async () => {

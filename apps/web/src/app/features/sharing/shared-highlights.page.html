@@ -1,0 +1,140 @@
+<div class="shared">
+  <header class="shared__header">
+    <a
+      class="shared__home"
+      routerLink="/"
+      [attr.aria-label]="'sharedHighlights.page.home' | transloco"
+    >
+      <ui-logo />
+    </a>
+    @if (signedIn()) {
+    <ui-button [href]="shelfHref">{{ 'sharedHighlights.page.openShelf' | transloco }}</ui-button>
+    } @else {
+    <ui-button [href]="signInHref">{{ 'sharedHighlights.page.startOwn' | transloco }}</ui-button>
+    }
+  </header>
+
+  <main class="shared__main">
+    @if (store.notFound()) {
+    <ui-empty-state
+      layout="page"
+      illustration="not-found"
+      [headingLevel]="1"
+      [heading]="'sharedHighlights.page.notFound.title' | transloco"
+      [text]="'sharedHighlights.page.notFound.text' | transloco"
+    >
+      <ui-button href="/" [variant]="BUTTON_VARIANT.Primary"
+        >{{ 'sharedHighlights.page.notFound.action' | transloco }}</ui-button
+      >
+    </ui-empty-state>
+    } @else if (store.page(); as page) {
+    <p class="shared__by">
+      @if (page.sharedBy; as name) {
+      <ui-avatar size="sm" [name]="name" />
+      <span>{{ 'sharedHighlights.page.sharedBy' | transloco: { name } }}</span>
+      } @else {
+      <span>{{ 'sharedHighlights.page.sharedAnonymous' | transloco }}</span>
+      }
+      <span>· {{ countKey() | transloco: { count: page.items.length } }}</span>
+      <span>· {{ when() }}</span>
+    </p>
+    <p class="shared__source">
+      <ui-favicon [src]="favicon()" [letter]="letter()" />
+      <span>{{ page.link.host }}</span>
+      @if (page.link.minutes; as minutes) {
+      <span>· {{ 'sharedHighlights.page.minutes' | transloco: { minutes } }}</span>
+      }
+    </p>
+    <h1 class="shared__title">{{ page.link.title }}</h1>
+
+    <div class="shared__actions">
+      @if (originalHref(); as href) {
+      <ui-button
+        [variant]="BUTTON_VARIANT.Primary"
+        [size]="size()"
+        [block]="phone()"
+        iconLeft="external"
+        newTab
+        [href]="href"
+        >{{ 'sharedHighlights.page.read' | transloco }}</ui-button
+      >
+      } @if (saved()) {
+      <ui-button
+        class="shared__saved"
+        iconLeft="check"
+        ariaDisabled
+        [size]="size()"
+        [block]="phone()"
+        >{{ 'sharedHighlights.page.saved' | transloco }}</ui-button
+      >
+      } @else {
+      <ui-button
+        iconLeft="bookmark"
+        [size]="size()"
+        [block]="phone()"
+        [loading]="saver.saving()"
+        (click)="save()"
+        >{{ 'sharedHighlights.page.save' | transloco }}</ui-button
+      >
+      }
+    </div>
+
+    <ul class="shared__list">
+      @for (item of page.items; track $index) {
+      <li>
+        <ui-highlight-card
+          [variant]="CARD_VARIANT.Public"
+          [text]="item.text"
+          [note]="noteOf(item.note)"
+          [noteLabel]="'highlights.item.note' | transloco"
+        />
+      </li>
+      }
+    </ul>
+
+    @if (page.digest; as digest) {
+    <section class="shared__digest" aria-labelledby="shared-digest-title">
+      <h2 class="shared__digest-title" id="shared-digest-title">
+        {{ digestTitleKey() | transloco }}
+      </h2>
+      @if (digest.goal) {
+      <p class="shared__digest-goal">{{ digest.goal }}</p>
+      }
+      <ul class="shared__digest-points">
+        @for (point of digest.points; track $index) {
+        <li>{{ point }}</li>
+        }
+      </ul>
+    </section>
+    }
+
+    <p class="shared__attribution">
+      {{ 'sharedHighlights.page.attribution' | transloco: { host: page.link.host } }}
+    </p>
+
+    @if (!signedIn()) {
+    <ui-panel class="shared__cta">
+      <p class="shared__cta-text">
+        <strong>{{ 'sharedHighlights.page.cta.lead' | transloco }}</strong>
+        {{ 'sharedHighlights.page.cta.text' | transloco }}
+      </p>
+      <ui-button [href]="signInHref">{{ 'sharedHighlights.page.startOwn' | transloco }}</ui-button>
+    </ui-panel>
+    } } @else if (store.failed()) {
+    <ui-notice [kind]="NOTICE_KIND.Danger"
+      >{{ 'sharedHighlights.page.failed' | transloco }}</ui-notice
+    >
+    <ui-button class="shared__retry" (click)="retry()"
+      >{{ 'sharedHighlights.page.retry' | transloco }}</ui-button
+    >
+    } @else {
+    <p class="shared__status" role="status">{{ 'sharedHighlights.page.loading' | transloco }}</p>
+    }
+  </main>
+
+  <footer class="shared__footer">
+    <a class="shared__footer-link" [routerLink]="aboutHref"
+      >{{ 'sharedHighlights.page.madeWith' | transloco }}</a
+    >
+  </footer>
+</div>

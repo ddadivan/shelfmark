@@ -96,6 +96,11 @@ export const pageRoutes: Routes = [
     path: `${APP_PATH.Collection}/:token`,
     loadComponent: () => import('./features/sharing/public-collection.page'),
   },
+  // Shared highlights of an article (ADR 0063): public, outside the shell; guests and signed-in people alike.
+  {
+    path: `${APP_PATH.SharedHighlights}/:token`,
+    loadComponent: () => import('./features/sharing/shared-highlights.page'),
+  },
   // Starts a demo session (or goes to the library when already signed in).
   { path: APP_PATH.Demo, loadComponent: () => import('./features/auth/demo-start.page') },
   // Web Share Target (Android): outside the shell, a quick save sheet. Signed-in only.

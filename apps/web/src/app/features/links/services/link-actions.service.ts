@@ -29,6 +29,7 @@ import { LINKS_API } from '../models/links-api.const';
 import { UndoToastService } from '../../../core/undo/undo-toast.service';
 import type { MovePickerData } from '../models/move-picker-data.interface';
 import { MovePickerComponent } from '../components/move-picker/move-picker.component';
+import { ShareHighlightsActions } from '../../reader/share/services/share-highlights-actions.service';
 import { ReminderActionsService } from '../../reminders/services/reminder-actions.service';
 import { AiFollowUpService } from '../../ai/services/ai-follow-up.service';
 import { RuleOfferService } from '../../rules/services/rule-offer.service';
@@ -172,6 +173,11 @@ export class LinkActionsService {
   /** "Remind me…" / "Change reminder" (#275): presets or a date and time. */
   async remind(link: LinkResponse): Promise<void> {
     await this.injector.get(ReminderActionsService).remind([link]);
+  }
+
+  /** "Share with highlights" (ADR 0063): the dialog that picks the passages of the link. */
+  async shareHighlights(link: LinkResponse): Promise<void> {
+    await this.injector.get(ShareHighlightsActions).open(link.id, link.title);
   }
 
   /** "Create a rule for youtube.com…" (#398): the rule dialog with the link's domain. */

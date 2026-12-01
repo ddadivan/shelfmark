@@ -5526,8 +5526,7 @@
     },
     "footer": {
       "share": "Partager avec les surlignages",
-      "copyAll": "Tout copier",
-      "shareSoon": "Le partage arrive bientôt"
+      "copyAll": "Tout copier"
     },
     "editor": {
       "label": "Note",
@@ -5581,7 +5580,6 @@
     "share": {
       "label": "Afficher sur la page partagée",
       "hint": "Vos points et les citations cochées apparaissent sur le lien de partage de cet article, sous les surlignages",
-      "soon": "Le partage arrive bientôt",
       "switch": "Afficher ma synthèse sur la page partagée"
     },
     "footer": {
@@ -5679,5 +5677,124 @@
     "tooLong": "Cette question est trop longue. Gardez-la sous {{max}} caractères.",
     "tooShort": "Écrivez au moins {{min}} caractères pour demander."
   },
-  "sharedHighlights": {}
+  "sharedHighlights": {
+    "menu": {
+      "share": "Partager avec les surlignages"
+    },
+    "digestSwitchFailed": "Impossible de modifier la page partagée. Réessayez.",
+    "dialog": {
+      "title": "Partager avec les surlignages",
+      "close": "Fermer",
+      "intro": "Toute personne disposant du lien voit les passages que vous choisissez et un lien vers l’original. Jamais la copie enregistrée de l’article.",
+      "loading": "Chargement de vos surlignages…",
+      "loadFailed": "Impossible de charger les réglages de partage.",
+      "retry": "Réessayer",
+      "empty": "Surlignez d’abord un passage dans l’article, puis partagez-le.",
+      "listLabel": "Surlignages à partager",
+      "count": {
+        "one": "{{selected}} sur {{total}} surlignage",
+        "many": "{{selected}} sur {{total}} surlignages",
+        "other": "{{selected}} sur {{total}} surlignages"
+      },
+      "selectAll": "Tout sélectionner",
+      "clearAll": "Tout désélectionner",
+      "notes": {
+        "label": "Afficher mes notes",
+        "hint": "Vos notes apparaissent sous les passages"
+      },
+      "name": {
+        "label": "Afficher mon nom",
+        "hint": "« Partagé par {{name}} », ou aucun nom",
+        "nobody": "votre prénom"
+      },
+      "digest": {
+        "label": "Afficher ma synthèse",
+        "hint": "Vos points clés sous les passages"
+      },
+      "linkLabel": "Lien vers la page partagée",
+      "create": "Créer le lien",
+      "copy": "Copier le lien",
+      "copied": "Lien copié",
+      "copyFallback": "Le lien est sélectionné. Appuyez sur Ctrl+C ou ⌘C pour le copier.",
+      "noPicks": "Choisissez au moins un passage. Le lien garde vos derniers choix tant que ce n’est pas fait.",
+      "footnote": "Non référencé par les moteurs de recherche · les changements s’appliquent au même lien",
+      "footnoteNew": "Rien n’est public tant que vous n’avez pas créé le lien.",
+      "limit": "Vous pouvez partager jusqu’à {{max}} articles. Arrêtez-en un pour en partager un autre.",
+      "demo": "Les comptes de démonstration ne peuvent pas partager de surlignages. Connectez-vous pour partager les vôtres.",
+      "saveFailed": "Impossible de mettre à jour le lien. Réessayez.",
+      "stop": {
+        "action": "Arrêter le partage",
+        "question": "Arrêter de partager ce lien ? Les personnes qui l’ouvriront verront qu’il n’est plus partagé.",
+        "keep": "Continuer à partager",
+        "confirm": "Arrêter le partage",
+        "done": "Partage arrêté",
+        "doneDetail": "Le lien ne fonctionne plus."
+      }
+    },
+    "page": {
+      "home": "Accueil Shelfmark",
+      "openShelf": "Ouvrir mon étagère",
+      "startOwn": "Créer votre propre étagère",
+      "sharedBy": "Partagé par {{name}}",
+      "sharedAnonymous": "Partagé sur Shelfmark",
+      "count": {
+        "one": "{{count}} surlignage",
+        "many": "{{count}} surlignages",
+        "other": "{{count}} surlignages"
+      },
+      "minutes": "{{minutes}} min de lecture",
+      "read": "Lire l’article",
+      "save": "Enregistrer sur mon étagère",
+      "saved": "Enregistré",
+      "note": "{{name}} : {{note}}",
+      "attribution": "Courts passages cités de {{host}}. L’article complet se trouve sur le site d’origine.",
+      "cta": {
+        "lead": "Gardez ce que vous lisez.",
+        "text": "Shelfmark réunit vos liens, surlignages et notes au même endroit, au calme. Gratuit."
+      },
+      "notFound": {
+        "title": "Ce lien n’est plus partagé",
+        "text": "Le lien est peut-être mal saisi, ou la personne a arrêté de le partager.",
+        "action": "Aller sur Shelfmark"
+      },
+      "failed": "Impossible de charger cette page.",
+      "retry": "Réessayer",
+      "loading": "Chargement de la page partagée…",
+      "madeWith": "Fait avec Shelfmark"
+    },
+    "saved": {
+      "new": {
+        "named": {
+          "one": "Enregistré dans Sans dossier avec {{count}} surlignage de {{name}}",
+          "many": "Enregistré dans Sans dossier avec {{count}} surlignages de {{name}}",
+          "other": "Enregistré dans Sans dossier avec {{count}} surlignages de {{name}}"
+        },
+        "anonymous": {
+          "one": "Enregistré dans Sans dossier avec {{count}} surlignage",
+          "many": "Enregistré dans Sans dossier avec {{count}} surlignages",
+          "other": "Enregistré dans Sans dossier avec {{count}} surlignages"
+        }
+      },
+      "existing": {
+        "named": {
+          "one": "{{count}} surlignage de {{name}} ajouté à votre copie",
+          "many": "{{count}} surlignages de {{name}} ajoutés à votre copie",
+          "other": "{{count}} surlignages de {{name}} ajoutés à votre copie"
+        },
+        "anonymous": {
+          "one": "{{count}} surlignage ajouté à votre copie",
+          "many": "{{count}} surlignages ajoutés à votre copie",
+          "other": "{{count}} surlignages ajoutés à votre copie"
+        }
+      },
+      "plain": "Enregistré dans Sans dossier",
+      "already": "Vous avez déjà cet article",
+      "open": "Ouvrir"
+    },
+    "saveFailed": {
+      "notShared": "Ce lien n’est plus partagé",
+      "full": "Votre étagère est pleine. Supprimez un lien pour faire de la place.",
+      "failed": "Impossible de l’enregistrer sur votre étagère. Réessayez."
+    }
+  }
 }

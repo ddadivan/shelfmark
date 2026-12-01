@@ -94,6 +94,11 @@ export class MockDigestApi implements DigestApi {
   private readonly lease = inject(MockAskLease);
   private readonly byLink = new Map<string, LinkDigest>();
 
+  /** The stored Digest of a link without a request (the mock share page reads it live). */
+  peek(linkId: string): LinkDigest | null {
+    return this.byLink.get(linkId) ?? null;
+  }
+
   get(linkId: string): Observable<LinkDigest | null> {
     return defer(() => {
       const missing = this.missing(linkId);

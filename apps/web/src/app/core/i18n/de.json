@@ -5401,8 +5401,7 @@
     },
     "footer": {
       "share": "Mit Markierungen teilen",
-      "copyAll": "Alle kopieren",
-      "shareSoon": "Teilen kommt bald"
+      "copyAll": "Alle kopieren"
     },
     "editor": {
       "label": "Notiz",
@@ -5456,7 +5455,6 @@
     "share": {
       "label": "Auf der geteilten Seite zeigen",
       "hint": "Deine Punkte und angehakten Zitate erscheinen unter den Markierungen im Freigabelink dieses Artikels",
-      "soon": "Teilen kommt bald",
       "switch": "Meine Zusammenfassung auf der geteilten Seite zeigen"
     },
     "footer": {
@@ -5552,5 +5550,118 @@
     "tooLong": "Die Frage ist zu lang. Halte sie unter {{max}} Zeichen.",
     "tooShort": "Schreib mindestens {{min}} Zeichen, um zu fragen."
   },
-  "sharedHighlights": {}
+  "sharedHighlights": {
+    "menu": {
+      "share": "Mit Markierungen teilen"
+    },
+    "digestSwitchFailed": "Die geteilte Seite konnte nicht geändert werden. Versuche es erneut.",
+    "dialog": {
+      "title": "Mit Markierungen teilen",
+      "close": "Schließen",
+      "intro": "Alle mit dem Link sehen die Passagen, die du auswählst, und einen Link zum Original. Nie die gespeicherte Kopie des Artikels.",
+      "loading": "Deine Markierungen werden geladen …",
+      "loadFailed": "Die Freigabe-Einstellungen konnten nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "empty": "Markiere zuerst eine Passage im Artikel und teile sie dann.",
+      "listLabel": "Markierungen zum Teilen",
+      "count": {
+        "one": "{{selected}} von {{total}} Markierung",
+        "other": "{{selected}} von {{total}} Markierungen"
+      },
+      "selectAll": "Alle auswählen",
+      "clearAll": "Auswahl aufheben",
+      "notes": {
+        "label": "Meine Notizen zeigen",
+        "hint": "Deine Notizen erscheinen unter den Passagen"
+      },
+      "name": {
+        "label": "Meinen Namen zeigen",
+        "hint": "„Geteilt von {{name}}“ oder gar kein Name",
+        "nobody": "dein Vorname"
+      },
+      "digest": {
+        "label": "Meine Zusammenfassung zeigen",
+        "hint": "Deine Kernpunkte unter den Passagen"
+      },
+      "linkLabel": "Link zur geteilten Seite",
+      "create": "Link erstellen",
+      "copy": "Link kopieren",
+      "copied": "Link kopiert",
+      "copyFallback": "Der Link ist markiert. Drücke Strg+C oder ⌘C zum Kopieren.",
+      "noPicks": "Wähle mindestens eine Passage. Bis dahin behält der Link deine letzte Auswahl.",
+      "footnote": "Nicht in Suchmaschinen sichtbar · Änderungen gelten für denselben Link",
+      "footnoteNew": "Nichts ist öffentlich, bis du den Link erstellst.",
+      "limit": "Du kannst bis zu {{max}} Artikel teilen. Beende die Freigabe eines Artikels, um einen anderen zu teilen.",
+      "demo": "Demo-Konten können keine Markierungen teilen. Melde dich an, um deine zu teilen.",
+      "saveFailed": "Der Link konnte nicht aktualisiert werden. Versuche es erneut.",
+      "stop": {
+        "action": "Teilen beenden",
+        "question": "Das Teilen dieses Links beenden? Wer ihn öffnet, sieht, dass er nicht mehr geteilt wird.",
+        "keep": "Weiter teilen",
+        "confirm": "Teilen beenden",
+        "done": "Teilen beendet",
+        "doneDetail": "Der Link funktioniert nicht mehr."
+      }
+    },
+    "page": {
+      "home": "Shelfmark-Startseite",
+      "openShelf": "Mein Regal öffnen",
+      "startOwn": "Eigenes Regal starten",
+      "sharedBy": "Geteilt von {{name}}",
+      "sharedAnonymous": "Auf Shelfmark geteilt",
+      "count": {
+        "one": "{{count}} Markierung",
+        "other": "{{count}} Markierungen"
+      },
+      "minutes": "{{minutes}} Min. Lesezeit",
+      "read": "Artikel lesen",
+      "save": "In mein Regal speichern",
+      "saved": "Gespeichert",
+      "note": "{{name}}: {{note}}",
+      "attribution": "Kurze Passagen aus {{host}} zitiert. Der ganze Artikel steht auf der Originalseite.",
+      "cta": {
+        "lead": "Behalte, was du liest.",
+        "text": "Shelfmark bewahrt deine Links, Markierungen und Notizen an einem ruhigen Ort auf. Kostenlos."
+      },
+      "notFound": {
+        "title": "Dieser Link wird nicht mehr geteilt",
+        "text": "Der Link ist vielleicht falsch geschrieben, oder das Teilen wurde beendet.",
+        "action": "Zu Shelfmark"
+      },
+      "failed": "Diese Seite konnte nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "loading": "Die geteilte Seite wird geladen …",
+      "madeWith": "Gemacht mit Shelfmark"
+    },
+    "saved": {
+      "new": {
+        "named": {
+          "one": "In „Ohne Ordner“ gespeichert, mit {{count}} Markierung von {{name}}",
+          "other": "In „Ohne Ordner“ gespeichert, mit {{count}} Markierungen von {{name}}"
+        },
+        "anonymous": {
+          "one": "In „Ohne Ordner“ gespeichert, mit {{count}} Markierung",
+          "other": "In „Ohne Ordner“ gespeichert, mit {{count}} Markierungen"
+        }
+      },
+      "existing": {
+        "named": {
+          "one": "{{count}} Markierung von {{name}} zu deiner Kopie hinzugefügt",
+          "other": "{{count}} Markierungen von {{name}} zu deiner Kopie hinzugefügt"
+        },
+        "anonymous": {
+          "one": "{{count}} Markierung zu deiner Kopie hinzugefügt",
+          "other": "{{count}} Markierungen zu deiner Kopie hinzugefügt"
+        }
+      },
+      "plain": "In „Ohne Ordner“ gespeichert",
+      "already": "Du hast diesen Artikel schon",
+      "open": "Öffnen"
+    },
+    "saveFailed": {
+      "notShared": "Dieser Link wird nicht mehr geteilt",
+      "full": "Dein Regal ist voll. Lösche einen Link, um Platz zu schaffen.",
+      "failed": "Konnte nicht in dein Regal gespeichert werden. Versuche es erneut."
+    }
+  }
 }

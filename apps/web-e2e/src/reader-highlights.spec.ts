@@ -162,11 +162,11 @@ test.describe('Reader highlights and the Notebook (mock API)', () => {
       await expect(cards).toHaveCount(1);
       await expect(cards.first()).toContainText(ORPHAN);
 
-      // Copy all is there, and Share with highlights waits for the share dialog.
+      // Copy all is there, and Share with highlights is open while an own passage is left.
       await expect(notebook(page).getByRole('button', { name: 'Copy all' })).toBeEnabled();
       await expect(
         notebook(page).getByRole('button', { name: 'Share with highlights' }),
-      ).toBeDisabled();
+      ).toBeEnabled();
     },
   );
 

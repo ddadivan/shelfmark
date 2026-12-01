@@ -77,25 +77,16 @@
           'digest.share.hint' | transloco
         }}</span>
       </span>
-      <!-- TODO(share-web): reads and writes `showDigest` of GET / PUT /api/links/:id/share; until the share dialog exists the switch is a disabled placeholder. -->
-      <span [uiTooltip]="'digest.share.soon' | transloco">
-        <ui-switch disabled [checked]="false" [label]="'digest.share.switch' | transloco" />
-      </span>
+      <ui-switch
+        [label]="'digest.share.switch' | transloco"
+        [disabled]="shareStore.busy() || shareStore.loading()"
+        [(checked)]="showOnPage"
+        (checkedChange)="toggleShared($event)"
+      />
     </div>
-    <!-- TODO(share-web): opens the Share dialog. -->
-    <ui-button
-      variant="secondary"
-      iconLeft="share"
-      ariaDisabled
-      ariaDescribedby="digest-share-soon"
-      [size]="size()"
-      [uiTooltip]="'digest.share.soon' | transloco"
-    >
+    <ui-button variant="secondary" iconLeft="share" [size]="size()" (click)="openShare()">
       {{ 'notebook.footer.share' | transloco }}
     </ui-button>
-    <span class="notebook-digest__sr" id="digest-share-soon">{{
-      'digest.share.soon' | transloco
-    }}</span>
   </section>
 </div>
 

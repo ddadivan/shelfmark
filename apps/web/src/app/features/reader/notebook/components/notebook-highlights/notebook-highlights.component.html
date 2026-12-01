@@ -44,20 +44,15 @@
   }
 </div>
 <footer class="notebook-highlights__foot">
-  <!-- TODO(share-web): opens the Share dialog; until then it only says sharing is coming. -->
   <ui-button
     variant="primary"
     iconLeft="share"
-    ariaDisabled
-    ariaDescribedby="notebook-share-soon"
     [size]="footSize()"
-    [uiTooltip]="'notebook.footer.shareSoon' | transloco"
+    [disabled]="!canShare()"
+    (click)="share()"
   >
     {{ 'notebook.footer.share' | transloco }}
   </ui-button>
-  <span class="notebook-highlights__sr" id="notebook-share-soon">
-    {{ 'notebook.footer.shareSoon' | transloco }}
-  </span>
   <ui-button
     variant="secondary"
     iconLeft="copy"
