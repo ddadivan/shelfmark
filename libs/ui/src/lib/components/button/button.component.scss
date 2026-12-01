@@ -27,6 +27,24 @@
   overflow-wrap: anywhere;
 }
 
+// A count sits quietly next to the label (Shelf: counts never go in badges). Filled variants keep
+// the button's own text colour and soften it instead, so contrast holds on `primary` and `danger`.
+.ui-button__count {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+
+.ui-button--primary .ui-button__count,
+.ui-button--danger .ui-button__count {
+  color: inherit;
+  opacity: 0.72;
+}
+
+.ui-button__count-label {
+  @include visually-hidden;
+}
+
 // Busy `wrap` button: the label stays on one line while the spinner shows (author, Nov 25). The
 // rest width is a minimum there, so the button grows by the spinner instead of wrapping its label.
 :host(.ui-button-host--wrap) .ui-button[aria-busy='true'] {

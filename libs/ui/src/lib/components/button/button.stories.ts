@@ -140,6 +140,29 @@ export const Window: Story = {
 };
 
 /**
+ * `count`: a quiet number next to the label ("Notebook 3"): `text-muted`, tabular figures, never a
+ * badge. `countLabel` spells it out for assistive tech ("3 highlights"). Icon-only buttons ignore it.
+ */
+export const WithCount: Story = {
+  parameters: { layout: 'padded' },
+  render: () => ({
+    props: { themes: Object.values(THEME) },
+    template: `
+      <div class="ds-themes">
+        @for (theme of themes; track theme) {
+          <div [attr.${THEME_ATTRIBUTE}]="theme" class="ds-pane">
+            <ui-button variant="ghost" iconLeft="panel-notebook" [count]="3" countLabel="3 highlights">Notebook</ui-button>
+            <ui-button variant="secondary" [count]="12" countLabel="12 videos">Videos</ui-button>
+            <ui-button variant="secondary" [count]="0">Highlights</ui-button>
+            <ui-button variant="primary" [count]="6">Review</ui-button>
+            <ui-button variant="ghost" size="sm" [count]="1204">All links</ui-button>
+          </div>
+        }
+      </div>`,
+  }),
+};
+
+/**
  * Fill in with AI states: `ariaDisabled` (waits for a link: dimmed, still focusable, tooltip
  * readable) and `loading` (the spark pulses and a soft light sweeps across; no spinner).
  */
