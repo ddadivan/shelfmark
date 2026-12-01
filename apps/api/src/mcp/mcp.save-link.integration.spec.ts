@@ -10,7 +10,10 @@ import type { SeededMcpToken } from '../../test-utils/models/seeded-mcp-token.in
 import { resetRateLimits } from '../../test-utils/reset-rate-limits';
 import { seedLink } from '../../test-utils/seed-link';
 import { seedMcpToken } from '../../test-utils/seed-mcp-token';
+import { AiEmbedService } from '../ai/embeddings/ai-embed.service';
+import { AiJobsService } from '../ai/jobs/ai-jobs.service';
 import { AI_ENV } from '../ai/models/ai-env.const';
+import { LinkImageCaptureService } from '../links/images/link-image-capture.service';
 import { SafeFetcherService } from '../fetcher/safe-fetcher.service';
 import { SafeFetchError } from '../fetcher/safe-fetch.error';
 import { SAFE_FETCH_ERROR_CODE } from '../fetcher/models/safe-fetch-error-code.const';
@@ -465,6 +468,38 @@ describe('MCP save_link', () => {
         await t.db.prisma.link.update({ where: { id }, data: { deletedAt: new Date() } });
       }
       expect(seen.size).toBe(4);
+    });
+  });
+
+  describe('steps after the commit', () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('keeps the link and the save slot and answers success when images, AI start and embed all fail', async () => {
+      fetch.mockResolvedValue({
+        finalUrl: 'https://page.test/final',
+        status: 200,
+        contentType: 'text/html',
+        body: '<html><head><title>T</title><meta property="og:image" content="https://page.test/i.png"></head></html>',
+      });
+      const capture = vi
+        .spyOn(t.app.get(LinkImageCaptureService), 'capture')
+        .mockRejectedValue(new Error('private page text'));
+      vi.spyOn(t.app.get(AiJobsService), 'start').mockImplementation(() => {
+        throw new Error('start failed');
+      });
+      vi.spyOn(t.app.get(AiEmbedService), 'kick').mockRejectedValue(new Error('kick failed'));
+      const result = await save(saver, { url: 'https://page.test/post-commit' });
+      expect(capture).toHaveBeenCalled();
+      expect(result.isError).toBe(false);
+      expect(result.structuredContent?.created).toBe(true);
+      expect(JSON.stringify(result)).not.toMatch(/private page text|failed/);
+      expect(await countLinks()).toBe(1);
+      const usage = await t.db.prisma.mcpTokenUsage.findFirstOrThrow({
+        where: { tokenId: saver.id },
+      });
+      expect(usage.saves).toBe(1);
     });
   });
 

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { type CreateLinkRequest, type LinkResponse, SUMMARY_SOURCE } from '@shelfmark/contracts';
 import { deriveLinkKind } from '@shelfmark/contracts';
 import { AiEmbedService } from '../../ai/embeddings/ai-embed.service';
@@ -47,6 +47,8 @@ function userSummary(summary: string | null | undefined): {
  */
 @Injectable()
 export class LinkCreateService {
+  private readonly logger = new Logger(LinkCreateService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly folders: FoldersService,
@@ -175,16 +177,36 @@ export class LinkCreateService {
       throw mapVanishedLinkError(error);
     }
     // After the commit and outside any transaction: the remote fetches must never hold a lock.
-    const withImages = await this.attachImages(
-      userId,
+    // The link exists from here on, so none of these steps may fail the request (or make a caller
+    // that counts saves give its slot back): each is best effort and logs without user text.
+    const withImages = await this.bestEffort(
+      'image capture',
+      () => this.attachImages(userId, result, { faviconSourceUrl, imageSourceUrl }, startedAt),
       result,
-      { faviconSourceUrl, imageSourceUrl },
-      startedAt,
     );
-    this.aiJobs.start(userId, aiJobIds);
+    await this.bestEffort(
+      'AI start',
+      () => {
+        this.aiJobs.start(userId, aiJobIds);
+        return Promise.resolve();
+      },
+      undefined,
+    );
     // Search by meaning: a link without a job is embedded now; one with a job after its job.
-    if (aiJobIds.length === 0) await this.aiEmbed.kick(userId);
+    if (aiJobIds.length === 0) {
+      await this.bestEffort('embed kick', () => this.aiEmbed.kick(userId), undefined);
+    }
     return withImages;
+  }
+
+  /** Runs a post-commit step; a failure is logged (step name only, never the error text) and `fallback` returned. */
+  private async bestEffort<T>(step: string, run: () => Promise<T>, fallback: T): Promise<T> {
+    try {
+      return await run();
+    } catch {
+      this.logger.warn(`Post-commit step failed after create: ${step}`);
+      return fallback;
+    }
   }
 
   /**
