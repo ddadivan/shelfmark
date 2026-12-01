@@ -311,7 +311,7 @@ jobs:
           overwrite: true
           retention-days: 1
 
-  # Browser tests, sharded (#313, #349): three web-e2e shards and three Storybook axe shards run
+  # Browser tests, sharded (#313, #349): four web-e2e shards and three Storybook axe shards run
   # side by side, so the full run (pushes to `stage`, release PRs into `main`) takes about as long
   # as the other checks. Desktop runs every web-e2e test, tablet and phone only the tagged ones
   # (ADR 0043). A PR into `stage` runs the diff-based set, sharded the same way (a Playwright config
@@ -328,9 +328,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: 'web 1/3', shard: 1, shards: 3 }
-          - { name: 'web 2/3', shard: 2, shards: 3 }
-          - { name: 'web 3/3', shard: 3, shards: 3 }
+          - { name: 'web 1/4', shard: 1, shards: 4 }
+          - { name: 'web 2/4', shard: 2, shards: 4 }
+          - { name: 'web 3/4', shard: 3, shards: 4 }
+          - { name: 'web 4/4', shard: 4, shards: 4 }
     env:
       PR_INTO_STAGE: ${{ github.event_name == 'pull_request' && github.base_ref == 'stage' }}
       # apps/web-e2e/reporters/flaky.reporter.ts writes the tests that passed only on a retry here;
