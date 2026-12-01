@@ -6,6 +6,7 @@ import {
   type Highlight,
   type HighlightArticleGroup,
   type HighlightArticlesResponse,
+  type HighlightLinkRef,
   type HighlightListItem,
   type HighlightListQuery,
   type HighlightListResponse,
@@ -32,6 +33,13 @@ function termsOf(q: string | undefined): string[] {
 function matches(item: Highlight, terms: readonly string[]): boolean {
   const haystack = `${item.text}\n${item.note ?? ''}`.toLowerCase();
   return terms.every((term) => haystack.includes(term));
+}
+
+/** The highlight of a list item (the API sends the link once, on the group). */
+function withoutLink(item: HighlightListItem): Highlight {
+  const { link: _link, ...highlight } = item;
+  void _link;
+  return highlight;
 }
 
 function encodeCursor(position: string): string {
@@ -84,17 +92,19 @@ export class MockHighlightsLibraryApi implements HighlightsLibraryApi {
     return defer(() => {
       const terms = termsOf(query.q);
       const limit = query.limit ?? HIGHLIGHT_LIMIT.ListPageMax;
-      const byLink = new Map<string, HighlightListItem[]>();
+      const byLink = new Map<string, { link: HighlightLinkRef; items: HighlightListItem[] }>();
       for (const item of this.data.listItems()) {
         if (matches(item, terms)) {
-          byLink.set(item.link.id, [...(byLink.get(item.link.id) ?? []), item]);
+          const entry = byLink.get(item.link.id) ?? { link: item.link, items: [] };
+          entry.items.push(item);
+          byLink.set(item.link.id, entry);
         }
       }
       const groups: HighlightArticleGroup[] = [...byLink.values()]
-        .map((items) => ({
-          link: items[0]!.link,
+        .map(({ link, items }) => ({
+          link,
           count: items.length,
-          items: items.slice(0, 2).map(({ link: _link, ...highlight }) => highlight),
+          items: items.slice(0, 2).map(withoutLink),
         }))
         .sort(
           (a, b) => a.link.title.localeCompare(b.link.title) || a.link.id.localeCompare(b.link.id),
@@ -139,12 +149,14 @@ export class MockHighlightsLibraryApi implements HighlightsLibraryApi {
         .filter(
           (item) => item.anchored && !skipped.has(item.id) && Date.parse(item.createdAt) <= before,
         );
-      // A shuffle: the answer is random, like the API's.
-      for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [pool[i], pool[j]] = [pool[j]!, pool[i]!];
-      }
-      return of<HighlightRevisitResponse>({ items: pool.slice(0, HIGHLIGHT_LIMIT.RevisitCount) });
+      // The answer is random, like the API's.
+      const shuffled = pool
+        .map((item) => ({ item, key: Math.random() }))
+        .sort((a, b) => a.key - b.key)
+        .map(({ item }) => item);
+      return of<HighlightRevisitResponse>({
+        items: shuffled.slice(0, HIGHLIGHT_LIMIT.RevisitCount),
+      });
     }).pipe(delay(MOCK_LATENCY_MS.List));
   }
 }

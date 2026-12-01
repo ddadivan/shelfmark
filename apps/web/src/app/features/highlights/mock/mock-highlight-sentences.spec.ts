@@ -17,7 +17,8 @@ describe('mock highlight sentences', () => {
     const sentences = mockHighlightSentences(TEXT, 36, 200);
     const two = pickMockSentences(sentences, 2, 0);
     expect(two).toHaveLength(2);
-    expect(two[0]!.start).toBeLessThan(two[1]!.start);
+    const [first, second] = two.map((item) => item.start);
+    expect(first).toBeLessThan(second ?? -1);
     expect(pickMockSentences(sentences, 9, 1)).toHaveLength(3);
     expect(pickMockSentences([], 3, 0)).toEqual([]);
   });
