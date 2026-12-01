@@ -5401,8 +5401,7 @@
     },
     "footer": {
       "share": "Share with highlights",
-      "copyAll": "Copy all",
-      "shareSoon": "Sharing is coming soon"
+      "copyAll": "Copy all"
     },
     "editor": {
       "label": "Note",
@@ -5456,7 +5455,6 @@
     "share": {
       "label": "Show on the shared page",
       "hint": "Your points and ticked quotes appear on this article’s share link, under the highlights",
-      "soon": "Sharing is coming soon",
       "switch": "Show my digest on the shared page"
     },
     "footer": {
@@ -5552,5 +5550,118 @@
     "tooLong": "That question is too long. Keep it under {{max}} characters.",
     "tooShort": "Write at least {{min}} characters to ask."
   },
-  "sharedHighlights": {}
+  "sharedHighlights": {
+    "menu": {
+      "share": "Share with highlights"
+    },
+    "digestSwitchFailed": "Couldn’t change the shared page. Try again.",
+    "dialog": {
+      "title": "Share with highlights",
+      "close": "Close",
+      "intro": "Anyone with the link sees the passages you pick and a link to the original. Never the saved copy of the article.",
+      "loading": "Loading your highlights…",
+      "loadFailed": "Couldn’t load the sharing settings.",
+      "retry": "Try again",
+      "empty": "Highlight a passage in the article first, then share it.",
+      "listLabel": "Highlights to share",
+      "count": {
+        "one": "{{selected}} of {{total}} highlight",
+        "other": "{{selected}} of {{total}} highlights"
+      },
+      "selectAll": "Select all",
+      "clearAll": "Clear all",
+      "notes": {
+        "label": "Show my notes",
+        "hint": "Your notes appear under the passages"
+      },
+      "name": {
+        "label": "Show my name",
+        "hint": "“Shared by {{name}}”, or no name at all",
+        "nobody": "your first name"
+      },
+      "digest": {
+        "label": "Show my digest",
+        "hint": "Your key points under the passages"
+      },
+      "linkLabel": "Link to the shared page",
+      "create": "Create link",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "copyFallback": "The link is selected. Press Ctrl+C or ⌘C to copy it.",
+      "noPicks": "Pick at least one passage. The link keeps your last picks until you do.",
+      "footnote": "Not shown in search engines · changes apply to the same link",
+      "footnoteNew": "Nothing is public until you create the link.",
+      "limit": "You can share up to {{max}} articles. Stop sharing one to share another.",
+      "demo": "Demo accounts can’t share highlights. Sign in to share yours.",
+      "saveFailed": "Couldn’t update the link. Try again.",
+      "stop": {
+        "action": "Stop sharing",
+        "question": "Stop sharing this link? People who open it will see that it is no longer shared.",
+        "keep": "Keep sharing",
+        "confirm": "Stop sharing",
+        "done": "Sharing stopped",
+        "doneDetail": "The link no longer works."
+      }
+    },
+    "page": {
+      "home": "Shelfmark home",
+      "openShelf": "Open my shelf",
+      "startOwn": "Start your own shelf",
+      "sharedBy": "Shared by {{name}}",
+      "sharedAnonymous": "Shared on Shelfmark",
+      "count": {
+        "one": "{{count}} highlight",
+        "other": "{{count}} highlights"
+      },
+      "minutes": "{{minutes}} min read",
+      "read": "Read the article",
+      "save": "Save to my shelf",
+      "saved": "Saved",
+      "note": "{{name}}: {{note}}",
+      "attribution": "Short passages quoted from {{host}}. The full article lives on the original site.",
+      "cta": {
+        "lead": "Keep what you read.",
+        "text": "Shelfmark saves your links, highlights and notes in one quiet place. Free."
+      },
+      "notFound": {
+        "title": "This link is no longer shared",
+        "text": "The link may be mistyped, or the owner stopped sharing it.",
+        "action": "Go to Shelfmark"
+      },
+      "failed": "Couldn’t load this page.",
+      "retry": "Try again",
+      "loading": "Loading the shared page…",
+      "madeWith": "Made with Shelfmark"
+    },
+    "saved": {
+      "new": {
+        "named": {
+          "one": "Saved to Unsorted with {{name}}’s {{count}} highlight",
+          "other": "Saved to Unsorted with {{name}}’s {{count}} highlights"
+        },
+        "anonymous": {
+          "one": "Saved to Unsorted with {{count}} highlight",
+          "other": "Saved to Unsorted with {{count}} highlights"
+        }
+      },
+      "existing": {
+        "named": {
+          "one": "Added {{name}}’s {{count}} highlight to your saved copy",
+          "other": "Added {{name}}’s {{count}} highlights to your saved copy"
+        },
+        "anonymous": {
+          "one": "Added {{count}} highlight to your saved copy",
+          "other": "Added {{count}} highlights to your saved copy"
+        }
+      },
+      "plain": "Saved to Unsorted",
+      "already": "You already have this article",
+      "open": "Open"
+    },
+    "saveFailed": {
+      "notShared": "This link is no longer shared",
+      "full": "Your shelf is full. Delete a link to make room.",
+      "failed": "Couldn’t save this to your shelf. Try again."
+    }
+  }
 }

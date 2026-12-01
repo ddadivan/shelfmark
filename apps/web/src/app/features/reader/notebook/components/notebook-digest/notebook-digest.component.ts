@@ -4,6 +4,8 @@ import {
   computed,
   effect,
   inject,
+  input,
+  linkedSignal,
   untracked,
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -16,7 +18,6 @@ import {
   ProgressBarComponent,
   SwitchComponent,
   TextareaComponent,
-  TooltipDirective,
 } from '@shelfmark/ui';
 import { LocaleService } from '../../../../../core/i18n/locale.service';
 import { ViewportService } from '../../../../../core/layout/viewport.service';
@@ -27,6 +28,9 @@ import { DIGEST_NOTICE } from '../../../digest/models/digest-notice.const';
 import { DigestActionsService } from '../../../digest/services/digest-actions.service';
 import { DigestStore } from '../../../digest/services/digest.store';
 import { digestTitleKey } from '../../../digest/utils/digest-title-key';
+import { LinkShareStore } from '../../../share/services/link-share.store';
+import { ShareHighlightsActions } from '../../../share/services/share-highlights-actions.service';
+import type { NotebookSource } from '../../models/notebook-source.interface';
 import { HighlightsStore } from '../../../highlights/services/highlights.store';
 import { DigestPointsComponent } from '../digest-points/digest-points.component';
 import { DigestQuotesComponent } from '../digest-quotes/digest-quotes.component';
@@ -37,9 +41,9 @@ import { DigestQuotesComponent } from '../digest-quotes/digest-quotes.component'
  * again, the editable points, the quotes from the highlights, the "Show on the shared page" switch
  * with "Share with highlights", and the footer with Save to card, Copy as text and the "Saved"
  * mark. Draft needs a saved copy of the article; a draft that did not come (failed, no questions
- * left, another question running) says so in one quiet line and never counts. The share controls
- * are disabled placeholders until the share dialog exists (share-web): one share per article
- * carries `showDigest` (ADR 0063 section 7).
+ * left, another question running) says so in one quiet line and never counts. One share per article
+ * carries `showDigest` (ADR 0063 section 7): the switch reads and writes it, and opens the Share
+ * dialog instead when nothing is shared yet.
  */
 @Component({
   selector: 'app-notebook-digest',
@@ -53,15 +57,19 @@ import { DigestQuotesComponent } from '../digest-quotes/digest-quotes.component'
     ProgressBarComponent,
     SwitchComponent,
     TextareaComponent,
-    TooltipDirective,
   ],
   templateUrl: './notebook-digest.component.html',
   styleUrl: './notebook-digest.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NotebookDigestComponent {
+  /** The article, for the title of the share dialog. */
+  readonly source = input.required<NotebookSource>();
+
   protected readonly store = inject(DigestStore);
   protected readonly actions = inject(DigestActionsService);
+  protected readonly shareStore = inject(LinkShareStore);
+  private readonly sharing = inject(ShareHighlightsActions);
   private readonly highlights = inject(HighlightsStore);
   private readonly settings = inject(AiSettingsStore);
   private readonly locale = inject(LocaleService);
@@ -121,6 +129,34 @@ export class NotebookDigestComponent {
       this.store.linkId();
       untracked(() => void this.store.ensureLoaded());
     });
+    // The one share of this article: the switch shows whether its page carries the Digest.
+    effect(() => {
+      const linkId = this.store.linkId();
+      untracked(() => {
+        if (linkId !== null && this.shareStore.linkId() !== linkId) {
+          void this.shareStore.load(linkId);
+        }
+      });
+    });
+  }
+
+  /** What the switch shows; put back to the server's answer when the change did not happen. */
+  protected readonly showOnPage = linkedSignal(() => this.shareStore.showDigest());
+
+  protected async toggleShared(on: boolean): Promise<void> {
+    const linkId = this.store.linkId();
+    if (linkId === null) {
+      this.showOnPage.set(false);
+      return;
+    }
+    this.showOnPage.set(await this.sharing.setShowDigest(linkId, this.source().title, on));
+  }
+
+  protected openShare(): void {
+    const linkId = this.store.linkId();
+    if (linkId !== null) {
+      void this.sharing.open(linkId, this.source().title);
+    }
   }
 
   /** The title over the points: the chosen kind. */

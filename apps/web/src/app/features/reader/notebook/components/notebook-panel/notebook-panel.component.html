@@ -23,7 +23,7 @@
   </ui-tab-panel>
   <ui-tab-panel class="notebook-panel__panel" [value]="NOTEBOOK_TAB.Digest">
     @if (notebook.tab() === NOTEBOOK_TAB.Digest) {
-      <app-notebook-digest />
+      <app-notebook-digest [source]="source()" />
     }
   </ui-tab-panel>
   @if (ai.askOn()) {

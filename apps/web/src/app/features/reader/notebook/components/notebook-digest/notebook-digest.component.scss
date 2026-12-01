@@ -43,7 +43,7 @@
   gap: var(--space-1);
 }
 
-// One share per article: the switch and the dialog button, both placeholders until share-web.
+// One share per article: the switch and the dialog button.
 .notebook-digest__share {
   display: flex;
   flex-direction: column;
@@ -92,8 +92,4 @@
   color: var(--text-muted);
 
   @include type(caption);
-}
-
-.notebook-digest__sr {
-  @include visually-hidden;
 }

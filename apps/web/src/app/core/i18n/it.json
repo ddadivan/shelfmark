@@ -5526,8 +5526,7 @@
     },
     "footer": {
       "share": "Condividi con le evidenziazioni",
-      "copyAll": "Copia tutto",
-      "shareSoon": "La condivisione arriva presto"
+      "copyAll": "Copia tutto"
     },
     "editor": {
       "label": "Nota",
@@ -5581,7 +5580,6 @@
     "share": {
       "label": "Mostra nella pagina condivisa",
       "hint": "I tuoi punti e le citazioni selezionate compaiono nel link di condivisione di questo articolo, sotto le evidenziazioni",
-      "soon": "La condivisione arriverà presto",
       "switch": "Mostra il mio riepilogo nella pagina condivisa"
     },
     "footer": {
@@ -5679,5 +5677,124 @@
     "tooLong": "La domanda è troppo lunga. Tienila sotto i {{max}} caratteri.",
     "tooShort": "Scrivi almeno {{min}} caratteri per chiedere."
   },
-  "sharedHighlights": {}
+  "sharedHighlights": {
+    "menu": {
+      "share": "Condividi con le evidenziazioni"
+    },
+    "digestSwitchFailed": "Impossibile modificare la pagina condivisa. Riprova.",
+    "dialog": {
+      "title": "Condividi con le evidenziazioni",
+      "close": "Chiudi",
+      "intro": "Chiunque abbia il link vede i passaggi che scegli e un link all’originale. Mai la copia salvata dell’articolo.",
+      "loading": "Caricamento delle evidenziazioni…",
+      "loadFailed": "Impossibile caricare le impostazioni di condivisione.",
+      "retry": "Riprova",
+      "empty": "Prima evidenzia un passaggio nell’articolo, poi condividilo.",
+      "listLabel": "Evidenziazioni da condividere",
+      "count": {
+        "one": "{{selected}} di {{total}} evidenziazione",
+        "many": "{{selected}} di {{total}} evidenziazioni",
+        "other": "{{selected}} di {{total}} evidenziazioni"
+      },
+      "selectAll": "Seleziona tutto",
+      "clearAll": "Deseleziona tutto",
+      "notes": {
+        "label": "Mostra le mie note",
+        "hint": "Le tue note compaiono sotto i passaggi"
+      },
+      "name": {
+        "label": "Mostra il mio nome",
+        "hint": "«Condiviso da {{name}}», oppure nessun nome",
+        "nobody": "il tuo nome"
+      },
+      "digest": {
+        "label": "Mostra il mio riepilogo",
+        "hint": "I tuoi punti chiave sotto i passaggi"
+      },
+      "linkLabel": "Link alla pagina condivisa",
+      "create": "Crea il link",
+      "copy": "Copia il link",
+      "copied": "Link copiato",
+      "copyFallback": "Il link è selezionato. Premi Ctrl+C o ⌘C per copiarlo.",
+      "noPicks": "Scegli almeno un passaggio. Finché non lo fai, il link mantiene le ultime scelte.",
+      "footnote": "Non compare nei motori di ricerca · le modifiche valgono per lo stesso link",
+      "footnoteNew": "Nulla è pubblico finché non crei il link.",
+      "limit": "Puoi condividere fino a {{max}} articoli. Interrompi la condivisione di uno per condividerne un altro.",
+      "demo": "Gli account demo non possono condividere evidenziazioni. Accedi per condividere le tue.",
+      "saveFailed": "Impossibile aggiornare il link. Riprova.",
+      "stop": {
+        "action": "Interrompi la condivisione",
+        "question": "Interrompere la condivisione di questo link? Chi lo apre vedrà che non è più condiviso.",
+        "keep": "Continua a condividere",
+        "confirm": "Interrompi la condivisione",
+        "done": "Condivisione interrotta",
+        "doneDetail": "Il link non funziona più."
+      }
+    },
+    "page": {
+      "home": "Home di Shelfmark",
+      "openShelf": "Apri il mio scaffale",
+      "startOwn": "Crea il tuo scaffale",
+      "sharedBy": "Condiviso da {{name}}",
+      "sharedAnonymous": "Condiviso su Shelfmark",
+      "count": {
+        "one": "{{count}} evidenziazione",
+        "many": "{{count}} evidenziazioni",
+        "other": "{{count}} evidenziazioni"
+      },
+      "minutes": "{{minutes}} min di lettura",
+      "read": "Leggi l’articolo",
+      "save": "Salva nel mio scaffale",
+      "saved": "Salvato",
+      "note": "{{name}}: {{note}}",
+      "attribution": "Brevi passaggi citati da {{host}}. L’articolo completo è sul sito originale.",
+      "cta": {
+        "lead": "Tieni ciò che leggi.",
+        "text": "Shelfmark raccoglie link, evidenziazioni e note in un posto tranquillo. Gratis."
+      },
+      "notFound": {
+        "title": "Questo link non è più condiviso",
+        "text": "Il link potrebbe essere sbagliato, oppure la condivisione è stata interrotta.",
+        "action": "Vai a Shelfmark"
+      },
+      "failed": "Impossibile caricare questa pagina.",
+      "retry": "Riprova",
+      "loading": "Caricamento della pagina condivisa…",
+      "madeWith": "Fatto con Shelfmark"
+    },
+    "saved": {
+      "new": {
+        "named": {
+          "one": "Salvato in Senza cartella con {{count}} evidenziazione di {{name}}",
+          "many": "Salvato in Senza cartella con {{count}} evidenziazioni di {{name}}",
+          "other": "Salvato in Senza cartella con {{count}} evidenziazioni di {{name}}"
+        },
+        "anonymous": {
+          "one": "Salvato in Senza cartella con {{count}} evidenziazione",
+          "many": "Salvato in Senza cartella con {{count}} evidenziazioni",
+          "other": "Salvato in Senza cartella con {{count}} evidenziazioni"
+        }
+      },
+      "existing": {
+        "named": {
+          "one": "{{count}} evidenziazione di {{name}} aggiunta alla tua copia",
+          "many": "{{count}} evidenziazioni di {{name}} aggiunte alla tua copia",
+          "other": "{{count}} evidenziazioni di {{name}} aggiunte alla tua copia"
+        },
+        "anonymous": {
+          "one": "{{count}} evidenziazione aggiunta alla tua copia",
+          "many": "{{count}} evidenziazioni aggiunte alla tua copia",
+          "other": "{{count}} evidenziazioni aggiunte alla tua copia"
+        }
+      },
+      "plain": "Salvato in Senza cartella",
+      "already": "Hai già questo articolo",
+      "open": "Apri"
+    },
+    "saveFailed": {
+      "notShared": "Questo link non è più condiviso",
+      "full": "Il tuo scaffale è pieno. Elimina un link per fare spazio.",
+      "failed": "Impossibile salvarlo nel tuo scaffale. Riprova."
+    }
+  }
 }
