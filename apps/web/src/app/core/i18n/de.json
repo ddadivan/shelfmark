@@ -5292,10 +5292,9 @@
     "close": "Notizbuch schließen",
     "button": {
       "label": "Notizbuch",
-      "empty": "Notizbuch",
       "count": {
-        "one": "Notizbuch, {{count}} Markierung",
-        "other": "Notizbuch, {{count}} Markierungen"
+        "one": "{{count}} Markierung",
+        "other": "{{count}} Markierungen"
       }
     },
     "tabs": {

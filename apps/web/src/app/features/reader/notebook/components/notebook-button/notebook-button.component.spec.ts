@@ -27,16 +27,16 @@ describe('NotebookButtonComponent', () => {
   it('is named Notebook without a count when there are no highlights', async () => {
     const { button, element } = await setup(0);
     expect(button.getAttribute('aria-label')).toBe('Notebook');
-    expect(element.querySelector('.notebook-button__count')).toBeNull();
+    expect(element.querySelector('.ui-button__count')).toBeNull();
   });
 
   it('shows the count and names it in full', async () => {
     const { button, element } = await setup(3);
-    expect(element.querySelector('.notebook-button__count')?.textContent).toBe('3');
-    expect(button.getAttribute('aria-label')).toBe('Notebook, 3 highlights');
+    expect(element.querySelector('.ui-button__count')?.textContent?.trim()).toBe('3');
+    expect(button.getAttribute('aria-label')).toBe('Notebook 3 highlights');
     TestBed.resetTestingModule();
     const one = await setup(1);
-    expect(one.button.getAttribute('aria-label')).toBe('Notebook, 1 highlight');
+    expect(one.button.getAttribute('aria-label')).toBe('Notebook 1 highlight');
   });
 
   it('toggles the Notebook', async () => {

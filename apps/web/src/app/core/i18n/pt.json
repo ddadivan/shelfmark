@@ -5411,11 +5411,10 @@
     "close": "Fechar o caderno",
     "button": {
       "label": "Caderno",
-      "empty": "Caderno",
       "count": {
-        "one": "Caderno, {{count}} destaque",
-        "many": "Caderno, {{count}} de destaques",
-        "other": "Caderno, {{count}} destaques"
+        "one": "{{count}} destaque",
+        "many": "{{count}} de destaques",
+        "other": "{{count}} destaques"
       }
     },
     "tabs": {
