@@ -97,6 +97,36 @@ describe('TabsComponent', () => {
     expect(shown[0].textContent).toContain('Questions');
   });
 
+  it.each([20, 40, 50, 63.99, 64, 90])(
+    'draws only the active panel at a container width of %iem, even with a feature display',
+    async (width) => {
+      const { fixture, el, panels } = await setup();
+      const style = document.createElement('style');
+      style.textContent = 'ui-tab-panel { display: flex; }';
+      document.head.append(style);
+      (el.querySelector('ui-tabs') as HTMLElement).style.width = `${width}em`;
+      try {
+        const visible = () =>
+          panels().filter(
+            (p) =>
+              getComputedStyle(p).display !== 'none' &&
+              !p.hasAttribute('hidden') &&
+              !p.hasAttribute('inert'),
+          );
+        expect(visible().map((p) => p.textContent)).toEqual(['Marks']);
+        expect(panels().filter((p) => p.hasAttribute('hidden'))).toHaveLength(2);
+        expect(panels().filter((p) => p.hasAttribute('inert'))).toHaveLength(2);
+        fixture.componentInstance.tab.set('digest');
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(visible().map((p) => p.textContent)).toEqual(['Summary']);
+      } finally {
+        style.remove();
+      }
+    },
+  );
+
   it('has no axe violations', async () => {
     const { el } = await setup();
     expect(await axeViolations(el)).toEqual([]);

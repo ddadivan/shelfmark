@@ -3,6 +3,11 @@
   min-width: 0;
 }
 
-:host([hidden]) {
+// A feature may give the panel its own `display` (flex column); a closed panel is never drawn.
+// Angular Aria only sets `inert`, which keeps the box visible, so both attributes are matched
+// (higher specificity than a feature's one-class rule).
+:host([hidden][inert]),
+:host([hidden]),
+:host([inert]) {
   display: none;
 }
