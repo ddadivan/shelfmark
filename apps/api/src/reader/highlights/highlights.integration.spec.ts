@@ -592,6 +592,25 @@ describe('highlights', () => {
       expect(seen).toEqual(expected);
     });
 
+    it('orders by the newest matching highlight when searching, across a cursor', async () => {
+      const first = await linkOf(users.owner.userId, { title: 'First' });
+      const second = await linkOf(users.owner.userId, { title: 'Second' });
+      // First: the newest row does not match "row 1", an older one does.
+      await insertRows(users.owner.userId, first, 2, { createdAt: at(1) });
+      await t.db.prisma.$executeRaw`
+        UPDATE highlights SET text = 'other', created_at = ${at(8)}
+        WHERE link_id = ${first}::uuid AND text = 'row 2'`;
+      await insertRows(users.owner.userId, second, 1, { createdAt: at(5) });
+
+      const unfiltered = await grouped('&limit=1');
+      expect(unfiltered.groups.map((group) => group.link.title)).toEqual(['First']);
+      const page = await grouped('&q=row%201&limit=1');
+      expect(page.groups.map((group) => group.link.title)).toEqual(['Second']);
+      const next = await grouped(`&q=row%201&limit=1&cursor=${page.nextCursor}`);
+      expect(next.groups.map((group) => group.link.title)).toEqual(['First']);
+      expect(next.nextCursor).toBeNull();
+    });
+
     it('rejects an old title cursor and a cursor of the other sort with a 400', async () => {
       const id = await linkOf(users.owner.userId);
       const old = Buffer.from(

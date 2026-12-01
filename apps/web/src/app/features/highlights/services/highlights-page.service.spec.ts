@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import type { Highlight, HighlightArticleGroup, HighlightListItem } from '@shelfmark/contracts';
 import { of, throwError } from 'rxjs';
@@ -66,6 +67,18 @@ describe('HighlightsPage', () => {
     expect(page.groups()).toEqual([GROUP]);
     expect(page.loadingMore()).toBe(false);
     expect(page.hasMore()).toBe(true);
+  });
+
+  it('restarts from the first page when the next cursor is refused with a 400', async () => {
+    const { page, api } = setup({});
+    await page.show('article', '');
+    vi.mocked(api.articles).mockReturnValueOnce(
+      throwError(() => new HttpErrorResponse({ status: 400 })),
+    );
+    await page.more();
+    expect(api.articles).toHaveBeenLastCalledWith({ limit: 25 });
+    expect(page.groups()).toEqual([GROUP]);
+    expect(page.failed()).toBe(false);
   });
 
   it('opens "+N more" with the highlights of the article that match the words', async () => {

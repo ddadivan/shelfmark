@@ -293,7 +293,7 @@ export class HighlightsService {
     const and: Prisma.HighlightWhereInput[] = [...this.termConditions(query.q)];
     if (query.cursor !== undefined) {
       const cursor = decodeHighlightCursor(query.cursor, HIGHLIGHT_SORT.Newest);
-      if (!isIsoTime(cursor.k)) throw new BadRequestException('Invalid cursor');
+      if (!isIsoTime(cursor.k)) throw new BadRequestException(LINK_ERROR_MESSAGE.InvalidCursor);
       const at = new Date(cursor.k);
       and.push({ OR: [{ createdAt: { lt: at } }, { createdAt: at, id: { lt: cursor.id } }] });
     }
@@ -415,7 +415,6 @@ export class HighlightsService {
     return { highlights: rows[0]?.highlights ?? 0, articles: rows[0]?.articles ?? 0 };
   }
 
-  // Revisit draws own highlights only, never received ones (author decision, Dec 2).
   /**
    * Up to `HIGHLIGHT_LIMIT.RevisitCount` random own highlights of live links, at least
    * `RevisitMinAgeDays` old, never one of `exclude` (the ones already shown).

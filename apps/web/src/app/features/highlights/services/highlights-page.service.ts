@@ -1,3 +1,4 @@
+import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { computed, inject, Service, signal } from '@angular/core';
 import { HIGHLIGHT_SORT, type HighlightListQuery, type HighlightSort } from '@shelfmark/contracts';
 import { firstValueFrom } from 'rxjs';
@@ -101,9 +102,13 @@ export class HighlightsPage {
           });
         }
       }
-    } catch {
+    } catch (error) {
       if (mine === this.generation) {
         this.patch({ loadingMore: false });
+        // A cursor the API no longer accepts (400): restart the list from its first page.
+        if (error instanceof HttpErrorResponse && error.status === HttpStatusCode.BadRequest) {
+          await this.show(sort, q);
+        }
       }
     }
   }
