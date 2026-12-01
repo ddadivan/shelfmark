@@ -2393,6 +2393,7 @@
     },
     "highlights": {
       "title": "Dans vos surlignages",
+      "heading": "Dans vos surlignages {{count}}",
       "showAll": "Tout afficher dans Surlignages",
       "open": "Ouvrir à cet endroit : {{text}} ({{title}})"
     }

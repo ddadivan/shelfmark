@@ -12,6 +12,7 @@ import { UiCommandListHarness } from '@shelfmark/ui/testing';
 import { of, Subject, throwError } from 'rxjs';
 import { axeViolations } from '../../../../../testing/axe';
 import { aiSettingsResponse, fakeAiApi } from '../../../../../testing/fake-ai-api';
+import { provideHighlightsLibraryForTest } from '../../../../../testing/highlights-providers';
 import { loadEnglish, provideTranslocoForTest } from '../../../../testing/transloco-testing';
 import { AI_API } from '../../../ai/models/ai-api.const';
 import { AI_SETTINGS_DEFAULT } from '../../../ai/models/ai-settings-default.const';
@@ -72,6 +73,7 @@ async function setup(options: Options = {}) {
   TestBed.configureTestingModule({
     providers: [
       provideTranslocoForTest(),
+      ...provideHighlightsLibraryForTest(),
       {
         provide: LINKS_API,
         useValue: {

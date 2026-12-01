@@ -2339,6 +2339,7 @@
     },
     "highlights": {
       "title": "In deinen Markierungen",
+      "heading": "In deinen Markierungen {{count}}",
       "showAll": "Alle in Markierungen zeigen",
       "open": "An dieser Stelle öffnen: {{text}} ({{title}})"
     }

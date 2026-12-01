@@ -2339,6 +2339,7 @@
     },
     "highlights": {
       "title": "In your highlights",
+      "heading": "In your highlights {{count}}",
       "showAll": "Show all in Highlights",
       "open": "Open at this place: {{text}} ({{title}})"
     }

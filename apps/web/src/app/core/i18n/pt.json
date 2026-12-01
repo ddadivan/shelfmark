@@ -2393,6 +2393,7 @@
     },
     "highlights": {
       "title": "Nos seus destaques",
+      "heading": "Nos seus destaques {{count}}",
       "showAll": "Mostrar tudo em Destaques",
       "open": "Abrir neste ponto: {{text}} ({{title}})"
     }

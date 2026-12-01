@@ -3,6 +3,7 @@ import { E2E_TAG } from './models/e2e-tag.const';
 import { openFeed } from './support/a11y-flows';
 import { filterButton } from './support/library-toolbar';
 import { seedSession } from './support/mock-session';
+import { openSearchDialog, SEARCH_FIELD_NAME, searchDialogStart } from './support/search-button';
 import { isCompact, isPhone } from './support/sidebar';
 import { expect, test } from './support/test';
 
@@ -201,6 +202,29 @@ test.describe('Search and Revisit (mock API)', () => {
       await group.getByRole('link', { name: 'Show all in Highlights' }).click();
       await expect(page).toHaveURL(/\/highlights\?q=the/);
       await expect(page.locator('app-highlights-group').first()).toBeVisible();
+    },
+  );
+
+  test(
+    'the phone search dialog has "In your highlights"; a tap opens Reader at that highlight',
+    { tag: E2E_TAG.Phone },
+    async ({ page }) => {
+      await fakeThirdPartyPages(page.context());
+      await seedSession(page);
+      await page.goto(searchDialogStart(page));
+      const dialog = await openSearchDialog(page);
+      await dialog.getByRole('combobox', { name: SEARCH_FIELD_NAME }).fill('the');
+      const group = dialog.getByRole('group', { name: /^In your highlights/ });
+      await expect(group).toBeVisible();
+      await expect(group.locator('ui-highlight mark.ui-highlight__passage').first()).toBeVisible();
+      const row = group.getByRole('option').first();
+      expect((await row.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+      await row.click();
+      await expect(page).toHaveURL(/\/links\?.*preview=/);
+      await expect(page.locator('ui-reader')).toBeVisible();
+      await expect(
+        page.locator('ui-reader mark.ui-reader-spans__mark--active').first(),
+      ).toBeInViewport();
     },
   );
 

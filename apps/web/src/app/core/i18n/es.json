@@ -2393,6 +2393,7 @@
     },
     "highlights": {
       "title": "En tus resaltados",
+      "heading": "En tus resaltados {{count}}",
       "showAll": "Mostrar todo en Resaltados",
       "open": "Abrir en este punto: {{text}} ({{title}})"
     }

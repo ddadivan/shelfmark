@@ -1,6 +1,15 @@
-import { computed, effect, inject, Service, signal, untracked, type Signal } from '@angular/core';
+import {
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  Service,
+  signal,
+  untracked,
+  type Signal,
+} from '@angular/core';
 import type { HighlightListItem } from '@shelfmark/contracts';
-import { firstValueFrom } from 'rxjs';
+import type { Subscription } from 'rxjs';
 import { HIGHLIGHTS_LIBRARY_API } from '../models/highlights-library-api.const';
 import { HIGHLIGHTS_SEARCH_LIMIT } from '../models/highlights-search-limit.const';
 
@@ -20,7 +29,7 @@ export class HighlightsSearchService {
     items: readonly HighlightListItem[];
     more: boolean;
   }>({ query: '', items: [], more: false });
-  private generation = 0;
+  private request: Subscription | null = null;
 
   /** The highlights of the search that is on screen. */
   readonly items = computed(() =>
@@ -34,8 +43,9 @@ export class HighlightsSearchService {
   constructor() {
     effect(() => {
       const query = this.query();
-      untracked(() => void this.search(query));
+      untracked(() => this.search(query));
     });
+    inject(DestroyRef).onDestroy(() => this.cancel());
   }
 
   /** Binds the search text of the page (call once). */
@@ -43,34 +53,28 @@ export class HighlightsSearchService {
     this.text.set(text);
   }
 
-  private async search(query: string): Promise<void> {
-    this.generation += 1;
-    const mine = this.generation;
+  /** Drops the request in flight (a newer text, or the group going away): the call is cancelled. */
+  private cancel(): void {
+    this.request?.unsubscribe();
+    this.request = null;
+  }
+
+  private search(query: string): void {
+    this.cancel();
     if (query === '') {
       this.state.set({ query: '', items: [], more: false });
       this.loading.set(false);
       return;
     }
     this.loading.set(true);
-    try {
-      const response = await firstValueFrom(
-        this.api.list({ q: query, limit: HIGHLIGHTS_SEARCH_LIMIT }),
-      );
-      if (mine === this.generation) {
-        this.state.set({
-          query,
-          items: response.items,
-          more: response.nextCursor !== null,
-        });
-      }
-    } catch {
-      if (mine === this.generation) {
-        this.state.set({ query, items: [], more: false });
-      }
-    } finally {
-      if (mine === this.generation) {
-        this.loading.set(false);
-      }
-    }
+    const done = (items: HighlightListItem[], more: boolean): void => {
+      this.state.set({ query, items, more });
+      this.loading.set(false);
+    };
+    this.request = this.api.list({ q: query, limit: HIGHLIGHTS_SEARCH_LIMIT }).subscribe({
+      next: (response) => done(response.items, response.nextCursor !== null),
+      error: () => done([], false),
+      complete: () => this.loading.set(false),
+    });
   }
 }
