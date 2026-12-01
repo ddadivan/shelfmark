@@ -3,6 +3,7 @@ import {
   LINK_IMAGE_KIND,
   SUMMARY_SOURCE,
   type AiJobStatus,
+  type LinkHighlightSummary,
   type LinkImageKind,
   type LinkResponse,
   type SummarySource,
@@ -27,9 +28,12 @@ export function imagePath(
 
 /**
  * Maps a row to the contract. `faviconUrl` and `imageUrl` are same-origin paths to the captured
- * copies (ADR 0027) or `null`; the remote source URLs in the row are never returned.
+ * copies (ADR 0027) or `null`; `highlights` comes from `loadHighlightSummaries` (callers of a page pass it, else `null`); the remote source URLs in the row are never returned.
  */
-export function toLinkResponse(row: LinkWithTags): LinkResponse {
+export function toLinkResponse(
+  row: LinkWithTags,
+  highlights: LinkHighlightSummary | null = null,
+): LinkResponse {
   return {
     id: row.id,
     kind: toLinkKind(row.kind),
@@ -49,6 +53,7 @@ export function toLinkResponse(row: LinkWithTags): LinkResponse {
     summarySource: row.summary === null ? null : toSummarySource(row.summarySource),
     aiStatus: toAiJobStatus(row.aiStatus),
     savedVia: row.savedVia,
+    highlights,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };

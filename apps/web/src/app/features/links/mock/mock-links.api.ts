@@ -203,6 +203,7 @@ export class MockLinksApi implements LinksApi {
         ...summaryFields({ summary: null, summarySource: null }, request.summary ?? null),
         aiStatus: null,
         savedVia: null,
+        highlights: null,
         createdAt: now,
         updatedAt: now,
       };
@@ -528,6 +529,7 @@ export class MockLinksApi implements LinksApi {
           summarySource: null,
           aiStatus: null,
           savedVia: null,
+          highlights: null,
           createdAt: at,
           updatedAt: at,
         };

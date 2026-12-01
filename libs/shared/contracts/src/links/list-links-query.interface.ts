@@ -27,6 +27,8 @@ export interface ListLinksQuery extends CursorQuery {
   kind?: LinkKind;
   /** Only links saved in the last 7 (`week`) or 30 (`month`) days (`SAVED_WITHIN_DAYS`). */
   saved?: SavedWithin;
+  /** `true` = only links with at least one highlight of the user's (own or received); `false` or absent = no filter. */
+  hasHighlights?: boolean;
   /** Defaults to `LINK_SORT_FIELD.CreatedAt`. */
   sort?: LinkSortField;
   /** Defaults to `SORT_ORDER.Desc`. */

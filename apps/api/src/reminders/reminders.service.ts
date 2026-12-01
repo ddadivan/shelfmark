@@ -11,6 +11,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { LINK_INCLUDE } from '../links/models/link-include.const';
 import { toLinkResponse } from '../links/to-link-response';
+import { mapLinksWithHighlights } from '../links/link-highlight-summaries';
 import { requireLiveLink } from '../links/link-ownership';
 
 /**
@@ -40,7 +41,13 @@ export class RemindersService {
         include: LINK_INCLUDE,
       }),
     ]);
-    return { due: due.map(toLinkResponse), upcoming: upcoming.map(toLinkResponse) };
+    const cards = await mapLinksWithHighlights(
+      this.prisma,
+      userId,
+      [...due, ...upcoming],
+      toLinkResponse,
+    );
+    return { due: cards.slice(0, due.length), upcoming: cards.slice(due.length) };
   }
 
   /** How many live links are due: one indexed count, cheap enough to ask on every app open. */

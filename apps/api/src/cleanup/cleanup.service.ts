@@ -344,7 +344,7 @@ export class CleanupService {
           source: group.source,
           keep: toLinkResponse(keep),
           keepReason: choice.reason,
-          copies: members.filter((link) => link !== keep).map(toLinkResponse),
+          copies: members.filter((link) => link !== keep).map((link) => toLinkResponse(link)),
         },
       ];
     });

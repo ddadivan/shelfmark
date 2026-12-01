@@ -21,4 +21,6 @@ export interface SavedViewQuery {
   saved: SavedWithin | null;
   /** Only favorites (on top of the scope); `false` = favorites or not. */
   favorite: boolean;
+  /** Only links with a highlight; `false` = with or without (read as `false` for views stored before highlights). */
+  hasHighlights: boolean;
 }

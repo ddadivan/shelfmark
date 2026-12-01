@@ -26,6 +26,7 @@ import { buildLinkWhere } from './link-where';
 import { LINK_CURSOR_VERSION } from './models/link-cursor-version.const';
 import { LINK_INCLUDE } from './models/link-include.const';
 import { toLinkResponse } from './to-link-response';
+import { loadHighlightSummaries, mapLinksWithHighlights } from './link-highlight-summaries';
 import { requireLiveLink } from './link-ownership';
 import { paginate } from '../common/pagination/paginate';
 
@@ -78,7 +79,9 @@ export class LinksService {
       include: LINK_INCLUDE,
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     });
-    return { link: row && toLinkResponse(row) };
+    if (row === null) return { link: null };
+    const summaries = await loadHighlightSummaries(this.prisma, userId, [row.id]);
+    return { link: toLinkResponse(row, summaries.get(row.id) ?? null) };
   }
 
   async list(userId: string, query: ListLinksQuery): Promise<ListLinksResponse> {
@@ -125,10 +128,17 @@ export class LinksService {
         id: last.id,
       }),
     );
+    // One grouped query for the summaries of the whole page (items and pinned together).
+    const cards = await mapLinksWithHighlights(
+      this.prisma,
+      userId,
+      [...page.items, ...pinned],
+      toLinkResponse,
+    );
     return {
-      items: page.items.map(toLinkResponse),
+      items: cards.slice(0, page.items.length),
       nextCursor: page.nextCursor,
-      pinned: pinned.map(toLinkResponse),
+      pinned: cards.slice(page.items.length),
     };
   }
 
@@ -140,11 +150,12 @@ export class LinksService {
       orderBy: [{ lastOpenedAt: 'desc' }, { id: 'desc' }],
       take: query.limit ?? PAGE_LIMIT.Default,
     });
-    return { items: rows.map(toLinkResponse) };
+    return { items: await mapLinksWithHighlights(this.prisma, userId, rows, toLinkResponse) };
   }
 
   async get(userId: string, id: string): Promise<GetLinkResponse> {
     const row = await requireLiveLink(this.prisma, userId, id, { include: LINK_INCLUDE });
-    return toLinkResponse(row);
+    const summaries = await loadHighlightSummaries(this.prisma, userId, [row.id]);
+    return toLinkResponse(row, summaries.get(row.id) ?? null);
   }
 }

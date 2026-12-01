@@ -63,6 +63,7 @@ export function makeLink(overrides: Partial<LinkResponse> = {}): LinkResponse {
     summarySource: null,
     aiStatus: null,
     savedVia: null,
+    highlights: null,
     createdAt: STAMP,
     updatedAt: STAMP,
     ...overrides,

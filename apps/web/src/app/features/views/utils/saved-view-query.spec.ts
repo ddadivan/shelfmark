@@ -26,6 +26,7 @@ const BASE: SavedViewQuery = {
   q: '',
   saved: null,
   favorite: false,
+  hasHighlights: false,
 };
 
 describe('saved view queries', () => {

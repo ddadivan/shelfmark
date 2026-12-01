@@ -34,6 +34,7 @@ function view(id: string, query: Partial<SavedViewResponse['query']>): SavedView
       q: '',
       saved: null,
       favorite: false,
+      hasHighlights: false,
       ...query,
     },
   };

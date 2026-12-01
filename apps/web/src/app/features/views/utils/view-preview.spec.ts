@@ -20,6 +20,7 @@ const QUERY: SavedViewQuery = {
   q: 'x',
   saved: null,
   favorite: false,
+  hasHighlights: false,
 };
 
 function link(id: string, folderId: string | null): LinkResponse {

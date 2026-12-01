@@ -125,6 +125,7 @@ export function buildDemoLibrarySeed(now: number = Date.now()): DemoLibrarySeed 
       summarySource: link.summary === undefined ? null : SUMMARY_SOURCE.Ai,
       aiStatus: link.summary === undefined && suggested.length === 0 ? null : AI_JOB_STATUS.Done,
       savedVia: link.savedVia ?? null,
+      highlights: null,
       createdAt: created,
       updatedAt: created,
     };
