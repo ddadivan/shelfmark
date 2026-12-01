@@ -3,6 +3,9 @@ import type { HighlightSelector } from '../highlights/highlight-selector.interfa
 import { normalizeReaderText } from './normalize-reader-text';
 import type { ReaderText } from './reader-text.interface';
 
+/** Occurrences looked at per search: a page of one repeated character cannot make this quadratic. */
+const MAX_CANDIDATES = 5000;
+
 interface Candidate {
   start: number;
   end: number;
@@ -34,7 +37,10 @@ function commonPrefixLength(haystack: string, from: number, wanted: string): num
   return length;
 }
 
-/** Every occurrence of `needle` (overlapping ones too), the best by context, then by distance. */
+/**
+ * The first `MAX_CANDIDATES` occurrences of `needle` (overlapping ones too), the best by context,
+ * then by distance, then the first.
+ */
 function bestOccurrence(
   haystack: string,
   needle: string,
@@ -45,7 +51,9 @@ function bestOccurrence(
   if (needle === '') return null;
   let best: Candidate | null = null;
   let from = haystack.indexOf(needle);
-  while (from !== -1) {
+  let seen = 0;
+  while (from !== -1 && seen < MAX_CANDIDATES) {
+    seen += 1;
     const end = from + needle.length;
     const candidate: Candidate = {
       start: from,

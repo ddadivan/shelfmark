@@ -110,6 +110,71 @@ describe('resolveHighlightAnchor', () => {
     );
   });
 
+  it('keeps the first of two occurrences with equal context and equal distance', () => {
+    const text = textOf('abcdefgh');
+    // 'x' stands in for a passage found twice at the same distance from the hint.
+    const twice = textOf('x1x');
+    const selector = {
+      text: 'x',
+      prefix: '',
+      suffix: '',
+      startOffset: 1,
+      endOffset: 2,
+      textHash: text.hash,
+    };
+    expect(resolveHighlightAnchor(twice, selector)).toEqual({
+      anchored: true,
+      startOffset: 0,
+      endOffset: 1,
+    });
+  });
+
+  it('falls to the search when the hash matches but the stored range holds other text', () => {
+    const text = textOf('Alpha beta gamma.');
+    const selector = { ...select(text, 'gamma'), startOffset: 0, endOffset: 5 };
+    expect(resolveHighlightAnchor(text, selector)).toEqual({
+      anchored: true,
+      startOffset: text.text.indexOf('gamma'),
+      endOffset: text.text.indexOf('gamma') + 5,
+    });
+  });
+
+  it('maps a normalised match back across emoji (surrogate pairs)', () => {
+    const before = textOf('Fun 😀 “quoted” – ok');
+    const selector = select(before, '😀 “quoted” – ok');
+    const after = textOf('Fun 😀 "quoted" - ok');
+    const result = resolveHighlightAnchor(after, selector);
+    expect(result.anchored).toBe(true);
+    expect(after.text.slice(result.startOffset, result.endOffset)).toBe('😀 "quoted" - ok');
+    const lone = resolveHighlightAnchor(textOf('a 😀  b'), select(textOf('a 😀 b'), '😀 b'));
+    expect(lone.anchored).toBe(true);
+  });
+
+  it('breaks a tie between normalised matches by the nearest stored offset', () => {
+    const before = textOf('one  “same”', 'two  “same”');
+    const selector = { ...select(before, '“same”', 1), prefix: '', suffix: '' };
+    const after = textOf('one "same"', 'two "same"');
+    const result = resolveHighlightAnchor(after, selector);
+    expect(result.startOffset).toBe(after.text.lastIndexOf('"same"'));
+  });
+
+  it('stays fast on a page of one repeated character', () => {
+    const text = textOf('a'.repeat(200_000));
+    const selector = {
+      text: `${'a'.repeat(40)}b`,
+      prefix: '',
+      suffix: '',
+      startOffset: 10,
+      endOffset: 51,
+      textHash: 'x'.repeat(64),
+    };
+    const started = Date.now();
+    expect(resolveHighlightAnchor(text, selector).anchored).toBe(false);
+    const repeated = resolveHighlightAnchor(text, { ...selector, text: 'a'.repeat(40) });
+    expect(repeated.anchored).toBe(true);
+    expect(Date.now() - started).toBeLessThan(3000);
+  });
+
   it('survives an out-of-range stored offset', () => {
     const text = textOf('Short.');
     const selector = { ...select(text, 'Short'), startOffset: 500, endOffset: 505 };

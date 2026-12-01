@@ -14,6 +14,8 @@ export interface NormalizedReaderText {
 }
 
 function foldChar(char: string): string {
+  // Only a lone code point folds; a cluster with combining marks is kept as it is.
+  if (char.length !== 1) return char;
   if (SINGLE_QUOTES.test(char)) return "'";
   if (DOUBLE_QUOTES.test(char)) return '"';
   if (DASHES.test(char)) return '-';
