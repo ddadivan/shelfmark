@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Original gone: read the saved copy</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+.ib{width:32px;height:32px;border:0;background:transparent;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:#6B6B70;padding:0;font:500 13px/16px 'Hanken Grotesk',sans-serif}
+.ib svg{width:16px;height:16px}
+.pill{height:32px;border:0;border-radius:999px;background:#F5F5F5;color:#1C1C1F;font:500 14px/20px 'Hanken Grotesk',sans-serif;padding:0 14px;display:inline-flex;align-items:center;gap:6px}
+.pill svg{width:16px;height:16px}
+.seg{display:inline-flex;background:#F5F5F5;border-radius:10px;padding:2px}
+.seg button{height:28px;border:0;background:transparent;border-radius:8px;padding:0 12px;font:500 14px/20px 'Hanken Grotesk',sans-serif;color:#6B6B70}
+.seg .on{background:#FFFFFF;color:#1C1C1F;box-shadow:0 1px 2px rgba(0,0,0,0.08)}
+.row{display:flex;gap:12px;padding:10px;border-radius:12px;align-items:flex-start}
+.th{width:72px;height:48px;border-radius:10px;flex:none}
+.rt{font-size:14px;line-height:20px;font-weight:500}
+.rm{font-size:12px;line-height:16px;color:#6B6B70;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rail{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#6B6B70}
+.rail svg{width:18px;height:18px}
+</style>
+</helmet>
+<div style="width:1440px;height:900px;background:#FFFFFF;color:#1C1C1F;font-family:'Hanken Grotesk',system-ui,sans-serif;display:flex;overflow:hidden">
+  <nav aria-label="Main" style="width:64px;flex:none;border-right:1px solid rgba(0,0,0,0.08);display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 0">
+    <span style="width:24px;height:24px;border-radius:6px;background:#1C1C1F;margin-bottom:14px;position:relative"><span style="position:absolute;right:5px;top:0;width:5px;height:9px;background:#8DBB86"></span></span>
+    <span class="rail" style="background:#F0F0F0;color:#1C1C1F"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg></span>
+    <span class="rail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M4 13h5l1 2h4l1-2h5"/></svg></span>
+    <span class="rail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></span>
+  </nav>
+
+  <section aria-label="All links" style="width:460px;flex:none;padding:20px 16px;display:flex;flex-direction:column;gap:6px;border-right:1px solid rgba(0,0,0,0.08)">
+    <h1 style="margin:0 10px 10px;font-size:24px;line-height:30px;font-weight:600;letter-spacing:-0.01em">All links</h1>
+    <div class="row"><div class="th" style="background:#DDEAF4"></div><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span class="rt">A field guide to calm interfaces</span><span class="rm">uxnotes.io · Nov 29</span></div></div>
+    <div class="row" style="background:#F0F0F0"><div class="th" style="background:#E3EEDF"></div><div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span class="rt">Why links break, and how to keep what you saved</span><span class="rm">slowweb.blog · Oct 14</span><span class="rm"><span style="display:inline-flex;align-items:center;gap:4px"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l2.8-2.8a4 4 0 0 0-5.7-5.7L11.5 6.8"/><path d="M14 10a4 4 0 0 0-5.7 0l-2.8 2.8a4 4 0 0 0 5.7 5.7l1.3-1.3"/><path d="M4 4l16 16"/></svg>Original gone · copy kept</span><span>·</span><span style="display:inline-flex;align-items:center;gap:4px;color:#4A6C06"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h6"/><path d="M14.5 5.5l4 4L10 18l-4.5.5L6 14z"/></svg>3 highlights</span></span></div></div>
+    <div class="row"><div class="th" style="background:#F6E4DA"></div><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span class="rt">Sourdough starter, day by day</span><span class="rm">breadcraft.net · Oct 2</span></div></div>
+    <div class="row"><div class="th" style="background:#EFE3F3"></div><div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span class="rt">An old tutorial on grid layouts</span><span class="rm">devblog.example · Mar 2024</span><span class="rm"><span style="display:inline-flex;align-items:center;gap:4px"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l2.8-2.8a4 4 0 0 0-5.7-5.7L11.5 6.8"/><path d="M14 10a4 4 0 0 0-5.7 0l-2.8 2.8a4 4 0 0 0 5.7 5.7l1.3-1.3"/><path d="M4 4l16 16"/></svg>Original gone · no copy</span></span></div></div>
+    <div class="row"><div class="th" style="background:#F6EBCF"></div><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span class="rt">The quiet power of plain text</span><span class="rm">longform.example · Sep 18</span></div></div>
+  </section>
+
+  <section aria-label="Link" style="flex:1;display:flex;flex-direction:column;min-width:0">
+    <div style="height:2px;background:#F0F0F0"><div style="width:8%;height:2px;background:#1C1C1F"></div></div>
+    <header style="height:56px;display:flex;align-items:center;gap:6px;padding:0 12px;border-bottom:1px solid rgba(0,0,0,0.08)">
+      <button class="ib" aria-label="Previous link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+      <button class="ib" aria-label="Next link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div style="display:flex;flex-direction:column;margin-left:4px;min-width:0;flex:1">
+        <span style="font-size:14px;line-height:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Why links break, and how to keep what you saved</span>
+        <span style="font-size:12px;line-height:16px;color:#6B6B70">slowweb.blog</span>
+      </div>
+      <div class="seg" role="group" aria-label="View"><button aria-disabled="true" title="The site no longer answers" style="color:#8A8B90">Site</button><button class="on">Reader</button></div>
+      <button class="ib" aria-label="Reading settings">Aa</button>
+      <button class="ib" aria-label="Notebook, 3 highlights" style="width:auto;padding:0 8px;gap:4px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M14.5 4.5v15"/></svg><span style="font-size:12px">3</span></button>
+      <button class="ib" aria-label="More"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
+      <button class="ib" aria-label="Full screen" style="background:#F5F5F5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button class="ib" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </header>
+
+    <main style="flex:1;overflow:hidden;display:flex;justify-content:center;padding:28px 48px 0">
+      <article style="width:640px">
+        <div role="status" style="display:flex;align-items:center;gap:10px;padding:10px 12px 10px 14px;border-radius:12px;background:#F5F5F5;margin-bottom:28px">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#6B6B70" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M10 14a4 4 0 0 0 5.7 0l2.8-2.8a4 4 0 0 0-5.7-5.7L11.5 6.8"/><path d="M14 10a4 4 0 0 0-5.7 0l-2.8 2.8a4 4 0 0 0 5.7 5.7l1.3-1.3"/><path d="M4 4l16 16"/></svg>
+          <span style="flex:1;font-size:14px;line-height:20px;color:#1C1C1F">slowweb.blog no longer answers <span style="color:#6B6B70">(checked Nov 28).</span> You are reading the copy saved on Oct 14.</span>
+          <button class="pill" style="height:28px;padding:0 10px;background:#FFFFFF;font-size:13px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px"><path d="M20 12a8 8 0 1 1-2.3-5.7L20 8.5"/><path d="M20 4v4.5h-4.5"/></svg>Check again</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:14px;color:#6B6B70"><span style="width:16px;height:16px;border-radius:4px;background:#3F6B3B;color:#fff;font-size:10px;line-height:16px;text-align:center;font-weight:600">S</span>slowweb.blog</div>
+        <h2 style="margin:12px 0 8px;font-size:32px;line-height:40px;font-weight:600;letter-spacing:-0.02em">Why links break, and how to keep what you saved</h2>
+        <p style="margin:0 0 28px;font-size:14px;line-height:20px;color:#6B6B70">Mara Lind · Oct 14, 2026 · 6 min read</p>
+        <div style="font-size:18px;line-height:29px">
+          <p style="margin:0 0 20px">Every link is a promise that a page will still be there when you come back. Most of the time that promise holds for a few years, then quietly breaks.</p>
+          <p style="margin:0 0 20px"><span style="background:#EEF6D6;border-radius:3px">Researchers call this link rot.</span> A page moves, a domain expires, a publisher rebuilds the site and drops the old addresses.</p>
+        </div>
+      </article>
+    </main>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
