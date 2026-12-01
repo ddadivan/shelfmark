@@ -71,11 +71,13 @@ describe('MockHighlightsLibraryApi', () => {
     expect((await run(api.list({ q: 'zzzqqq', limit: 50 }))).items).toEqual([]);
   });
 
-  it('groups by article in title order with the first two and the whole count', async () => {
+  it('groups by article, newest highlight first, with the first two and the whole count', async () => {
     const { api } = setup();
+    const all = (await run(api.list({ limit: 50 }))).items;
     const page = await run(api.articles({ limit: 50 }));
-    const titles = page.groups.map((group) => group.link.title);
-    expect(titles).toEqual([...titles].sort((a, b) => a.localeCompare(b)));
+    const newest = (id: string): string => all.find((item) => item.link.id === id)?.createdAt ?? '';
+    const times = page.groups.map((group) => newest(group.link.id));
+    expect(times).toEqual([...times].sort((a, b) => b.localeCompare(a)));
     expect(page.groups.every((group) => group.items.length <= 2)).toBe(true);
     expect(page.groups.some((group) => group.count > 2)).toBe(true);
     expect(page.total).toBe(page.groups.reduce((sum, group) => sum + group.count, 0));

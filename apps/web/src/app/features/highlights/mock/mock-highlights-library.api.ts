@@ -60,8 +60,8 @@ function decodeCursor(cursor: string | undefined): string | null {
 /**
  * MOCK (Shelf): `GET /api/highlights` (newest first or by article, with the search words and a
  * keyset cursor), `/summary` and `/revisit` over `MockHighlightsData`, like the API of ADR 0063:
- * only highlights of live links, the words matched over the passage and the note, groups in title
- * order with the first two passages and the whole count, Revisit random (anchored ones only, so
+ * only highlights of live links, the words matched over the passage and the note, groups newest highlight
+ * first (ties by link id) with the first two passages and the whole count, Revisit random (anchored ones only, so
  * "Open at this place" always has a place) and at least `RevisitMinAgeDays` old, never one of `exclude` (at most `RevisitExcludeMax` ids).
  */
 @Service()
@@ -100,15 +100,15 @@ export class MockHighlightsLibraryApi implements HighlightsLibraryApi {
           byLink.set(item.link.id, entry);
         }
       }
+      const latest = (items: HighlightListItem[]): string =>
+        items.reduce((max, item) => (item.createdAt > max ? item.createdAt : max), '');
       const groups: HighlightArticleGroup[] = [...byLink.values()]
         .map(({ link, items }) => ({
-          link,
-          count: items.length,
-          items: items.slice(0, 2).map(withoutLink),
+          at: latest(items),
+          group: { link, count: items.length, items: items.slice(0, 2).map(withoutLink) },
         }))
-        .sort(
-          (a, b) => a.link.title.localeCompare(b.link.title) || a.link.id.localeCompare(b.link.id),
-        );
+        .sort((a, b) => b.at.localeCompare(a.at) || a.group.link.id.localeCompare(b.group.link.id))
+        .map(({ group }) => group);
       const after = decodeCursor(query.cursor);
       const start = after === null ? 0 : groups.findIndex((group) => group.link.id === after) + 1;
       const page = groups.slice(start, start + limit);
