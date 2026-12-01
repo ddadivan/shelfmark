@@ -11,6 +11,7 @@ import type { Prisma } from '../generated/prisma/client';
 import { toLinkKind } from '../links/to-link-kind';
 import type { DemoSeed } from './models/demo-seed.interface';
 import { seedDemoEmbeddings } from './seed-demo-embeddings';
+import { seedDemoHighlights } from './seed-demo-highlights';
 import { buildLinkDerivedColumns } from '../links/build-link-derived-columns';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -32,7 +33,8 @@ function daysAgo(now: Date, days: number, order: number): Date {
  * The sandbox starts with AI on (#389): an `ai_settings` row with the default modes, the intro
  * already seen, AI summaries (source `ai`, status `done`) on most links and pending suggestions on
  * some unsorted links, the same as the web mock's demo seed, and a mock vector per link for search by
- * meaning (AI-3). Every row cascades with the user.
+ * meaning (AI-3), and two articles have a stored Reader copy with highlights (ADR 0063). Every row
+ * cascades with the user.
  */
 export async function seedDemoLibrary(
   tx: Prisma.TransactionClient,
@@ -75,9 +77,13 @@ export async function seedDemoLibrary(
   const linkRows: Prisma.LinkCreateManyInput[] = [];
   const linkTags: Prisma.LinkTagCreateManyInput[] = [];
   const suggestions: Prisma.LinkSuggestionCreateManyInput[] = [];
+  const linkIds = new Map<string, string>();
+  const linkCreatedAt = new Map<string, Date>();
   const embedded: Parameters<typeof seedDemoEmbeddings>[2][number][] = [];
   seed.links.forEach((link, order) => {
     const id = randomUUID();
+    linkIds.set(link.url, id);
+    linkCreatedAt.set(link.url, daysAgo(now, link.createdDaysAgo, order));
     embedded.push({
       id,
       title: link.title,
@@ -120,6 +126,8 @@ export async function seedDemoLibrary(
   await tx.link.createMany({ data: linkRows });
   await tx.linkTag.createMany({ data: linkTags });
   await tx.linkSuggestion.createMany({ data: suggestions });
+  // Two articles with a stored Reader copy and a few highlights (ADR 0063).
+  await seedDemoHighlights(tx, userId, linkIds, linkCreatedAt, now);
   // Search by meaning is on for the sandbox (the default) and ready from the first search.
   await seedDemoEmbeddings(tx, userId, embedded, AI_SETTINGS_DEFAULT.includeNotes);
   await tx.linkRule.createMany({
