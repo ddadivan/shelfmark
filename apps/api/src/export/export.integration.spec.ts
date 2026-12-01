@@ -55,6 +55,7 @@ describe('GET /api/export', () => {
       folderId?: string;
       note?: string;
       isFavorite?: boolean;
+      savedVia?: string;
       tags?: string[];
     }) =>
       prisma.link.create({
@@ -67,6 +68,7 @@ describe('GET /api/export', () => {
           note: data.note,
           isFavorite: data.isFavorite ?? false,
           folderId: data.folderId,
+          savedVia: data.savedVia ?? null,
           tags: { create: (data.tags ?? []).map((tagId) => ({ tagId })) },
         },
       });
@@ -77,6 +79,7 @@ describe('GET /api/export', () => {
       folderId: work.id,
       isFavorite: true,
       note: 'line one',
+      savedVia: 'Claude Desktop',
       tags: [tagA.id],
     });
     await mk({ url: 'https://sub.example/100%_done', title: 'Sub', folderId: sub.id });
@@ -105,6 +108,7 @@ describe('GET /api/export', () => {
       isFavorite: true,
       note: 'line one',
       tags: ['Alpha'],
+      savedVia: 'Claude Desktop',
       lastOpenedAt: null,
     });
     expect(Date.parse(a?.createdAt ?? '')).not.toBeNaN();

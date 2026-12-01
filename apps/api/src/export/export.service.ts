@@ -34,6 +34,7 @@ const LINK_SELECT = {
   note: true,
   isFavorite: true,
   folderId: true,
+  savedVia: true,
   lastOpenedAt: true,
   createdAt: true,
   updatedAt: true,
@@ -319,6 +320,7 @@ export class ExportService {
           // Filled by the hl-api branch (ADR 0063); the layout is in place since schema version 2.
           highlights: [],
           digest: null,
+          savedVia: row.savedVia,
           lastOpenedAt: row.lastOpenedAt?.toISOString() ?? null,
           createdAt: row.createdAt.toISOString(),
           updatedAt: row.updatedAt.toISOString(),

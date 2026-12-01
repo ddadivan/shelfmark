@@ -48,6 +48,7 @@ export function toLinkResponse(row: LinkWithTags): LinkResponse {
     summary: row.summary,
     summarySource: row.summary === null ? null : toSummarySource(row.summarySource),
     aiStatus: toAiJobStatus(row.aiStatus),
+    savedVia: row.savedVia,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };

@@ -7,6 +7,7 @@ export interface ExportLinkRow {
   note: string | null;
   isFavorite: boolean;
   folderId: string | null;
+  savedVia: string | null;
   lastOpenedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;

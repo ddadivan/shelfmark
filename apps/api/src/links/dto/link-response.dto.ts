@@ -45,6 +45,14 @@ export class LinkResponseDto implements LinkResponse, GetLinkResponse {
     description: 'Latest AI job of the link; null when AI never ran for it',
   })
   aiStatus!: AiJobStatus | null;
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    maxLength: 40,
+    description:
+      'Name of the MCP token the link was saved through, as at save time; null otherwise',
+  })
+  savedVia!: string | null;
   @ApiProperty({ format: 'date-time' }) createdAt!: string;
   @ApiProperty({ format: 'date-time' }) updatedAt!: string;
 }
