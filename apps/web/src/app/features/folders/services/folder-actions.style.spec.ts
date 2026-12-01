@@ -30,6 +30,13 @@ import { TAGS_API } from '../../links/models/tags-api.const';
 import { MockUserSettingsApi } from '../../settings/mock/mock-user-settings.api';
 import { USER_SETTINGS_API } from '../../settings/models/user-settings-api.const';
 import { FolderActionsService } from './folder-actions.service';
+import { loadFolderEmojiNames } from './folder-emoji-names.loader';
+
+// The names chunk is a dynamic JSON import: the first load of it can eat a test's budget on a loaded
+// machine. Loading it once up front (the module registry keeps it) leaves the tests the real work.
+beforeAll(async () => {
+  await loadFolderEmojiNames('en');
+}, 30_000);
 
 @Component({ template: '', changeDetection: ChangeDetectionStrategy.OnPush })
 class RootComponent {}
@@ -121,6 +128,7 @@ function showEmoji(): void {
 }
 
 afterEach(() => {
+  vi.restoreAllMocks();
   document.querySelectorAll('.cdk-overlay-container > *').forEach((node) => {
     node.remove();
   });
@@ -500,7 +508,7 @@ describe('FolderActionsService style', () => {
     expect(store.entityMap()[MOCK_ID.FolderReading].icon).toBe('🍕');
   });
 
-  it('picks an emoji in the picker; a pasted one the collection lacks is kept under Yours (#363)', async () => {
+  it('picks an emoji in the picker and lists it under Recent on the next open (#363)', async () => {
     const { actions, store } = await setup();
     const settings = TestBed.inject(UserSettingsStore);
     await settings.load();
@@ -521,15 +529,13 @@ describe('FolderActionsService style', () => {
     expect(await picker.getValue()).toBe('🍕');
     button('Save').click();
     await closed();
-    // The save is optimistic: its answer replaces the folder a moment later, and an answer that
-    // arrives after the next save would put the first emoji back. Wait for it (`updatedAt` moves).
+    // The save is optimistic: its answer replaces the folder a moment later (`updatedAt` moves).
     await until(() => {
       expect(store.entityMap()[MOCK_ID.FolderReading]).toMatchObject({
         icon: '🍕',
         updatedAt: expect.not.stringMatching(seededAt),
       });
     });
-    const firstSavedAt = store.entityMap()[MOCK_ID.FolderReading].updatedAt;
     expect(settings.customEmoji()).toEqual([]);
 
     void actions.style(store.entityMap()[MOCK_ID.FolderReading]);
@@ -538,16 +544,29 @@ describe('FolderActionsService style', () => {
     await again.open();
     expect(await again.getSections()).toEqual(['Recent', 'Food']);
     await again.close();
-    await again.setValue('🦩');
+    button('Cancel').click();
+    await closed();
+  });
+
+  it('keeps a pasted emoji the collection lacks under Yours, not removable while a folder wears it (#363)', async () => {
+    const { actions, store } = await setup();
+    const settings = TestBed.inject(UserSettingsStore);
+    await settings.load();
+    const seededAt = store.entityMap()[MOCK_ID.FolderReading].updatedAt;
+
+    void actions.style(store.entityMap()[MOCK_ID.FolderReading]);
+    await opened();
+    showEmoji();
+    const picker = await overlayLoader().getHarness(UiEmojiPickerHarness.with({ label: 'Emoji' }));
+    await picker.setValue('🦩');
     button('Save').click();
     await closed();
-    // The dialog closes at once; the folder and the own list answer a moment later (a folder
-    // answer after this point would be the stale one of the first save).
+    // The dialog closes at once; the folder and the own list answer a moment later.
     await until(() => {
       expect(settings.customEmoji()).toEqual(['🦩']);
       expect(store.entityMap()[MOCK_ID.FolderReading]).toMatchObject({
         icon: '🦩',
-        updatedAt: expect.not.stringMatching(firstSavedAt),
+        updatedAt: expect.not.stringMatching(seededAt),
       });
     });
 
@@ -666,6 +685,9 @@ describe('FolderActionsService style', () => {
   });
 
   it('has no axe violations', async () => {
+    // jsdom has no canvas: axe's icon-ligature check asks for a 2D context and jsdom logs "Not
+    // implemented" for it. Answering "no context" is what axe expects there and keeps the log clean.
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
     const { actions, store } = await setup();
 
     void actions.style(store.entityMap()[MOCK_ID.FolderReading]);
