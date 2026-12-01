@@ -11,6 +11,7 @@ import { FOLDERS_API } from '../../../links/models/folders-api.const';
 import { LINKS_API } from '../../../links/models/links-api.const';
 import type { LinksApi } from '../../../links/models/links-api.interface';
 import { TAGS_API } from '../../../links/models/tags-api.const';
+import { provideHighlightsLibraryForTest } from '../../../../../testing/highlights-providers';
 import { loadEnglish, provideTranslocoForTest } from '../../../../testing/transloco-testing';
 import { SEARCH_DEBOUNCE_MS } from '../../models/search-debounce-ms.const';
 import { LinkOpener } from '../../services/link-opener.service';
@@ -40,6 +41,7 @@ async function setup(list: LinksApi['list'] = () => of(page([link(1), link(2)]))
   TestBed.configureTestingModule({
     providers: [
       provideTranslocoForTest(),
+      ...provideHighlightsLibraryForTest(),
       { provide: LINKS_API, useValue: api },
       {
         provide: FOLDERS_API,

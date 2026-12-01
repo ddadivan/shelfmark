@@ -19,6 +19,7 @@ import {
   CommandListComponent,
   FaviconComponent,
   HighlightComponent,
+  HIGHLIGHT_VARIANT,
   ButtonComponent,
   ICON_SIZE,
   IconComponent,
@@ -57,6 +58,8 @@ import { pluralKey } from '../../../../core/i18n/plural-key';
 import { AiSettingsStore } from '../../../ai/services/ai-settings.store';
 import { ViewportService } from '../../../../core/layout/viewport.service';
 import { ASK_LIMIT, searchTerms } from '@shelfmark/contracts';
+import { HighlightsSearchService } from '../../../highlights/services/highlights-search.service';
+import { highlightOpenParams } from '../../../highlights/utils/highlight-open-params';
 import { RecentSearchesService } from '../../services/recent-searches.service';
 
 const IDLE: SearchState = { query: '', links: [], more: false, failed: false };
@@ -89,7 +92,7 @@ const IDLE: SearchState = { query: '', links: [], more: false, failed: false };
     HighlightComponent,
     IconComponent,
   ],
-  providers: [MeaningSearch],
+  providers: [MeaningSearch, HighlightsSearchService],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './search-results.component.html',
   styleUrl: './search-results.component.scss',
@@ -120,6 +123,9 @@ export class SearchResultsComponent {
   /** The mobile shell: the Ask row reads "Ask your shelf about this" and opens the Ask segment. */
   protected readonly compact = inject(ViewportService).compact;
 
+  /** "In your highlights": the same service as the library page, asked for the settled text. */
+  protected readonly highlights = inject(HighlightsSearchService);
+  protected readonly HIGHLIGHT_VARIANT = HIGHLIGHT_VARIANT;
   protected readonly SEARCH_RESULT_KIND = SEARCH_RESULT_KIND;
   protected readonly ICON_SIZE = ICON_SIZE;
   protected readonly pluralKey = pluralKey;
@@ -169,6 +175,7 @@ export class SearchResultsComponent {
   protected readonly resultCount = computed(
     () =>
       this.linkCount() +
+      this.highlights.items().length +
       this.meaning.rows().length +
       this.folderMatches().length +
       this.tagMatches().length,
@@ -179,6 +186,7 @@ export class SearchResultsComponent {
   );
 
   constructor() {
+    this.highlights.connect(computed(() => this.state().query));
     // Folders and tags are shared with the sidebar; the calls are no-ops once loaded.
     void this.folders.load();
     void this.tags.load();
@@ -213,6 +221,16 @@ export class SearchResultsComponent {
       case SEARCH_RESULT_KIND.Link:
       case SEARCH_RESULT_KIND.Meaning:
         this.openLink(id, selection.background);
+        break;
+      case SEARCH_RESULT_KIND.Highlight: {
+        const item = this.highlights.items().find((candidate) => candidate.id === id);
+        if (item) {
+          void this.go([`/${APP_PATH.Links}`], highlightOpenParams(item.link.id, item.id));
+        }
+        break;
+      }
+      case SEARCH_RESULT_KIND.HighlightsAll:
+        void this.go([`/${APP_PATH.Highlights}`], { [SEARCH_QUERY_PARAM]: this.state().query });
         break;
       case SEARCH_RESULT_KIND.Folder:
         void this.go([`/${APP_PATH.Folders}`, id], {});

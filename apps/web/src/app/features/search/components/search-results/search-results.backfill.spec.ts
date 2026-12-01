@@ -7,6 +7,7 @@ import { UiButtonHarness, UiCommandListHarness } from '@shelfmark/ui/testing';
 import { of, throwError } from 'rxjs';
 import { axeViolations } from '../../../../../testing/axe';
 import { aiSettingsResponse, fakeAiApi } from '../../../../../testing/fake-ai-api';
+import { provideHighlightsLibraryForTest } from '../../../../../testing/highlights-providers';
 import { loadEnglish, provideTranslocoForTest } from '../../../../testing/transloco-testing';
 import { USER_STORAGE_KEYS } from '../../../../core/storage/models/user-storage-keys.const';
 import { AI_API } from '../../../ai/models/ai-api.const';
@@ -65,6 +66,7 @@ async function setup(options: Options = {}) {
   TestBed.configureTestingModule({
     providers: [
       provideTranslocoForTest(),
+      ...provideHighlightsLibraryForTest(),
       {
         provide: LINKS_API,
         useValue: { list: () => of({ items: [WORD], nextCursor: null, pinned: [] }) },

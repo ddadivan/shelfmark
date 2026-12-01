@@ -71,6 +71,33 @@
     </ui-command-group>
   }
 
+  @if (highlights.items().length > 0) {
+    <ui-command-group
+      [heading]="
+        ('search.highlights.title' | transloco) +
+        ' ' +
+        highlights.items().length +
+        (highlights.more() ? '+' : '')
+      "
+    >
+      @for (item of highlights.items(); track item.id) {
+        <ui-command-item [value]="SEARCH_RESULT_KIND.Highlight + ':' + item.id">
+          <ui-icon slot="leading" name="marker" />
+          <ui-highlight
+            [text]="item.text"
+            [query]="highlights.query()"
+            [variant]="HIGHLIGHT_VARIANT.Passage"
+          />
+          <span slot="meta">{{ item.link.title }} · {{ item.link.host }}</span>
+        </ui-command-item>
+      }
+      <ui-command-item [value]="SEARCH_RESULT_KIND.HighlightsAll">
+        <ui-icon slot="leading" name="search" />
+        {{ 'search.highlights.showAll' | transloco }}
+      </ui-command-item>
+    </ui-command-group>
+  }
+
   @if (hasLocal()) {
     <ui-command-group [heading]="'search.foldersAndTags' | transloco">
       @for (match of folderMatches(); track match.folder.id) {

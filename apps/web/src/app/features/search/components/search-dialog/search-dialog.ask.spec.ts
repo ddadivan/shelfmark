@@ -9,6 +9,7 @@ import { UiCommandListHarness } from '@shelfmark/ui/testing';
 import { of, Subject } from 'rxjs';
 import { axeViolations } from '../../../../../testing/axe';
 import { aiSettingsResponse, fakeAiApi } from '../../../../../testing/fake-ai-api';
+import { provideHighlightsLibraryForTest } from '../../../../../testing/highlights-providers';
 import { loadEnglish, provideTranslocoForTest } from '../../../../testing/transloco-testing';
 import { ViewportService } from '../../../../core/layout/viewport.service';
 import { UserSettingsStore } from '../../../../stores/user-settings.store';
@@ -38,6 +39,7 @@ async function setup(compact: boolean, ask = true) {
   TestBed.configureTestingModule({
     providers: [
       provideTranslocoForTest(),
+      ...provideHighlightsLibraryForTest(),
       {
         provide: LINKS_API,
         useValue: { list: () => of({ items: [], nextCursor: null, pinned: [] }) },
