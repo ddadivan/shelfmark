@@ -18,28 +18,16 @@
   [ariaLabel]="'notebook.tabs.label' | transloco"
   (valueChange)="notebook.setTab($event ?? '')"
 >
-  <ui-tab-panel
-    class="notebook-panel__panel"
-    [class.notebook-panel__panel--off]="notebook.tab() !== NOTEBOOK_TAB.Highlights"
-    [value]="NOTEBOOK_TAB.Highlights"
-  >
+  <ui-tab-panel class="notebook-panel__panel" [value]="NOTEBOOK_TAB.Highlights">
     <app-notebook-highlights [source]="source()" />
   </ui-tab-panel>
-  <ui-tab-panel
-    class="notebook-panel__panel"
-    [class.notebook-panel__panel--off]="notebook.tab() !== NOTEBOOK_TAB.Digest"
-    [value]="NOTEBOOK_TAB.Digest"
-  >
+  <ui-tab-panel class="notebook-panel__panel" [value]="NOTEBOOK_TAB.Digest">
     @if (notebook.tab() === NOTEBOOK_TAB.Digest) {
       <app-notebook-digest />
     }
   </ui-tab-panel>
   @if (ai.askOn()) {
-    <ui-tab-panel
-      class="notebook-panel__panel"
-      [class.notebook-panel__panel--off]="notebook.tab() !== NOTEBOOK_TAB.Ask"
-      [value]="NOTEBOOK_TAB.Ask"
-    >
+    <ui-tab-panel class="notebook-panel__panel" [value]="NOTEBOOK_TAB.Ask">
       @if (notebook.tab() === NOTEBOOK_TAB.Ask) {
         <app-notebook-ask />
       }

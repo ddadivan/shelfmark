@@ -105,6 +105,8 @@ test.describe('Ask about this article and the Digest (mock API)', () => {
       await toolbar.getByRole('button', { name: 'Ask' }).click();
       await expect(notebook(page)).toBeVisible();
       await expect(composer(page)).toBeFocused();
+      // The composer stays inside the sheet or panel (on a phone the sheet has its own height).
+      await expect(composer(page)).toBeInViewport();
       await expect(notebook(page).getByText(/^\s*About: “/)).toBeVisible();
       // The real allowance from the API, and the shared line on the wider layouts.
       const allowance = notebook(page).getByText(/\d+ of \d+ questions left (this month|today)/);

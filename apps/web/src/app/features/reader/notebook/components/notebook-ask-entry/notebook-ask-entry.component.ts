@@ -5,6 +5,7 @@ import {
   AiLineComponent,
   BUTTON_SIZE,
   ButtonComponent,
+  STREAMING_CITE_STYLE,
   StreamingAnswerComponent,
   type StreamingCiteLabel,
 } from '@shelfmark/ui';
@@ -40,6 +41,7 @@ export class NotebookAskEntryComponent {
   readonly digestRequested = output<void>();
   readonly noteRequested = output<void>();
 
+  protected readonly CITE_STYLE = STREAMING_CITE_STYLE.Paragraph;
   private readonly translate = inject(Translate);
   private readonly locale = inject(LocaleService);
   protected readonly viewport = inject(ViewportService);
