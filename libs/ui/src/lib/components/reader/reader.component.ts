@@ -35,7 +35,8 @@ import type { ReaderSelectionRect } from './models/reader-selection-rect.interfa
 import type { ReaderSelection } from './models/reader-selection.interface';
 import type { ReaderViewBlock } from './models/reader-view-block.interface';
 import { markSpans, normalizeMarks } from './reader-marks';
-import { leafAtOffset, MARK_ID_ATTRIBUTE, rangeToOffsets } from './reader-selection';
+import { MARK_ID_ATTRIBUTE } from './models/mark-id-attribute.const';
+import { leafAtOffset, rangeToOffsets } from './reader-selection';
 import { ReaderSpansComponent } from './reader-spans/reader-spans.component';
 import { readerLeafKey, readerViewLeaves, readerViewText } from './reader-text';
 
@@ -238,12 +239,15 @@ export class ReaderComponent {
   private frame = 0;
   private selectionTimer: ReturnType<typeof setTimeout> | undefined;
   private readonly flashTimers = new Set<ReturnType<typeof setTimeout>>();
-  /** The reported selection (offsets and its range), `null` when there is none. */
+  /**
+   * The reported selection (offsets, text and last box), `null` when there is none. No Range is
+   * kept: a stored one goes stale when the DOM is redrawn, so the box is read from the live
+   * selection each time.
+   */
   private active: {
     start: number;
     end: number;
     text: string;
-    range: Range;
     /** The last box reported, to emit only a changed one. */
     rect: ReaderSelectionRect;
     /** The selection is scrolled out of the visible area (selectionCleared was emitted). */
@@ -430,10 +434,9 @@ export class ReaderComponent {
     if (this.active?.start === offsets.start && this.active.end === offsets.end) {
       return;
     }
-    const clone = range.cloneRange();
     const picked = text.slice(offsets.start, offsets.end);
-    const rect = this.rectOf(this.rangeRect(clone));
-    this.active = { ...offsets, text: picked, range: clone, rect, hidden: false };
+    const rect = this.rectOf(this.rangeRect(range));
+    this.active = { ...offsets, text: picked, rect, hidden: false };
     this.selected.emit({ start: offsets.start, end: offsets.end, text: picked, rect });
   }
 
@@ -446,13 +449,12 @@ export class ReaderComponent {
     if (!active) {
       return;
     }
-    const range = this.liveRange() ?? active.range;
-    if (range.collapsed) {
-      this.clearSelection();
+    const range = this.liveRange();
+    if (!range) {
+      // No live selection: selectionchange reports it gone; nothing to follow meanwhile.
       return;
     }
     const rect = this.rectOf(this.rangeRect(range));
-    active.range = range;
     const box = this.host.nativeElement.getBoundingClientRect();
     const outside =
       rect.top + rect.height < box.top ||
