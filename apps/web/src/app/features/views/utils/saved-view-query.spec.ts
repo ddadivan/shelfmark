@@ -54,6 +54,7 @@ describe('saved view queries', () => {
       q: 'x',
       saved: SAVED_WITHIN.Week,
       favorite: true,
+      hasHighlights: false,
     });
     // On Favorites the scope says it: favorites-only is not stored twice.
     expect(viewQueryOf({ scope: LINKS_SCOPE.Favorites, favorite: true }).favorite).toBe(false);
