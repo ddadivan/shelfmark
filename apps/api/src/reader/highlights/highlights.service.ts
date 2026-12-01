@@ -12,6 +12,7 @@ import {
   HIGHLIGHT_LIMIT,
   HIGHLIGHT_ORIGIN,
   HIGHLIGHT_SORT,
+  LINK_ERROR_MESSAGE,
   LINK_IMAGE_KIND,
   highlightBlockNumber,
   highlightContext,
@@ -292,7 +293,7 @@ export class HighlightsService {
     const and: Prisma.HighlightWhereInput[] = [...this.termConditions(query.q)];
     if (query.cursor !== undefined) {
       const cursor = decodeHighlightCursor(query.cursor, HIGHLIGHT_SORT.Newest);
-      if (!isIsoTime(cursor.k)) throw new BadRequestException('Invalid cursor');
+      if (!isIsoTime(cursor.k)) throw new BadRequestException(LINK_ERROR_MESSAGE.InvalidCursor);
       const at = new Date(cursor.k);
       and.push({ OR: [{ createdAt: { lt: at } }, { createdAt: at, id: { lt: cursor.id } }] });
     }
@@ -312,7 +313,11 @@ export class HighlightsService {
     return { items: await this.toListItems(userId, page.items), nextCursor: page.nextCursor };
   }
 
-  /** `sort=article`: highlights grouped by article (title order), a keyset page of articles. */
+  /**
+   * `sort=article`: highlights grouped by article, a keyset page of articles ordered by their most
+   * recent matching highlight (newest first), ties by link id. The cursor carries the group's
+   * latest `created_at` (ISO) and the link id; an old title cursor is not an ISO instant and is a 400.
+   */
   async listByArticle(
     userId: string,
     query: HighlightListQuery,
@@ -325,32 +330,49 @@ export class HighlightsService {
       deletedAt: null,
       highlights: { some: match },
     };
-    const and: Prisma.LinkWhereInput[] = [];
+    let after = Prisma.sql`TRUE`;
     if (query.cursor !== undefined) {
       const cursor = decodeHighlightCursor(query.cursor, HIGHLIGHT_SORT.Article);
-      and.push({
-        OR: [{ titleSortKey: { gt: cursor.k } }, { titleSortKey: cursor.k, id: { gt: cursor.id } }],
-      });
+      if (!isIsoTime(cursor.k)) throw new BadRequestException(LINK_ERROR_MESSAGE.InvalidCursor);
+      const at = new Date(cursor.k);
+      after = Prisma.sql`(max(h.created_at) < ${at}
+        OR (max(h.created_at) = ${at} AND h.link_id > ${cursor.id}::uuid))`;
     }
 
-    const [links, total, articles] = await Promise.all([
-      this.prisma.link.findMany({
-        where: { ...liveLinks, AND: and },
-        orderBy: [{ titleSortKey: 'asc' }, { id: 'asc' }],
-        take: limit + 1,
-        select: {
-          ...LINK_REF_SELECT,
-          _count: { select: { highlights: { where: match } } },
-        },
-      }),
+    const [groupRows, total, articles] = await Promise.all([
+      this.prisma.$queryRaw<{ id: string; latest: Date }[]>`
+        SELECT h.link_id::text AS id, max(h.created_at) AS latest
+        FROM highlights h
+        JOIN links l ON l.id = h.link_id AND l.user_id = h.user_id
+        WHERE h.user_id = ${userId}::uuid AND l.deleted_at IS NULL AND ${this.termSql(query.q)}
+        GROUP BY h.link_id
+        HAVING ${after}
+        ORDER BY latest DESC, h.link_id ASC
+        LIMIT ${limit + 1}`,
       this.prisma.highlight.count({
         where: { ...match, link: { userId, deletedAt: null } },
       }),
       this.prisma.link.count({ where: liveLinks }),
     ]);
-    const page = paginate(links, limit, (last) =>
-      encodeHighlightCursor({ s: HIGHLIGHT_SORT.Article, k: last.titleSortKey, id: last.id }),
+    const pageGroups = paginate(groupRows, limit, (last) =>
+      encodeHighlightCursor({
+        s: HIGHLIGHT_SORT.Article,
+        k: last.latest.toISOString(),
+        id: last.id,
+      }),
     );
+    const linkRows = await this.prisma.link.findMany({
+      where: { userId, deletedAt: null, id: { in: pageGroups.items.map((row) => row.id) } },
+      select: {
+        ...LINK_REF_SELECT,
+        _count: { select: { highlights: { where: match } } },
+      },
+    });
+    const byId = new Map(linkRows.map((link) => [link.id, link]));
+    const page = {
+      nextCursor: pageGroups.nextCursor,
+      items: pageGroups.items.flatMap((row) => byId.get(row.id) ?? []),
+    };
 
     const ids = await this.firstIds(
       userId,

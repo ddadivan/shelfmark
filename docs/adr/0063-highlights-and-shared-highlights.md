@@ -72,6 +72,7 @@ A note is plain text on the highlight (`note`, up to `HIGHLIGHT_LIMIT.NoteMax` =
 - **Imports get rule tags only** (the file keeps deciding folders, no AI job): amends ADR 0056 decision 4 (see its amendment).
 - **Mark as read** at the end of an article sets reading progress to done until read / unread (#396) exists.
 - **`links.saved_via`** (nullable `varchar(40)`): a link saved through MCP `save_link` stores the name of the token at save time (the name the person gave it, for example "Claude Desktop"); every other way of saving leaves it `NULL`. A snapshot, so revoking or renaming the token later does not change it; plain text, rendered by interpolation; never taken from client headers or the MCP `initialize` `clientInfo` (the server is stateless and those are client-chosen). `LinkResponse.savedVia: string | null`; the Link page Details show "Saved via Claude Desktop"; included in the JSON export. Migration `20270103120000_link_saved_via` (expand-only), built by the auto-tag branch.
+- **Highlights page By article: newest highlight first** (groups ordered by their most recent matching highlight (over the matching highlights when searching), ties by link id, the first two items of a group stay in reading order); **Revisit: own highlights only** (author, 2026-12-01). Each By article page aggregates the user's highlights (fine at 20k per user; a `(user_id, link_id, created_at)` index if it ever hurts).
 
 ### 8. Design audit of Dec 1, 2026
 

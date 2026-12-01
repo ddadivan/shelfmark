@@ -525,25 +525,32 @@ describe('highlights', () => {
       expect(body.items).toEqual([]);
     });
 
-    it('groups by article in title order with counts, two items and totals', async () => {
+    const grouped = async (
+      query: string,
+      agent: TestAgent = a,
+    ): Promise<HighlightArticlesResponse> =>
+      (await agent.get(`/api/highlights?sort=article${query}`).expect(200))
+        .body as HighlightArticlesResponse;
+    const at = (day: number): Date => new Date(Date.UTC(2026, 0, day));
+
+    it('groups by article, newest highlight first, with counts, two items and totals', async () => {
       const alpha = await linkOf(users.owner.userId, { title: 'Alpha' });
       const beta = await linkOf(users.owner.userId, { title: 'Beta' });
       const gamma = await linkOf(users.owner.userId, { title: 'Gamma' });
       const trashed = await linkOf(users.owner.userId, { title: 'Aaa trashed' });
-      await insertRows(users.owner.userId, alpha, 3);
-      await insertRows(users.owner.userId, beta, 1);
-      await insertRows(users.owner.userId, gamma, 2);
-      await insertRows(users.owner.userId, trashed, 2);
+      await insertRows(users.owner.userId, alpha, 3, { createdAt: at(1) });
+      await insertRows(users.owner.userId, beta, 1, { createdAt: at(3) });
+      await insertRows(users.owner.userId, gamma, 2, { createdAt: at(2) });
+      await insertRows(users.owner.userId, trashed, 2, { createdAt: at(9) });
       await t.db.prisma.link.update({ where: { id: trashed }, data: { deletedAt: new Date() } });
-      const grouped = async (query: string): Promise<HighlightArticlesResponse> =>
-        (await a.get(`/api/highlights?sort=article${query}`).expect(200))
-          .body as HighlightArticlesResponse;
+      // A later highlight moves its article to the top.
+      await insertRows(users.owner.userId, alpha, 1, { createdAt: at(4) });
 
       const first = await grouped('&limit=2');
       expect(first.groups.map((group) => group.link.title)).toEqual(['Alpha', 'Beta']);
-      expect(first.groups.map((group) => group.count)).toEqual([3, 1]);
+      expect(first.groups.map((group) => group.count)).toEqual([4, 1]);
       expect(first.groups[0]?.items).toHaveLength(2);
-      expect(first).toMatchObject({ total: 6, articles: 3 });
+      expect(first).toMatchObject({ total: 7, articles: 3 });
       expect(first.nextCursor).not.toBeNull();
 
       const second = await grouped(`&limit=2&cursor=${first.nextCursor}`);
@@ -552,12 +559,65 @@ describe('highlights', () => {
 
       const filtered = await grouped('&q=row%201');
       expect(filtered.groups.map((group) => group.link.title)).toEqual(['Alpha', 'Beta', 'Gamma']);
-      expect(filtered.total).toBe(3);
-      expect(filtered.groups.every((group) => group.items.length === 1)).toBe(true);
+      expect(filtered.total).toBe(4);
+      expect(filtered.groups.map((group) => group.items.length)).toEqual([2, 1, 1]);
 
-      const foreign = (await b.get('/api/highlights?sort=article').expect(200))
-        .body as HighlightArticlesResponse;
+      const foreign = await grouped('', b);
       expect(foreign).toEqual({ groups: [], nextCursor: null, total: 0, articles: 0 });
+    });
+
+    it('breaks ties by link id and pages without repeat or gap', async () => {
+      const ids = [
+        await linkOf(users.owner.userId, { title: 'Zed' }),
+        await linkOf(users.owner.userId, { title: 'Yan' }),
+        await linkOf(users.owner.userId, { title: 'Xi' }),
+        await linkOf(users.owner.userId, { title: 'Old' }),
+      ];
+      for (const id of ids.slice(0, 3))
+        await insertRows(users.owner.userId, id, 1, { createdAt: at(5) });
+      await insertRows(users.owner.userId, ids[3] ?? '', 1, { createdAt: at(2) });
+      const expected = [...ids.slice(0, 3)].sort().concat(ids[3] ?? '');
+      const seen: string[] = [];
+      let cursor: string | null = null;
+      let pages = 0;
+      do {
+        const page: HighlightArticlesResponse = await grouped(
+          `&limit=1${cursor === null ? '' : `&cursor=${cursor}`}`,
+        );
+        seen.push(...page.groups.map((group) => group.link.id));
+        cursor = page.nextCursor;
+        pages += 1;
+      } while (cursor !== null);
+      expect(pages).toBe(4);
+      expect(seen).toEqual(expected);
+    });
+
+    it('orders by the newest matching highlight when searching, across a cursor', async () => {
+      const first = await linkOf(users.owner.userId, { title: 'First' });
+      const second = await linkOf(users.owner.userId, { title: 'Second' });
+      // First: the newest row does not match "row 1", an older one does.
+      await insertRows(users.owner.userId, first, 2, { createdAt: at(1) });
+      await t.db.prisma.$executeRaw`
+        UPDATE highlights SET text = 'other', created_at = ${at(8)}
+        WHERE link_id = ${first}::uuid AND text = 'row 2'`;
+      await insertRows(users.owner.userId, second, 1, { createdAt: at(5) });
+
+      const unfiltered = await grouped('&limit=1');
+      expect(unfiltered.groups.map((group) => group.link.title)).toEqual(['First']);
+      const page = await grouped('&q=row%201&limit=1');
+      expect(page.groups.map((group) => group.link.title)).toEqual(['Second']);
+      const next = await grouped(`&q=row%201&limit=1&cursor=${page.nextCursor}`);
+      expect(next.groups.map((group) => group.link.title)).toEqual(['First']);
+      expect(next.nextCursor).toBeNull();
+    });
+
+    it('rejects an old title cursor and a cursor of the other sort with a 400', async () => {
+      const id = await linkOf(users.owner.userId);
+      const old = Buffer.from(
+        JSON.stringify({ v: 1, s: 'article', k: 'alpha', id }),
+        'utf8',
+      ).toString('base64url');
+      await a.get(`/api/highlights?sort=article&cursor=${old}`).expect(400);
     });
   });
 

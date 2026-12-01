@@ -319,7 +319,7 @@ One type per file, `as const` sets, all exported from `index.ts` by the foundati
 | `POST /api/links/:id/highlights` | create (server checks the slice, computes prefix / suffix / hash, overlap, caps) 201 | hl-api |
 | `PATCH /api/highlights/:id` | note (own origin only) | hl-api |
 | `DELETE /api/highlights/:id` | remove (own or received), 204; Undo = create again from the client's copy of the selector | hl-api |
-| `GET /api/highlights` | `q`, `sort=newest|article`, keyset cursor; `article` answers `HighlightArticlesResponse` | hl-api |
+| `GET /api/highlights` | `q`, `sort=newest|article`, keyset cursor; `article` answers `HighlightArticlesResponse`, groups ordered by their most recent matching highlight (newest first, ties by link id; cursor = latest `created_at` + link id) | hl-api |
 | `GET /api/highlights/summary` | counts for the sidebar | hl-api |
 | `GET /api/highlights/revisit?exclude=` | 3 random own highlights older than 30 days of live links, `exclude` = ids shown (Show others) | hl-api |
 | `GET /api/links?hasHighlights=true`, saved views `hasHighlights` | filter, counts SQL twin | hl-library-api |
