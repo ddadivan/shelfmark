@@ -39,7 +39,13 @@ describe('SaveLinkTool budget', () => {
       releaseSave: vi.fn().mockResolvedValue(undefined),
     };
     const tool = new SaveLinkTool(prisma as never, creator as never, usage as never);
-    return { tool, creator, usage };
+    return { tool, creator, usage, prisma };
+  };
+
+  /** recent: none; trashed key: none; the lookup of a committed link after a throw: none. */
+  const noCommittedLink = (prisma: ReturnType<typeof build>['prisma']) => {
+    prisma.link.findFirst.mockReset();
+    prisma.link.findFirst.mockResolvedValue(null);
   };
 
   it('keeps the save for a created link', async () => {
@@ -61,9 +67,10 @@ describe('SaveLinkTool budget', () => {
   });
 
   it('gives the save back for a 4xx refusal and answers its fixed message', async () => {
-    const { tool, usage } = build(() =>
+    const { tool, usage, prisma } = build(() =>
       Promise.reject(new ConflictException('Link limit reached')),
     );
+    noCommittedLink(prisma);
     expect(await tool.run(PRINCIPAL, { url: 'https://example.test/a' })).toEqual({
       kind: MCP_TOOL_CALL_KIND.Error,
       message: 'Link limit reached',
@@ -72,9 +79,48 @@ describe('SaveLinkTool budget', () => {
   });
 
   it('gives the save back and rethrows a server error without leaking it into the result', async () => {
-    const { tool, usage } = build(() => Promise.reject(new InternalServerErrorException('boom')));
+    const { tool, usage, prisma } = build(() =>
+      Promise.reject(new InternalServerErrorException('boom')),
+    );
+    noCommittedLink(prisma);
     await expect(tool.run(PRINCIPAL, { url: 'https://example.test/a' })).rejects.toThrow('boom');
     expect(usage.releaseSave).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the save and answers the link when the create throws after its commit', async () => {
+    const { tool, usage, prisma } = build(() => Promise.reject(new Error('after commit')));
+    // recent: none; trashed key: none; committed link by key: found; the saved row for the answer.
+    prisma.link.findFirst.mockReset();
+    prisma.link.findFirst
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({ id: 'l1' })
+      .mockResolvedValue(ROW);
+    const outcome = await tool.run(PRINCIPAL, { url: 'https://example.test/a' });
+    expect(outcome).toMatchObject({
+      kind: MCP_TOOL_CALL_KIND.Ok,
+      structured: { created: true },
+    });
+    expect(usage.releaseSave).not.toHaveBeenCalled();
+  });
+
+  it('salts the key again for every trashed link of the window', async () => {
+    const { tool, creator, prisma } = build(() =>
+      Promise.resolve({ link: { id: 'l1' } as never, created: true }),
+    );
+    prisma.link.findFirst.mockReset();
+    prisma.link.findFirst
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({ id: 'trashed-1' })
+      .mockResolvedValueOnce({ id: 'trashed-2' })
+      .mockResolvedValueOnce(null)
+      .mockResolvedValue(ROW);
+    await tool.run(PRINCIPAL, { url: 'https://example.test/a' });
+    const looked = prisma.link.findFirst.mock.calls
+      .slice(1, 4)
+      .map((call) => (call[0] as { where: { idempotencyKey: string } }).where.idempotencyKey);
+    expect(new Set(looked).size).toBe(3);
+    expect(creator.create.mock.calls[0][1].idempotencyKey).toBe(looked[2]);
   });
 
   it('refuses without creating anything when the daily cap is reached', async () => {

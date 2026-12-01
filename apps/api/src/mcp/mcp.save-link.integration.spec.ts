@@ -450,6 +450,22 @@ describe('MCP save_link', () => {
       const afterTrash = await save(saver, { url: 'https://page.test/old', title: 'Third' });
       expect(afterTrash.structuredContent?.created).toBe(true);
     });
+    it('saves a new link after any number of save and trash rounds in one window', async () => {
+      const seen = new Set<string>();
+      for (let round = 0; round < 4; round++) {
+        const result = await save(saver, {
+          url: 'https://page.test/again',
+          title: `Round ${round}`,
+        });
+        expect(result.isError).toBe(false);
+        expect(result.structuredContent?.created).toBe(true);
+        const id = result.structuredContent?.link['id'] as string;
+        expect(seen.has(id)).toBe(false);
+        seen.add(id);
+        await t.db.prisma.link.update({ where: { id }, data: { deletedAt: new Date() } });
+      }
+      expect(seen.size).toBe(4);
+    });
   });
 
   describe('rate limit', () => {

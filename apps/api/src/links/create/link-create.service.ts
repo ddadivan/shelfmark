@@ -30,7 +30,6 @@ import { assertTagNamesFit } from '../validation/assert-tag-names-fit';
 /** Time of the request kept free for the response after a capture. */
 const CREATE_RESPONSE_MARGIN_MS = 1_000;
 
-/** `null` and blank text both mean "no note". */
 /** A summary the user wrote in Add link: theirs, so AI never replaces it; blank is no summary. */
 function userSummary(summary: string | null | undefined): {
   summary?: string;
