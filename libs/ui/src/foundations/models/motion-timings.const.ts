@@ -20,6 +20,12 @@ export const MOTION_TIMINGS: readonly MotionTiming[] = [
     mixin: 'enter(sheet) / leave(sheet)',
   },
   {
+    moment: 'Docked panel (Reader Notebook)',
+    moves: 'slides in from the inline-end edge by its own width; no slide under reduced motion',
+    timing: '200 / 120 ms, ease-out / ease-in',
+    mixin: 'enter(panel) / leave(panel)',
+  },
+  {
     moment: 'Toast',
     moves: 'slides up 12 px + fade; out: down 8 px + fade',
     timing: '320 / 120 ms, ease-out / ease-in',

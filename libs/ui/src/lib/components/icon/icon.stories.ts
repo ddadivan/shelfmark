@@ -119,3 +119,24 @@ export const BothSets: Story = {
       </div>`,
   }),
 };
+
+/** `panel-right` is the Details panel, `panel-notebook` the Notebook panel (divider nearer the right edge), at 16 and 24px, in both themes. */
+export const PanelIcons: Story = {
+  render: () => ({
+    props: { themes: Object.values(THEME), names: ['panel-right', 'panel-notebook'] },
+    template: `
+      <div style="display: flex; gap: 1.5rem">
+        @for (theme of themes; track theme) {
+          <div [attr.${THEME_ATTRIBUTE}]="theme" style="display: grid; gap: 1rem; padding: 1.5rem; color: var(--text); background: var(--bg)">
+            @for (name of names; track name) {
+              <div style="display: flex; align-items: center; gap: 1rem">
+                <ui-icon [name]="name" [size]="16" />
+                <ui-icon [name]="name" [size]="24" />
+                <code>{{ name }}</code>
+              </div>
+            }
+          </div>
+        }
+      </div>`,
+  }),
+};

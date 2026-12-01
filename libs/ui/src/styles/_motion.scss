@@ -57,6 +57,13 @@ $enter-presets: (
     'duration': 'slow',
     'ease': 'drawer',
   ),
+  // A docked panel (the Reader's Notebook, 400px) that slides in from the inline-end edge: its own
+  // width, `--duration-base` (200 ms, shorter than the full-screen drawer), no fade.
+  'panel': (
+    'keyframes': 'ui-panel-in',
+    'duration': 'base',
+    'ease': 'out',
+  ),
   // A panel that discloses under its trigger (the colour picker, #335): its height opens from 0
   // (`grid-template-rows` on a one-row grid, the way the tree expands) while it fades in.
   'disclose': (
@@ -134,6 +141,11 @@ $leave-presets: (
     'duration': 'base',
     'ease': 'in',
   ),
+  'panel': (
+    'keyframes': 'ui-panel-out',
+    'duration': 'fast',
+    'ease': 'in',
+  ),
   'disclose': (
     'keyframes': 'ui-disclose-out',
     'duration': 'fast',
@@ -186,12 +198,25 @@ $leave-presets: (
   @return $preset;
 }
 
+// `ui-panel-in` / `-out` read `--ui-inline-sign` (-1: the start edge is on the left): the panel
+// moves towards the inline end, which flips in right-to-left text.
+@mixin -inline-end-sign {
+  &:dir(rtl) {
+    --ui-inline-sign: 1;
+  }
+}
+
 // Plays an entrance: `pop` (menus, listboxes, dialogs), `disclose` (a panel under its trigger), `fade`, `toast`, `sheet`, `drawer`,
+// `panel` (a docked panel slides in from the inline end, 200 ms, no slide under reduced motion),
 // `spinner`, `spinner-grow` (spinner inside a button, label makes room), `swap` (new text rising out of a blur). Reduced motion: fade, 200 ms
 // (so `spinner-grow` also drops its margin growth: the label does not slide). A spinner's
 // rotation is a separate `loop(spin)` on the inner element.
 @mixin enter($name) {
   $p: -preset($enter-presets, $name, 'enter');
+
+  @if $name == 'panel' {
+    @include -inline-end-sign;
+  }
 
   animation: -animation(
     map.get($p, 'keyframes'),
@@ -224,6 +249,10 @@ $leave-presets: (
   $p: -preset($leave-presets, $name, 'leave');
   $duration: -token('duration', map.get($p, 'duration'));
   $ease: -token('ease', map.get($p, 'ease'));
+
+  @if $name == 'panel' {
+    @include -inline-end-sign;
+  }
 
   animation: -animation(map.get($p, 'keyframes'), $duration, $ease);
 
@@ -373,6 +402,19 @@ $leave-presets: (
   @keyframes ui-drawer-out {
     to {
       transform: translateX(calc(var(--ui-inline-sign, -1) * 100%));
+    }
+  }
+
+  // Docked panel: slides in from (and out to) the inline-end edge by its own width.
+  @keyframes ui-panel-in {
+    from {
+      transform: translateX(calc(var(--ui-inline-sign, -1) * -100%));
+    }
+  }
+
+  @keyframes ui-panel-out {
+    to {
+      transform: translateX(calc(var(--ui-inline-sign, -1) * -100%));
     }
   }
 
