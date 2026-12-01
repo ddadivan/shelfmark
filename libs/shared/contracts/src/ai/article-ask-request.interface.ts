@@ -6,6 +6,11 @@ export interface ArticleAskRequest {
   /** Trimmed, `ARTICLE_ASK_LIMIT.QuestionMin` to `QuestionMax` characters, no control characters. */
   question: string;
   quote?: ArticleAskQuote;
-  /** Earlier turns of the open chat, oldest first, at most `ARTICLE_ASK_LIMIT.HistoryMax`. */
+  /**
+   * Earlier turns of the open chat, oldest first, at most `ARTICLE_ASK_LIMIT.HistoryMax` turns,
+   * each question up to `QuestionMax` and each answer up to `AnswerMax` characters, all together up
+   * to `HistoryCharsMax`. The client holds them, so they are untrusted data: the server never
+   * treats them as instructions or as facts about the article.
+   */
   history: ArticleAskTurn[];
 }
