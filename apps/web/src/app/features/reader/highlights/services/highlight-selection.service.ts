@@ -7,6 +7,8 @@ import {
   type ReaderSelection,
 } from '@shelfmark/ui';
 import { Translate } from '../../../../core/i18n/translate.service';
+import { ArticleAskStore } from '../../ask/services/article-ask.store';
+import { quoteFromSelection } from '../../ask/utils/quote-from-selection';
 import { NotebookActionsService } from '../../notebook/services/notebook-actions.service';
 import { NotebookService } from '../../notebook/services/notebook.service';
 import { NOTEBOOK_TAB } from '../../notebook/models/notebook-tab.const';
@@ -19,7 +21,8 @@ import { HighlightsStore } from './highlights.store';
 /**
  * What the selection toolbar does (Reader next, `Main` and `PhoneSelect`): Highlight saves the
  * selected passage and offers Undo, Note saves it and opens the Notebook on its note editor,
- * Copy copies the passage. A click on a mark opens the Notebook on it. The selection itself is
+ * Copy copies the passage, Ask opens the Notebook's Ask tab with the passage as "About: ...". A
+ * click on a mark opens the Notebook on it. The selection itself is
  * what `ui-reader` reports; this service maps it onto the canonical text (`selectionToRange`).
  */
 @Service({ autoProvided: false })
@@ -28,6 +31,7 @@ export class HighlightSelectionService {
   private readonly store = inject(HighlightsStore);
   private readonly notebook = inject(NotebookService);
   private readonly actions = inject(NotebookActionsService);
+  private readonly articleAsk = inject(ArticleAskStore);
   private readonly toasts = inject(ToastService);
   private readonly translate = inject(Translate);
 
@@ -62,6 +66,22 @@ export class HighlightSelectionService {
       await this.actions.copyPassage(selection.text);
       this.dismiss();
     }
+  }
+
+  /** The selected passage becomes the "About: ..." of the next question; the Ask tab opens on it. */
+  ask(): void {
+    const selection = this.selection();
+    const quote = selection ? quoteFromSelection(selection, this.store.canonical()) : null;
+    this.dismiss();
+    if (!quote) {
+      this.toasts.show({
+        kind: TOAST_KIND.Warn,
+        title: this.translate.t(selectToastKey(SELECTION_FAILURE.Empty)),
+      });
+      return;
+    }
+    this.articleAsk.setQuote(quote);
+    this.notebook.show(NOTEBOOK_TAB.Ask, 'composer');
   }
 
   /** A mark was clicked: the Notebook opens on its highlight. */

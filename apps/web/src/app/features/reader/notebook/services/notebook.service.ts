@@ -1,12 +1,13 @@
 import { Service, signal } from '@angular/core';
 import { NOTEBOOK_TAB } from '../models/notebook-tab.const';
 import type { NotebookTab } from '../models/notebook-tab.type';
+import type { FlashRequest } from '../models/flash-request.interface';
 import type { ScrollRequest } from '../models/scroll-request.interface';
 
 /**
  * The Notebook's UI state on the Link page (page-scoped, `provideLibraryPage()`): open or closed,
- * the tab, the highlight whose note is being edited and a request for the Reader to scroll to a
- * highlight. The data is the `HighlightsStore`.
+ * the tab, the highlight whose note is being edited and requests for the Reader to scroll to a
+ * highlight or to flash a cited paragraph. The data is the `HighlightsStore`.
  */
 @Service({ autoProvided: false })
 export class NotebookService {
@@ -16,12 +17,20 @@ export class NotebookService {
   readonly editingId = signal<string | null>(null);
   /** The Reader scrolls when this changes. */
   readonly scrollRequest = signal<ScrollRequest | null>(null);
-  /** Where focus should go next: back to the Notebook button, or into the panel. */
-  readonly focusTarget = signal<'button' | 'panel' | null>(null);
+  /** The Reader scrolls to a cited paragraph and flashes it when this changes. */
+  readonly flashRequest = signal<FlashRequest | null>(null);
+  /**
+   * Where focus should go next: back to the Notebook button, into the panel (the active
+   * highlight), or into the Ask composer.
+   */
+  readonly focusTarget = signal<'button' | 'panel' | 'composer' | null>(null);
   private serial = 0;
 
-  /** `focus` 'panel' moves focus to the active highlight once the panel shows. */
-  show(tab: NotebookTab = NOTEBOOK_TAB.Highlights, focus?: 'panel'): void {
+  /**
+   * `focus` 'panel' moves focus to the active highlight once the panel shows, 'composer' to the
+   * Ask question field.
+   */
+  show(tab: NotebookTab = NOTEBOOK_TAB.Highlights, focus?: 'panel' | 'composer'): void {
     this.tab.set(tab);
     this.open.set(true);
     if (focus) {
@@ -54,6 +63,12 @@ export class NotebookService {
 
   edit(id: string | null): void {
     this.editingId.set(id);
+  }
+
+  /** An Ask answer cited `¶block`: the Reader scrolls to that paragraph and flashes it. */
+  flash(block: number): void {
+    this.serial += 1;
+    this.flashRequest.set({ block, serial: this.serial });
   }
 
   /** The Reader should scroll to this offset of the article text. */

@@ -21,6 +21,8 @@ import {
   ReducedMotion,
 } from '@shelfmark/ui';
 import { HighlightToolbarComponent } from '../../../reader/highlights/components/highlight-toolbar/highlight-toolbar.component';
+import { ArticleAskStore } from '../../../reader/ask/services/article-ask.store';
+import { DigestActionsService } from '../../../reader/digest/services/digest-actions.service';
 import { HighlightSelectionService } from '../../../reader/highlights/services/highlight-selection.service';
 import { HighlightsStore } from '../../../reader/highlights/services/highlights.store';
 import { NotebookService } from '../../../reader/notebook/services/notebook.service';
@@ -61,6 +63,8 @@ export class PreviewReaderComponent {
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly motion = inject(ReducedMotion);
+  private readonly articleAsk = inject(ArticleAskStore);
+  private readonly digest = inject(DigestActionsService);
   private readonly view = viewChild(ReaderComponent);
   protected readonly toolbar = viewChild(HighlightToolbarComponent);
 
@@ -119,6 +123,14 @@ export class PreviewReaderComponent {
       this.preview.currentId();
       untracked(() => this.view()?.scrollToStart());
     });
+    // The Ask chat and the Digest belong to the link on screen (a switch starts them afresh).
+    effect(() => {
+      const id = this.preview.currentId();
+      untracked(() => {
+        this.articleAsk.bind(id);
+        this.digest.bind(id);
+      });
+    });
     // The highlights of the link on screen, against the canonical text of its stored copy.
     effect(() => {
       const id = this.preview.currentId();
@@ -136,6 +148,13 @@ export class PreviewReaderComponent {
     effect(() => {
       if (this.highlights.staleSerial() > 0) {
         untracked(() => this.reader.reloadArticle());
+      }
+    });
+    // An Ask answer cited `¶N`: scroll to that paragraph and flash it.
+    effect(() => {
+      const request = this.notebook.flashRequest();
+      if (request) {
+        untracked(() => this.view()?.flash(request.block - 1));
       }
     });
     // A highlight chosen in the Notebook or opened from another page: scroll the article to it.

@@ -17,6 +17,7 @@ import {
   SUMMARY_SOURCE,
 } from '@shelfmark/contracts';
 import { firstValueFrom, type Observable } from 'rxjs';
+import { MockHighlightsApi } from '../../reader/highlights/mock/mock-highlights.api';
 import { MockLibraryData } from '../../links/mock/mock-library-data';
 import { MockLinksApi } from '../../links/mock/mock-links.api';
 import { MOCK_LATENCY_MS } from '../../links/models/mock-latency.const';
@@ -55,6 +56,7 @@ function setup() {
       MockAiTidy,
       MockAiMeaning,
       MockAiAsk,
+      MockHighlightsApi,
       MockAskHistory,
       MockAiViewDraft,
       MockCleanupData,

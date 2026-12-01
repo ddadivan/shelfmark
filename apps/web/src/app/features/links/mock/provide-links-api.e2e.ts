@@ -59,6 +59,14 @@ import { HttpHighlightsApi } from '../../reader/highlights/http/http-highlights.
 import { MockHighlightsApi } from '../../reader/highlights/mock/mock-highlights.api';
 import { HIGHLIGHTS_API } from '../../reader/highlights/models/highlights-api.const';
 import type { HighlightsApi } from '../../reader/highlights/models/highlights-api.interface';
+import { HttpArticleAskApi } from '../../reader/ask/http/http-article-ask.api';
+import { MockArticleAskApi } from '../../reader/ask/mock/mock-article-ask.api';
+import { ARTICLE_ASK_API } from '../../reader/ask/models/article-ask-api.const';
+import type { ArticleAskApi } from '../../reader/ask/models/article-ask-api.interface';
+import { HttpDigestApi } from '../../reader/digest/http/http-digest.api';
+import { MockDigestApi } from '../../reader/digest/mock/mock-digest.api';
+import { DIGEST_API } from '../../reader/digest/models/digest-api.const';
+import type { DigestApi } from '../../reader/digest/models/digest-api.interface';
 import { HttpReaderApi } from '../../reader/http/http-reader.api';
 import { MockReaderApi } from '../../reader/mock/mock-reader.api';
 import { READER_API } from '../../reader/models/reader-api.const';
@@ -230,6 +238,15 @@ export function provideLinksApi(): Provider[] {
       provide: HIGHLIGHTS_LIBRARY_API,
       useFactory: (): HighlightsLibraryApi =>
         useRealApi() ? inject(HttpHighlightsLibraryApi) : inject(MockHighlightsLibraryApi),
+    },
+    {
+      provide: ARTICLE_ASK_API,
+      useFactory: (): ArticleAskApi =>
+        useRealApi() ? inject(HttpArticleAskApi) : inject(MockArticleAskApi),
+    },
+    {
+      provide: DIGEST_API,
+      useFactory: (): DigestApi => (useRealApi() ? inject(HttpDigestApi) : inject(MockDigestApi)),
     },
     { provide: READER_SAMPLE, useFactory: (): boolean => !useRealApi() },
     { provide: EXPORT_API, useExisting: MockExportApi },

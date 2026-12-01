@@ -20,6 +20,7 @@ export function createPreviewReaderStub() {
     detailsOpen,
     reading: computed(() => mode() === PREVIEW_MODE.Reader),
     empty: computed(() => mode() === PREVIEW_MODE.Reader && !loading() && article() === null),
+    isFinished: signal(false),
     meta: signal(''),
     notice: signal(''),
     setMode: vi.fn((next: PreviewMode) => mode.set(next)),
@@ -29,6 +30,7 @@ export function createPreviewReaderStub() {
     ),
     reloadArticle: vi.fn(),
     onProgress: vi.fn(() => Promise.resolve()),
+    markAsRead: vi.fn(() => Promise.resolve()),
   };
 }
 

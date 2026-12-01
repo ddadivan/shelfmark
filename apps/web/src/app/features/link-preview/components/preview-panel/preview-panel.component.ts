@@ -31,6 +31,7 @@ import { PreviewDetailsComponent } from '../preview-details/preview-details.comp
 import { PreviewMenuComponent } from '../preview-menu/preview-menu.component';
 import { PreviewReaderComponent } from '../preview-reader/preview-reader.component';
 import { ReadingSettingsComponent } from '../reading-settings/reading-settings.component';
+import { AskArticleButtonComponent } from '../../../reader/notebook/components/ask-article-button/ask-article-button.component';
 import { NotebookButtonComponent } from '../../../reader/notebook/components/notebook-button/notebook-button.component';
 import { NotebookComponent } from '../../../reader/notebook/components/notebook/notebook.component';
 import type { NotebookSource } from '../../../reader/notebook/models/notebook-source.interface';
@@ -55,6 +56,7 @@ import { PreviewNarrowDirective } from '../../directives/preview-narrow.directiv
     SegmentedControlComponent,
     TooltipDirective,
     TooltipGroupDirective,
+    AskArticleButtonComponent,
     NotebookButtonComponent,
     ToastAreaDirective,
     NotebookComponent,

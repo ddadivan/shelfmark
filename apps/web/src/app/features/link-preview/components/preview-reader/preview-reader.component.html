@@ -47,6 +47,25 @@
           <span>{{ link.summary }}</span>
         </p>
       }
+      @if (article) {
+        <div class="preview-reader__end">
+          <span class="preview-reader__end-text">
+            {{ 'preview.reader.end' | transloco: { minutes: article.minutes } }}
+          </span>
+          <ui-button
+            variant="secondary"
+            size="sm"
+            iconLeft="check"
+            [disabled]="reader.isFinished()"
+            (click)="reader.markAsRead()"
+          >
+            {{
+              (reader.isFinished() ? 'preview.reader.markedReadButton' : 'preview.reader.markRead')
+                | transloco
+            }}
+          </ui-button>
+        </div>
+      }
       @if (!article) {
         @if (link.summary) {
           <p class="preview-reader__description">{{ link.summary }}</p>

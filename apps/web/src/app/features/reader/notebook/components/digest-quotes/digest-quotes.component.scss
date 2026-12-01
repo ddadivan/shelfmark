@@ -1,0 +1,24 @@
+@use 'ui' as *;
+
+.digest-quotes__heading {
+  margin: 0 0 var(--space-1);
+  color: var(--text-muted);
+
+  @include type(label);
+}
+
+.digest-quotes__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.digest-quotes__hint {
+  margin: var(--space-1) 0 0;
+  color: var(--text-muted);
+
+  @include type(caption);
+}

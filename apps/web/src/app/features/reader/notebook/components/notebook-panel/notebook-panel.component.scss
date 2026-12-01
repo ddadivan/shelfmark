@@ -30,6 +30,12 @@
   padding-inline: var(--space-4);
 }
 
+:host(.notebook-panel--embedded) {
+  // Inside the tall sheet: the height of its body, so each tab scrolls its own list and its
+  // composer or footer stays in sight (not the whole panel in the sheet's scroll).
+  block-size: 100%;
+}
+
 :host(.notebook-panel--embedded) .notebook-panel__tabs {
   padding-block-start: var(--space-1);
 }

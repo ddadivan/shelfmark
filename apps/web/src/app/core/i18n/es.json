@@ -4225,7 +4225,8 @@
         "count": "Contando…",
         "read": "Leyendo un enlace…",
         "browse": "Revisando carpetas y etiquetas…",
-        "deep": "Mirando con más detalle…"
+        "deep": "Mirando con más detalle…",
+        "highlights": "Revisando tus subrayados…"
       },
       "cards": {
         "label": "Enlaces encontrados",
@@ -4270,7 +4271,13 @@
         "count": "Conté tus enlaces",
         "read": "Leí un enlace",
         "browse": "Revisé carpetas y etiquetas",
-        "deep": "Miré con más detalle"
+        "deep": "Miré con más detalle",
+        "highlights": {
+          "one": "Primero revisé tu {{count}} subrayado",
+          "many": "Primero revisé tus {{count}} subrayados",
+          "other": "Primero revisé tus {{count}} subrayados"
+        },
+        "highlightsPlain": "Primero revisé tus subrayados"
       },
       "found": {
         "one": "{{count}} encontrado",
@@ -4309,7 +4316,8 @@
         "unsaved": "Esta conversación no está guardada en tu historial de Ask. Si sales, se pierde.",
         "stay": "Quedarme",
         "leave": "Salir"
-      }
+      },
+      "openHighlights": "Abrir en Subrayados"
     },
     "connect": {
       "title": "Conecta tu asistente",
@@ -4751,7 +4759,13 @@
       "openOriginal": "Abrir el original",
       "newTab": "(se abre en una pestaña nueva)",
       "table": "Tabla",
-      "sampleNote": "Texto de ejemplo: ejecuta la API para ver artículos reales"
+      "sampleNote": "Texto de ejemplo: ejecuta la API para ver artículos reales",
+      "end": "Llegaste al final · {{minutes}} min",
+      "markRead": "Marcar como leído",
+      "markedReadButton": "Marcado como leído",
+      "markedRead": "Marcado como leído",
+      "markFailed": "No se pudo marcar como leído.",
+      "markRetry": "Reintentar"
     },
     "details": {
       "toggle": "Detalles",
@@ -5397,7 +5411,8 @@
       "label": "Selección",
       "highlight": "Resaltar",
       "note": "Nota",
-      "copy": "Copiar"
+      "copy": "Copiar",
+      "ask": "Preguntar"
     },
     "toast": {
       "saved": "Resaltado guardado",
@@ -5525,17 +5540,144 @@
       "noteLabel": "Nota",
       "done": "Copiado",
       "failed": "No se pudo copiar"
-    },
-    "digest": {
-      "heading": "El resumen llegará pronto",
-      "text": "Convierte tus resaltados y notas en unos pocos puntos para conservar."
-    },
-    "ask": {
-      "heading": "Las preguntas sobre este artículo llegarán pronto",
-      "text": "Haz una pregunta y recibe una respuesta del texto guardado."
     }
   },
-  "digest": {},
-  "articleAsk": {},
+  "digest": {
+    "kind": {
+      "key-points": "Puntos clave",
+      "summary": "Resumen",
+      "action-steps": "Pasos a seguir",
+      "terms": "Términos",
+      "questions": "Preguntas",
+      "goal": "Mi objetivo…"
+    },
+    "kindLabel": "Tipo de resumen",
+    "goal": {
+      "title": "Mi objetivo",
+      "label": "¿Qué quieres sacar de este artículo?",
+      "placeholder": "Por ejemplo: decidir si uso signals"
+    },
+    "draft": "Redactar con IA",
+    "draftAgain": "Redactar de nuevo",
+    "drafting": "Redactando…",
+    "points": {
+      "point": "Punto {{n}}",
+      "add": "Añadir punto",
+      "remove": "Quitar el punto {{n}}",
+      "empty": "Redacta puntos con IA o escribe los tuyos."
+    },
+    "quotes": {
+      "heading": "Citas de tus subrayados",
+      "added": "Añadido a tu resumen",
+      "full": "Un resumen puede citar hasta {{count}} subrayados."
+    },
+    "notice": {
+      "failed": "No se pudo redactar un borrador ahora. No contó para tu límite.",
+      "quota": "Has usado tus preguntas por ahora. Los borradores cuentan como preguntas.",
+      "quotaDay": "Has usado las preguntas de hoy. Redacta de nuevo mañana; aun así puedes escribir los puntos tú.",
+      "quotaMonth": "Has usado las preguntas de este mes. Redacta de nuevo el {{date}}; aun así puedes escribir los puntos tú.",
+      "noCopy": "Este enlace no tiene texto guardado para redactar un borrador."
+    },
+    "share": {
+      "label": "Mostrar en la página compartida",
+      "hint": "Tus puntos y las citas marcadas aparecen en el enlace para compartir de este artículo, bajo los subrayados",
+      "soon": "Compartir llegará pronto",
+      "switch": "Mostrar mi resumen en la página compartida"
+    },
+    "footer": {
+      "save": "Guardar en la tarjeta",
+      "copy": "Copiar como texto",
+      "saved": "Guardado",
+      "unsaved": "Sin guardar"
+    },
+    "saveFailed": "No se pudo guardar el resumen. Tus puntos siguen aquí.",
+    "retry": "Reintentar",
+    "replace": {
+      "title": "¿Reemplazar tus puntos?",
+      "message": "Un nuevo borrador reemplaza los puntos que cambiaste y no guardaste.",
+      "confirm": "Reemplazar",
+      "cancel": "Conservar los míos"
+    },
+    "loading": "Cargando el resumen",
+    "loadFailed": "No se pudo cargar tu resumen.",
+    "remove": {
+      "title": "¿Quitar el resumen?",
+      "message": "Quitaste todos los puntos, así que al guardar se quita el resumen de este artículo, con sus citas marcadas.",
+      "confirm": "Quitar resumen",
+      "cancel": "Seguir editando"
+    },
+    "discarded": "Los puntos sin guardar de tu resumen no se conservaron.",
+    "discardedSave": "Guardarlos",
+    "discardedSaved": "Resumen guardado"
+  },
+  "articleAsk": {
+    "label": "Preguntar sobre este artículo",
+    "placeholder": "Preguntar sobre este artículo",
+    "followUp": "Hacer otra pregunta",
+    "send": "Preguntar",
+    "stop": "Detener",
+    "scope": "Las respuestas usan solo la copia guardada de este artículo, las escribe una IA y pueden ser incorrectas.",
+    "reading": "Leyendo el artículo…",
+    "cite": "Ir al párrafo {{n}}",
+    "about": "Sobre: “{{text}}”",
+    "removeQuote": "Quitar la cita",
+    "historyTrimmed": "En este chat solo se recuerdan las preguntas más recientes.",
+    "startersLabel": "Preguntas sugeridas",
+    "starter": {
+      "keyPoints": "Puntos clave en 5 líneas",
+      "next": "¿Qué hago después de leer?",
+      "explain": "Explica la idea principal con sencillez"
+    },
+    "allowance": {
+      "month": {
+        "one": "{{left}} de {{total}} pregunta restante este mes",
+        "many": "{{left}} de {{total}} preguntas restantes este mes",
+        "other": "{{left}} de {{total}} preguntas restantes este mes"
+      },
+      "day": {
+        "one": "{{left}} de {{total}} pregunta restante hoy",
+        "many": "{{left}} de {{total}} preguntas restantes hoy",
+        "other": "{{left}} de {{total}} preguntas restantes hoy"
+      }
+    },
+    "shared": "compartidas con Preguntar a tu estantería",
+    "noCopy": {
+      "heading": "Todavía no hay nada que preguntar",
+      "text": "Este enlace aún no tiene texto guardado, así que no hay nada que preguntar.",
+      "line": "Este enlace no tiene texto guardado para responder."
+    },
+    "limit": {
+      "day": "Has usado las preguntas de hoy. Vuelve a preguntar mañana; leer y subrayar funcionan como siempre.",
+      "month": "Has usado las preguntas de este mes. Vuelve a preguntar el {{date}}; leer y subrayar funcionan como siempre."
+    },
+    "error": {
+      "counted": "No se pudo obtener una respuesta ahora."
+    },
+    "open": "Preguntar sobre este artículo",
+    "actions": {
+      "copy": "Copiar",
+      "addToDigest": "Añadir al resumen",
+      "saveAsNote": "Guardar como nota"
+    },
+    "digest": {
+      "added": "Añadido a tu resumen",
+      "view": "Ver",
+      "full": "Tu resumen está lleno ({{count}} puntos)."
+    },
+    "note": {
+      "confirmTitle": "¿Añadir esta respuesta a tu nota?",
+      "confirmMessage": "Se añade al final de tu nota de este enlace. Lo que escribiste queda como está.",
+      "confirm": "Añadir a la nota",
+      "cancel": "Cancelar",
+      "tooLongTitle": "Esta respuesta no cabe en tu nota",
+      "tooLongMessage": "Tu nota tiene sitio para {{left}} caracteres más y esta respuesta necesita {{needed}}. No se cambió nada.",
+      "copyAnswer": "Copiar respuesta",
+      "close": "Cerrar",
+      "saved": "Añadido a tu nota"
+    },
+    "counter": "caracteres",
+    "tooLong": "La pregunta es demasiado larga. Manténla por debajo de {{max}} caracteres.",
+    "tooShort": "Escribe al menos {{min}} caracteres para preguntar."
+  },
   "sharedHighlights": {}
 }

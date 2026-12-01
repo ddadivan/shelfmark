@@ -1,10 +1,10 @@
 import type { AskEvent } from '@shelfmark/contracts';
-import type { AskSseParser } from '../models/ask-sse-parser.interface';
+import type { SseParser } from '../models/sse-parser.interface';
 import { toAskEvent } from './to-ask-event';
 
 const DATA = 'data:';
 
-function parseBlock(block: string): AskEvent | null {
+function parseBlock<T>(block: string, narrow: (value: unknown) => T | null): T | null {
   const data = block
     .split('\n')
     .filter((line) => line.startsWith(DATA))
@@ -14,31 +14,60 @@ function parseBlock(block: string): AskEvent | null {
     return null;
   }
   try {
-    return toAskEvent(JSON.parse(data));
+    return narrow(JSON.parse(data));
   } catch {
     return null;
   }
 }
 
+/** The longest event the reader keeps (characters): a block beyond it is dropped, never buffered whole. */
+export const SSE_BLOCK_MAX = 64 * 1024;
+
 /**
- * A reader for the Ask stream (ADR 0052, plan 10.1): events are `data: <json>` lines ended by a
- * blank line. Text may arrive split anywhere, several events in one chunk or one event over many;
- * lines without `data:` (comments, other fields), broken JSON and unknown event types are skipped.
+ * A reader for an event stream (ADR 0052, plan 10.1; Ask your shelf and Ask about this article):
+ * `narrow` turns one parsed payload into an event or `null` (skipped). Events are `data: <json>`
+ * lines ended by a blank line. Text may arrive split anywhere, several events in one chunk or one
+ * event over many; lines without `data:` (comments, other fields), broken JSON and unknown event
+ * types are skipped. An event longer than `SSE_BLOCK_MAX` characters is dropped (the reader skips
+ * to the next blank line), so a stream that never ends an event cannot grow the buffer.
  */
-export function createAskSseParser(): AskSseParser {
+export function createSseParser<T>(narrow: (value: unknown) => T | null): SseParser<T> {
   let buffer = '';
-  const drain = (final: boolean): AskEvent[] => {
+  // Inside an event that passed the limit: everything up to the next blank line is skipped.
+  let skipping = false;
+  const drain = (final: boolean): T[] => {
+    if (skipping) {
+      const end = buffer.indexOf('\n\n');
+      if (end === -1) {
+        buffer = '';
+        return [];
+      }
+      buffer = buffer.slice(end + 2);
+      skipping = false;
+    }
     const blocks = buffer.split('\n\n');
     buffer = final ? '' : (blocks.pop() ?? '');
-    return blocks.map(parseBlock).filter((event): event is AskEvent => event !== null);
+    if (buffer.length > SSE_BLOCK_MAX) {
+      buffer = '';
+      skipping = true;
+    }
+    return blocks
+      .filter((block) => block.length <= SSE_BLOCK_MAX)
+      .map((block) => parseBlock(block, narrow))
+      .filter((event): event is T => event !== null);
   };
   return {
-    push(chunk: string): AskEvent[] {
+    push(chunk: string): T[] {
       buffer += chunk.replace(/\r\n?/gu, '\n');
       return drain(false);
     },
-    end(): AskEvent[] {
+    end(): T[] {
       return drain(true);
     },
   };
+}
+
+/** The reader of the `POST /api/ai/ask` stream. */
+export function createAskSseParser(): SseParser<AskEvent> {
+  return createSseParser(toAskEvent);
 }

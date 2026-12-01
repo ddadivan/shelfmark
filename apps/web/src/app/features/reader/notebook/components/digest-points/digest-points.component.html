@@ -1,0 +1,38 @@
+@if (store.points().length > 0) {
+  <ul class="digest-points__list">
+    @for (point of store.points(); track $index) {
+      <li class="digest-points__item">
+        <ui-textarea
+          class="digest-points__field"
+          labelHidden
+          [appFocusWhen]="added() === $index"
+          [rows]="1"
+          [maxRows]="6"
+          [label]="'digest.points.point' | transloco: { n: $index + 1 }"
+          [value]="point"
+          (valueChange)="store.editPoint($index, $event)"
+        />
+        <ui-button
+          variant="ghost"
+          iconOnly
+          iconLeft="close"
+          [size]="size()"
+          [ariaLabel]="'digest.points.remove' | transloco: { n: $index + 1 }"
+          (click)="remove($index)"
+        />
+      </li>
+    }
+  </ul>
+} @else if (store.load() === 'ready') {
+  <p class="digest-points__empty">{{ 'digest.points.empty' | transloco }}</p>
+}
+<ui-button
+  class="digest-points__add"
+  variant="ghost"
+  iconLeft="add"
+  [size]="size()"
+  [disabled]="store.pointsFull()"
+  (click)="add()"
+>
+  {{ 'digest.points.add' | transloco }}
+</ui-button>

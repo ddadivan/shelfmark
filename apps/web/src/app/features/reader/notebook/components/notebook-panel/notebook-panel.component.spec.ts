@@ -20,7 +20,17 @@ async function setup(aiOn = false) {
       ...provideHighlightsForTest({
         list: () => of({ items: [highlightOf(), highlightOf({ id: 'b' })] }),
       }),
-      { provide: AiSettingsStore, useValue: { isOn: signal(aiOn) } },
+      {
+        provide: AiSettingsStore,
+        useValue: {
+          isOn: signal(aiOn),
+          askOn: signal(aiOn),
+          askAllowance: signal({ questionsLeft: 4, period: 'month', resetsOn: '2026-12-01' }),
+          response: signal({ entitlements: { aiTier: 'free' } }),
+          askAllowanceSeen: () => undefined,
+          refresh: () => Promise.resolve(),
+        },
+      },
     ],
   });
   await loadEnglish();
@@ -58,14 +68,26 @@ describe('NotebookPanelComponent', () => {
     expect(tabs(on.element)).toEqual(['Highlights 2', 'Digest', 'Ask']);
   });
 
-  it('shows the empty Digest and Ask placeholders', async () => {
+  it('shows the Digest editor on its tab', async () => {
     const { element, notebook, fixture } = await setup(true);
     notebook.setTab(NOTEBOOK_TAB.Digest);
     await fixture.whenStable();
-    expect(element.textContent).toContain('Digest is coming soon');
+    expect(element.textContent).toContain('Draft with AI');
+    expect(element.textContent).toContain('Add point');
+    expect(element.textContent).toContain('Quotes from your highlights');
+    expect(await axeViolations(element)).toEqual([]);
+  });
+
+  it('shows the Ask composer with its name, the starters and the real allowance', async () => {
+    const { element, notebook, fixture } = await setup(true);
     notebook.setTab(NOTEBOOK_TAB.Ask);
     await fixture.whenStable();
-    expect(element.textContent).toContain('Questions about this article are coming soon');
+    expect(
+      element.querySelector('textarea')?.getAttribute('aria-label') ?? element.textContent,
+    ).toContain('Ask about this article');
+    expect(element.textContent).toContain('Key points in 5 lines');
+    expect(element.textContent).toContain('4 of 5 questions left this month');
+    expect(await axeViolations(element)).toEqual([]);
   });
 
   it('has no head of its own inside a sheet', async () => {
