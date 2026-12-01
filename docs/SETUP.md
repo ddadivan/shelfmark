@@ -46,6 +46,7 @@ The local database is PGlite (embedded PostgreSQL, ADR 0025): no Docker and noth
 
 **Later, by issue:**
 
+- CI caches (nothing to configure): `node_modules` is restored by `.github/actions/setup-workspace` on an exact lockfile / Node / OS / CPU match and `npm ci` runs only on a miss; the Playwright browser is cached per version and Chromium's system packages are installed only when it does not start (`tools/ci/install-chromium.sh`). A cache is readable by the branch that saved it, by PRs into that branch and from the default branch, and GitHub removes caches unused for 7 days or over the repository's 10 GB, so a cold start after a quiet week just costs one `npm ci`. Deleting a cache in the repository's Actions → Caches page is safe at any time.
 - Rulesets (configured in **the CI task** and in the release-flow switch, ADR 0035; reference only here):
   - `main`: PR required, the required checks, no force-push or deletion, 0 approvals; merge methods **Merge** and **Squash**, **no** "Require linear history" (the release PR `stage → main` is a merge commit).
   - `stage`: PR required, required checks `lint-test-build`, `e2e`, `npm-audit`, `gitleaks`, no force-push or deletion, 0 approvals; merge methods **Squash** and **Merge** (merge only for `main → stage` after a hotfix), no rebase, no linear history.

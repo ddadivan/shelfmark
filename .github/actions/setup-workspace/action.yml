@@ -1,0 +1,30 @@
+name: Set up the workspace
+description: >-
+  Node from .nvmrc and the root node_modules, restored from a cache on an exact hit (no `npm ci`)
+  and installed with `npm ci` on a miss (the cache is saved when the job ends well). Run it after
+  the checkout.
+
+# What the key holds: the runner OS and CPU (native binaries of esbuild, swc, nx, lmdb differ), the
+# exact Node version (native modules are built for it) and the lockfile and .npmrc (what `npm ci`
+# installs). There is no restore-keys fallback on purpose: a node_modules of an older lockfile is
+# never restored, a miss installs from scratch. Install scripts are off for the packages that need
+# none (`allowScripts` in package.json) and `prepare` (git hooks) does nothing on CI, so there is
+# no step of `npm ci` that a hit would skip; Prisma's client is an Nx target (`prisma-generate`).
+# A cache is readable by the branch that saved it, by PRs into it and from the default branch, so
+# pushes to `stage` and `main` keep it warm for the PRs.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      id: node
+      with:
+        node-version-file: .nvmrc
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      id: modules
+      with:
+        path: node_modules
+        key: node-modules-${{ runner.os }}-${{ runner.arch }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json', '.npmrc') }}
+    - name: Install the dependencies (cache miss)
+      if: steps.modules.outputs.cache-hit != 'true'
+      shell: bash
+      run: npm ci

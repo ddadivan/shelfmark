@@ -39,17 +39,13 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
+      - uses: ./.github/actions/setup-workspace
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .nx/cache
           key: nx-static-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
           restore-keys: |
             nx-static-${{ runner.os }}-
-      - run: npm ci
       - uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
         with:
           # Affected base: the PR's target branch, or the pushed branch itself.
@@ -107,17 +103,13 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
+      - uses: ./.github/actions/setup-workspace
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .nx/cache
           key: nx-build-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
           restore-keys: |
             nx-build-${{ runner.os }}-
-      - run: npm ci
       - uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
         with:
           # Affected base: the PR's target branch, or the pushed branch itself.
@@ -167,17 +159,13 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
+      - uses: ./.github/actions/setup-workspace
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .nx/cache
           key: nx-unit-${{ matrix.group }}-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
           restore-keys: |
             nx-unit-${{ matrix.group }}-${{ runner.os }}-
-      - run: npm ci
       - uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
         with:
           # Affected base: the PR's target branch, or the pushed branch itself.
@@ -229,13 +217,8 @@ jobs:
         if: steps.api.outputs.merge == 'true'
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: ./.github/actions/setup-workspace
         if: steps.api.outputs.merge == 'true'
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - if: steps.api.outputs.merge == 'true'
-        run: npm ci
       - name: Merge the API shards and check the coverage thresholds
         if: steps.api.outputs.merge == 'true'
         working-directory: apps/api
@@ -253,7 +236,7 @@ jobs:
   # The `e2e` bundle of the web app, built once per run (#362) and shared as the `web-e2e-build`
   # artifact with the `e2e web` shards and `lighthouse`, which used to build it each on their own.
   # They do not wait for this job with `needs`: they start at once, do their own setup (checkout,
-  # npm ci, Chromium) while this job builds, then wait for the artifact
+  # the node_modules cache, Chromium) while this job builds, then wait for the artifact
   # (tools/ci/wait-for-artifact.sh). Skips the build when no browser job needs it: on a PR that
   # leaves web-e2e (and so `web`) unaffected; pushes always build, because Lighthouse always runs
   # there. The Visual workflow builds its own copy inside the Playwright container.
@@ -269,17 +252,13 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
+      - uses: ./.github/actions/setup-workspace
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .nx/cache
           key: nx-web-build-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
           restore-keys: |
             nx-web-build-${{ runner.os }}-
-      - run: npm ci
       - uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
         with:
           # Affected base: the PR's target branch, or the pushed branch itself.
@@ -345,11 +324,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
+      - uses: ./.github/actions/setup-workspace
       - uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
         with:
           # Affected base: the PR's target branch, or the pushed branch itself.
@@ -361,8 +336,8 @@ jobs:
           projects="$(npx nx show projects --affected --with-target e2e --json)"
           echo "Affected projects with e2e: ${projects}"
           if [ "$projects" = "[]" ]; then echo "needed=false" >> "$GITHUB_OUTPUT"; else echo "needed=true" >> "$GITHUB_OUTPUT"; fi
-      # The browser download is cached per Playwright version (#362); the system packages are still
-      # installed on every run, with a browser-only fallback when the Ubuntu mirrors fail.
+      # The browser download is cached per Playwright version (#362); the system packages are only
+      # installed when Chromium does not start on the runner (tools/ci/install-chromium.sh).
       - name: Read the Playwright version
         id: playwright
         if: steps.browser.outputs.needed == 'true'
@@ -458,10 +433,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
+      - uses: ./.github/actions/setup-workspace
       # Keeps the Storybook build of earlier runs (`test-storybook` builds it first).
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -470,7 +442,6 @@ jobs:
           restore-keys: |
             nx-e2e-storybook-${{ runner.os }}-
             nx-e2e-${{ runner.os }}-
-      - run: npm ci
       - uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
         with:
           # Affected base: the PR's target branch, or the pushed branch itself.
@@ -482,8 +453,8 @@ jobs:
           projects="$(npx nx show projects --affected --with-target test-storybook --json)"
           echo "Affected projects with test-storybook: ${projects}"
           if [ "$projects" = "[]" ]; then echo "needed=false" >> "$GITHUB_OUTPUT"; else echo "needed=true" >> "$GITHUB_OUTPUT"; fi
-      # The browser download is cached per Playwright version (#362); the system packages are still
-      # installed on every run, with a browser-only fallback when the Ubuntu mirrors fail.
+      # The browser download is cached per Playwright version (#362); the system packages are only
+      # installed when Chromium does not start on the runner (tools/ci/install-chromium.sh).
       - name: Read the Playwright version
         id: playwright
         if: steps.browser.outputs.needed == 'true'
@@ -543,13 +514,8 @@ jobs:
       - name: List the flaky tests in the job summary
         if: needs.e2e-web.result == 'success' || needs.e2e-web.result == 'failure'
         run: node tools/ci/flaky-summary.mjs "${RUNNER_TEMP}/flaky-reports"
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: ./.github/actions/setup-workspace
         if: needs.e2e-web.result == 'failure'
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - if: needs.e2e-web.result == 'failure'
-        run: npm ci
       - name: Download the blob reports
         if: needs.e2e-web.result == 'failure'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -596,15 +562,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-          # The npm cache also holds the isolated Lighthouse CI install (tools/lighthouse).
-          cache-dependency-path: |
-            package-lock.json
-            tools/lighthouse/package-lock.json
-      - run: npm ci
+      - uses: ./.github/actions/setup-workspace
       - uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
         with:
           # Affected base: the PR's target branch, or the pushed branch itself.
@@ -624,8 +582,8 @@ jobs:
           else
             echo "needed=false" >> "$GITHUB_OUTPUT"
           fi
-      # The browser download is cached per Playwright version (#362); the system packages are still
-      # installed on every run, with a browser-only fallback when the Ubuntu mirrors fail.
+      # The browser download is cached per Playwright version (#362); the system packages are only
+      # installed when Chromium does not start on the runner (tools/ci/install-chromium.sh).
       - name: Read the Playwright version
         id: playwright
         if: steps.web.outputs.needed == 'true'
