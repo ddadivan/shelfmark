@@ -155,6 +155,7 @@ export const WithCount: Story = {
             <ui-button variant="secondary" [count]="12" countLabel="12 videos">Videos</ui-button>
             <ui-button variant="secondary" [count]="0">Highlights</ui-button>
             <ui-button variant="primary" [count]="6">Review</ui-button>
+            <ui-button variant="danger" iconLeft="trash" [count]="4" countLabel="4 links">Delete</ui-button>
             <ui-button variant="ghost" size="sm" [count]="1204">All links</ui-button>
           </div>
         }

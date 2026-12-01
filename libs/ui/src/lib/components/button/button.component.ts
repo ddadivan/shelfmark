@@ -89,10 +89,14 @@ export class ButtonComponent implements UiFocusTarget {
    * A quiet count next to the label ("Notebook 3": `text-muted`, tabular figures, never a badge).
    * Left out when `null` / empty; `0` shows. Ignored by an icon-only button. It is part of the
    * accessible name: the label text reads "Notebook 3", a button named by `ariaLabel` gets the
-   * count appended, and `countLabel` ("3 highlights") replaces the bare number for assistive tech.
+   * count appended after a space, and `countLabel` replaces the bare number for assistive tech.
    */
   readonly count = input<number | string | null>(null);
-  /** The count spelled out for assistive tech ("3 highlights"); the number itself is then hidden from it. */
+  /**
+   * The count as assistive tech reads it ("3 highlights"); the visible number is then hidden from
+   * it. It follows the label after a plain space, so it carries its own wording and punctuation
+   * (give "3 highlights", or ", 3 highlights" if a pause is wanted).
+   */
   readonly countLabel = input('');
   readonly disabled = input(false, { transform: booleanAttribute });
   /**
@@ -236,7 +240,7 @@ export class ButtonComponent implements UiFocusTarget {
     if (!label || count === null) {
       return label ?? '';
     }
-    return `${label}, ${this.countLabel() || count}`;
+    return `${label} ${this.countLabel() || count}`;
   });
   protected readonly singleIcon = computed(() => this.iconLeft() ?? this.iconRight());
 

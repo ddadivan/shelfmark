@@ -27,17 +27,22 @@
   overflow-wrap: anywhere;
 }
 
-// A count sits quietly next to the label (Shelf: counts never go in badges). Filled variants keep
-// the button's own text colour and soften it instead, so contrast holds on `primary` and `danger`.
+// A count sits quietly next to the label (Shelf: counts never go in badges). On `primary` it is the
+// button's own text colour softened to 72% (9.4:1 light, 6.1:1 dark); on `danger` softening fails
+// 4.5:1 (3.6:1 light, 4.0:1 dark), so it keeps the full `on-primary` colour and is told apart by
+// weight and spacing only. `button-count.spec.ts` computes both from the token files.
 .ui-button__count {
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
   font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
 }
 
 .ui-button--primary .ui-button__count,
 .ui-button--danger .ui-button__count {
   color: inherit;
+}
+
+.ui-button--primary .ui-button__count {
   opacity: 0.72;
 }
 
