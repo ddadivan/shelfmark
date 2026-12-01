@@ -7,6 +7,7 @@ import { LINKS_SCOPE } from '../models/links-scope.const';
 import { LINK_DROP_ATTRIBUTE } from '../models/link-drop-attribute.const';
 import { LINK_DROP_HALF_ATTRIBUTE } from '../models/link-drop-half-attribute.const';
 import { LinkSelectionStore } from '../../../stores/link-selection.store';
+import { SIDEBAR_HIGHLIGHTS_ID } from '../../../shell/sidebar/models/sidebar-highlights-id.const';
 import { SIDEBAR_RECENT_ID } from '../../../shell/sidebar/models/sidebar-recent-id.const';
 import { SIDEBAR_REMINDERS_ID } from '../../../shell/sidebar/models/sidebar-reminders-id.const';
 import { SIDEBAR_TODAY_ID } from '../../../shell/sidebar/models/sidebar-today-id.const';
@@ -28,6 +29,7 @@ const PINNED_ROW_SELECTOR = '[data-pin]';
 const NO_DROP_TREE_IDS: readonly string[] = [
   LINKS_SCOPE.All,
   LINKS_SCOPE.Favorites,
+  SIDEBAR_HIGHLIGHTS_ID,
   SIDEBAR_RECENT_ID,
   SIDEBAR_REMINDERS_ID,
   SIDEBAR_TODAY_ID,

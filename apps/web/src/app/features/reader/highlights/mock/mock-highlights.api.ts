@@ -31,7 +31,7 @@ const CONTROL_CHARACTERS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/;
  * link that is not in the mock library, 409 `NoCopy` / `Stale` / `Overlap`, the per-link cap, a
  * note edit on a received highlight is a 404, Remove works on both). The canonical text is
  * `readerArticleText` of the mock article of the link. The storage is `MockHighlightsData`,
- * shared with the across-links API: the first readable links of the library start with highlights
+ * shared with the across-links API: the next readable links of the library start with highlights
  * and the first one with an orphaned highlight, so the "Not in the current copy" group can be seen.
  */
 @Service()

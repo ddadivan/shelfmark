@@ -1,3 +1,4 @@
+import { provideHighlightsLibraryForTest } from '../../testing/highlights-providers';
 import { LIBRARY_SETTINGS_DEFAULT } from '@shelfmark/contracts';
 import { Component, inject } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -100,6 +101,7 @@ describe('AppShellComponent', () => {
     };
     TestBed.configureTestingModule({
       providers: [
+        ...provideHighlightsLibraryForTest(),
         provideRouter([
           { path: 'sign-in', children: [] },
           { path: 'settings', children: [] },
@@ -143,6 +145,7 @@ describe('AppShellComponent', () => {
     };
     TestBed.configureTestingModule({
       providers: [
+        ...provideHighlightsLibraryForTest(),
         provideRouter([
           { path: 'settings', children: [] },
           { path: '', component: AppShellComponent },
@@ -179,6 +182,7 @@ describe('AppShellComponent', () => {
     };
     TestBed.configureTestingModule({
       providers: [
+        ...provideHighlightsLibraryForTest(),
         provideRouter([{ path: '', component: AppShellComponent }]),
         provideTransloco({ config: translocoConfig, loader: AppTranslocoLoader }),
         { provide: AUTH_API, useValue: api },
@@ -210,6 +214,7 @@ describe('AppShellComponent', () => {
     };
     TestBed.configureTestingModule({
       providers: [
+        ...provideHighlightsLibraryForTest(),
         provideRouter([
           {
             path: '',
@@ -247,6 +252,7 @@ describe('AppShellComponent', () => {
     const shortcuts = { open: vi.fn(), handleShortcut: vi.fn() };
     TestBed.configureTestingModule({
       providers: [
+        ...provideHighlightsLibraryForTest(),
         provideRouter([{ path: '', component: AppShellComponent }]),
         provideTransloco({ config: translocoConfig, loader: AppTranslocoLoader }),
         { provide: AUTH_API, useValue: api },
@@ -279,6 +285,7 @@ describe('AppShellComponent', () => {
     const toasts = { handleShortcut: vi.fn(() => true) };
     TestBed.configureTestingModule({
       providers: [
+        ...provideHighlightsLibraryForTest(),
         provideRouter([{ path: '', component: AppShellComponent }]),
         provideTransloco({ config: translocoConfig, loader: AppTranslocoLoader }),
         { provide: AUTH_API, useValue: api },
@@ -323,6 +330,7 @@ describe('AppShellComponent', () => {
       };
       TestBed.configureTestingModule({
         providers: [
+          ...provideHighlightsLibraryForTest(),
           provideRouter([
             {
               path: '',
@@ -593,6 +601,7 @@ describe('AppShellComponent styles', () => {
   async function shellStyles(): Promise<string> {
     TestBed.configureTestingModule({
       providers: [
+        ...provideHighlightsLibraryForTest(),
         provideRouter([{ path: '', component: AppShellComponent }]),
         provideTransloco({ config: translocoConfig, loader: AppTranslocoLoader }),
         {

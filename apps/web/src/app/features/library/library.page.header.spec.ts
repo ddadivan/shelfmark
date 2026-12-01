@@ -1,3 +1,4 @@
+import { provideHighlightsLibraryForTest } from '../../../testing/highlights-providers';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -39,6 +40,7 @@ async function setup(scope: LinksScope, folderId?: string) {
   TestBed.configureTestingModule({
     providers: [
       provideTranslocoForTest(),
+      ...provideHighlightsLibraryForTest(),
       provideRouter([]),
       {
         provide: LINKS_API,

@@ -521,6 +521,8 @@
           {{ 'library.refetchFailed' | transloco }}
           <ui-button size="sm" (click)="retry()">{{ 'library.error.retry' | transloco }}</ui-button>
         </ui-notice>
+        } @if (filters.searching()) {
+        <app-search-highlights [query]="filters.query()" />
         } @if (feed.subfolders().length > 0) {
         <ul
           class="library__folders"

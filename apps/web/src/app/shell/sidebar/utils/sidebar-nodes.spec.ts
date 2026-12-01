@@ -7,6 +7,7 @@ const LABELS: SidebarLabels = {
   favorites: 'Favorites',
   actions: 'Actions for {name}',
   recent: 'Recently opened',
+  highlights: 'Highlights',
   today: 'Today',
   trash: 'Trash',
   data: 'Data & help',
@@ -21,9 +22,17 @@ describe('sidebar nodes', () => {
       ['all', 'All links', 5],
       ['unsorted', 'Unsorted', 2],
       ['favorites', 'Favorites', 1],
+      ['highlights', 'Highlights', undefined],
       ['today', 'Today', undefined],
       ['recent', 'Recently opened', undefined],
     ]);
+  });
+
+  it('counts the passages on the Highlights row, after Favorites', () => {
+    const nodes = fixedNodes(LABELS, null, undefined, undefined, 24);
+    const row = nodes.find((node) => node.id === 'highlights');
+    expect(row).toMatchObject({ name: 'Highlights', icon: 'marker', count: 24 });
+    expect(nodes.findIndex((node) => node.id === 'highlights')).toBe(3);
   });
 
   it('counts the due reminders on the Today row, even without link counts', () => {

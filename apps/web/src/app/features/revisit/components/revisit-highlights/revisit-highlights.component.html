@@ -1,0 +1,43 @@
+@if (highlights.shown()) {
+  <section class="revisit-hl" aria-labelledby="revisit-highlights">
+    <div class="revisit-hl__head">
+      <h2 class="revisit-hl__heading" id="revisit-highlights">
+        {{ 'revisit.highlights.title' | transloco }}
+        <small class="revisit-hl__hint">{{ 'revisit.highlights.hint' | transloco }}</small>
+      </h2>
+      <ui-button
+        variant="ghost"
+        size="sm"
+        iconLeft="refresh"
+        [disabled]="highlights.loading()"
+        (click)="highlights.others()"
+      >
+        {{ 'revisit.highlights.others' | transloco }}
+      </ui-button>
+    </div>
+    <ul class="revisit-hl__cards">
+      @for (item of highlights.items(); track item.id) {
+        <li class="revisit-hl__card">
+          <ui-highlight-card
+            [variant]="CARD.Card"
+            [text]="item.text"
+            [note]="item.note"
+            [noteLabel]="'highlights.item.note' | transloco"
+            [meta]="meta(item)"
+          >
+            <div class="revisit-hl__action">
+              <ui-button
+                size="sm"
+                variant="secondary"
+                [ariaLabel]="openLabel(item)"
+                (click)="open(item)"
+              >
+                {{ 'revisit.highlights.open' | transloco }}
+              </ui-button>
+            </div>
+          </ui-highlight-card>
+        </li>
+      }
+    </ul>
+  </section>
+}

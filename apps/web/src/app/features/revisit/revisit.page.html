@@ -153,7 +153,9 @@
       }
     </ul>
   </section>
-  } @if (revisit.forgotten().length > 0) {
+  }
+  <app-revisit-highlights />
+  @if (revisit.forgotten().length > 0) {
   <section class="revisit__group" aria-labelledby="revisit-forgotten">
     <h2 class="revisit__heading" id="revisit-forgotten">
       {{ 'revisit.forgotten.title' | transloco }}

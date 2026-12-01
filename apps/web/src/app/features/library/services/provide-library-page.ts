@@ -14,6 +14,7 @@ import { HighlightSelectionService } from '../../reader/highlights/services/high
 import { HighlightsStore } from '../../reader/highlights/services/highlights.store';
 import { NotebookActionsService } from '../../reader/notebook/services/notebook-actions.service';
 import { NotebookService } from '../../reader/notebook/services/notebook.service';
+import { OpenAtHighlight } from '../../highlights/services/open-at-highlight.service';
 import { PreviewReaderService } from '../../link-preview/services/preview-reader.service';
 
 /**
@@ -38,5 +39,6 @@ export function provideLibraryPage(): Provider[] {
     NotebookService,
     NotebookActionsService,
     HighlightSelectionService,
+    OpenAtHighlight,
   ];
 }

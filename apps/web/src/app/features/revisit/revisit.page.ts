@@ -32,6 +32,8 @@ import type { RemindOption } from '../reminders/models/remind-option.interface';
 import { ReminderActionsService } from '../reminders/services/reminder-actions.service';
 import { ReminderFormatService } from '../reminders/services/reminder-format.service';
 import { remindPresets } from '../reminders/utils/remind-presets';
+import { RevisitHighlightsComponent } from './components/revisit-highlights/revisit-highlights.component';
+import { RevisitHighlights } from './services/revisit-highlights.service';
 import { RevisitService } from './services/revisit.service';
 
 /**
@@ -53,9 +55,10 @@ import { RevisitService } from './services/revisit.service';
     MenuItemComponent,
     MenuTriggerDirective,
     MeterComponent,
+    RevisitHighlightsComponent,
     SkeletonComponent,
   ],
-  providers: [RevisitService],
+  providers: [RevisitHighlights, RevisitService],
   templateUrl: './revisit.page.html',
   styleUrls: ['./revisit.page.scss', './revisit-loading.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

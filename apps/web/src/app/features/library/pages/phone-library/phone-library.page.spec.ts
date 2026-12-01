@@ -1,3 +1,4 @@
+import { provideHighlightsLibraryForTest } from '../../../../../testing/highlights-providers';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
@@ -28,6 +29,7 @@ async function setup(phone = true, ai?: FakeAiApi, forgotten = 0) {
   const open = vi.fn();
   TestBed.configureTestingModule({
     providers: [
+      ...provideHighlightsLibraryForTest(),
       provideTranslocoForTest(),
       provideRouter([
         { path: 'links', children: [] },

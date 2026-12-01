@@ -8,6 +8,7 @@ import { READER_API } from '../../reader/models/reader-api.const';
 import { RediscoverStore } from '../../rediscover/services/rediscover.store';
 import type { ContinueItem } from '../models/continue-item.interface';
 import { REVISIT_RECENT_MAX } from '../models/revisit-recent-max.const';
+import { RevisitHighlights } from './revisit-highlights.service';
 import { openedWithin } from '../utils/opened-within';
 
 /**
@@ -15,7 +16,8 @@ import { openedWithin } from '../utils/opened-within';
  * for coming back, built from data the app already has. Due reminders (`RemindersStore`),
  * Continue reading (the Reader progress of `READER_API`, kept per link by the API),
  * Forgotten this week (`RediscoverStore`) and Recently opened (the history of `LinksStore`, last
- * 30 days, the newest few).
+ * 30 days, the newest few). "From your highlights" has its own service (`RevisitHighlights`); the
+ * page is empty only when that group is too.
  */
 @Service({ autoProvided: false })
 export class RevisitService {
@@ -24,6 +26,7 @@ export class RevisitService {
   private readonly links = inject(LinksStore);
   private readonly linksApi = inject(LINKS_API);
   private readonly reader = inject(READER_API);
+  private readonly highlights = inject(RevisitHighlights);
 
   /** One "now" for the page; actions renew it. */
   readonly now = signal(Date.now());
@@ -48,11 +51,16 @@ export class RevisitService {
       this.reminders.loaded() &&
       this.rediscover.loaded() &&
       this.links.recentLoaded() &&
-      this.continueLoaded(),
+      this.continueLoaded() &&
+      this.highlights.loaded(),
   );
   /** Nothing in any group. */
   readonly empty = computed(
-    () => this.loaded() && this.waiting() === 0 && this.recent().length === 0,
+    () =>
+      this.loaded() &&
+      this.waiting() === 0 &&
+      this.recent().length === 0 &&
+      !this.highlights.shown(),
   );
 
   async load(): Promise<void> {
@@ -61,6 +69,7 @@ export class RevisitService {
       this.rediscover.load(),
       this.links.loadRecent(),
       this.loadContinue(),
+      this.highlights.load(),
     ]);
   }
 

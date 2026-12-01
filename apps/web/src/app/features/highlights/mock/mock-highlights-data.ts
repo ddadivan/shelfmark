@@ -36,9 +36,9 @@ export function newMockHighlightId(): string {
  * `MockHighlightsApi` and the across-links `MockHighlightsLibraryApi`), so a highlight made in the
  * Reader shows up on the Highlights page and in a card's line, and a link's `highlights` summary
  * (count and first passage, like `LinkResponse.highlights`) is rewritten into the mock library
- * after every change. The library starts with highlights on its first readable links, spread
+ * after every change. The library starts with highlights on its next readable links, spread
  * over the last months (several older than the 30 days Revisit needs), some with notes, and the
- * first readable link also keeps one orphaned highlight ("Not in the current copy"). A reload
+ * first readable link has only one orphaned highlight ("Not in the current copy"). A reload
  * forgets everything.
  */
 @Service()
@@ -58,7 +58,8 @@ export class MockHighlightsData {
     const readable = this.library.links.filter((link) => this.canonical(link.id) !== null);
     readable.forEach((link, index) => {
       const items: Highlight[] = index === 0 ? [this.orphan(link)] : [];
-      const count = MOCK_HIGHLIGHTS_SEED.Counts[index] ?? 0;
+      // The first readable link keeps only its orphan (the Reader's own demo and specs).
+      const count = index === 0 ? 0 : (MOCK_HIGHLIGHTS_SEED.Counts[index - 1] ?? 0);
       const canonical = this.canonical(link.id);
       if (canonical && count > 0) {
         const sentences = mockHighlightSentences(

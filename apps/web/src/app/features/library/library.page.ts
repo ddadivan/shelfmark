@@ -101,6 +101,8 @@ import { LibraryViewMenuComponent } from './components/library-view-menu/library
 import { HelpTextComponent } from '../help/components/help-text/help-text.component';
 import { CARD_FIELD } from './models/card-field.const';
 import { SearchGoToComponent } from '../search/components/search-go-to/search-go-to.component';
+import { OpenAtHighlight } from '../highlights/services/open-at-highlight.service';
+import { SearchHighlightsComponent } from '../search/components/search-highlights/search-highlights.component';
 import { SearchMeaningComponent } from '../search/components/search-meaning/search-meaning.component';
 import { SearchQuestionHintComponent } from '../search/components/search-question-hint/search-question-hint.component';
 
@@ -174,6 +176,7 @@ const LABELLED_TOOLS_BELOW_QUERY = '(width < 100em)';
     SplitRightHalfComponent,
     TidyEntryComponent,
     SearchGoToComponent,
+    SearchHighlightsComponent,
     SearchMeaningComponent,
     SearchQuestionHintComponent,
     FirstRunComponent,
@@ -333,6 +336,8 @@ export default class LibraryPage {
   }
 
   constructor() {
+    // "Open at this place" (`?highlight=`): it works through its own effects.
+    inject(OpenAtHighlight);
     this.filters.connect({
       scope: this.scope,
       folderId: this.folderId,

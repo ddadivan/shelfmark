@@ -12,6 +12,7 @@ import { firstValueFrom } from 'rxjs';
 import { hasApiMessage } from '../../../../core/api/api-error';
 import { Translate } from '../../../../core/i18n/translate.service';
 import { UndoToastService } from '../../../../core/undo/undo-toast.service';
+import { HighlightsChange } from '../../../highlights/services/highlights-change.service';
 import { HIGHLIGHTS_API } from '../models/highlights-api.const';
 import type { HighlightsState } from '../models/highlights-state.interface';
 import { blockNumberAt } from '../utils/block-number-at';
@@ -61,6 +62,7 @@ export const HighlightsStore = signalStore(
     const undoToast = inject(UndoToastService);
     const toasts = inject(ToastService);
     const translate = inject(Translate);
+    const change = inject(HighlightsChange);
     // Bumped by every load and clear: a late list of an older load is dropped.
     let generation = 0;
     // The create requests on their way, by pending id (Undo and edits wait for the real id).
@@ -139,6 +141,7 @@ export const HighlightsStore = signalStore(
       const { linkId } = pending;
       try {
         const created = await firstValueFrom(api.create(linkId, request));
+        change.changed();
         if (onLink(linkId)) {
           replaceItem(pending.id, created);
         }
@@ -210,6 +213,7 @@ export const HighlightsStore = signalStore(
       removeItem(id);
       try {
         await firstValueFrom(api.remove(id));
+        change.changed();
         if (!quiet && onLink(linkId)) {
           toasts.show({ kind: TOAST_KIND.Info, title: translate.t('highlights.toast.removed') });
         }
@@ -235,6 +239,7 @@ export const HighlightsStore = signalStore(
       }
       try {
         await firstValueFrom(api.remove(created.id));
+        change.changed();
       } catch {
         // Gone already, or the page is not reachable: nothing more to undo here.
       }

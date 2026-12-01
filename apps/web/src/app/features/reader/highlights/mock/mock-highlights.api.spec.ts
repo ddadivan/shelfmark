@@ -107,12 +107,18 @@ describe('MockHighlightsApi', () => {
   });
 
   it('keeps an orphaned highlight on the first readable link, last in the list', async () => {
-    const { api, readable } = setup();
-    const items = (await run(api.list(readable[0]!.id))).items;
-    expect(items.length).toBeGreaterThan(1);
-    expect(items.at(-1)?.anchored).toBe(false);
-    expect(items.at(-1)?.blockNumber).toBeNull();
-    expect(items.slice(0, -1).every((item) => item.anchored)).toBe(true);
+    const { api, readable, request } = setup();
+    const first = readable[0]!;
+    const firstText = readerArticleText(mockReaderArticle(first)!).text;
+    await run(
+      api.create(
+        first.id,
+        request({ startOffset: 10, endOffset: 30, text: firstText.slice(10, 30) }),
+      ),
+    );
+    const items = (await run(api.list(first.id))).items;
+    expect(items.map((item) => item.anchored)).toEqual([true, false]);
+    expect(items[1]?.blockNumber).toBeNull();
   });
 
   it('does not edit a highlight it does not know', async () => {

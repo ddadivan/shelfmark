@@ -1,0 +1,52 @@
+@if (search.items().length > 0) {
+  <section class="search-highlights" aria-labelledby="search-highlights-heading">
+    <div class="search-highlights__head">
+      <h2 id="search-highlights-heading" class="search-highlights__heading">
+        {{ 'search.highlights.title' | transloco }}
+        <span class="search-highlights__count"
+          >{{ search.items().length }}{{ search.more() ? '+' : '' }}</span
+        >
+      </h2>
+      <a
+        class="search-highlights__all"
+        [routerLink]="highlightsPath"
+        [queryParams]="highlightsParams()"
+        >{{ 'search.highlights.showAll' | transloco }}</a
+      >
+    </div>
+    <ul class="search-highlights__panel">
+      @for (item of search.items(); track item.id) {
+        <li class="search-highlights__item">
+          <a
+            class="search-highlights__row"
+            [routerLink]="linksPath"
+            [queryParams]="params(item)"
+            [attr.aria-label]="
+              'search.highlights.open' | transloco: { text: item.text, title: item.link.title }
+            "
+          >
+            <span class="search-highlights__quote">
+              <ui-highlight
+                [text]="item.text"
+                [query]="search.query()"
+                [variant]="VARIANT.Passage"
+              />
+            </span>
+            @if (item.note) {
+              <span class="search-highlights__note">
+                <ui-icon name="edit" />
+                <span>{{ item.note }}</span>
+              </span>
+            }
+            <span class="search-highlights__source">
+              <ui-favicon [letter]="letter(item)" />
+              <span class="search-highlights__source-text"
+                >{{ item.link.title }} · {{ item.link.host }} · {{ when(item) }}</span
+              >
+            </span>
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+}

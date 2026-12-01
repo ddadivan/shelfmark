@@ -1,6 +1,7 @@
 import { LINKS_SCOPE } from '../../../features/links/models/links-scope.const';
 import { SIDEBAR_EXTENSION_ID } from '../models/sidebar-extension-id.const';
 import { SIDEBAR_DATA_ID } from '../models/sidebar-data-id.const';
+import { SIDEBAR_HIGHLIGHTS_ID } from '../models/sidebar-highlights-id.const';
 import { SIDEBAR_RECENT_ID } from '../models/sidebar-recent-id.const';
 import { SIDEBAR_TODAY_ID } from '../models/sidebar-today-id.const';
 import { SIDEBAR_TRASH_ID } from '../models/sidebar-trash-id.const';
@@ -13,13 +14,15 @@ import { sidebarCount } from './sidebar-count';
  * "All links", "Unsorted", "Favorites", "Today", "Recently opened" (Shelf); `counts` null leaves the
  * link counts out. `dueReminders` (undefined = none) is the count of the Today row, whose "Back to
  * these" holds the due reminders (#275; the Reminders page is its "Revisit");
- * `forgottenNote` ("5 forgotten", undefined = none) is the note of the Recently opened row (#512).
+ * `forgottenNote` ("5 forgotten", undefined = none) is the note of the Recently opened row (#512);
+ * `highlights` (undefined = none) is the count of the Highlights row, after Favorites (Reader next).
  */
 export function fixedNodes(
   labels: SidebarLabels,
   counts: Readonly<SidebarCounts> | null,
   dueReminders?: number,
   forgottenNote?: string,
+  highlights?: number,
 ): UiTreeNode[] {
   return [
     { id: LINKS_SCOPE.All, name: labels.all, icon: 'bookmark', ...sidebarCount(counts?.all) },
@@ -34,6 +37,12 @@ export function fixedNodes(
       name: labels.favorites,
       icon: 'star',
       ...sidebarCount(counts?.favorites),
+    },
+    {
+      id: SIDEBAR_HIGHLIGHTS_ID,
+      name: labels.highlights,
+      icon: 'marker',
+      ...sidebarCount(highlights),
     },
     {
       id: SIDEBAR_TODAY_ID,
