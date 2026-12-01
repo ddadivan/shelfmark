@@ -104,7 +104,7 @@ describe('raiseOverlayLayers', () => {
   });
 
   it('ranks layers by the explicit order, covering every layer', () => {
-    expect([...OVERLAY_LAYER_ORDER]).toEqual(['dialog', 'menu', 'toast', 'tooltip']);
+    expect([...OVERLAY_LAYER_ORDER]).toEqual(['float', 'dialog', 'menu', 'toast', 'tooltip']);
     expect([...OVERLAY_LAYER_ORDER].sort()).toEqual(Object.values(OVERLAY_LAYER).sort());
   });
 

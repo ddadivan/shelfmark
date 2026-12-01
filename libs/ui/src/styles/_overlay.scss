@@ -8,13 +8,15 @@
 // styles, so `apps/web` needs the CSP nonce (ADR 0022) before an overlay renders.
 // Everything here is the Shelfmark layer on top of it.
 
-// Stacking order inside the single CDK overlay container (low to high): dialog scrim and panel,
+// Stacking order inside the single CDK overlay container (low to high): float (the selection
+// toolbar, which is not in the container), dialog scrim and panel,
 // menu / listbox, toast, tooltip. A menu opened from a dialog stays above it, a toast above
 // menus, and a tooltip above everything. A consumer passes the layer name through
 // `ConnectedOverlayConfig.layer`, which adds `ui-overlay-layer--<name>` to the CDK host element
 // (`overlayRef.hostElement`, the bounding box): that element is the stacking context, ordered by
 // creation time unless it gets its own z-index. These rules come after the CDK ones, unlayered.
 $overlay-layers: (
+  'float': 990,
   'dialog': 1000,
   'menu': 1010,
   'toast': 1020,

@@ -6,7 +6,6 @@
 // `top` or the bar's insets, no margin, border, padding, fill or clipping of its own.
 :host {
   position: fixed;
-  z-index: 20;
   inset: auto;
   inline-size: auto;
   block-size: auto;

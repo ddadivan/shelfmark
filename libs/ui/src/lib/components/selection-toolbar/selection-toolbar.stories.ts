@@ -137,7 +137,7 @@ export const AllVariants: Story = {
   }),
 };
 
-/** The phone bar docks to the viewport bottom (top layer), so each theme is its own story. */
+/** The phone bar in the dark theme (see `BarLight`). */
 export const BarDark: Story = {
   args: { variant: SELECTION_TOOLBAR_VARIANT.Bar, anchor: null },
   parameters: { viewport: { defaultViewport: 'mobile1' } },
@@ -145,6 +145,20 @@ export const BarDark: Story = {
     props: args,
     template: `
       <div ${THEME_ATTRIBUTE}="${THEME.Dark}" class="rn-stage" style="min-height: 100vh">
+        <ui-selection-toolbar variant="bar" ariaLabel="Selection (bar)"
+          highlightLabel="Highlight" noteLabel="Note" askLabel="Ask" copyLabel="Copy" />
+      </div>`,
+  }),
+};
+
+/** The phone bar in the light theme (see `BarDark`; the bar docks to the viewport bottom, so one theme per story). */
+export const BarLight: Story = {
+  args: { variant: SELECTION_TOOLBAR_VARIANT.Bar, anchor: null },
+  parameters: { viewport: { defaultViewport: 'mobile1' } },
+  render: (args) => ({
+    props: args,
+    template: `
+      <div ${THEME_ATTRIBUTE}="${THEME.Light}" class="rn-stage" style="min-height: 100vh">
         <ui-selection-toolbar variant="bar" ariaLabel="Selection (bar)"
           highlightLabel="Highlight" noteLabel="Note" askLabel="Ask" copyLabel="Copy" />
       </div>`,

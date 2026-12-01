@@ -13,6 +13,9 @@ import {
 } from '@angular/core';
 import { Toolbar, ToolbarWidget } from '@angular/aria/toolbar';
 import { KEYBOARD_KEY } from '../../models/keyboard';
+import { OVERLAY_LAYER } from '../../services/overlay/models/overlay-layer.const';
+import { setOverlayLayer } from '../../services/overlay/overlay-layer';
+import { raiseOverlayLayers } from '../../services/overlay/overlay-stacking';
 import { IconComponent } from '../icon/icon.component';
 import { ICON_SIZE } from '../icon/models/icon-size.const';
 import type { SelectionToolbarAnchor } from './models/selection-toolbar-anchor.interface';
@@ -44,7 +47,8 @@ const FALLBACK_SIZE = { width: 288, height: 44 } as const;
  * The host is a manual popover shown on render, so it lives in the top layer: it is placed against
  * the viewport whatever its ancestors do (`container-type`, `transform`, `contain` and `filter` make
  * an ancestor the containing block of a `fixed` element, which would shift `anchor`). Without the
- * Popover API it falls back to `position: fixed`.
+ * Popover API, or when showing fails, it falls back to `position: fixed`. It is the `float` overlay
+ * layer, the lowest: toasts, tooltips, menus and dialogs shown before or after it stay above it.
  *
  * `askLabel` empty leaves Ask out (AI off). All labels come in, already translated. The outputs
  * carry nothing: the feature reads its own selection.
@@ -111,8 +115,8 @@ export class SelectionToolbarComponent {
   });
 
   constructor() {
-    // Only with a working Popover API: an unshown `popover` element is `display: none`.
-    if (typeof this.host.showPopover === 'function') {
+    setOverlayLayer(this.host, OVERLAY_LAYER.Float);
+    if (this.supportsPopover()) {
       this.host.setAttribute('popover', 'manual');
       afterNextRender(() => this.showInTopLayer());
     }
@@ -132,13 +136,22 @@ export class SelectionToolbarComponent {
     });
   }
 
+  /** An unshown `popover` element is `display: none`, so the attribute is set only with the API. */
+  private supportsPopover(): boolean {
+    return typeof this.host.showPopover === 'function';
+  }
+
+  /**
+   * Shows the host in the top layer, below the toast, menu and dialog layers (they are re-raised
+   * after it: a popover shown later paints on top). Any failure drops the `popover` attribute, so
+   * the host is a plain `position: fixed` element again instead of staying `display: none`.
+   */
   private showInTopLayer(): void {
     try {
-      if (!this.host.matches(':popover-open')) {
-        this.host.showPopover();
-      }
+      this.host.showPopover();
+      raiseOverlayLayers(this.host);
     } catch {
-      // No Popover API (or already shown): `position: fixed` places it.
+      this.host.removeAttribute('popover');
     }
   }
 

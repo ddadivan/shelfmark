@@ -391,12 +391,13 @@ describe('overlay mixins', () => {
     expect(output).toContain('box-shadow: var(--shadow-popover)');
   });
 
-  it('layers stack dialog < menu < toast < tooltip', () => {
+  it('layers stack float < dialog < menu < toast < tooltip', () => {
     const output = css('@include overlay-layers;');
     const z = (name: string) =>
       Number(
         new RegExp(`ui-overlay-layer--${name}\\s*\\{\\s*z-index:\\s*(\\d+)`).exec(output)?.[1],
       );
+    expect(z('float')).toBeLessThan(z('dialog'));
     expect(z('dialog')).toBeLessThan(z('menu'));
     expect(z('menu')).toBeLessThan(z('toast'));
     expect(z('toast')).toBeLessThan(z('tooltip'));
