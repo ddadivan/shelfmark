@@ -67,6 +67,7 @@
 
 .ui-highlight-card__quote-button {
   display: block;
+  min-block-size: rem(24px);
   padding: 0;
   font: inherit;
   color: inherit;
@@ -75,6 +76,9 @@
   background: transparent;
   border: 0;
   border-radius: var(--radius-xs);
+
+  // A short passage is one line of 24px; on a touch screen the invisible hit area reaches 44px.
+  @include hit-area(0, -10px 0);
 
   &:focus-visible {
     @include focus-ring;
@@ -125,12 +129,11 @@
     color: var(--text);
   }
 
+  // 16px of text: an invisible hit area makes it 24px on a pointer and 44px on a touch screen.
+  @include hit-area(-4px -4px, -14px -8px);
+
   &:focus-visible {
     @include focus-ring;
-  }
-
-  @include coarse {
-    @include touch-target;
   }
 }
 
