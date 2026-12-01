@@ -1,0 +1,20 @@
+<ui-textarea
+  appFocusWhen
+  [label]="'notebook.editor.label' | transloco"
+  labelHidden
+  [placeholder]="'notebook.editor.placeholder' | transloco"
+  [rows]="3"
+  [maxLength]="NOTE_MAX"
+  [counterLabel]="'notebook.editor.counter' | transloco"
+  [value]="value()"
+  (valueChange)="text.set($event)"
+  (keydown)="onKeydown($event)"
+/>
+<div class="note-editor__actions">
+  <ui-button variant="ghost" [size]="size()" (click)="cancelled.emit()">
+    {{ 'notebook.editor.cancel' | transloco }}
+  </ui-button>
+  <ui-button variant="primary" [size]="size()" [disabled]="tooLong()" (click)="save()">
+    {{ 'notebook.editor.save' | transloco }}
+  </ui-button>
+</div>

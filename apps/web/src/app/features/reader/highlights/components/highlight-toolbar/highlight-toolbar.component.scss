@@ -1,0 +1,11 @@
+:host {
+  display: contents;
+}
+
+.highlight-toolbar__origin {
+  position: fixed;
+  inset: 0 auto auto 0;
+  inline-size: 0;
+  block-size: 0;
+  pointer-events: none;
+}

@@ -93,6 +93,11 @@ export class PreviewReaderService {
       : '';
   });
 
+  /** Reads the article again (the saved copy changed under a highlight, ADR 0063). */
+  reloadArticle(): void {
+    this.articleResource.reload();
+  }
+
   setMode(mode: PreviewMode): void {
     const host = this.preview.host();
     this.modes.update((all) => ({ ...all, [host]: mode }));

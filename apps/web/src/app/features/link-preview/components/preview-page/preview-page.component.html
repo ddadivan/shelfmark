@@ -6,11 +6,12 @@
 >
   <header class="preview-page__head" [class.preview-page__head--rows]="viewport.phone()">
     @if (viewport.phone()) {
-      <!-- Phone (Shelf): row 1 title and site, ⋯, close; row 2 Site / Reader, Aa, Open, then
-           previous / next. Star and Details are in ⋯. -->
+      <!-- Phone (Shelf): row 1 title and site, Notebook (Reader), ⋯, close; row 2 Site / Reader,
+           Aa, Open, then previous / next. Star and Details are in ⋯. -->
       <div class="preview-page__row">
         <ng-container [ngTemplateOutlet]="title" />
         @if (preview.link()) {
+          <ng-container [ngTemplateOutlet]="notebookButton" />
           <ng-container [ngTemplateOutlet]="moreButton" />
         }
         <ng-container [ngTemplateOutlet]="closeButton" />
@@ -41,6 +42,7 @@
         <div class="preview-page__tools">
           <ng-container [ngTemplateOutlet]="modeSwitch" />
           <ng-container [ngTemplateOutlet]="readingButton" />
+          <ng-container [ngTemplateOutlet]="notebookButton" />
           @if (preview.href()) {
             <ui-button
               variant="secondary"
@@ -78,11 +80,21 @@
       <ng-container [ngTemplateOutlet]="closeButton" />
     }
   </header>
-  <div class="preview-page__main">
+  <div
+    class="preview-page__main"
+    [class.preview-page__main--notebook]="reader.reading() && notebook.open() && !viewport.phone()"
+  >
     @if (reader.reading()) {
       <app-preview-reader class="preview-page__body" />
     } @else {
       <app-preview-body class="preview-page__body" />
+    }
+    @if (reader.reading() && notebook.open() && !viewport.phone()) {
+      <!-- Toasts centre on the article column while the Notebook takes the other one. -->
+      <span class="preview-page__toast-area" aria-hidden="true" appToastArea></span>
+    }
+    @if (reader.reading() && notebookSource(); as source) {
+      <app-notebook class="preview-page__notebook" [source]="source" />
     }
     @if (reader.detailsOpen() && preview.link(); as link) {
       <app-preview-details class="preview-page__details" [link]="link" />
@@ -170,6 +182,12 @@
         uiPopoverTriggerHover="false"
       />
     }
+  }
+</ng-template>
+
+<ng-template #notebookButton>
+  @if (reader.reading()) {
+    <app-notebook-button />
   }
 </ng-template>
 

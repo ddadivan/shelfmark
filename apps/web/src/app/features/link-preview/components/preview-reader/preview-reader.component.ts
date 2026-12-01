@@ -8,7 +8,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LINK_KIND, SUMMARY_SOURCE } from '@shelfmark/contracts';
+import { LINK_KIND, readerArticleText, SUMMARY_SOURCE } from '@shelfmark/contracts';
 import {
   ButtonComponent,
   ICON_SIZE,
@@ -16,6 +16,10 @@ import {
   ProgressBarComponent,
   ReaderComponent,
 } from '@shelfmark/ui';
+import { HighlightToolbarComponent } from '../../../reader/highlights/components/highlight-toolbar/highlight-toolbar.component';
+import { HighlightSelectionService } from '../../../reader/highlights/services/highlight-selection.service';
+import { HighlightsStore } from '../../../reader/highlights/services/highlights.store';
+import { NotebookService } from '../../../reader/notebook/services/notebook.service';
 import { linkHost, ownImageUrl, siteColour, siteLetter } from '../../../links/utils/link-view';
 import { SITE_COLOURS } from '../../../links/models/site-colours.const';
 import { LinkPreviewService } from '../../services/link-preview.service';
@@ -29,16 +33,29 @@ import { PreviewReaderService } from '../../services/preview-reader.service';
  */
 @Component({
   selector: 'app-preview-reader',
-  imports: [TranslocoPipe, ButtonComponent, IconComponent, ProgressBarComponent, ReaderComponent],
+  imports: [
+    TranslocoPipe,
+    ButtonComponent,
+    HighlightToolbarComponent,
+    IconComponent,
+    ProgressBarComponent,
+    ReaderComponent,
+  ],
   templateUrl: './preview-reader.component.html',
   styleUrl: './preview-reader.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // Alt+Shift+H: keyboard users reach the selection toolbar from the text.
+  host: { '(keydown.alt.shift.h)': 'toolbar()?.focus()' },
 })
 export class PreviewReaderComponent {
   protected readonly preview = inject(LinkPreviewService);
   protected readonly reader = inject(PreviewReaderService);
   protected readonly ICON_SIZE = ICON_SIZE;
+  protected readonly highlights = inject(HighlightsStore);
+  protected readonly selection = inject(HighlightSelectionService);
+  private readonly notebook = inject(NotebookService);
   private readonly view = viewChild(ReaderComponent);
+  protected readonly toolbar = viewChild(HighlightToolbarComponent);
 
   protected readonly site = computed(() => {
     const link = this.preview.link();
@@ -67,6 +84,32 @@ export class PreviewReaderComponent {
     effect(() => {
       this.preview.currentId();
       untracked(() => this.view()?.scrollToStart());
+    });
+    // The highlights of the link on screen, against the canonical text of its stored copy.
+    effect(() => {
+      const id = this.preview.currentId();
+      const article = this.reader.article();
+      untracked(() => {
+        this.selection.clear();
+        if (id === null || article === null) {
+          this.highlights.clear();
+        } else {
+          this.highlights.load(id, readerArticleText(article));
+        }
+      });
+    });
+    // The copy turned out stale on a highlight: read the article again.
+    effect(() => {
+      if (this.highlights.staleSerial() > 0) {
+        untracked(() => this.reader.reloadArticle());
+      }
+    });
+    // A highlight chosen in the Notebook: scroll the article to it.
+    effect(() => {
+      const request = this.notebook.scrollRequest();
+      if (request) {
+        untracked(() => this.view()?.scrollToOffset(request.offset));
+      }
     });
   }
 }

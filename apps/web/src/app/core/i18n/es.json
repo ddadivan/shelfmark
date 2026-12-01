@@ -5368,8 +5368,100 @@
       "settingsShortcuts": "Ajustes › Atajos de teclado"
     }
   },
-  "highlights": {},
-  "notebook": {},
+  "highlights": {
+    "toolbar": {
+      "label": "Selección",
+      "highlight": "Resaltar",
+      "note": "Nota",
+      "copy": "Copiar"
+    },
+    "toast": {
+      "saved": "Resaltado guardado",
+      "undo": "Deshacer",
+      "removed": "Resaltado eliminado"
+    },
+    "select": {
+      "overlap": "Ese pasaje ya está resaltado",
+      "tooLong": "Selecciona un pasaje más corto",
+      "empty": "Primero selecciona algo de texto"
+    },
+    "error": {
+      "stale": "La copia guardada ha cambiado. Vuelve a cargar el artículo.",
+      "overlap": "Este pasaje se superpone con un resaltado existente",
+      "noCopy": "Este enlace no tiene una copia guardada para resaltar",
+      "limit": "Límite de resaltados alcanzado",
+      "failed": "No se pudo guardar. Inténtalo de nuevo."
+    },
+    "item": {
+      "note": "Nota",
+      "meta": "Párrafo {{number}} · {{date}}",
+      "from": "de {{name}}",
+      "fromSomeone": "compartido contigo",
+      "show": "Mostrar en el artículo: {{text}}",
+      "addNote": "Añadir nota",
+      "editNote": "Editar nota",
+      "copyQuote": "Copiar como cita",
+      "addToDigest": "Añadir al resumen",
+      "remove": "Eliminar resaltado",
+      "actions": "Acciones del resaltado"
+    }
+  },
+  "notebook": {
+    "title": "Cuaderno",
+    "close": "Cerrar el cuaderno",
+    "button": {
+      "label": "Cuaderno",
+      "empty": "Cuaderno",
+      "count": {
+        "one": "Cuaderno, {{count}} resaltado",
+        "many": "Cuaderno, {{count}} de resaltados",
+        "other": "Cuaderno, {{count}} resaltados"
+      }
+    },
+    "tabs": {
+      "label": "Secciones del cuaderno",
+      "highlights": "Resaltados",
+      "digest": "Resumen",
+      "ask": "Preguntar"
+    },
+    "highlights": {
+      "loading": "Cargando los resaltados",
+      "failed": "No se pudieron cargar tus resaltados",
+      "empty": {
+        "heading": "Aún no hay resaltados",
+        "text": "Selecciona texto del artículo para resaltarlo o añadir una nota."
+      },
+      "orphaned": {
+        "heading": "No están en la copia actual",
+        "hint": "La página cambió, así que estos pasajes ya no se pueden marcar en el texto. Aún puedes copiarlos o eliminarlos."
+      }
+    },
+    "footer": {
+      "share": "Compartir con resaltados",
+      "copyAll": "Copiar todo",
+      "shareSoon": "Compartir llegará pronto"
+    },
+    "editor": {
+      "label": "Nota",
+      "placeholder": "¿Por qué es importante?",
+      "counter": "caracteres",
+      "save": "Guardar",
+      "cancel": "Cancelar"
+    },
+    "copy": {
+      "noteLabel": "Nota",
+      "done": "Copiado",
+      "failed": "No se pudo copiar"
+    },
+    "digest": {
+      "heading": "El resumen llegará pronto",
+      "text": "Convierte tus resaltados y notas en unos pocos puntos para conservar."
+    },
+    "ask": {
+      "heading": "Las preguntas sobre este artículo llegarán pronto",
+      "text": "Haz una pregunta y recibe una respuesta del texto guardado."
+    }
+  },
   "digest": {},
   "articleAsk": {},
   "sharedHighlights": {}

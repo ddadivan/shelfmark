@@ -26,7 +26,13 @@
       [lineSpacing]="settings.lineSpacing"
       [width]="settings.width"
       [theme]="settings.theme"
+      [marks]="highlights.marks()"
+      [notes]="highlights.notes()"
+      [noteLabel]="'highlights.item.note' | transloco"
       (progressed)="reader.onProgress($event)"
+      (selected)="selection.select($event)"
+      (selectionCleared)="selection.clear()"
+      (markActivated)="selection.openMark($event)"
     >
       @if (article && link.summary) {
         <p slot="summary" class="preview-reader__summary">
@@ -68,3 +74,4 @@
     </ui-reader>
   }
 }
+<app-highlight-toolbar />

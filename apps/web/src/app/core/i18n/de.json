@@ -5249,8 +5249,99 @@
       "settingsShortcuts": "Einstellungen › Tastenkürzel"
     }
   },
-  "highlights": {},
-  "notebook": {},
+  "highlights": {
+    "toolbar": {
+      "label": "Auswahl",
+      "highlight": "Markieren",
+      "note": "Notiz",
+      "copy": "Kopieren"
+    },
+    "toast": {
+      "saved": "Markierung gespeichert",
+      "undo": "Rückgängig",
+      "removed": "Markierung entfernt"
+    },
+    "select": {
+      "overlap": "Diese Stelle ist bereits markiert",
+      "tooLong": "Wähle eine kürzere Stelle",
+      "empty": "Wähle zuerst Text aus"
+    },
+    "error": {
+      "stale": "Die gespeicherte Kopie hat sich geändert. Lade den Artikel neu.",
+      "overlap": "Diese Stelle überschneidet sich mit einer bestehenden Markierung",
+      "noCopy": "Dieser Link hat keine gespeicherte Kopie zum Markieren",
+      "limit": "Markierungslimit erreicht",
+      "failed": "Konnte nicht gespeichert werden. Versuch es erneut."
+    },
+    "item": {
+      "note": "Notiz",
+      "meta": "Absatz {{number}} · {{date}}",
+      "from": "von {{name}}",
+      "fromSomeone": "mit dir geteilt",
+      "show": "Im Artikel zeigen: {{text}}",
+      "addNote": "Notiz hinzufügen",
+      "editNote": "Notiz bearbeiten",
+      "copyQuote": "Als Zitat kopieren",
+      "addToDigest": "Zur Zusammenfassung hinzufügen",
+      "remove": "Markierung entfernen",
+      "actions": "Aktionen für die Markierung"
+    }
+  },
+  "notebook": {
+    "title": "Notizbuch",
+    "close": "Notizbuch schließen",
+    "button": {
+      "label": "Notizbuch",
+      "empty": "Notizbuch",
+      "count": {
+        "one": "Notizbuch, {{count}} Markierung",
+        "other": "Notizbuch, {{count}} Markierungen"
+      }
+    },
+    "tabs": {
+      "label": "Bereiche des Notizbuchs",
+      "highlights": "Markierungen",
+      "digest": "Zusammenfassung",
+      "ask": "Fragen"
+    },
+    "highlights": {
+      "loading": "Markierungen werden geladen",
+      "failed": "Deine Markierungen konnten nicht geladen werden",
+      "empty": {
+        "heading": "Noch keine Markierungen",
+        "text": "Wähle Text im Artikel aus, um ihn zu markieren oder eine Notiz hinzuzufügen."
+      },
+      "orphaned": {
+        "heading": "Nicht in der aktuellen Kopie",
+        "hint": "Die Seite hat sich geändert, deshalb lassen sich diese Stellen nicht mehr im Text markieren. Du kannst sie weiterhin kopieren oder entfernen."
+      }
+    },
+    "footer": {
+      "share": "Mit Markierungen teilen",
+      "copyAll": "Alle kopieren",
+      "shareSoon": "Teilen kommt bald"
+    },
+    "editor": {
+      "label": "Notiz",
+      "placeholder": "Warum ist das wichtig?",
+      "counter": "Zeichen",
+      "save": "Speichern",
+      "cancel": "Abbrechen"
+    },
+    "copy": {
+      "noteLabel": "Notiz",
+      "done": "Kopiert",
+      "failed": "Kopieren nicht möglich"
+    },
+    "digest": {
+      "heading": "Die Zusammenfassung kommt bald",
+      "text": "Mach aus deinen Markierungen und Notizen ein paar Punkte zum Behalten."
+    },
+    "ask": {
+      "heading": "Fragen zu diesem Artikel kommen bald",
+      "text": "Stell eine Frage und bekomm eine Antwort aus dem gespeicherten Text."
+    }
+  },
   "digest": {},
   "articleAsk": {},
   "sharedHighlights": {}

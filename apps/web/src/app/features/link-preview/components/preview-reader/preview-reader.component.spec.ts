@@ -1,3 +1,4 @@
+import { provideHighlightsForTest } from '../../../../../testing/highlights-providers';
 import { readerBlock } from '../../../../../testing/reader-block';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
@@ -25,6 +26,7 @@ async function setup() {
   TestBed.configureTestingModule({
     providers: [
       provideTranslocoForTest(),
+      ...provideHighlightsForTest(),
       { provide: LinkPreviewService, useValue: preview },
       { provide: PreviewReaderService, useValue: reader },
     ],

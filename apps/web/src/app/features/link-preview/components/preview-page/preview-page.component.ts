@@ -12,6 +12,11 @@ import {
   type SegmentedOption,
 } from '@shelfmark/ui';
 import { linkHost, ownImageUrl, siteLetter } from '../../../links/utils/link-view';
+import { ToastAreaDirective } from '../../../../core/layout/toast-area.directive';
+import { NotebookButtonComponent } from '../../../reader/notebook/components/notebook-button/notebook-button.component';
+import { NotebookComponent } from '../../../reader/notebook/components/notebook/notebook.component';
+import type { NotebookSource } from '../../../reader/notebook/models/notebook-source.interface';
+import { NotebookService } from '../../../reader/notebook/services/notebook.service';
 import { RelatedLinksComponent } from '../../../ai/components/related-links/related-links.component';
 import { LinkPreviewService } from '../../services/link-preview.service';
 import { PREVIEW_MODE } from '../../models/preview-mode.const';
@@ -44,6 +49,9 @@ import { ViewportService } from '../../../../core/layout/viewport.service';
     MenuTriggerDirective,
     PopoverTriggerDirective,
     SegmentedControlComponent,
+    NotebookButtonComponent,
+    ToastAreaDirective,
+    NotebookComponent,
     PreviewBodyComponent,
     PreviewDetailsComponent,
     PreviewMenuComponent,
@@ -57,10 +65,16 @@ import { ViewportService } from '../../../../core/layout/viewport.service';
 export class PreviewPageComponent {
   protected readonly preview = inject(LinkPreviewService);
   protected readonly reader = inject(PreviewReaderService);
+  protected readonly notebook = inject(NotebookService);
   private readonly transloco = inject(TranslocoService);
   private readonly i18n = toSignal(this.transloco.events$, { initialValue: undefined });
   protected readonly viewport = inject(ViewportService);
   private readonly dialogs = inject(DialogService);
+  /** The page the Notebook's highlights belong to (the line of a copied quote). */
+  protected readonly notebookSource = computed<NotebookSource | null>(() => {
+    const link = this.preview.link();
+    return link ? { title: link.title, url: link.url } : null;
+  });
   protected readonly domain = computed(() => {
     const link = this.preview.link();
     return link ? linkHost(link.url) : '';

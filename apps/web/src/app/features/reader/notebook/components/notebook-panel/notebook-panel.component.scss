@@ -1,0 +1,41 @@
+@use 'ui' as *;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  min-inline-size: 0;
+  background: var(--surface);
+}
+
+.notebook-panel__head {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: 3.5rem;
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
+}
+
+.notebook-panel__title {
+  margin: 0;
+
+  @include type(heading);
+}
+
+.notebook-panel__tabs {
+  flex: 1 1 auto;
+  gap: var(--space-2);
+  padding-inline: var(--space-4);
+}
+
+:host(.notebook-panel--embedded) .notebook-panel__tabs {
+  padding-block-start: var(--space-1);
+}
+
+// The active panel fills the column; its own area scrolls (the list), the footer stays.
+.notebook-panel__panel {
+  block-size: 100%;
+  margin-inline: calc(var(--space-4) * -1);
+}

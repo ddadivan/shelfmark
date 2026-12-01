@@ -5368,8 +5368,100 @@
       "settingsShortcuts": "Réglages › Raccourcis clavier"
     }
   },
-  "highlights": {},
-  "notebook": {},
+  "highlights": {
+    "toolbar": {
+      "label": "Sélection",
+      "highlight": "Surligner",
+      "note": "Note",
+      "copy": "Copier"
+    },
+    "toast": {
+      "saved": "Surlignage enregistré",
+      "undo": "Annuler",
+      "removed": "Surlignage supprimé"
+    },
+    "select": {
+      "overlap": "Ce passage est déjà surligné",
+      "tooLong": "Sélectionnez un passage plus court",
+      "empty": "Sélectionnez d’abord du texte"
+    },
+    "error": {
+      "stale": "La copie enregistrée a changé. Rechargez l’article.",
+      "overlap": "Ce passage chevauche un surlignage existant",
+      "noCopy": "Ce lien n’a pas de copie enregistrée à surligner",
+      "limit": "Limite de surlignages atteinte",
+      "failed": "Impossible d’enregistrer. Réessayez."
+    },
+    "item": {
+      "note": "Note",
+      "meta": "Paragraphe {{number}} · {{date}}",
+      "from": "de {{name}}",
+      "fromSomeone": "partagé avec vous",
+      "show": "Afficher dans l’article : {{text}}",
+      "addNote": "Ajouter une note",
+      "editNote": "Modifier la note",
+      "copyQuote": "Copier comme citation",
+      "addToDigest": "Ajouter au résumé",
+      "remove": "Supprimer le surlignage",
+      "actions": "Actions du surlignage"
+    }
+  },
+  "notebook": {
+    "title": "Carnet",
+    "close": "Fermer le carnet",
+    "button": {
+      "label": "Carnet",
+      "empty": "Carnet",
+      "count": {
+        "one": "Carnet, {{count}} surlignage",
+        "many": "Carnet, {{count}} de surlignages",
+        "other": "Carnet, {{count}} surlignages"
+      }
+    },
+    "tabs": {
+      "label": "Sections du carnet",
+      "highlights": "Surlignages",
+      "digest": "Résumé",
+      "ask": "Demander"
+    },
+    "highlights": {
+      "loading": "Chargement des surlignages",
+      "failed": "Impossible de charger vos surlignages",
+      "empty": {
+        "heading": "Aucun surlignage pour l’instant",
+        "text": "Sélectionnez du texte dans l’article pour le surligner ou y ajouter une note."
+      },
+      "orphaned": {
+        "heading": "Absents de la copie actuelle",
+        "hint": "La page a changé : ces passages ne peuvent plus être marqués dans le texte. Vous pouvez toujours les copier ou les supprimer."
+      }
+    },
+    "footer": {
+      "share": "Partager avec les surlignages",
+      "copyAll": "Tout copier",
+      "shareSoon": "Le partage arrive bientôt"
+    },
+    "editor": {
+      "label": "Note",
+      "placeholder": "Pourquoi est-ce important ?",
+      "counter": "caractères",
+      "save": "Enregistrer",
+      "cancel": "Annuler"
+    },
+    "copy": {
+      "noteLabel": "Note",
+      "done": "Copié",
+      "failed": "Copie impossible"
+    },
+    "digest": {
+      "heading": "Le résumé arrive bientôt",
+      "text": "Transformez vos surlignages et vos notes en quelques points à garder."
+    },
+    "ask": {
+      "heading": "Les questions sur cet article arrivent bientôt",
+      "text": "Posez une question et obtenez une réponse tirée du texte enregistré."
+    }
+  },
   "digest": {},
   "articleAsk": {},
   "sharedHighlights": {}

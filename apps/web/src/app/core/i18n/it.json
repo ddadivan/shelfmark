@@ -5368,8 +5368,100 @@
       "settingsShortcuts": "Impostazioni › Scorciatoie da tastiera"
     }
   },
-  "highlights": {},
-  "notebook": {},
+  "highlights": {
+    "toolbar": {
+      "label": "Selezione",
+      "highlight": "Evidenzia",
+      "note": "Nota",
+      "copy": "Copia"
+    },
+    "toast": {
+      "saved": "Evidenziazione salvata",
+      "undo": "Annulla",
+      "removed": "Evidenziazione rimossa"
+    },
+    "select": {
+      "overlap": "Questo passaggio è già evidenziato",
+      "tooLong": "Seleziona un passaggio più breve",
+      "empty": "Seleziona prima del testo"
+    },
+    "error": {
+      "stale": "La copia salvata è cambiata. Ricarica l’articolo.",
+      "overlap": "Questo passaggio si sovrappone a un’evidenziazione esistente",
+      "noCopy": "Questo link non ha una copia salvata da evidenziare",
+      "limit": "Limite di evidenziazioni raggiunto",
+      "failed": "Impossibile salvare. Riprova."
+    },
+    "item": {
+      "note": "Nota",
+      "meta": "Paragrafo {{number}} · {{date}}",
+      "from": "da {{name}}",
+      "fromSomeone": "condiviso con te",
+      "show": "Mostra nell’articolo: {{text}}",
+      "addNote": "Aggiungi nota",
+      "editNote": "Modifica nota",
+      "copyQuote": "Copia come citazione",
+      "addToDigest": "Aggiungi al riepilogo",
+      "remove": "Rimuovi evidenziazione",
+      "actions": "Azioni per l’evidenziazione"
+    }
+  },
+  "notebook": {
+    "title": "Taccuino",
+    "close": "Chiudi il taccuino",
+    "button": {
+      "label": "Taccuino",
+      "empty": "Taccuino",
+      "count": {
+        "one": "Taccuino, {{count}} evidenziazione",
+        "many": "Taccuino, {{count}} di evidenziazioni",
+        "other": "Taccuino, {{count}} evidenziazioni"
+      }
+    },
+    "tabs": {
+      "label": "Sezioni del taccuino",
+      "highlights": "Evidenziazioni",
+      "digest": "Riepilogo",
+      "ask": "Chiedi"
+    },
+    "highlights": {
+      "loading": "Caricamento delle evidenziazioni",
+      "failed": "Impossibile caricare le evidenziazioni",
+      "empty": {
+        "heading": "Ancora nessuna evidenziazione",
+        "text": "Seleziona del testo nell’articolo per evidenziarlo o aggiungere una nota."
+      },
+      "orphaned": {
+        "heading": "Non presenti nella copia attuale",
+        "hint": "La pagina è cambiata, quindi questi passaggi non si possono più segnare nel testo. Puoi comunque copiarli o rimuoverli."
+      }
+    },
+    "footer": {
+      "share": "Condividi con le evidenziazioni",
+      "copyAll": "Copia tutto",
+      "shareSoon": "La condivisione arriva presto"
+    },
+    "editor": {
+      "label": "Nota",
+      "placeholder": "Perché è importante?",
+      "counter": "caratteri",
+      "save": "Salva",
+      "cancel": "Annulla"
+    },
+    "copy": {
+      "noteLabel": "Nota",
+      "done": "Copiato",
+      "failed": "Impossibile copiare"
+    },
+    "digest": {
+      "heading": "Il riepilogo arriva presto",
+      "text": "Trasforma evidenziazioni e note in pochi punti da conservare."
+    },
+    "ask": {
+      "heading": "Le domande su questo articolo arrivano presto",
+      "text": "Fai una domanda e ricevi una risposta dal testo salvato."
+    }
+  },
   "digest": {},
   "articleAsk": {},
   "sharedHighlights": {}

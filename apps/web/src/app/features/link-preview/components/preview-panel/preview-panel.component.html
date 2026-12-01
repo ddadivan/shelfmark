@@ -66,6 +66,7 @@
             [uiPopoverTrigger]="readingSettings.popover()"
             uiPopoverTriggerHover="false"
           />
+          <app-notebook-button />
         }
         @if (preview.href()) {
           <ui-button
@@ -159,13 +160,27 @@
       (click)="preview.close()"
     />
   </div>
-  <div class="preview-panel__main" [class.preview-panel__main--details]="reader.detailsOpen()">
+  <div
+    class="preview-panel__main"
+    [class.preview-panel__main--details]="reader.detailsOpen() && !notebook.open()"
+    [class.preview-panel__main--notebook]="reader.reading() && notebook.open()"
+  >
     @if (reader.reading()) {
       <app-preview-reader class="preview-panel__body" />
     } @else {
       <app-preview-body class="preview-panel__body" />
     }
-    @if (reader.detailsOpen() && preview.link(); as link) {
+    @if (reader.reading() && notebook.open()) {
+      <!-- Toasts centre on the article column while the Notebook takes the other one. -->
+      <span class="preview-panel__toast-area" aria-hidden="true" appToastArea></span>
+    }
+    @if (reader.reading() && notebookSource(); as source) {
+      <app-notebook class="preview-panel__notebook" [source]="source" />
+    }
+    @if (
+      reader.detailsOpen() && !(reader.reading() && notebook.open()) && preview.link();
+      as link
+    ) {
       <app-preview-details class="preview-panel__details" [link]="link" />
     }
   </div>
