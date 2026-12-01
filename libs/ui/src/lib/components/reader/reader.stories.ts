@@ -204,7 +204,7 @@ export const WithHighlights: Story = {
 /**
  * Highlights in the Sepia and Black Reader themes: their own fill, text and underline colours
  * (`reader-*-highlight-*`); a plain mark is underlined solid, one with a note dotted and thicker,
- * the one in focus has the 2px bottom border. Switch the Storybook theme for light and dark.
+ * the one in focus is 2px thick. Switch the Storybook theme for light and dark.
  */
 export const HighlightsSepiaAndBlack: Story = {
   args: { marks: MARKS, notes: NOTES, noteLabel: 'Note' },

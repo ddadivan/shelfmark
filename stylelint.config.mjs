@@ -17,7 +17,7 @@ export default {
   ],
   reportDescriptionlessDisables: true,
   rules: {
-    // Sizes in rem; px only where the design system allows it (border widths, outline, shadows).
+    // Sizes in rem; px only where the design system allows it (border widths, outline, shadows, text-decoration thickness).
     'unit-disallowed-list': [
       ['px'],
       {
@@ -26,6 +26,7 @@ export default {
           px: [
             '/^border(-(top|right|bottom|left|block|inline)(-(start|end))?)?(-width)?$/',
             '/^outline(-width|-offset)?$/',
+            '/^text-decoration(-thickness)?$/',
             'box-shadow',
             '/^--shadow-/',
           ],

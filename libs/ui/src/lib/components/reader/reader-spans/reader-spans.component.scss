@@ -39,12 +39,10 @@
 // A highlight: the sage `highlight-bg` and its text colour, the box kept on every wrapped line,
 // and a 1px solid underline in the line colour (`--ui-reader-mark-line`, `ai` by default; the
 // Sepia and Black Reader themes set their own), so it reads without the fill (WCAG 1.4.1). A
-// highlight with a note has the same line dotted and 2px thick; the one in focus a solid 2px
-// bottom border.
+// highlight with a note has the same line dotted and 2px thick; the one in focus is 2px thick.
 .ui-reader-spans__mark {
   padding: 0.05em 0;
   color: var(--highlight-text);
-  /* stylelint-disable-next-line unit-disallowed-list -- 1px underline thickness, a line width */
   text-decoration: underline solid 1px var(--ui-reader-mark-line, var(--ai));
   text-decoration-skip-ink: none;
   text-underline-offset: 0.25rem;
@@ -55,11 +53,11 @@
 
   &--note {
     text-decoration-style: dotted;
-    /* stylelint-disable-next-line unit-disallowed-list -- 2px underline thickness, a line width */
     text-decoration-thickness: 2px;
   }
 
+  // The one in focus: the same line 2px thick (a noted one stays dotted).
   &--active {
-    border-block-end: 2px solid var(--note-text);
+    text-decoration-thickness: 2px;
   }
 }

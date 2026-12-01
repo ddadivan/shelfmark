@@ -218,10 +218,10 @@ describe('ui-reader highlights', () => {
       expect(body).toContain('text-decoration-thickness: 2px');
     });
 
-    it('keeps the active mark on its own solid 2px line', () => {
-      expect(rule(marks, '.ui-reader-spans__mark--active')).toContain(
-        'border-block-end: 2px solid',
-      );
+    it('draws the active mark with the same underline 2px thick, with no border', () => {
+      const body = rule(marks, '.ui-reader-spans__mark--active');
+      expect(body).toContain('text-decoration-thickness: 2px');
+      expect(body).not.toContain('border');
     });
 
     it.each(['sepia', 'black'])(
@@ -456,12 +456,43 @@ describe('ui-reader highlights', () => {
       expect(host.cleared).toBe(0);
     });
 
-    it('drops the selection when the marks are redrawn', () => {
+    it('reports the selection gone when the marks are redrawn', () => {
       const { fixture, el, host } = setup();
       select([textNode(el, 'Hello '), 0], [textNode(el, 'Hello '), 5]);
       vi.advanceTimersByTime(130);
+      window.getSelection()?.removeAllRanges();
       host.marks.set([{ id: 'a', start: at('brave'), end: at('brave') + 5 }]);
       fixture.detectChanges();
+      expect(host.cleared).toBe(1);
+      vi.advanceTimersByTime(130);
+      expect(host.selections).toHaveLength(1);
+    });
+
+    it('re-reports a selection that is still live after the marks are redrawn', () => {
+      const { fixture, el, host } = setup();
+      select([textNode(el, 'two'), 0], [textNode(el, 'two'), 3]);
+      vi.advanceTimersByTime(130);
+      expect(host.selections).toHaveLength(1);
+      // The mark is in another block: the selected text node survives the redraw.
+      host.marks.set([{ id: 'a', start: at('Hello'), end: at('Hello') + 5 }]);
+      fixture.detectChanges();
+      expect(host.cleared).toBe(1);
+      vi.advanceTimersByTime(130);
+      expect(host.selections).toHaveLength(2);
+      expect(host.selections[1].text).toBe('two');
+    });
+
+    it('emits selectionCleared once when a hidden selection is removed', () => {
+      const { el, host } = setup();
+      hostBox(el);
+      select([textNode(el, 'Hello '), 0], [textNode(el, 'Hello '), 5]);
+      vi.advanceTimersByTime(130);
+      rect = rectOf(-400);
+      scrolled(el);
+      expect(host.cleared).toBe(1);
+      window.getSelection()?.removeAllRanges();
+      document.dispatchEvent(new Event('selectionchange'));
+      vi.advanceTimersByTime(130);
       expect(host.cleared).toBe(1);
     });
 
@@ -489,13 +520,26 @@ describe('ui-reader highlights', () => {
       expect(host.selections).toHaveLength(1);
     });
 
-    it('does not keep a pointer-down that never ended: a timeout releases it', () => {
+    it('keeps holding a pointer that is down for longer than 5 s (a long drag)', () => {
       const { el, host } = setup();
       el.querySelector('ui-reader')?.dispatchEvent(new Event('pointerdown'));
       select([textNode(el, 'Hello '), 0], [textNode(el, 'Hello '), 5]);
+      vi.advanceTimersByTime(10000);
+      expect(host.selections).toHaveLength(0);
+      document.dispatchEvent(new Event('pointerup'));
+      vi.advanceTimersByTime(130);
+      expect(host.selections).toHaveLength(1);
+    });
+
+    it('a second pointerdown without a pointerup is released by one pointerup', () => {
+      const { el, host } = setup();
+      const reader = el.querySelector('ui-reader');
+      reader?.dispatchEvent(new Event('pointerdown'));
+      reader?.dispatchEvent(new Event('pointerdown'));
+      select([textNode(el, 'Hello '), 0], [textNode(el, 'Hello '), 5]);
       vi.advanceTimersByTime(130);
       expect(host.selections).toHaveLength(0);
-      vi.advanceTimersByTime(5000);
+      document.dispatchEvent(new Event('pointerup'));
       vi.advanceTimersByTime(130);
       expect(host.selections).toHaveLength(1);
     });

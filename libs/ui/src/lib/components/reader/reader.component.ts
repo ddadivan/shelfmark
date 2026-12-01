@@ -50,8 +50,6 @@ const FLASH_CLEANUP_MS = 2400;
 const FLASH_STATIC_CLASS = 'ui-reader__flash--static';
 /** Reduced motion: how long the static sage background stays on the cited block. */
 const FLASH_STATIC_MS = 2000;
-/** A pointer that never came up (lost to another window) stops holding the selection after this. */
-const POINTER_STALE_MS = 5000;
 /** A selection is reported this long after the last change (and once the pointer is up). */
 const SELECTION_DEBOUNCE_MS = 120;
 const EMPTY_LEAF: ReaderLeaf = { start: null, spans: [] };
@@ -82,8 +80,8 @@ const EMPTY_LEAF: ReaderLeaf = { start: null, spans: [] };
  * text the reader reports it through `selected` (offsets, text and the selection's viewport box
  * for `ui-selection-toolbar`) once the pointer is up, and `selectionCleared` when it goes; a
  * click on a mark emits `markActivated`. `flash(blockIndex)` scrolls to a cited block and flashes
- * it sage once (a static sage background for about 2 s under reduced motion); `scrollToOffset()` scrolls to a highlight. Marks
- * are not focusable: the Notebook list is the keyboard path to a highlight.
+ * it sage once (a static sage background for about 2 s under reduced motion); `scrollToOffset()`
+ * scrolls to a highlight. Marks are not focusable: the Notebook list is the keyboard path to a highlight.
  * TODO(hl-foundation): offsets come from `readerViewText()`, a copy of the canonical text rules;
  * switch to the contracts function once it exists.
  */
@@ -129,7 +127,7 @@ export class ReaderComponent {
   /** Aspect ratio of `image`, `16 / 9` by default. */
   readonly imageRatio = input('16 / 9');
   readonly blocks = input<readonly ReaderViewBlock[]>([]);
-  /** Link text of an image placeholder ("Open original"): pictures of the page cannot load (CSP). */
+  /** Link text of an image placeholder ("Open original"): page pictures cannot load (CSP). */
   readonly openOriginalLabel = input('');
   /** Visually hidden hint after every link in the text ("opens in a new tab"). */
   readonly newTabLabel = input('');
@@ -158,8 +156,8 @@ export class ReaderComponent {
   readonly markActivated = output<ReaderMarkActivation>();
 
   /**
-   * The accessible name of every block that is a table: "Table" for a lone one, "Table 1", "Table 2"
-   * when there are several, so the scrollable regions are distinct landmarks.
+   * The accessible name of every block that is a table: "Table" for a lone one, "Table 1",
+   * "Table 2" when there are several, so the scrollable regions are distinct landmarks.
    */
   protected readonly tableLabels = computed(() => {
     const blocks = this.blocks();
@@ -253,12 +251,10 @@ export class ReaderComponent {
     /** The selection is scrolled out of the visible area (selectionCleared was emitted). */
     hidden: boolean;
   } | null = null;
-  private pointerTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
     const check = (): void => this.scheduleSelectionCheck();
     const release = (): void => {
-      clearTimeout(this.pointerTimer);
       if (this.pointerDown) {
         this.pointerDown = false;
         this.scheduleSelectionCheck();
@@ -270,16 +266,19 @@ export class ReaderComponent {
     view?.addEventListener('blur', lostFocus);
     this.doc.addEventListener('pointerup', release);
     this.doc.addEventListener('pointercancel', release);
-    // Marks are redrawn, so the stored range may point into replaced text: drop the selection.
+    // Marks are redrawn: report the old selection gone, then look again, so a selection that is
+    // still live is reported against the redrawn DOM.
     effect(() => {
       this.marks();
-      untracked(() => this.clearSelection());
+      untracked(() => {
+        this.clearSelection();
+        this.scheduleSelectionCheck();
+      });
     });
     inject(DestroyRef).onDestroy(() => {
       cancelAnimationFrame(this.frame);
       clearTimeout(this.selectionTimer);
       this.flashTimers.forEach((timer) => clearTimeout(timer));
-      clearTimeout(this.pointerTimer);
       view?.removeEventListener('blur', lostFocus);
       this.doc.removeEventListener('selectionchange', check);
       this.doc.removeEventListener('pointerup', release);
@@ -295,8 +294,8 @@ export class ReaderComponent {
 
   /**
    * Scrolls to a top-level block (0-based) and flashes it sage once: the place an Ask answer cites
-   * as "¶N". Under reduced motion the scroll is instant and the block gets a static sage background for about 2 s. Returns false when
-   * there is no such block.
+   * as "¶N". Under reduced motion the scroll is instant and the block gets a static sage
+   * background for about 2 s. Returns false when there is no such block.
    */
   flash(blockIndex: number): boolean {
     if (!Number.isInteger(blockIndex) || blockIndex < 0) {
@@ -367,15 +366,8 @@ export class ReaderComponent {
   }
 
   protected onPointerDown(): void {
+    // Held until a pointerup / pointercancel or a window blur (a pointer lost to another window).
     this.pointerDown = true;
-    clearTimeout(this.pointerTimer);
-    // A pointer-up that never reaches the page must not block reporting for good.
-    this.pointerTimer = setTimeout(() => {
-      if (this.pointerDown) {
-        this.pointerDown = false;
-        this.scheduleSelectionCheck();
-      }
-    }, POINTER_STALE_MS);
   }
 
   protected onClick(event: MouseEvent): void {
@@ -493,9 +485,13 @@ export class ReaderComponent {
   }
 
   private clearSelection(): void {
-    if (this.active) {
+    const active = this.active;
+    if (active) {
       this.active = null;
-      this.selectionCleared.emit();
+      // Already reported gone while scrolled out of view: no second event.
+      if (!active.hidden) {
+        this.selectionCleared.emit();
+      }
     }
   }
 
