@@ -138,6 +138,7 @@ import { ViewDraftService } from './view-draft/view-draft.service';
     AiBackgroundService,
     AiImportPassService,
     AiTidyService,
+    AskUsageService,
   ],
 })
 export class AiModule {}
