@@ -12,6 +12,8 @@ import { readLinkSavePrefs } from '../links/link-save-prefs';
 import { PrismaService } from '../prisma/prisma.service';
 import { extractReaderArticle } from './extract/extract-reader-article';
 import { READER_CACHE } from './models/reader-cache.const';
+import { READER_KEPT_ATTEMPT_KEY } from './models/reader-kept-attempt-key.const';
+import { READER_STORE_TRANSACTION } from './models/reader-store-transaction.const';
 import { READER_FETCH_LIMITS } from './models/reader-fetch-limits.const';
 import type { ReaderFetchOutcome } from './models/reader-fetch-outcome.interface';
 import { parseStoredArticle, storedArticleVersion } from './parse-stored-article';
@@ -21,6 +23,13 @@ const HTTP_OK_MIN = 200;
 const HTTP_OK_MAX = 299;
 /** `store` kept the older copy because a re-extraction would orphan an anchored highlight. */
 const KEPT_OLDER_COPY = Symbol('keptOlderCopy');
+/** The time of the last attempt that kept the older copy (`null` when none is recorded). */
+function keptAttemptAt(stored: unknown): number | null {
+  if (typeof stored !== 'object' || stored === null) return null;
+  const value: unknown = Reflect.get(stored, READER_KEPT_ATTEMPT_KEY);
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
+}
+
 const NO_ARTICLE: ReaderArticleResponse = { article: null, savedAt: null };
 
 /**
@@ -64,6 +73,11 @@ export class ReaderArticleService {
           return { article, savedAt };
         }
         outdated = { article, savedAt };
+        // A recent attempt left this copy in place (or the page could not be read): not again yet.
+        const attempt = keptAttemptAt(stored.article);
+        if (attempt !== null && Date.now() - attempt < READER_CACHE.FailedRetryMs) {
+          return { article, savedAt };
+        }
       }
       const retryDue = Date.now() - stored.extractedAt.getTime() >= READER_CACHE.FailedRetryMs;
       if (stored.failed && !retryDue) return NO_ARTICLE;
@@ -75,11 +89,13 @@ export class ReaderArticleService {
     const outcome = await this.load(link.url, link.title);
     if (outdated !== null && outcome.article === null) {
       // The page cannot be read now (or no longer has an article): keep the older text.
+      await this.markKept(userId, linkId);
       return { article: outdated.article, savedAt: outdated.savedAt };
     }
     const written = await this.store(userId, linkId, link.url, outcome, outdated !== null);
     if (written === KEPT_OLDER_COPY && outdated !== null) {
       // A highlight would lose its place in the new copy: the older copy stays (ADR 0063).
+      await this.markKept(userId, linkId);
       return { article: outdated.article, savedAt: outdated.savedAt };
     }
     const extractedAt = written === KEPT_OLDER_COPY ? null : written;
@@ -134,7 +150,15 @@ export class ReaderArticleService {
       const extractedAt = await this.write(tx, userId, linkId, url, outcome);
       if (extractedAt !== null) await this.highlights.applyReanchor(tx, userId, linkId, plan);
       return extractedAt;
-    });
+    }, READER_STORE_TRANSACTION);
+  }
+
+  /** Records that the older copy was kept now, so the next open does not extract again at once. */
+  private async markKept(userId: string, linkId: string): Promise<void> {
+    await this.prisma.$executeRaw`
+      UPDATE link_reader_articles
+      SET article = jsonb_set(article, ARRAY[${READER_KEPT_ATTEMPT_KEY}], to_jsonb(${Date.now()}::bigint))
+      WHERE link_id = ${linkId}::uuid AND user_id = ${userId}::uuid AND article IS NOT NULL`;
   }
 
   private async write(
