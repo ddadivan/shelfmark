@@ -6,7 +6,7 @@
     <button
       type="button"
       class="ui-highlight-card__quote-button"
-      [attr.aria-label]="label + ': ' + text()"
+      [attr.aria-label]="label"
       (click)="selected.emit()"
     >
       <mark class="ui-highlight-card__mark">{{ text() }}</mark>

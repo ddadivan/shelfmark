@@ -9,6 +9,8 @@ import {
   input,
   output,
   signal,
+  effect,
+  untracked,
 } from '@angular/core';
 import { THEME } from '../../models/theme/models/theme.const';
 import { ReducedMotion } from '../../services/motion';
@@ -33,7 +35,7 @@ import type { ReaderSelectionRect } from './models/reader-selection-rect.interfa
 import type { ReaderSelection } from './models/reader-selection.interface';
 import type { ReaderViewBlock } from './models/reader-view-block.interface';
 import { markSpans, normalizeMarks } from './reader-marks';
-import { leafAtOffset, rangeToOffsets } from './reader-selection';
+import { leafAtOffset, MARK_ID_ATTRIBUTE, rangeToOffsets } from './reader-selection';
 import { ReaderSpansComponent } from './reader-spans/reader-spans.component';
 import { readerLeafKey, readerViewLeaves, readerViewText } from './reader-text';
 
@@ -43,6 +45,12 @@ let nextId = 0;
 const FLASH_CLASS = 'ui-reader__flash';
 /** The flash is cleaned up after this long even when no `animationend` came (reduced motion). */
 const FLASH_CLEANUP_MS = 2400;
+/** Reduced motion: class of the static sage background that replaces the animation. */
+const FLASH_STATIC_CLASS = 'ui-reader__flash--static';
+/** Reduced motion: how long the static sage background stays on the cited block. */
+const FLASH_STATIC_MS = 2000;
+/** A pointer that never came up (lost to another window) stops holding the selection after this. */
+const POINTER_STALE_MS = 5000;
 /** A selection is reported this long after the last change (and once the pointer is up). */
 const SELECTION_DEBOUNCE_MS = 120;
 const EMPTY_LEAF: ReaderLeaf = { start: null, spans: [] };
@@ -73,7 +81,7 @@ const EMPTY_LEAF: ReaderLeaf = { start: null, spans: [] };
  * text the reader reports it through `selected` (offsets, text and the selection's viewport box
  * for `ui-selection-toolbar`) once the pointer is up, and `selectionCleared` when it goes; a
  * click on a mark emits `markActivated`. `flash(blockIndex)` scrolls to a cited block and flashes
- * it sage once (nothing under reduced motion); `scrollToOffset()` scrolls to a highlight. Marks
+ * it sage once (a static sage background for about 2 s under reduced motion); `scrollToOffset()` scrolls to a highlight. Marks
  * are not focusable: the Notebook list is the keyboard path to a highlight.
  * TODO(hl-foundation): offsets come from `readerViewText()`, a copy of the canonical text rules;
  * switch to the contracts function once it exists.
@@ -95,7 +103,7 @@ const EMPTY_LEAF: ReaderLeaf = { start: null, spans: [] };
     tabindex: '0',
     '[attr.aria-labelledby]': 'titleId',
     '(scroll)': 'onScroll()',
-    '(pointerdown)': 'pointerDown = true',
+    '(pointerdown)': 'onPointerDown()',
     '(click)': 'onClick($event)',
   },
   templateUrl: './reader.component.html',
@@ -231,23 +239,44 @@ export class ReaderComponent {
   private selectionTimer: ReturnType<typeof setTimeout> | undefined;
   private readonly flashTimers = new Set<ReturnType<typeof setTimeout>>();
   /** The reported selection (offsets and its range), `null` when there is none. */
-  private active: { start: number; end: number; text: string; range: Range } | null = null;
+  private active: {
+    start: number;
+    end: number;
+    text: string;
+    range: Range;
+    /** The last box reported, to emit only a changed one. */
+    rect: ReaderSelectionRect;
+    /** The selection is scrolled out of the visible area (selectionCleared was emitted). */
+    hidden: boolean;
+  } | null = null;
+  private pointerTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
     const check = (): void => this.scheduleSelectionCheck();
     const release = (): void => {
+      clearTimeout(this.pointerTimer);
       if (this.pointerDown) {
         this.pointerDown = false;
         this.scheduleSelectionCheck();
       }
     };
+    const lostFocus = (): void => release();
+    const view = this.doc.defaultView;
     this.doc.addEventListener('selectionchange', check);
+    view?.addEventListener('blur', lostFocus);
     this.doc.addEventListener('pointerup', release);
     this.doc.addEventListener('pointercancel', release);
+    // Marks are redrawn, so the stored range may point into replaced text: drop the selection.
+    effect(() => {
+      this.marks();
+      untracked(() => this.clearSelection());
+    });
     inject(DestroyRef).onDestroy(() => {
       cancelAnimationFrame(this.frame);
       clearTimeout(this.selectionTimer);
       this.flashTimers.forEach((timer) => clearTimeout(timer));
+      clearTimeout(this.pointerTimer);
+      view?.removeEventListener('blur', lostFocus);
       this.doc.removeEventListener('selectionchange', check);
       this.doc.removeEventListener('pointerup', release);
       this.doc.removeEventListener('pointercancel', release);
@@ -262,7 +291,7 @@ export class ReaderComponent {
 
   /**
    * Scrolls to a top-level block (0-based) and flashes it sage once: the place an Ask answer cites
-   * as "¶N". Nothing flashes and the scroll is instant under reduced motion. Returns false when
+   * as "¶N". Under reduced motion the scroll is instant and the block gets a static sage background for about 2 s. Returns false when
    * there is no such block.
    */
   flash(blockIndex: number): boolean {
@@ -276,17 +305,24 @@ export class ReaderComponent {
       return false;
     }
     this.scrollTo(block);
-    block.classList.remove(FLASH_CLASS);
+    block.classList.remove(FLASH_CLASS, FLASH_STATIC_CLASS);
+    const reduced = this.motion.reduced();
     // Restart the animation when the same block is flashed twice in a row.
     void block.offsetWidth;
     block.classList.add(FLASH_CLASS);
-    const done = (): void => block.classList.remove(FLASH_CLASS);
+    if (reduced) {
+      block.classList.add(FLASH_STATIC_CLASS);
+    }
+    const done = (): void => block.classList.remove(FLASH_CLASS, FLASH_STATIC_CLASS);
     block.addEventListener('animationend', done, { once: true });
-    const timer = setTimeout(() => {
-      this.flashTimers.delete(timer);
-      block.removeEventListener('animationend', done);
-      done();
-    }, FLASH_CLEANUP_MS);
+    const timer = setTimeout(
+      () => {
+        this.flashTimers.delete(timer);
+        block.removeEventListener('animationend', done);
+        done();
+      },
+      reduced ? FLASH_STATIC_MS : FLASH_CLEANUP_MS,
+    );
     this.flashTimers.add(timer);
     return true;
   }
@@ -322,22 +358,31 @@ export class ReaderComponent {
       const share = room <= 0 ? 1 : Math.min(1, Math.max(0, element.scrollTop / room));
       this.progress.set(share);
       this.progressed.emit(share);
-      if (this.active) {
-        // The page moved under the selection: report its new box so the toolbar follows.
-        this.selected.emit({
-          start: this.active.start,
-          end: this.active.end,
-          text: this.active.text,
-          rect: this.rectOf(this.rangeRect(this.active.range)),
-        });
-      }
+      this.followSelection();
     });
+  }
+
+  protected onPointerDown(): void {
+    this.pointerDown = true;
+    clearTimeout(this.pointerTimer);
+    // A pointer-up that never reaches the page must not block reporting for good.
+    this.pointerTimer = setTimeout(() => {
+      if (this.pointerDown) {
+        this.pointerDown = false;
+        this.scheduleSelectionCheck();
+      }
+    }, POINTER_STALE_MS);
   }
 
   protected onClick(event: MouseEvent): void {
     const target = event.target;
-    const mark = target instanceof Element ? target.closest<HTMLElement>('[data-mark-id]') : null;
-    const id = mark?.getAttribute('data-mark-id');
+    const mark =
+      target instanceof Element ? target.closest<HTMLElement>(`[${MARK_ID_ATTRIBUTE}]`) : null;
+    if (mark?.closest('a')) {
+      // A click on a highlight inside a link opens the highlight, not the link.
+      event.preventDefault();
+    }
+    const id = mark?.getAttribute(MARK_ID_ATTRIBUTE);
     if (!mark || !id || this.doc.getSelection()?.isCollapsed === false) {
       return;
     }
@@ -387,13 +432,62 @@ export class ReaderComponent {
     }
     const clone = range.cloneRange();
     const picked = text.slice(offsets.start, offsets.end);
-    this.active = { ...offsets, text: picked, range: clone };
-    this.selected.emit({
-      start: offsets.start,
-      end: offsets.end,
-      text: picked,
-      rect: this.rectOf(this.rangeRect(clone)),
-    });
+    const rect = this.rectOf(this.rangeRect(clone));
+    this.active = { ...offsets, text: picked, range: clone, rect, hidden: false };
+    this.selected.emit({ start: offsets.start, end: offsets.end, text: picked, rect });
+  }
+
+  /**
+   * The page scrolled under the selection: report its new box so the toolbar follows, only when
+   * the box changed, and report it gone while it is scrolled out of the reader's visible area.
+   */
+  private followSelection(): void {
+    const active = this.active;
+    if (!active) {
+      return;
+    }
+    const range = this.liveRange() ?? active.range;
+    if (range.collapsed) {
+      this.clearSelection();
+      return;
+    }
+    const rect = this.rectOf(this.rangeRect(range));
+    active.range = range;
+    const box = this.host.nativeElement.getBoundingClientRect();
+    const outside =
+      rect.top + rect.height < box.top ||
+      rect.top > box.bottom ||
+      rect.left + rect.width < box.left ||
+      rect.left > box.right;
+    if (outside) {
+      if (!active.hidden) {
+        active.hidden = true;
+        this.selectionCleared.emit();
+      }
+      return;
+    }
+    const moved =
+      rect.top !== active.rect.top ||
+      rect.left !== active.rect.left ||
+      rect.width !== active.rect.width ||
+      rect.height !== active.rect.height;
+    if (!moved && !active.hidden) {
+      return;
+    }
+    active.rect = rect;
+    active.hidden = false;
+    this.selected.emit({ start: active.start, end: active.end, text: active.text, rect });
+  }
+
+  /** A clone of the live selection when it is still inside the article, else `null`. */
+  private liveRange(): Range | null {
+    const selection = this.doc.getSelection();
+    const article = this.host.nativeElement.querySelector<HTMLElement>('.ui-reader__article');
+    if (!article || !selection || selection.rangeCount === 0 || selection.isCollapsed) {
+      return null;
+    }
+    const range = selection.getRangeAt(0);
+    return article.contains(range.commonAncestorContainer) ? range.cloneRange() : null;
   }
 
   private clearSelection(): void {

@@ -2,6 +2,8 @@
 export const READER_SEG_ATTRIBUTE = 'data-seg';
 /** Attribute on text that is drawn but is not article text (the "opens in a new tab" hint). */
 export const READER_SEG_SKIP_ATTRIBUTE = 'data-seg-skip';
+/** Attribute on a highlight `<mark>`: the id of the mark (read by the reader on click). */
+export const MARK_ID_ATTRIBUTE = 'data-mark-id';
 
 /** How many characters of the leaf lie before the boundary point (text of skipped nodes excluded). */
 function charsBefore(leaf: HTMLElement, container: Node, offset: number): number {
@@ -44,7 +46,11 @@ export function rangeToOffsets(
   root: HTMLElement,
   text: string,
 ): { start: number; end: number } | null {
-  const leaves = [...root.querySelectorAll<HTMLElement>(`[${READER_SEG_ATTRIBUTE}]`)];
+  // Only the leaves the range touches matter; the boundary leaves are the first and last of them,
+  // so the text walk below runs for one or two leaves, not for all of them.
+  const leaves = [...root.querySelectorAll<HTMLElement>(`[${READER_SEG_ATTRIBUTE}]`)].filter(
+    (leaf) => range.intersectsNode(leaf),
+  );
   let start: number | null = null;
   for (const leaf of leaves) {
     const length = leafLength(leaf);

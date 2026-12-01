@@ -35,7 +35,7 @@ const meta: Meta<HighlightCardComponent> = {
     meta: 'Paragraph 5 · Nov 30',
     from: null,
     addNoteLabel: '',
-    quoteLabel: 'Show in the article',
+    quoteLabel: `Show in the article: ${PASSAGE}`,
     active: false,
     variant: HIGHLIGHT_CARD_VARIANT.Item,
   },

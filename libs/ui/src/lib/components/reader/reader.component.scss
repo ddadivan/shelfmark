@@ -390,3 +390,9 @@
 
   border-radius: var(--radius-xs);
 }
+
+// Reduced motion: no animation; the cited block keeps a static sage background for a moment.
+.ui-reader__flash--static {
+  background-color: var(--highlight-bg);
+  animation: none;
+}

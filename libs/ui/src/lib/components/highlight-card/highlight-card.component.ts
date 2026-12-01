@@ -14,7 +14,7 @@ import type { HighlightCardVariant } from './models/highlight-card-variant.type'
  * - `from`: a read-only highlight received from someone ("from Sam", translated by the feature):
  *   a muted label above the passage; no "Add note".
  * - `addNoteLabel`: a quiet "+ Add note" button under a passage without a note; `addNote` emits.
- * - `quoteLabel`: makes the passage a button (named by this label, "Show in the article") that
+ * - `quoteLabel`: makes the passage a button (the label is its whole accessible name, one translatable string built by the feature, "Show in the article: <passage>") that
  *   emits `selected`; without it the passage is plain text.
  * - `active`: the entry is the one in focus in the article (`surface-hover` fill, `aria-current`).
  *

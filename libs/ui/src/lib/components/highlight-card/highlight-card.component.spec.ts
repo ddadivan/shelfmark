@@ -92,10 +92,10 @@ describe('HighlightCardComponent', () => {
   it('makes the passage a named button only with quoteLabel', () => {
     const { fixture, q, host } = setup();
     expect(q('.ui-highlight-card__quote-button')).toBeNull();
-    host.quoteLabel.set('Show in the article');
+    host.quoteLabel.set('Show in the article: The address still works');
     fixture.detectChanges();
     const button = q('.ui-highlight-card__quote-button');
-    expect(button?.getAttribute('aria-label')).toContain('Show in the article: The address');
+    expect(button?.getAttribute('aria-label')).toBe('Show in the article: The address still works');
     button?.click();
     expect(host.selected()).toBe(1);
   });

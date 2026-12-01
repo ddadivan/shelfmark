@@ -325,6 +325,140 @@ describe('ui-reader highlights', () => {
     });
   });
 
+  describe('selection details', () => {
+    const rectOf = (top: number, height = 20) =>
+      ({ top, left: 10, width: 100, height, bottom: top + height, right: 110 }) as DOMRect;
+    let rect = rectOf(100);
+
+    beforeEach(() => {
+      rect = rectOf(100);
+      Range.prototype.getBoundingClientRect = () => rect;
+    });
+    afterEach(() => {
+      // @ts-expect-error restore jsdom, which has no Range.getBoundingClientRect
+      delete Range.prototype.getBoundingClientRect;
+    });
+
+    function scrolled(el: HTMLElement): void {
+      el.querySelector('ui-reader')?.dispatchEvent(new Event('scroll'));
+      vi.advanceTimersByTime(40);
+    }
+    function hostBox(el: HTMLElement): void {
+      (el.querySelector('ui-reader') as HTMLElement).getBoundingClientRect = () => rectOf(0, 600);
+    }
+
+    it('selects inside a list item and a nested one', () => {
+      const { el, host } = setup();
+      select([textNode(el, 'one'), 1], [textNode(el, 'nested'), 3]);
+      vi.advanceTimersByTime(130);
+      expect(host.selections[0].text).toBe('ne\nnes');
+      select([textNode(el, 'two'), 0], [textNode(el, 'two'), 3]);
+      vi.advanceTimersByTime(130);
+      expect(host.selections[1].text).toBe('two');
+    });
+
+    it('selects inside a table cell and across cells', () => {
+      const { el, host } = setup();
+      select([textNode(el, 'c1'), 0], [textNode(el, 'c1'), 2]);
+      vi.advanceTimersByTime(130);
+      expect(host.selections[0].text).toBe('c1');
+      select([textNode(el, 'h1'), 1], [textNode(el, 'h2'), 1]);
+      vi.advanceTimersByTime(130);
+      expect(host.selections[1].text).toBe('1\nh');
+    });
+
+    it('re-emits on scroll only when the box changed', () => {
+      const { el, host } = setup();
+      hostBox(el);
+      select([textNode(el, 'Hello '), 0], [textNode(el, 'Hello '), 5]);
+      vi.advanceTimersByTime(130);
+      scrolled(el);
+      expect(host.selections).toHaveLength(1);
+      rect = rectOf(60);
+      scrolled(el);
+      expect(host.selections).toHaveLength(2);
+      expect(host.selections[1].rect.top).toBe(60);
+    });
+
+    it('reports the selection gone while scrolled out of view, and back when it returns', () => {
+      const { el, host } = setup();
+      hostBox(el);
+      select([textNode(el, 'Hello '), 0], [textNode(el, 'Hello '), 5]);
+      vi.advanceTimersByTime(130);
+      rect = rectOf(-300);
+      scrolled(el);
+      expect(host.cleared).toBe(1);
+      expect(host.selections).toHaveLength(1);
+      rect = rectOf(-400);
+      scrolled(el);
+      expect(host.cleared).toBe(1);
+      rect = rectOf(200);
+      scrolled(el);
+      expect(host.selections).toHaveLength(2);
+      expect(host.selections[1].rect.top).toBe(200);
+    });
+
+    it('reads the live selection on scroll and falls back to the stored range', () => {
+      const { el, host } = setup();
+      hostBox(el);
+      select([textNode(el, 'Hello '), 0], [textNode(el, 'Hello '), 5]);
+      vi.advanceTimersByTime(130);
+      select([textNode(el, 'Hello '), 0], [textNode(el, 'Hello '), 5], false);
+      rect = rectOf(70);
+      scrolled(el);
+      expect(host.selections[1].rect.top).toBe(70);
+      // No live selection is left: the stored range keeps the box, nothing is emitted.
+      window.getSelection()?.removeAllRanges();
+      scrolled(el);
+      expect(host.selections).toHaveLength(2);
+      expect(host.cleared).toBe(0);
+    });
+
+    it('drops the selection when the marks are redrawn', () => {
+      const { fixture, el, host } = setup();
+      select([textNode(el, 'Hello '), 0], [textNode(el, 'Hello '), 5]);
+      vi.advanceTimersByTime(130);
+      host.marks.set([{ id: 'a', start: at('brave'), end: at('brave') + 5 }]);
+      fixture.detectChanges();
+      expect(host.cleared).toBe(1);
+    });
+
+    it('does not open the link when a mark inside it is clicked', () => {
+      const { fixture, el, host } = setup();
+      host.marks.set([{ id: 'l', start: at('world'), end: at('world') + 5 }]);
+      fixture.detectChanges();
+      const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+      el.querySelector<HTMLElement>('a mark')?.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
+      expect(host.activations.map((a) => a.id)).toEqual(['l']);
+      const plain = new MouseEvent('click', { bubbles: true, cancelable: true });
+      el.querySelector<HTMLElement>('a')?.dispatchEvent(plain);
+      expect(plain.defaultPrevented).toBe(false);
+    });
+
+    it('does not keep a stale pointer-down: window blur releases it', () => {
+      const { el, host } = setup();
+      el.querySelector('ui-reader')?.dispatchEvent(new Event('pointerdown'));
+      select([textNode(el, 'Hello '), 0], [textNode(el, 'Hello '), 5]);
+      vi.advanceTimersByTime(130);
+      expect(host.selections).toHaveLength(0);
+      window.dispatchEvent(new Event('blur'));
+      vi.advanceTimersByTime(130);
+      expect(host.selections).toHaveLength(1);
+    });
+
+    it('does not keep a pointer-down that never ended: a timeout releases it', () => {
+      const { el, host } = setup();
+      el.querySelector('ui-reader')?.dispatchEvent(new Event('pointerdown'));
+      select([textNode(el, 'Hello '), 0], [textNode(el, 'Hello '), 5]);
+      vi.advanceTimersByTime(130);
+      expect(host.selections).toHaveLength(0);
+      vi.advanceTimersByTime(5000);
+      vi.advanceTimersByTime(130);
+      expect(host.selections).toHaveLength(1);
+    });
+  });
+
   describe('flash and scroll', () => {
     function stubScroll(el: HTMLElement) {
       const scrollIntoView = vi.fn();
@@ -352,8 +486,21 @@ describe('ui-reader highlights', () => {
       host.reader().flash(0);
       expect(scroll).toHaveBeenCalledWith({ block: 'center', behavior: 'auto' });
       const block = el.querySelector('[data-block="0"]') as HTMLElement;
-      vi.advanceTimersByTime(2500);
+      expect(block.classList).toContain('ui-reader__flash--static');
+      vi.advanceTimersByTime(1900);
+      expect(block.classList).toContain('ui-reader__flash--static');
+      vi.advanceTimersByTime(200);
       expect(block.classList).not.toContain('ui-reader__flash');
+      expect(block.classList).not.toContain('ui-reader__flash--static');
+    });
+
+    it('has no static background when motion is allowed', () => {
+      const { el, host } = setup();
+      stubScroll(el);
+      host.reader().flash(0);
+      expect(el.querySelector('[data-block="0"]')?.classList).not.toContain(
+        'ui-reader__flash--static',
+      );
     });
 
     it('answers false for a block that does not exist or a bad index', () => {

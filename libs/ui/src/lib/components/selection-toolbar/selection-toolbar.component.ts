@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   ElementRef,
   computed,
   effect,
@@ -120,7 +119,6 @@ export class SelectionToolbarComponent {
       observer.observe(element);
       onCleanup(() => observer.disconnect());
     });
-    inject(DestroyRef).onDestroy(() => this.size.set({ ...FALLBACK_SIZE }));
   }
 
   /** Moves focus to the first button (a keyboard shortcut of the feature). */

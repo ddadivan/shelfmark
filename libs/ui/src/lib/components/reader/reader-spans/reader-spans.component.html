@@ -14,7 +14,8 @@
 </ng-template>
 
 <!-- A highlight is a <mark> around its text, inside the link and the style elements, so the sage
-     follows the words; `data-mark-id` lets the reader tell which highlight a click hit. -->
+     follows the words; `data-mark-id` lets the reader tell which highlight a click hit. The attribute names are the
+     constants `MARK_ID_ATTRIBUTE` and `READER_SEG_SKIP_ATTRIBUTE` in reader-selection.ts. -->
 <!-- prettier-ignore -->
 <ng-template #plain let-span>@if (span.code) {<code class="ui-reader-spans__code"><ng-container *ngTemplateOutlet="marked; context: { $implicit: span }" /></code>} @else {<ng-container *ngTemplateOutlet="marked; context: { $implicit: span }" />}</ng-template>
 
