@@ -1,0 +1,55 @@
+<div
+  #box
+  ngToolbar
+  class="ui-selection-toolbar__box"
+  orientation="horizontal"
+  animate.enter="ui-selection-toolbar__box--enter"
+  [attr.aria-label]="ariaLabel()"
+>
+  <button
+    ngToolbarWidget
+    type="button"
+    class="ui-selection-toolbar__button"
+    data-action="highlight"
+    (click)="highlightRequested.emit()"
+  >
+    <ui-icon name="marker" [size]="ICON_SIZE.Sm" />
+    <span class="ui-selection-toolbar__label">{{ highlightLabel() }}</span>
+  </button>
+  <button
+    ngToolbarWidget
+    type="button"
+    class="ui-selection-toolbar__button"
+    data-action="note"
+    (click)="noteRequested.emit()"
+  >
+    <ui-icon name="message" [size]="ICON_SIZE.Sm" />
+    <span class="ui-selection-toolbar__label">{{ noteLabel() }}</span>
+  </button>
+  @if (askLabel()) {
+    <button
+      ngToolbarWidget
+      type="button"
+      class="ui-selection-toolbar__button ui-selection-toolbar__button--ask"
+      data-action="ask"
+      (click)="askRequested.emit()"
+    >
+      <ui-icon name="spark" [size]="ICON_SIZE.Sm" />
+      <span class="ui-selection-toolbar__label">{{ askLabel() }}</span>
+    </button>
+  }
+  <span class="ui-selection-toolbar__divider" aria-hidden="true"></span>
+  <button
+    ngToolbarWidget
+    type="button"
+    class="ui-selection-toolbar__button ui-selection-toolbar__button--copy"
+    data-action="copy"
+    [attr.aria-label]="variant() === VARIANT.Floating ? copyLabel() : null"
+    (click)="copyRequested.emit()"
+  >
+    <ui-icon name="copy" [size]="ICON_SIZE.Sm" />
+    <span class="ui-selection-toolbar__label ui-selection-toolbar__label--copy">{{
+      copyLabel()
+    }}</span>
+  </button>
+</div>

@@ -34,6 +34,7 @@
   min-width: rem(360px);
   min-height: rem(220px);
   padding: var(--space-6);
+  contain: layout;
   color: var(--text);
   background: var(--bg);
 }
@@ -47,4 +48,9 @@
   display: grid;
   gap: var(--space-3);
   inline-size: min(100%, rem(360px));
+}
+
+// The fake text selection of the toolbar stories.
+.rn-selection {
+  background: var(--pick);
 }
