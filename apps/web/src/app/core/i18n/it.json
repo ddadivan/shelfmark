@@ -5411,11 +5411,10 @@
     "close": "Chiudi il taccuino",
     "button": {
       "label": "Taccuino",
-      "empty": "Taccuino",
       "count": {
-        "one": "Taccuino, {{count}} evidenziazione",
-        "many": "Taccuino, {{count}} di evidenziazioni",
-        "other": "Taccuino, {{count}} evidenziazioni"
+        "one": "{{count}} evidenziazione",
+        "many": "{{count}} di evidenziazioni",
+        "other": "{{count}} evidenziazioni"
       }
     },
     "tabs": {
