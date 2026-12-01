@@ -13,7 +13,8 @@ import { resetRateLimits } from '../../test-utils/reset-rate-limits';
 import { seedLink } from '../../test-utils/seed-link';
 
 const BASE = '/api/links';
-const EARLIER = new Date('2026-11-01T10:00:00.000Z');
+// Relative to now: a fixed date ages out of the recent-links window and the spec starts failing.
+const EARLIER = new Date(Date.now() - 24 * 60 * 60 * 1000);
 
 describe('pause history (#269)', () => {
   let t: AuthTestApp;
