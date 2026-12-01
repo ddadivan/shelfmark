@@ -67,7 +67,8 @@ describe('AiAnnounceDialogComponent (#507)', () => {
   it('is informational: AI is already on', async () => {
     const { dialog } = await setup();
     const body = await dialog.getBodyText();
-    expect(body).toContain('It’s on for your account');
+    expect(body).toContain('AI is on for your account');
+    expect(body).toContain('address, title and page text are sent to our AI provider');
     expect(body).not.toContain('Turn on AI');
   });
 

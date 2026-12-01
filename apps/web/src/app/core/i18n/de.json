@@ -2348,6 +2348,12 @@
     "skip": "Überspringen",
     "back": "Zurück",
     "next": "Weiter",
+    "ai": {
+      "text": "KI ist an: Sie sendet Adresse, Titel und Seitentext eines Links an unseren KI-Anbieter, um Tags vorzuschlagen und eine Zusammenfassung zu schreiben. Nie zum Training von Modellen genutzt.",
+      "turnOff": "KI ausschalten",
+      "policy": "Datenschutzerklärung lesen",
+      "off": "KI ist aus. Du kannst sie unter Einstellungen › KI einschalten."
+    },
     "addFirst": "Ersten Link hinzufügen",
     "collect": {
       "title": "Alle deine Links an einem Ort",
@@ -4338,7 +4344,7 @@
     },
     "announce": {
       "title": "Shelfmark kann dir jetzt mit KI helfen",
-      "lead": "Sie ist für dein Konto an. Du entscheidest immer selbst, und jeder Vorschlag lässt sich rückgängig machen.",
+      "lead": "KI ist für dein Konto an. Wenn du einen Link speicherst, gehen seine Adresse, sein Titel und der Seitentext an unseren KI-Anbieter, um einen Ordner, Tags und eine Zusammenfassung vorzuschlagen. Du entscheidest immer selbst, und jeder Vorschlag lässt sich rückgängig machen.",
       "close": "Schließen",
       "folder": {
         "title": "Ordner und Tags",
@@ -4358,7 +4364,7 @@
       },
       "turnOff": "KI ausschalten",
       "gotIt": "Verstanden",
-      "note": "Was wohin gesendet wird, steht unter Einstellungen › KI. Du kannst sie jederzeit ausschalten."
+      "note": "Was wohin gesendet wird, steht unter Einstellungen › KI und auf der Datenschutzseite. Du kannst sie jederzeit ausschalten."
     }
   },
   "rediscover": {

@@ -33,7 +33,7 @@ test.describe('AI announcement (#507, mock API)', () => {
     await openUnseen(page);
     const dialog = page.getByRole('dialog', { name: TITLE });
     await expect(dialog).toBeVisible({ timeout: 10_000 });
-    await expect(dialog).toContainText('It’s on for your account');
+    await expect(dialog).toContainText('AI is on for your account');
     await expect(dialog.getByRole('button', { name: 'Turn on AI…' })).toHaveCount(0);
     await dialog.getByRole('button', { name: 'Turn off AI' }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);

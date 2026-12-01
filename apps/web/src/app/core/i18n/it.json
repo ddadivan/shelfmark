@@ -2401,6 +2401,12 @@
     "skip": "Salta",
     "back": "Indietro",
     "next": "Avanti",
+    "ai": {
+      "text": "L’IA è attiva: invia indirizzo, titolo e testo della pagina di un link al nostro fornitore di IA per suggerire tag e scrivere un riassunto. Mai usati per addestrare modelli.",
+      "turnOff": "Disattiva l’IA",
+      "policy": "Leggi l’informativa sulla privacy",
+      "off": "L’IA è disattivata. Puoi attivarla in Impostazioni › IA."
+    },
     "addFirst": "Aggiungi il tuo primo link",
     "collect": {
       "title": "Tutti i tuoi link in un unico posto",
@@ -4444,7 +4450,7 @@
     },
     "announce": {
       "title": "Shelfmark ora può aiutarti con l’IA",
-      "lead": "È attiva sul tuo account. Decidi sempre tu, e ogni suggerimento si può annullare.",
+      "lead": "L’IA è attiva sul tuo account. Quando salvi un link, il suo indirizzo, il titolo e il testo della pagina vengono inviati al nostro fornitore di IA per suggerire una cartella, tag e un riassunto. Decidi sempre tu, e ogni suggerimento si può annullare.",
       "close": "Chiudi",
       "folder": {
         "title": "Cartella e tag",
@@ -4464,7 +4470,7 @@
       },
       "turnOff": "Disattiva l’IA",
       "gotIt": "Ho capito",
-      "note": "Cosa viene inviato e dove è in Impostazioni › IA. Puoi disattivarla in qualsiasi momento."
+      "note": "Cosa viene inviato e dove è in Impostazioni › IA e nella pagina sulla privacy. Puoi disattivarla in qualsiasi momento."
     }
   },
   "rediscover": {
