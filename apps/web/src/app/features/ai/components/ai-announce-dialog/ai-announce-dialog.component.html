@@ -8,7 +8,7 @@
       [variant]="BUTTON_VARIANT.Ghost"
       [size]="BUTTON_SIZE.Lg"
       [ariaLabel]="'ai.announce.close' | transloco"
-      (click)="notNow()"
+      (click)="gotIt()"
     />
     <span class="ai-announce__tile" aria-hidden="true">
       <!-- The spark drawn inline (libs/ui/src/icons/spark.svg): on the first open after a deploy
@@ -36,16 +36,16 @@
     </ul>
     <div class="ai-announce__actions">
       <ui-button
-        class="ai-announce__turn-on"
+        class="ai-announce__got-it"
         block
         [variant]="BUTTON_VARIANT.Primary"
         [size]="BUTTON_SIZE.Lg"
-        (click)="turnOn()"
+        (click)="gotIt()"
       >
-        {{ 'ai.announce.turnOn' | transloco }}
+        {{ 'ai.announce.gotIt' | transloco }}
       </ui-button>
-      <ui-button block [variant]="BUTTON_VARIANT.Ghost" [size]="BUTTON_SIZE.Lg" (click)="notNow()">
-        {{ 'ai.announce.notNow' | transloco }}
+      <ui-button block [variant]="BUTTON_VARIANT.Ghost" [size]="BUTTON_SIZE.Lg" (click)="turnOff()">
+        {{ 'ai.announce.turnOff' | transloco }}
       </ui-button>
       <p class="ai-announce__note">{{ 'ai.announce.note' | transloco }}</p>
     </div>

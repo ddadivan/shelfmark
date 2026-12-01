@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { openAiSettings, seedAi } from './support/ai';
 import { seedSession } from './support/mock-session';
 import { expect, test } from './support/test';
 
@@ -7,8 +8,9 @@ const ANNOUNCEMENT_KEY = 'sm-mock-ai-announcement';
 const FLAG = 'ai-announce-unseen';
 const TITLE = 'Shelfmark can now help with AI';
 
-/** Signed in with AI off and the announcement not seen yet (once per tab session). */
+/** Signed in with AI on (never decided) and the announcement not seen yet (once per tab session). */
 async function openUnseen(page: Page): Promise<void> {
+  await seedAi(page, { enabled: true }, false);
   await seedSession(page);
   await page.addInitScript(
     ([key, flag]) => {
@@ -25,34 +27,37 @@ async function openUnseen(page: Page): Promise<void> {
 test.describe('AI announcement (#507, mock API)', () => {
   test.skip(!!process.env['BASE_URL'], 'deployed builds have no mock APIs');
 
-  test('"Turn on AI…" opens the AI intro; the announcement does not come back', async ({
+  test('is informational: "Turn off AI" turns AI off, and the announcement does not come back', async ({
     page,
   }) => {
     await openUnseen(page);
     const dialog = page.getByRole('dialog', { name: TITLE });
     await expect(dialog).toBeVisible({ timeout: 10_000 });
-    await dialog.getByRole('button', { name: 'Turn on AI…' }).click();
-    const intro = page.getByRole('dialog', { name: 'Turn on AI in Shelfmark?' });
-    await expect(intro).toBeVisible();
-    await intro.getByRole('button', { name: 'Not now' }).click();
+    await expect(dialog).toContainText('AI is on for your account');
+    await expect(dialog.getByRole('button', { name: 'Turn on AI…' })).toHaveCount(0);
+    await dialog.getByRole('button', { name: 'Turn off AI' }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
 
+    await openAiSettings(page);
+    await expect(page.getByRole('switch', { name: 'Use AI in Shelfmark' })).not.toBeChecked();
     await page.reload();
-    await expect(page.locator('ui-card').first()).toBeVisible();
+    await expect(page.getByRole('switch', { name: 'Use AI in Shelfmark' })).not.toBeChecked();
     await page.waitForTimeout(3500);
     await expect(page.getByRole('dialog', { name: TITLE })).toHaveCount(0);
   });
 
-  test('Not now and Esc remember it', async ({ page }) => {
+  test('Got it remembers it and leaves AI on', async ({ page }) => {
     await openUnseen(page);
     const dialog = page.getByRole('dialog', { name: TITLE });
     await expect(dialog).toBeVisible({ timeout: 10_000 });
-    await dialog.getByRole('button', { name: 'Not now' }).click();
+    await dialog.getByRole('button', { name: 'Got it' }).click();
     await expect(dialog).toHaveCount(0);
     await page.reload();
     await expect(page.locator('ui-card').first()).toBeVisible();
     await page.waitForTimeout(3500);
     await expect(page.getByRole('dialog', { name: TITLE })).toHaveCount(0);
+    await openAiSettings(page);
+    await expect(page.getByRole('switch', { name: 'Use AI in Shelfmark' })).toBeChecked();
   });
 
   test('the spark shows at once and the entrance never makes the body scroll', async ({ page }) => {

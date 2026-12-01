@@ -67,7 +67,7 @@
     "ai": {
       "badge": "IA opcional",
       "title": "Ajuda para organizar, quando você quiser",
-      "text": "Ative a IA e cada link novo chega com tags, uma pasta e um resumo de duas linhas sugeridos. Nada muda de lugar até você tocar.",
+      "text": "Cada link novo chega com tags, uma pasta e um resumo de duas linhas sugeridos. Nada muda de lugar até você tocar.",
       "points": {
         "suggest": {
           "title": "Sugestões que você aceita",
@@ -82,7 +82,7 @@
           "text": "Uma pergunta com suas palavras, uma resposta dos seus links, com as fontes."
         }
       },
-      "note": "Desligada até você ativar. Seus links nunca são usados para treinar modelos de IA.",
+      "note": "Ligada por padrão, e você pode desligá-la a qualquer momento nas configurações. Seus links nunca são usados para treinar modelos de IA.",
       "privacy": "Como a IA funciona no Shelfmark",
       "demo": {
         "suggestLabel": "Um link novo com sugestões da IA: a pasta Estudos, as tags architecture e backend e uma tag nova system design",
@@ -649,8 +649,8 @@
       "hosting": "A API roda na Vercel na região fra1 (Frankfurt) e o banco de dados na Neon em eu-central-1 (Frankfurt). Os arquivos estáticos do app são servidos pela rede global da Vercel."
     },
     "ai": {
-      "title": "Recursos de IA (opcionais)",
-      "intro": "A IA fica desligada até você ativá-la em Configurações › IA. Quando ligada, ela sugere tags e pastas e escreve resumos curtos. Tudo o que ela cria leva uma pequena faísca e pode ser impreciso; nada é aplicado a menos que você aceite ou escolha o modo automático.",
+      "title": "Recursos de IA",
+      "intro": "A IA vem ligada por padrão nas contas que nunca a desligaram, e você pode desligá-la a qualquer momento em Configurações › IA. Enquanto ligada, ela sugere tags e pastas e escreve resumos curtos. Tudo o que ela cria leva uma pequena faísca e pode ser impreciso; nada é aplicado a menos que você aceite ou escolha o modo automático.",
       "processor": {
         "term": "Quem processa:",
         "text": "Anthropic PBC (EUA), como nosso operador, apenas para gerar o resultado que você pediu."
@@ -1716,7 +1716,7 @@
       "account": "Seu perfil, sua estante e seus dados.",
       "appearance": "Salvo na hora e sincronizado em todos os seus dispositivos.",
       "library": "Como os links são mostrados, salvos e mantidos.",
-      "ai": "Ajuda para organizar, só quando você quiser. Desligada até você ativar.",
+      "ai": "Ajuda para organizar. Ligada por padrão; desligue quando quiser.",
       "language": "O idioma da interface, as datas e o relógio.",
       "privacy": "Importe e exporte links e decida o que o Shelfmark guarda.",
       "shortcuts": "Trabalhe sem o mouse.",
@@ -1914,7 +1914,7 @@
       },
       "ai": {
         "title": "Recursos de IA",
-        "body": "A IA é opcional e fica desligada até você ativá-la. Quando ligada, o endereço, o título e o texto da página de um link vão para nosso provedor de IA para sugerir tags e pastas e escrever resumos. Nunca usados para treinar modelos nem para estatísticas.",
+        "body": "A IA vem ligada por padrão e você pode desligá-la a qualquer momento. Enquanto ligada, o endereço, o título e o texto da página de um link vão para nosso provedor de IA para sugerir tags e pastas e escrever resumos. Nunca usados para treinar modelos nem para estatísticas.",
         "delete": {
           "label": "Excluir dados de IA",
           "hint": "Remove todos os resumos e sugestões da IA, em Configurações › IA",
@@ -2418,6 +2418,12 @@
     "skip": "Pular",
     "back": "Voltar",
     "next": "Avançar",
+    "ai": {
+      "text": "A IA está ligada: ela envia o endereço, o título e o texto da página de um link ao nosso provedor de IA para sugerir tags e escrever um resumo. Nunca usados para treinar modelos.",
+      "turnOff": "Desligar a IA",
+      "policy": "Ler a política de privacidade",
+      "off": "A IA está desligada. Você pode ligá-la em Configurações › IA."
+    },
     "addFirst": "Adicione seu primeiro link",
     "collect": {
       "title": "Todos os seus links em um só lugar",
@@ -3802,7 +3808,7 @@
       },
       "enabled": {
         "label": "Usar IA no Shelfmark",
-        "hint": "Envia o endereço, o título e um pequeno trecho da página de um link ao nosso provedor de IA para sugerir tags e escrever resumos. Nunca usado para treinar modelos nem para estatísticas."
+        "hint": "Ligada enquanto você não a desligar. Envia o endereço, o título e um pequeno trecho da página de um link ao nosso provedor de IA para sugerir tags e escrever resumos. Nunca usado para treinar modelos nem para estatísticas."
       },
       "unavailable": "A IA não está respondendo agora. Seus links são salvos normalmente; sugestões e resumos chegam quando ela voltar.",
       "folder": {
@@ -4470,7 +4476,7 @@
     },
     "announce": {
       "title": "O Shelfmark agora pode ajudar com IA",
-      "lead": "Ela fica desligada até você ligar. A decisão é sempre sua, e cada sugestão pode ser desfeita.",
+      "lead": "A IA está ligada na sua conta. Ao salvar um link, o endereço, o título e o texto da página são enviados ao nosso provedor de IA para sugerir uma pasta, tags e um resumo. A decisão é sempre sua, e cada sugestão pode ser desfeita.",
       "close": "Fechar",
       "folder": {
         "title": "Pasta e tags",
@@ -4488,9 +4494,9 @@
         "title": "Pergunte à sua estante",
         "text": "Respostas a partir dos seus links, com fontes"
       },
-      "turnOn": "Ativar a IA…",
-      "notNow": "Agora não",
-      "note": "Em seguida você verá o que é enviado e para onde, e então escolhe. Você pode desativar a qualquer momento em Configurações › IA."
+      "turnOff": "Desligar a IA",
+      "gotIt": "Entendi",
+      "note": "O que é enviado e para onde está em Configurações › IA e na página de privacidade. Você pode desligá-la a qualquer momento."
     }
   },
   "rediscover": {
@@ -5110,7 +5116,7 @@
         "sections": {
           "s1": {
             "title": "Ative",
-            "b0": "A pesquisa por significado faz parte da IA. Ative a IA nas configurações e ela funciona no campo de pesquisa."
+            "b0": "A pesquisa por significado faz parte da IA. Enquanto a IA está ligada, que é o padrão, ela funciona no campo de pesquisa; se você desligou a IA, ligue-a de novo nas configurações."
           },
           "s2": {
             "title": "Relacionados por significado",
@@ -5220,12 +5226,12 @@
         }
       },
       "turn-on-ai": {
-        "title": "Ativar a IA",
-        "lead": "A IA é opcional e fica desligada até você ativá-la.",
+        "title": "Ligar ou desligar a IA",
+        "lead": "A IA vem ligada por padrão e você pode desligá-la a qualquer momento.",
         "sections": {
           "s1": {
-            "title": "Ative",
-            "b0": "Abra **Configurações** › **IA** e ative **Usar IA no Shelfmark**."
+            "title": "Ligue ou desligue",
+            "b0": "Abra **Configurações** › **IA** e use o interruptor **Usar IA no Shelfmark**."
           },
           "s2": {
             "title": "Desligue de novo",
@@ -5233,7 +5239,7 @@
           }
         },
         "images": {
-          "settings-ai": "Configurações, IA: o interruptor «Usar IA no Shelfmark», desligado até você ativá-lo, e abaixo os dados de IA."
+          "settings-ai": "Configurações, IA: o interruptor «Usar IA no Shelfmark», ligado por padrão, e abaixo os dados de IA."
         }
       },
       "ai-suggestions": {

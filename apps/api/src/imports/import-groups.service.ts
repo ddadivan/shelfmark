@@ -28,6 +28,7 @@ import { importGroupCount } from './grouping/import-group-count';
 import { importGroupText, importUrlLocation } from './grouping/import-group-text';
 import { normalizeFolderKey } from './grouping/normalize-folder-key';
 import { IMPORT_GROUPING_LIMIT } from './models/import-grouping-limit.const';
+import { ensureAiSettingsRow } from '../ai/settings/ensure-ai-settings-row';
 
 /** The most frequent hosts of `urls`, at most `max`; ties alphabetical. */
 function topHosts(urls: readonly string[], max: number): string[] {
@@ -121,6 +122,7 @@ export class ImportGroupsService {
   private async reserve(userId: string, wanted: number): Promise<{ token: string; month: string }> {
     const token = randomUUID();
     const month = await this.prisma.$transaction(async (tx) => {
+      await ensureAiSettingsRow(tx, userId);
       const rows = await tx.$queryRaw<{ enabled: boolean }[]>`
         SELECT enabled FROM ai_settings WHERE user_id = ${userId}::uuid FOR UPDATE`;
       const row = rows[0];

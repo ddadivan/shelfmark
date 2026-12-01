@@ -64,13 +64,21 @@ describe('AiAnnounceDialogComponent (#507)', () => {
     );
   });
 
-  it('"Turn on AI…" closes with true', async () => {
+  it('is informational: AI is already on', async () => {
+    const { dialog } = await setup();
+    const body = await dialog.getBodyText();
+    expect(body).toContain('AI is on for your account');
+    expect(body).toContain('address, title and page text are sent to our AI provider');
+    expect(body).not.toContain('Turn on AI');
+  });
+
+  it('"Turn off AI" closes with true', async () => {
     const { loader, result } = await setup();
-    await (await loader.getHarness(UiButtonHarness.with({ text: 'Turn on AI…' }))).click();
+    await (await loader.getHarness(UiButtonHarness.with({ text: 'Turn off AI' }))).click();
     await vi.waitFor(() => expect(result).toHaveBeenCalledWith(true));
   });
 
-  it.each(['Not now', 'Close'])('%s closes with false', async (name) => {
+  it.each(['Got it', 'Close'])('%s closes with false', async (name) => {
     const { loader, result } = await setup();
     await (await loader.getHarness(UiButtonHarness.with({ name }))).click();
     await vi.waitFor(() => expect(result).toHaveBeenCalledWith(false));

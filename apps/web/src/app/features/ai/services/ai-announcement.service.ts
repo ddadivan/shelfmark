@@ -12,12 +12,13 @@ import { AiSettingsActions } from './ai-settings-actions.service';
 import { AiSettingsStore } from './ai-settings.store';
 
 /**
- * The one-time "Shelfmark can now help with AI" dialog (#507). It shows once per account (the
- * server remembers it: `announcementSeen`), only while AI is available and still off, never in the
- * first session of a new account (the welcome tour runs then), and never together with "What's
- * new" or the welcome dialog: it waits until they are gone and no other dialog, focused field or
- * hidden tab is in the way. "Not now", the close button and Esc remember it; "Turn on AI…"
- * remembers it too and opens the AI intro (where the consent happens) at once.
+ * The one-time "Shelfmark can now help with AI" dialog (#507). AI is on by default (ADR 0063
+ * section 7), so it is informational. It shows once per account (the server remembers it:
+ * `announcementSeen`), only while AI is available and on and the person never turned it on
+ * themselves (`introSeen` unset), never in the first session of a new account (the welcome tour
+ * runs then), and never together with "What's new" or the welcome dialog: it waits until they are
+ * gone and no other dialog, focused field or hidden tab is in the way. "Got it", the close button
+ * and Esc remember it and leave AI on; "Turn off AI" remembers it too and turns AI off.
  */
 @Service()
 export class AiAnnouncementService {
@@ -43,7 +44,8 @@ export class AiAnnouncementService {
       !this.auth.user()?.isDemo &&
       this.settings.loaded() &&
       this.settings.available() &&
-      !this.settings.isOn() &&
+      this.settings.isOn() &&
+      !this.settings.introSeen() &&
       !this.settings.announcementSeen() &&
       !this.firstSession() &&
       !this.onboarding.due() &&
@@ -108,17 +110,17 @@ export class AiAnnouncementService {
     this.open.set(true);
     // Remembered as it opens: whatever the user does, the dialog is not offered again.
     void this.settings.update({ announcementSeen: true });
-    let turnOn: boolean | undefined;
+    let turnOff: boolean | undefined;
     try {
-      turnOn = await this.dialogs.open<AiAnnounceDialogComponent, boolean>(
+      turnOff = await this.dialogs.open<AiAnnounceDialogComponent, boolean>(
         AiAnnounceDialogComponent,
-        { size: DIALOG_SIZE.Md, autoFocus: '.ai-announce__turn-on button' },
+        { size: DIALOG_SIZE.Md, autoFocus: '.ai-announce__got-it button' },
       ).result;
     } finally {
       this.open.set(false);
     }
-    if (turnOn === true) {
-      await this.actions.setEnabled(true);
+    if (turnOff === true) {
+      await this.actions.setEnabled(false);
     }
   }
 }

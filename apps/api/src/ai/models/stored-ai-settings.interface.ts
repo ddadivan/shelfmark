@@ -6,6 +6,13 @@ export interface StoredAiSettings {
   enabledAt: Date | null;
   introSeenAt: Date | null;
   announcementSeenAt: Date | null;
+  /**
+   * AI is on but the person never decided (`enabledAt` unset) and the informational notice is not
+   * seen yet (ADR 0063 section 7): nothing runs in the background (save jobs, embeddings, the import
+   * pass) until it is marked seen. What the person asks for in the app (Ask, Tidy, drafts they
+   * request, clean-up, a started backfill) is not held: the notice shows there.
+   */
+  noticePending: boolean;
   backfillState: AiBackfillState;
   backfillTotal: number;
   backfillDone: number;

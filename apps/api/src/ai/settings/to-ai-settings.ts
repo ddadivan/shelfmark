@@ -25,7 +25,7 @@ function isBackfillState(value: string): value is AiBackfillState {
   return BACKFILL_STATES.includes(value);
 }
 
-/** A row (or none: the defaults, AI off); anything a hand edit put past the CHECKs reads as the default. */
+/** A row (or none: the defaults, AI on); anything a hand edit put past the CHECKs reads as the default. */
 export function toStoredAiSettings(row: AiSettingsRow | null): StoredAiSettings {
   if (row === null) {
     return {
@@ -33,6 +33,7 @@ export function toStoredAiSettings(row: AiSettingsRow | null): StoredAiSettings 
       enabledAt: null,
       introSeenAt: null,
       announcementSeenAt: null,
+      noticePending: AI_SETTINGS_DEFAULT.enabled,
       backfillState: AI_BACKFILL_STATE.Idle,
       backfillTotal: 0,
       backfillDone: 0,
@@ -57,6 +58,7 @@ export function toStoredAiSettings(row: AiSettingsRow | null): StoredAiSettings 
     enabledAt: row.enabledAt,
     introSeenAt: row.introSeenAt,
     announcementSeenAt: row.announcementSeenAt,
+    noticePending: row.enabled && row.enabledAt === null && row.announcementSeenAt === null,
     backfillState: isBackfillState(row.backfillState) ? row.backfillState : AI_BACKFILL_STATE.Idle,
     backfillTotal: row.backfillTotal,
     backfillDone: row.backfillDone,

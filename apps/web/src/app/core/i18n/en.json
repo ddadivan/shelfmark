@@ -67,7 +67,7 @@
     "ai": {
       "badge": "Optional AI",
       "title": "Help with sorting, when you want it",
-      "text": "Turn on AI and each new link arrives with suggested tags, a folder and a two-line summary. Nothing moves until you tap it.",
+      "text": "Each new link arrives with suggested tags, a folder and a two-line summary. Nothing moves until you tap it.",
       "points": {
         "suggest": {
           "title": "Suggestions you accept",
@@ -82,7 +82,7 @@
           "text": "A question in your own words, an answer from your links, with sources."
         }
       },
-      "note": "Off until you turn it on. Your links are never used to train AI models.",
+      "note": "On by default, and you can turn it off any time in Settings. Your links are never used to train AI models.",
       "privacy": "How AI works in Shelfmark",
       "demo": {
         "suggestLabel": "A new link with AI suggestions: the folder Learning, the tags architecture and backend, and a new tag system design",
@@ -635,8 +635,8 @@
       "hosting": "The API runs on Vercel in the fra1 region (Frankfurt) and the database on Neon in eu-central-1 (Frankfurt). The app's static files are served from Vercel's global network."
     },
     "ai": {
-      "title": "AI features (optional)",
-      "intro": "AI is off until you turn it on in Settings › AI. When it is on, it suggests tags and folders and writes short summaries. Everything it makes is marked with a small spark and may be inaccurate; nothing is applied unless you accept it or choose automatic mode.",
+      "title": "AI features",
+      "intro": "AI is on by default for accounts that never turned it off, and you can turn it off at any time in Settings › AI. While it is on, it suggests tags and folders and writes short summaries. Everything it makes is marked with a small spark and may be inaccurate; nothing is applied unless you accept it or choose automatic mode.",
       "processor": {
         "term": "Who processes it:",
         "text": "Anthropic PBC (USA), as our processor, only to produce the result you asked for."
@@ -1670,7 +1670,7 @@
       "account": "Your profile, your shelf and your data.",
       "appearance": "Saved as you go and synced to all your devices.",
       "library": "How links are shown, saved and kept.",
-      "ai": "Help with organising, only when you want it. Off until you turn it on.",
+      "ai": "Help with organising. On by default; turn it off any time.",
       "language": "The language of the interface, dates and the clock.",
       "privacy": "Bring links in, take them out, and control what Shelfmark remembers.",
       "shortcuts": "Work without the mouse.",
@@ -1868,7 +1868,7 @@
       },
       "ai": {
         "title": "AI features",
-        "body": "AI is optional and off until you turn it on. When it is on, a link's address, title and page text go to our AI provider to suggest tags and folders and write summaries. Never used to train models, never used for statistics.",
+        "body": "AI is on by default and you can turn it off any time. While it is on, a link's address, title and page text go to our AI provider to suggest tags and folders and write summaries. Never used to train models, never used for statistics.",
         "delete": {
           "label": "Delete AI data",
           "hint": "Removes every summary and suggestion AI made, in Settings › AI",
@@ -2364,6 +2364,12 @@
     "skip": "Skip",
     "back": "Back",
     "next": "Next",
+    "ai": {
+      "text": "AI is on: it sends a link’s address, title and page text to our AI provider to suggest tags and write a summary. Never used to train models.",
+      "turnOff": "Turn off AI",
+      "policy": "Read the privacy policy",
+      "off": "AI is off. You can turn it on in Settings › AI."
+    },
     "addFirst": "Add your first link",
     "collect": {
       "title": "All your links in one place",
@@ -3714,7 +3720,7 @@
       },
       "enabled": {
         "label": "Use AI in Shelfmark",
-        "hint": "Sends a link’s address, title and a short excerpt of the page to our AI provider to suggest tags and write summaries. Never used to train models, never used for statistics."
+        "hint": "On unless you turn it off. Sends a link’s address, title and a short excerpt of the page to our AI provider to suggest tags and write summaries. Never used to train models, never used for statistics."
       },
       "unavailable": "AI isn’t responding right now. Your links save as usual; suggestions and summaries catch up when it’s back.",
       "folder": {
@@ -4362,7 +4368,7 @@
     },
     "announce": {
       "title": "Shelfmark can now help with AI",
-      "lead": "It’s off until you turn it on. Your choice always wins, and every suggestion can be undone.",
+      "lead": "AI is on for your account. When you save a link, its address, title and page text are sent to our AI provider to suggest a folder, tags and a summary. Your choice always wins, and every suggestion can be undone.",
       "close": "Close",
       "folder": {
         "title": "Folder and tags",
@@ -4380,9 +4386,9 @@
         "title": "Ask your shelf",
         "text": "Questions answered from your links, with sources"
       },
-      "turnOn": "Turn on AI…",
-      "notNow": "Not now",
-      "note": "Next you’ll see what is sent and where, then choose. You can turn it off any time in Settings › AI."
+      "turnOff": "Turn off AI",
+      "gotIt": "Got it",
+      "note": "What is sent and where is in Settings › AI and on the privacy page. You can turn it off any time."
     }
   },
   "rediscover": {
@@ -4989,7 +4995,7 @@
         "sections": {
           "s1": {
             "title": "Turn it on",
-            "b0": "Search by meaning is part of AI. Turn on AI in Settings and it works in the search field."
+            "b0": "Search by meaning is part of AI. While AI is on, which is the default, it works in the search field; if you turned AI off, turn it on in Settings."
           },
           "s2": {
             "title": "Related by meaning",
@@ -5099,12 +5105,12 @@
         }
       },
       "turn-on-ai": {
-        "title": "Turn on AI",
-        "lead": "AI is optional and stays off until you turn it on.",
+        "title": "Turn AI on or off",
+        "lead": "AI is on by default and you can turn it off any time.",
         "sections": {
           "s1": {
-            "title": "Switch it on",
-            "b0": "Open **Settings** › **AI** and switch on **Use AI in Shelfmark**."
+            "title": "Switch it on or off",
+            "b0": "Open **Settings** › **AI** and use the **Use AI in Shelfmark** switch."
           },
           "s2": {
             "title": "Switch it off again",
@@ -5112,7 +5118,7 @@
           }
         },
         "images": {
-          "settings-ai": "Settings, AI: the “Use AI in Shelfmark” switch, off until you turn it on, and the AI data below it."
+          "settings-ai": "Settings, AI: the “Use AI in Shelfmark” switch, on by default, and the AI data below it."
         }
       },
       "ai-suggestions": {

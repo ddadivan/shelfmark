@@ -1,5 +1,6 @@
 import { AI_ENDPOINT, AI_ERROR_MESSAGE, type AiSettingsResponse } from '@shelfmark/contracts';
 import { createAuthTestApp } from '../../test-utils/auth-test-app';
+import { signInAs } from '../../test-utils/sign-in-as';
 import { createIsolationUsers } from '../../test-utils/isolation/create-isolation-users';
 import { anonymous, asUser } from '../../test-utils/isolation/test-agent';
 import type { AuthTestApp } from '../../test-utils/models/auth-test-app.interface';
@@ -65,43 +66,102 @@ describe('AI settings API', () => {
     await anonymous(t.app).patch(BASE).send({ enabled: true }).expect(401);
   });
 
-  it('answers the defaults with AI off for a new account', async () => {
-    expect(await get()).toEqual({
-      settings: {
-        enabled: false,
-        folderMode: 'suggest',
-        tagsMode: 'suggest',
-        summaries: true,
-        includeNotes: false,
-        summaryLanguage: 'app',
-        meaningSearch: true,
-        ask: true,
-        askHistory: true,
-      },
-      introSeen: false,
-      announcementSeen: false,
-      entitlements: { plan: 'free', aiTier: 'free' },
-      usage: {
-        linksUsed: 0,
-        linksLimit: 50,
-        resetsOn: expect.stringMatching(/^\d{4}-\d{2}-01$/),
-        backfillUsed: 0,
-        backfillLimit: 0,
-      },
-      providerStatus: 'ok',
-      pendingJobs: 0,
-      backfill: { state: 'idle', eligible: 0, total: 0, done: 0, estimatedMinutes: null },
-      search: { state: 'off', ready: 0, total: 0 },
-      ask: {
-        available: false,
-        allowance: {
-          questionsLeft: 5,
-          period: 'month',
-          resetsOn: expect.stringMatching(/^\d{4}-\d{2}-01$/),
+  describe('AI on by default (ADR 0063 section 7)', () => {
+    const newcomer = async (email: string): Promise<TestAgent> =>
+      asUser(t.app, await signInAs(t.app, t.baseUrl, { email, name: 'Newcomer', aiOn: true }));
+
+    it('answers the defaults with AI on for a new account, quotas unchanged', async () => {
+      const fresh = await newcomer('fresh@example.com');
+      expect(await get(fresh)).toEqual({
+        settings: {
+          enabled: true,
+          folderMode: 'suggest',
+          tagsMode: 'suggest',
+          summaries: true,
+          includeNotes: false,
+          summaryLanguage: 'app',
+          meaningSearch: true,
+          ask: true,
+          askHistory: true,
         },
-      },
+        introSeen: false,
+        announcementSeen: false,
+        entitlements: { plan: 'free', aiTier: 'free' },
+        usage: {
+          linksUsed: 0,
+          linksLimit: 50,
+          resetsOn: expect.stringMatching(/^\d{4}-\d{2}-01$/),
+          backfillUsed: 0,
+          backfillLimit: 0,
+        },
+        providerStatus: 'ok',
+        pendingJobs: 0,
+        backfill: { state: 'idle', eligible: 0, total: 0, done: 0, estimatedMinutes: null },
+        search: expect.objectContaining({ state: expect.not.stringMatching(/^off$/) }),
+        ask: {
+          available: true,
+          allowance: {
+            questionsLeft: 5,
+            period: 'month',
+            resetsOn: expect.stringMatching(/^\d{4}-\d{2}-01$/),
+          },
+        },
+      });
     });
-    expect(await t.db.prisma.aiSettings.count()).toBe(0);
+
+    it('reads a missing row as on, creates it with the defaults and never touches another user', async () => {
+      const fresh = await newcomer('missing@example.com');
+      const user = await t.db.prisma.user.findUniqueOrThrow({
+        where: { email: 'missing@example.com' },
+      });
+      await t.db.prisma.aiSettings.deleteMany({ where: { userId: user.id } });
+      expect((await get(fresh)).settings.enabled).toBe(true);
+      expect(await t.db.prisma.aiSettings.findUnique({ where: { userId: user.id } })).toMatchObject(
+        {
+          enabled: true,
+          enabledAt: null,
+          announcementSeenAt: null,
+        },
+      );
+      expect((await get(a)).settings.enabled).toBe(false);
+    });
+
+    it('keeps a choice to turn AI off: later reads and other changes leave it off', async () => {
+      const fresh = await newcomer('off@example.com');
+      expect((await patch({ enabled: false }, fresh)).settings.enabled).toBe(false);
+      expect((await get(fresh)).settings.enabled).toBe(false);
+      expect((await patch({ summaries: false }, fresh)).settings.enabled).toBe(false);
+      expect((await get(fresh)).ask.available).toBe(false);
+    });
+
+    it('records an explicit off in disabled_at and clears it when AI is turned on again', async () => {
+      const fresh = await newcomer('explicit@example.com');
+      const user = await t.db.prisma.user.findUniqueOrThrow({
+        where: { email: 'explicit@example.com' },
+      });
+      await patch({ enabled: false }, fresh);
+      const off = await t.db.prisma.aiSettings.findUniqueOrThrow({ where: { userId: user.id } });
+      expect(off).toMatchObject({ enabled: false, enabledAt: null });
+      expect(off.disabledAt).toBeInstanceOf(Date);
+      await patch({ enabled: true }, fresh);
+      expect(
+        (await t.db.prisma.aiSettings.findUniqueOrThrow({ where: { userId: user.id } })).disabledAt,
+      ).toBeNull();
+      // A change that is not the switch leaves it alone.
+      await patch({ enabled: false }, fresh);
+      await patch({ summaries: false }, fresh);
+      expect(
+        (await t.db.prisma.aiSettings.findUniqueOrThrow({ where: { userId: user.id } })).disabledAt,
+      ).not.toBeNull();
+    });
+
+    it('keeps AI off for an account that declined: seeing the announcement turns nothing on', async () => {
+      // The row of an account that closed the announcement without turning AI on (the web app marks
+      // it seen as it opens; "Turn off AI" and "Got it" both keep what the account chose).
+      expect((await patch({ announcementSeen: true })).settings.enabled).toBe(false);
+      expect((await get()).announcementSeen).toBe(true);
+      expect((await get()).settings.enabled).toBe(false);
+    });
   });
 
   it('records the intro and the first enable once', async () => {
@@ -204,7 +264,7 @@ describe('AI settings API', () => {
     ]) {
       await a.patch(BASE).send(body).expect(400);
     }
-    expect(await t.db.prisma.aiSettings.count()).toBe(0);
+    expect(await t.db.prisma.aiSettings.count({ where: { enabled: true } })).toBe(0);
   });
 
   it('computes entitlements per request from AI_FULL_ACCESS_EMAILS and never stores them', async () => {

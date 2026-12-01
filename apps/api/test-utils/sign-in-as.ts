@@ -2,6 +2,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AUTH_ENDPOINT, AUTH_PROVIDER } from '@shelfmark/contracts';
 import type { GetSessionResponse, SocialSignInResponse } from '@shelfmark/contracts';
 import request from 'supertest';
+import { PrismaService } from '../src/prisma/prisma.service';
 import type { SignedInUser } from './models/signed-in-user.interface';
 import type { SignInAsOptions } from './models/sign-in-as-options.interface';
 import { stubOAuthProviders } from './oauth-provider-stub';
@@ -101,6 +102,13 @@ export async function signInAs(
     const body = session.body as GetSessionResponse;
     if (!body) {
       throw new Error(`${label}: get-session returned null for the new session cookie`);
+    }
+    if (options.aiOn !== true) {
+      await app.get(PrismaService).aiSettings.upsert({
+        where: { userId: body.user.id },
+        create: { userId: body.user.id, enabled: false },
+        update: { enabled: false },
+      });
     }
     return { userId: body.user.id, cookie };
   } finally {

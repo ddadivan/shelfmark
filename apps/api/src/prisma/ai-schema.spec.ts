@@ -30,7 +30,7 @@ describe('AI schema (#389)', () => {
       },
     });
 
-  it('defaults the plan to free without an AI pack, and AI settings to off', async () => {
+  it('defaults the plan to free without an AI pack, and the AI settings column to off (the code writes on for an account that never decided)', async () => {
     const user = await createUser();
     expect(user.plan).toBe('free');
     expect(user.aiPack).toBe(false);

@@ -558,6 +558,9 @@ model AiSettings {
   summaryLanguage    String    @default("app") @map("summary_language") @db.VarChar(8)
   enabledAt          DateTime? @map("enabled_at") @db.Timestamptz(3)
   introSeenAt        DateTime? @map("intro_seen_at") @db.Timestamptz(3)
+  // When AI was last turned off on purpose (ADR 0063 section 7): the default-on migration leaves such
+  // rows off. Cleared when AI is turned on again.
+  disabledAt         DateTime? @map("disabled_at") @db.Timestamptz(3)
   // The one-time "Shelfmark can now help with AI" dialog (#507): set when it was closed or answered.
   announcementSeenAt DateTime? @map("announcement_seen_at") @db.Timestamptz(3)
   backfillState      String    @default("idle") @map("backfill_state") @db.VarChar(8)

@@ -11,7 +11,7 @@ async function setup() {
 }
 
 describe('LandingAiComponent', () => {
-  it('presents AI as optional and off until turned on (#481)', async () => {
+  it('presents AI as on by default and easy to turn off (#481)', async () => {
     const { root } = await setup();
 
     expect(root.querySelector('h2')?.textContent?.trim()).toBe(
@@ -21,7 +21,9 @@ describe('LandingAiComponent', () => {
       root.querySelector('h2')?.id,
     );
     expect(root.textContent).toContain('Optional AI');
-    expect(root.textContent).toContain('Off until you turn it on.');
+    expect(root.textContent).toContain('On by default');
+    expect(root.textContent).toContain('turn it off any time in Settings');
+    expect(root.textContent).not.toContain('Off until you turn it on.');
     expect(root.textContent).toContain('never used to train AI models');
     const points = Array.from(root.querySelectorAll('li')).map((li) =>
       li.querySelector('.landing-ai__point-title')?.textContent?.trim(),

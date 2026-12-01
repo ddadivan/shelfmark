@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideTransloco, TranslocoService } from '@jsverse/transloco';
 import { DIALOG_SIZE, DialogService } from '@shelfmark/ui';
@@ -6,13 +7,30 @@ import { firstValueFrom } from 'rxjs';
 import { AppTranslocoLoader } from '../../../../core/i18n/app-transloco.loader';
 import { APP_LANG } from '../../../../core/i18n/models/app-lang.const';
 import { translocoConfig } from '../../../../core/i18n/transloco.config';
+import { AiSettingsActions } from '../../../ai/services/ai-settings-actions.service';
+import { AiSettingsStore } from '../../../ai/services/ai-settings.store';
 import { ONBOARDING_RESULT } from '../../models/onboarding-result.const';
 import type { OnboardingResult } from '../../models/onboarding-result.type';
 import { OnboardingDialogComponent } from './onboarding-dialog.component';
 
-async function setup() {
+async function setup(options: { aiOn?: boolean; saved?: boolean; seen?: boolean } = {}) {
+  const update = vi.fn(() => Promise.resolve(true));
+  const isOn = signal(options.aiOn ?? true);
+  const save = vi.fn(() => Promise.resolve(options.saved ?? true));
   TestBed.configureTestingModule({
-    providers: [provideTransloco({ config: translocoConfig, loader: AppTranslocoLoader })],
+    providers: [
+      provideTransloco({ config: translocoConfig, loader: AppTranslocoLoader }),
+      {
+        provide: AiSettingsStore,
+        useValue: {
+          loaded: signal(true),
+          isOn,
+          announcementSeen: signal(options.seen ?? false),
+          update,
+        },
+      },
+      { provide: AiSettingsActions, useValue: { save } },
+    ],
   });
   await firstValueFrom(TestBed.inject(TranslocoService).load(APP_LANG.En));
   const ref = TestBed.inject(DialogService).open<OnboardingDialogComponent, OnboardingResult>(
@@ -23,7 +41,7 @@ async function setup() {
     TestBed.tick();
     expect(container()).not.toBeNull();
   });
-  return { ref };
+  return { ref, save, isOn, update };
 }
 
 function container(): HTMLElement | null {
@@ -184,5 +202,50 @@ describe('OnboardingDialogComponent', () => {
       expect(results.violations.map((v) => v.id)).toEqual([]);
       await click(buttonByText('Next') ?? buttonByText('Add your first link'));
     }
+  });
+
+  describe('AI notice (ADR 0063)', () => {
+    it('says AI is on and what it sends, with a way to turn it off and to the privacy page', async () => {
+      await setup();
+      const text = container()?.textContent ?? '';
+      expect(text).toContain('AI is on: it sends a link’s address, title and page text');
+      expect(buttonByText('Turn off AI')).toBeDefined();
+      const link = container()?.querySelector<HTMLAnchorElement>('.onboarding__ai a');
+      expect(link?.getAttribute('href')).toBe('/privacy#ai');
+    });
+
+    it('"Turn off AI" saves enabled: false and says AI is off', async () => {
+      const { save, isOn } = await setup();
+      await click(buttonByText('Turn off AI'));
+      expect(save).toHaveBeenCalledWith({ enabled: false });
+      isOn.set(false);
+      TestBed.tick();
+      expect(container()?.textContent).toContain('AI is off. You can turn it on in Settings');
+      expect(buttonByText('Turn off AI')).toBeUndefined();
+    });
+
+    it('keeps the notice when the save fails', async () => {
+      const { isOn } = await setup({ saved: false });
+      await click(buttonByText('Turn off AI'));
+      expect(isOn()).toBe(true);
+      expect(buttonByText('Turn off AI')).toBeDefined();
+    });
+
+    it('marks the notice seen as it opens, once, so the background AI work can start', async () => {
+      const { update } = await setup();
+      await vi.waitFor(() => expect(update).toHaveBeenCalledWith({ announcementSeen: true }));
+      expect(update).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not mark it again when it was seen, or when AI is off', async () => {
+      const seen = await setup({ seen: true });
+      TestBed.tick();
+      expect(seen.update).not.toHaveBeenCalled();
+    });
+
+    it('shows no notice once AI is off', async () => {
+      await setup({ aiOn: false });
+      expect(container()?.textContent).not.toContain('AI is on:');
+    });
   });
 });

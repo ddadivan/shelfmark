@@ -38,7 +38,7 @@ describe('PrivacyPage', () => {
       'Browser extension',
       'Other services',
       'Where it lives',
-      'AI features (optional)',
+      'AI features',
       'How long we keep it',
       'Your control',
       'Security',
@@ -79,7 +79,7 @@ describe('PrivacyPage', () => {
       ...(heading?.nextElementSibling?.nextElementSibling?.querySelectorAll('li') ?? []),
     ];
 
-    expect(heading?.textContent).toBe('AI features (optional)');
+    expect(heading?.textContent).toBe('AI features');
     expect(points.map((point) => point.querySelector('b')?.textContent)).toEqual([
       'Who processes it:',
       'What is sent:',
@@ -89,6 +89,10 @@ describe('PrivacyPage', () => {
       'What we count:',
       'Turning it off:',
     ]);
+    expect(element.textContent).toContain(
+      'AI is on by default for accounts that never turned it off',
+    );
+    expect(element.textContent).toContain('turn it off at any time in Settings › AI');
     expect(element.textContent).toContain('Anthropic PBC (USA), as our processor');
     expect(element.textContent).toContain('deletes the request within 30 days');
     expect(element.textContent).toContain('sent to Voyage AI, our second processor');

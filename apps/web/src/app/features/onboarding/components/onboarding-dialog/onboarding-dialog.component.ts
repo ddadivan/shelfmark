@@ -3,13 +3,16 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   Injector,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import {
+  BUTTON_SIZE,
   BUTTON_VARIANT,
   ButtonComponent,
   DialogComponent,
@@ -18,6 +21,10 @@ import {
   StepsComponent,
   UiDialogRef,
 } from '@shelfmark/ui';
+import { AiSettingsActions } from '../../../ai/services/ai-settings-actions.service';
+import { AiSettingsStore } from '../../../ai/services/ai-settings.store';
+import { PRIVACY_AI_FRAGMENT } from '../../../privacy/models/privacy-ai-fragment.const';
+import { APP_PATH } from '../../../../models/app-path.const';
 import { ViewportService } from '../../../../core/layout/viewport.service';
 import { ONBOARDING_RESULT } from '../../models/onboarding-result.const';
 import type { OnboardingResult } from '../../models/onboarding-result.type';
@@ -28,7 +35,7 @@ import { ONBOARDING_STEPS } from '../../models/onboarding-steps.const';
  * Next; the last step offers "Add your first link". Esc and the scrim count as Skip (the dialog
  * resolves `undefined`). Focus stays on the primary button across steps; a polite live region
  * announces "Step N of M: title" (the `ui-steps` dots are an image with that position as name).
- * ArrowLeft / ArrowRight move between steps. The step slides in 24px and fades, direction aware;
+ * A short notice under the steps says AI is on and what it sends, with "Turn off AI" and a link to the privacy page (ADR 0063: no consent step remains, so the notice comes before the first link is saved). ArrowLeft / ArrowRight move between steps. The step slides in 24px and fades, direction aware;
  * reduced motion shows it at once.
  */
 @Component({
@@ -41,13 +48,30 @@ import { ONBOARDING_STEPS } from '../../models/onboarding-steps.const';
 })
 export class OnboardingDialogComponent {
   protected readonly BUTTON_VARIANT = BUTTON_VARIANT;
+  protected readonly BUTTON_SIZE = BUTTON_SIZE;
+  protected readonly privacyHref = `/${APP_PATH.Privacy}#${PRIVACY_AI_FRAGMENT}`;
   protected readonly count = ONBOARDING_STEPS.length;
 
   private readonly ref = inject<UiDialogRef<OnboardingResult>>(UiDialogRef);
   /** Phone: the footer buttons span the sheet (MobileWelcome). */
   protected readonly phone = inject(ViewportService).phone;
   private readonly injector = inject(Injector);
+  private readonly ai = inject(AiSettingsStore);
+  private readonly aiActions = inject(AiSettingsActions);
+  protected readonly aiTurnedOff = signal(false);
+  /** The AI notice shows while AI is on (or not known yet: it is on for an account that never decided). */
+  protected readonly aiShown = computed(() => !this.ai.loaded() || this.ai.isOn());
   private readonly nextButton = viewChild.required<ButtonComponent>('nextButton');
+
+  constructor() {
+    // The notice counts as seen once it is on screen: the server holds the background AI work of an
+    // account that never decided until then (ADR 0063 section 7).
+    effect(() => {
+      if (this.ai.loaded() && this.ai.isOn() && !this.ai.announcementSeen()) {
+        untracked(() => void this.ai.update({ announcementSeen: true }));
+      }
+    });
+  }
 
   /** Current step, starting at 1. */
   protected readonly current = signal(1);
@@ -70,6 +94,13 @@ export class OnboardingDialogComponent {
 
   protected back(): void {
     this.go(-1);
+  }
+
+  protected async turnOffAi(): Promise<void> {
+    if (!(await this.aiActions.save({ enabled: false }))) {
+      return;
+    }
+    this.aiTurnedOff.set(true);
   }
 
   protected skip(): void {
