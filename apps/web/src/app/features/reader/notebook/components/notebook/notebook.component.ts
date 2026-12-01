@@ -29,6 +29,8 @@ import { NotebookSheetComponent } from '../notebook-sheet/notebook-sheet.compone
     @if (notebook.open() && !viewport.phone()) {
       <app-notebook-panel
         class="notebook"
+        animate.enter="notebook--enter"
+        animate.leave="notebook--leave"
         role="complementary"
         [attr.aria-label]="'notebook.title' | transloco"
         [source]="source()"
