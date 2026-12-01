@@ -3,9 +3,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   Injector,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -60,6 +62,16 @@ export class OnboardingDialogComponent {
   /** The AI notice shows while AI is on (or not known yet: it is on for an account that never decided). */
   protected readonly aiShown = computed(() => !this.ai.loaded() || this.ai.isOn());
   private readonly nextButton = viewChild.required<ButtonComponent>('nextButton');
+
+  constructor() {
+    // The notice counts as seen once it is on screen: the server holds the background AI work of an
+    // account that never decided until then (ADR 0063 section 7).
+    effect(() => {
+      if (this.ai.loaded() && this.ai.isOn() && !this.ai.announcementSeen()) {
+        untracked(() => void this.ai.update({ announcementSeen: true }));
+      }
+    });
+  }
 
   /** Current step, starting at 1. */
   protected readonly current = signal(1);

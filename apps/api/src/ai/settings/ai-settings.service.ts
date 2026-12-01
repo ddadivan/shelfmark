@@ -170,6 +170,9 @@ export class AiSettingsService {
           ? { announcementSeenAt: now }
           : {}),
         ...(searchOn ? {} : { embedLeaseUntil: null }),
+        // An explicit off is remembered (the default-on migration leaves it off); turning on clears it.
+        ...(request.enabled === false ? { disabledAt: now } : {}),
+        ...(request.enabled === true ? { disabledAt: null } : {}),
         // The intro's "Turn on AI" is the first `enabled: true`: it records both moments.
         ...(request.enabled === true && current.enabledAt === null ? { enabledAt: now } : {}),
         ...(request.enabled === true && current.introSeenAt === null ? { introSeenAt: now } : {}),

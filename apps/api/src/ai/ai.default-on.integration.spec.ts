@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import {
+  AI_ENDPOINT,
   IMPORT_AI_STATE,
   IMPORT_ENDPOINT,
   IMPORT_SOURCE,
@@ -18,6 +19,7 @@ import { signInAs } from '../../test-utils/sign-in-as';
 import { AiBackgroundService } from './background/ai-background.service';
 import { AiEmbedService } from './embeddings/ai-embed.service';
 import { AI_ENV } from './models/ai-env.const';
+import { MockAiProvider } from './providers/mock-ai.provider';
 
 const BASE = IMPORT_ENDPOINT.Base;
 
@@ -76,12 +78,10 @@ describe('AI on by default: a fresh account with no settings row', () => {
     expect(await row()).toMatchObject({ enabled: true, enabledAt: null, announcementSeenAt: null });
   });
 
-  it('starts the embed pass: kick writes the row and defers the pass, the sweep finds the user', async () => {
+  it('writes the row on an embed kick (the pass itself waits for the notice, see below)', async () => {
     await seedLink(t.db.prisma, userId, { title: 'Embed me' });
     await t.app.get(AiEmbedService).kick(userId);
     expect(await row()).toMatchObject({ enabled: true, meaningSearch: true });
-    expect(deferrer.size).toBe(1);
-    expect(await t.app.get(AiEmbedService).usersWithCandidates(10)).toEqual([userId]);
   });
 
   it('takes the units of an import grouping instead of answering AiUnavailable', async () => {
@@ -93,7 +93,8 @@ describe('AI on by default: a fresh account with no settings row', () => {
     expect(await row()).toMatchObject({ enabled: true, backfillUsed: 6, importAiPrepaid: 6 });
   });
 
-  it('begins the import AI pass when the row is missing at finish', async () => {
+  it('begins the import AI pass once the notice is seen', async () => {
+    await agent.patch(AI_ENDPOINT.Settings).send({ announcementSeen: true }).expect(200);
     const created = (
       await agent
         .post(BASE)
@@ -115,7 +116,6 @@ describe('AI on by default: a fresh account with no settings row', () => {
         })),
       })
       .expect(200);
-    await t.db.prisma.aiSettings.deleteMany({ where: { userId } });
     await agent
       .post(`${BASE}/${created.id}${IMPORT_ENDPOINT.Finish}`)
       .send({ skipped: 0, failed: 0 })
@@ -123,5 +123,92 @@ describe('AI on by default: a fresh account with no settings row', () => {
     const record = await t.db.prisma.import.findUniqueOrThrow({ where: { id: created.id } });
     expect(record).toMatchObject({ aiState: IMPORT_AI_STATE.Running, aiTotal: 3 });
     expect(await row()).toMatchObject({ enabled: true, backfillState: 'running' });
+  });
+
+  describe('the notice comes first (ADR 0063 section 7)', () => {
+    const save = async (): Promise<LinkResponse> =>
+      (
+        await agent
+          .post('/api/links')
+          .send({ url: 'https://example.com/design', title: 'Design systems' })
+          .expect(201)
+      ).body as LinkResponse;
+    const markSeen = () =>
+      agent.patch(AI_ENDPOINT.Settings).send({ announcementSeen: true }).expect(200);
+
+    it('holds a saved link while the notice is unseen: no provider call, then it runs once seen', async () => {
+      const provider = vi.spyOn(MockAiProvider.prototype, 'runLinkJob');
+      const saved = await save();
+      await deferrer.flush();
+      const [job] = await t.db.prisma.aiJob.findMany({ where: { linkId: saved.id } });
+      expect(job).toMatchObject({ status: 'pending', attempts: 0 });
+      // The catch-up of the tick leaves it too, however stale it is.
+      await t.db.prisma.aiJob.update({
+        where: { id: job.id },
+        data: { updatedAt: new Date(Date.now() - 600_000) },
+      });
+      await agent.post(AI_ENDPOINT.Tick).expect(200);
+      await deferrer.flush();
+      expect(provider).not.toHaveBeenCalled();
+      expect(await t.db.prisma.aiJob.findUniqueOrThrow({ where: { id: job.id } })).toMatchObject({
+        status: 'pending',
+        attempts: 0,
+      });
+
+      await markSeen();
+      await agent.post(AI_ENDPOINT.Tick).expect(200);
+      await deferrer.flush();
+      expect(provider).toHaveBeenCalledTimes(1);
+      expect(await t.db.prisma.aiJob.findUniqueOrThrow({ where: { id: job.id } })).toMatchObject({
+        status: 'done',
+      });
+    });
+
+    it('holds the embed pass and the draft too, and runs the pass once seen', async () => {
+      await seedLink(t.db.prisma, userId, { title: 'Embed me' });
+      await t.app.get(AiEmbedService).kick(userId);
+      expect(deferrer.size).toBe(0);
+      expect(await t.app.get(AiEmbedService).usersWithCandidates(10)).toEqual([]);
+      const draft = await agent
+        .post(AI_ENDPOINT.Drafts)
+        .send({ draftId: randomUUID(), url: 'https://example.com/draft' })
+        .expect(202);
+      expect(draft.body).toMatchObject({ status: 'skipped', reason: 'off' });
+
+      await markSeen();
+      await t.app.get(AiEmbedService).kick(userId);
+      expect(deferrer.size).toBe(1);
+      expect(await t.app.get(AiEmbedService).usersWithCandidates(10)).toEqual([userId]);
+    });
+
+    it('skips the import AI pass while the notice is unseen', async () => {
+      const created = (
+        await agent
+          .post(BASE)
+          .send({ source: IMPORT_SOURCE.Browser, fileName: 'b.html', folders: [], aiPass: true })
+          .expect(201)
+      ).body as StartImportResponse;
+      await agent
+        .post(`${BASE}/${created.id}${IMPORT_ENDPOINT.Links}`)
+        .send({
+          items: [{ url: 'https://pass.example/1', idempotencyKey: randomUUID(), title: 'One' }],
+        })
+        .expect(200);
+      await agent
+        .post(`${BASE}/${created.id}${IMPORT_ENDPOINT.Finish}`)
+        .send({ skipped: 0, failed: 0 })
+        .expect(204);
+      expect(
+        await t.db.prisma.import.findUniqueOrThrow({ where: { id: created.id } }),
+      ).toMatchObject({ aiState: IMPORT_AI_STATE.Skipped });
+    });
+
+    it('does not hold an account that turned AI on itself', async () => {
+      await agent.patch(AI_ENDPOINT.Settings).send({ enabled: true }).expect(200);
+      const provider = vi.spyOn(MockAiProvider.prototype, 'runLinkJob');
+      await save();
+      await deferrer.flush();
+      expect(provider).toHaveBeenCalledTimes(1);
+    });
   });
 });

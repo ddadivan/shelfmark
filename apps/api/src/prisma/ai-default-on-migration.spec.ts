@@ -75,9 +75,20 @@ describe('migration 20270102120000_ai_default_on (AI on by default, ADR 0063 sec
       announcementSeenAt: now,
     });
     await settings('on@example.test', { enabled: true, enabledAt: now, announcementSeenAt: now });
+    // Turned off on purpose by the settings PATCH on a fresh row (no `enabled_at`).
+    await settings('explicit-off@example.test', { enabled: false });
     const withoutRow = await user('no-row@example.test');
 
-    await db.exec(readFileSync(join(MIGRATIONS_DIR, MIGRATION, 'migration.sql'), 'utf8'));
+    // The column first, then the rule: `disabled_at` is set on one row in between (an explicit off
+    // made after the column exists), like the settings PATCH does.
+    const sql = readFileSync(join(MIGRATIONS_DIR, MIGRATION, 'migration.sql'), 'utf8');
+    const rule = sql.indexOf('UPDATE "ai_settings"');
+    await db.exec(sql.slice(0, rule));
+    await db.query(
+      `UPDATE ai_settings SET disabled_at = now()
+       WHERE user_id = (SELECT id FROM users WHERE email = 'explicit-off@example.test')`,
+    );
+    await db.exec(sql.slice(rule));
 
     expect(await read()).toEqual({
       'never@example.test': true,
@@ -86,6 +97,7 @@ describe('migration 20270102120000_ai_default_on (AI on by default, ADR 0063 sec
       'declined@example.test': true,
       'turned-off-after-announcement@example.test': false,
       'on@example.test': true,
+      'explicit-off@example.test': false,
     });
     // The switched-on rows see the new informational notice once; every other row keeps its flag.
     expect(await announcements()).toEqual({
@@ -94,6 +106,7 @@ describe('migration 20270102120000_ai_default_on (AI on by default, ADR 0063 sec
       'declined@example.test': false,
       'turned-off-after-announcement@example.test': true,
       'on@example.test': true,
+      'explicit-off@example.test': false,
     });
     // A user without a row gets none from the migration: the service reads it as on.
     const { rows } = await db.query(`SELECT 1 FROM ai_settings WHERE user_id = $1`, [withoutRow]);

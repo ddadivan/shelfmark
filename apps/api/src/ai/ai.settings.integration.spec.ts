@@ -134,6 +134,27 @@ describe('AI settings API', () => {
       expect((await get(fresh)).ask.available).toBe(false);
     });
 
+    it('records an explicit off in disabled_at and clears it when AI is turned on again', async () => {
+      const fresh = await newcomer('explicit@example.com');
+      const user = await t.db.prisma.user.findUniqueOrThrow({
+        where: { email: 'explicit@example.com' },
+      });
+      await patch({ enabled: false }, fresh);
+      const off = await t.db.prisma.aiSettings.findUniqueOrThrow({ where: { userId: user.id } });
+      expect(off).toMatchObject({ enabled: false, enabledAt: null });
+      expect(off.disabledAt).toBeInstanceOf(Date);
+      await patch({ enabled: true }, fresh);
+      expect(
+        (await t.db.prisma.aiSettings.findUniqueOrThrow({ where: { userId: user.id } })).disabledAt,
+      ).toBeNull();
+      // A change that is not the switch leaves it alone.
+      await patch({ enabled: false }, fresh);
+      await patch({ summaries: false }, fresh);
+      expect(
+        (await t.db.prisma.aiSettings.findUniqueOrThrow({ where: { userId: user.id } })).disabledAt,
+      ).not.toBeNull();
+    });
+
     it('keeps AI off for an account that declined: seeing the announcement turns nothing on', async () => {
       // The row of an account that closed the announcement without turning AI on (the web app marks
       // it seen as it opens; "Turn off AI" and "Got it" both keep what the account chose).

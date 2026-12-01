@@ -13,13 +13,22 @@ import { ONBOARDING_RESULT } from '../../models/onboarding-result.const';
 import type { OnboardingResult } from '../../models/onboarding-result.type';
 import { OnboardingDialogComponent } from './onboarding-dialog.component';
 
-async function setup(options: { aiOn?: boolean; saved?: boolean } = {}) {
+async function setup(options: { aiOn?: boolean; saved?: boolean; seen?: boolean } = {}) {
+  const update = vi.fn(() => Promise.resolve(true));
   const isOn = signal(options.aiOn ?? true);
   const save = vi.fn(() => Promise.resolve(options.saved ?? true));
   TestBed.configureTestingModule({
     providers: [
       provideTransloco({ config: translocoConfig, loader: AppTranslocoLoader }),
-      { provide: AiSettingsStore, useValue: { loaded: signal(true), isOn } },
+      {
+        provide: AiSettingsStore,
+        useValue: {
+          loaded: signal(true),
+          isOn,
+          announcementSeen: signal(options.seen ?? false),
+          update,
+        },
+      },
       { provide: AiSettingsActions, useValue: { save } },
     ],
   });
@@ -32,7 +41,7 @@ async function setup(options: { aiOn?: boolean; saved?: boolean } = {}) {
     TestBed.tick();
     expect(container()).not.toBeNull();
   });
-  return { ref, save, isOn };
+  return { ref, save, isOn, update };
 }
 
 function container(): HTMLElement | null {
@@ -220,6 +229,18 @@ describe('OnboardingDialogComponent', () => {
       await click(buttonByText('Turn off AI'));
       expect(isOn()).toBe(true);
       expect(buttonByText('Turn off AI')).toBeDefined();
+    });
+
+    it('marks the notice seen as it opens, once, so the background AI work can start', async () => {
+      const { update } = await setup();
+      await vi.waitFor(() => expect(update).toHaveBeenCalledWith({ announcementSeen: true }));
+      expect(update).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not mark it again when it was seen, or when AI is off', async () => {
+      const seen = await setup({ seen: true });
+      TestBed.tick();
+      expect(seen.update).not.toHaveBeenCalled();
     });
 
     it('shows no notice once AI is off', async () => {
