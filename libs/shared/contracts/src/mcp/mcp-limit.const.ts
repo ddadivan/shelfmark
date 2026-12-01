@@ -12,4 +12,10 @@ export const MCP_LIMIT = {
   SearchLimitDefault: 10,
   SearchLimitMax: 25,
   QueryMax: 200,
+  /** `save_link`: saves per token per UTC day (a tool error beyond it). */
+  SavesPerTokenPerDay: 100,
+  /** `save_link`: the same address sent again within this many minutes returns the first link. */
+  SaveDedupeMinutes: 10,
+  /** `save_link`: longest `folder` argument. */
+  FolderRefMax: 300,
 } as const;
