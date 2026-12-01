@@ -39,7 +39,7 @@ import { SharedHighlightsStore } from './services/shared-highlights.store';
 import { SharedSave } from './services/shared-save.service';
 import { sharedHighlightsFavicon } from './utils/shared-highlights-favicon';
 
-const ROBOTS = { name: 'robots', content: 'noindex' } as const;
+const ROBOTS = { name: 'robots', content: 'noindex, nofollow' } as const;
 
 /**
  * A shared article for anyone with the link (`/s/:token`, `SharePage` and `SharePhone` boards,

@@ -15,6 +15,7 @@ const initialState: LinkShareState = {
   share: null,
   loading: false,
   busy: false,
+  stopping: false,
   failure: null,
 };
 
@@ -89,7 +90,8 @@ export const LinkShareStore = signalStore(
       /** Creates the share or changes the same one; resolves with whether the last change landed. */
       put(request: UpdateLinkShareRequest): Promise<boolean> {
         const linkId = store.linkId();
-        if (linkId === null) return Promise.resolve(false);
+        // Nothing is sent while the share is being stopped: it must not come back.
+        if (linkId === null || store.stopping()) return Promise.resolve(false);
         desired = request;
         flight ??= drain(linkId).finally(() => (flight = null));
         return flight;
@@ -109,18 +111,26 @@ export const LinkShareStore = signalStore(
         });
       },
 
-      /** Stops sharing: the page answers "no longer shared" at once and the token never returns. */
+      /**
+       * Stops sharing: the page answers "no longer shared" at once and the token never returns. A
+       * change on its way finishes first and a queued one is dropped, so none can undo the stop.
+       */
       async stop(): Promise<boolean> {
         const linkId = store.linkId();
-        if (linkId === null || store.busy()) return false;
-        patchState(store, { busy: true, failure: null });
+        if (linkId === null || store.stopping()) return false;
+        patchState(store, { stopping: true, failure: null });
+        desired = null;
         try {
+          await flight?.catch(() => false);
+          patchState(store, { busy: true });
           await firstValueFrom(api.stop(linkId), { defaultValue: undefined });
-          if (store.linkId() === linkId) patchState(store, { share: LINK_SHARE_OFF, busy: false });
+          if (store.linkId() === linkId) patchState(store, { share: LINK_SHARE_OFF });
           return true;
         } catch {
-          patchState(store, { busy: false, failure: LINK_SHARE_FAILURE.Save });
+          patchState(store, { failure: LINK_SHARE_FAILURE.Save });
           return false;
+        } finally {
+          patchState(store, { busy: false, stopping: false });
         }
       },
 

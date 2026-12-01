@@ -9,7 +9,8 @@ import { STORAGE_KEY } from '../../../core/storage/models/storage-key.const';
 import { loadEnglish, provideTranslocoForTest } from '../../../testing/transloco-testing';
 import { SHARED_HIGHLIGHTS_API } from '../models/shared-highlights-api.const';
 import type { SharedHighlightsApi } from '../models/shared-highlights-api.interface';
-import { PendingSharedSave } from './pending-shared-save.service';
+import { SessionScope } from '../../../core/auth/session-scope.service';
+import { PENDING_TTL_MS, PendingSharedSave } from './pending-shared-save.service';
 
 const TOKEN = 'sampleToken-sampleToke';
 
@@ -48,7 +49,11 @@ describe('PendingSharedSave', () => {
     pending.remember('not a token');
     expect(pending.token()).toBeNull();
     pending.remember(TOKEN);
-    expect(sessionStorage.getItem(STORAGE_KEY.PendingSharedSave)).toBe(TOKEN);
+    expect(JSON.parse(sessionStorage.getItem(STORAGE_KEY.PendingSharedSave) ?? '{}')).toMatchObject(
+      {
+        token: TOKEN,
+      },
+    );
     expect(localStorage.getItem(STORAGE_KEY.PendingSharedSave)).toBeNull();
     expect(pending.token()).toBe(TOKEN);
   });
@@ -103,9 +108,46 @@ describe('PendingSharedSave', () => {
 
   it('drops a stored value that is not a token', async () => {
     const { pending, api } = await setup();
-    sessionStorage.setItem(STORAGE_KEY.PendingSharedSave, 'javascript:alert(1)');
+    sessionStorage.setItem(
+      STORAGE_KEY.PendingSharedSave,
+      JSON.stringify({ token: 'javascript:alert(1)', ts: Date.now() }),
+    );
     await pending.resume();
     expect(api.save).not.toHaveBeenCalled();
     expect(sessionStorage.getItem(STORAGE_KEY.PendingSharedSave)).toBeNull();
+  });
+
+  it('waits at most ten minutes for the sign-in, then forgets the entry', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      const { pending, api } = await setup();
+      pending.remember(TOKEN);
+      vi.setSystemTime(Date.now() + PENDING_TTL_MS - 1000);
+      expect(pending.token()).toBe(TOKEN);
+      vi.setSystemTime(Date.now() + 2000);
+      await pending.resume();
+      expect(api.save).not.toHaveBeenCalled();
+      expect(sessionStorage.getItem(STORAGE_KEY.PendingSharedSave)).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('drops an entry that is not ours (a bare string, no time)', async () => {
+    const { pending, api } = await setup();
+    sessionStorage.setItem(STORAGE_KEY.PendingSharedSave, TOKEN);
+    await pending.resume();
+    expect(api.save).not.toHaveBeenCalled();
+    expect(sessionStorage.getItem(STORAGE_KEY.PendingSharedSave)).toBeNull();
+  });
+
+  it('is forgotten when the session ends (sign-out) and by clear()', async () => {
+    const { pending } = await setup();
+    pending.remember(TOKEN);
+    TestBed.inject(SessionScope).end();
+    expect(pending.token()).toBeNull();
+    pending.remember(TOKEN);
+    pending.clear();
+    expect(pending.token()).toBeNull();
   });
 });

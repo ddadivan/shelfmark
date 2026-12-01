@@ -160,7 +160,10 @@ test.describe('Share with highlights (mock API)', () => {
         /^https:\/\//,
       );
       await expect(guest.getByRole('link', { name: 'Start your own shelf' }).first()).toBeVisible();
-      await expect(guest.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+      await expect(guest.locator('meta[name="robots"]')).toHaveAttribute(
+        'content',
+        'noindex, nofollow',
+      );
       if (isPhone(guest)) {
         for (const name of ['Read the article', 'Save to my shelf']) {
           const target = guest.getByRole(name === 'Save to my shelf' ? 'button' : 'link', { name });

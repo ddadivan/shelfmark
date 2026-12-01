@@ -172,4 +172,48 @@ describe('LinkShareStore', () => {
     expect(store.share()).toBeNull();
     expect(store.enabled()).toBe(false);
   });
+
+  it('lets a change on its way finish, drops the queued one and sends nothing after Stop', async () => {
+    const sent: UpdateLinkShareRequest[] = [];
+    const first = new Subject<LinkShareResponse>();
+    const stop = vi.fn(() => of(undefined));
+    const store = setup({
+      get: () => of(shareOf(REQUEST)),
+      put: (_id, request) => {
+        sent.push(request);
+        return first;
+      },
+      stop,
+    });
+    await store.load('link-1');
+    const one = store.put({ ...REQUEST, showNotes: false });
+    // A rapid toggle queues behind it; then Stop is pressed.
+    void store.put({ ...REQUEST, showNotes: false, showName: false });
+    const stopped = store.stop();
+    expect(store.stopping()).toBe(true);
+    // Nothing more is accepted while stopping.
+    expect(await store.put(REQUEST)).toBe(false);
+    expect(stop).not.toHaveBeenCalled();
+    first.next(shareOf(REQUEST));
+    first.complete();
+    expect(await stopped).toBe(true);
+    await one;
+    expect(sent).toHaveLength(1);
+    expect(stop).toHaveBeenCalledTimes(1);
+    expect(store.enabled()).toBe(false);
+    expect(store.busy()).toBe(false);
+    expect(store.stopping()).toBe(false);
+  });
+
+  it('is not busy or stopping after a failed stop, and accepts changes again', async () => {
+    const store = setup({
+      get: () => of(shareOf(REQUEST)),
+      stop: () => throwError(() => mockHttpError(500)),
+    });
+    await store.load('link-1');
+    expect(await store.stop()).toBe(false);
+    expect(store.stopping()).toBe(false);
+    expect(store.busy()).toBe(false);
+    expect(await store.put({ ...REQUEST, showNotes: false })).toBe(true);
+  });
 });

@@ -100,6 +100,8 @@ export class ShareHighlightsDialogComponent {
 
   /** The stop question is showing in the footer. */
   protected readonly confirmingStop = signal(false);
+  /** The Stop sharing button takes focus back after "Keep sharing". */
+  protected readonly returnFocus = signal(false);
   /** The clipboard refused: the field is selected and a hint says how to copy. */
   protected readonly copyFailed = signal(false);
   /** The last change left no passage picked, so it was not sent. */
@@ -145,6 +147,21 @@ export class ShareHighlightsDialogComponent {
     this.loading.set(false);
   }
 
+  protected askStop(): void {
+    this.returnFocus.set(false);
+    this.confirmingStop.set(true);
+  }
+
+  /** Keep sharing, or Esc inside the question: back to the dialog, focus on Stop sharing. */
+  protected cancelStop(event?: Event): void {
+    if (!this.confirmingStop()) return;
+    // Esc only withdraws the question; the dialog stays.
+    event?.preventDefault();
+    event?.stopPropagation();
+    this.returnFocus.set(true);
+    this.confirmingStop.set(false);
+  }
+
   protected toggle(id: string, on: boolean): void {
     const next = new Set(this.selected());
     if (on) next.add(id);
@@ -175,13 +192,14 @@ export class ShareHighlightsDialogComponent {
 
   /** "Create link": the first `PUT`. Nothing was public before. */
   protected async create(): Promise<void> {
+    if (this.confirmingStop()) return;
     this.copyFailed.set(false);
     await this.send();
   }
 
   /** A change on a link that exists goes to the same link at once; before that it only stays here. */
   private async apply(): Promise<void> {
-    if (!this.store.enabled() || this.noPicks()) return;
+    if (this.confirmingStop() || !this.store.enabled() || this.noPicks()) return;
     await this.send();
   }
 
@@ -195,7 +213,8 @@ export class ShareHighlightsDialogComponent {
       showName: this.showName(),
       showDigest: this.hasDigest() && this.showDigest(),
     });
-    if (!ok) this.syncFromShare();
+    // Only a share that exists says what the picks were; a failed first Create keeps them.
+    if (!ok && this.store.enabled()) this.syncFromShare();
   }
 
   /** The switches and picks show what the server has (a new share starts with every passage). */
@@ -238,7 +257,7 @@ export class ShareHighlightsDialogComponent {
       });
       this.ref.close();
     } else {
-      this.confirmingStop.set(false);
+      this.cancelStop();
     }
   }
 

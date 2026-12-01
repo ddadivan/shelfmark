@@ -44,11 +44,13 @@ async function setup(
     page?: () => Observable<PublicHighlightsResponse>;
     save?: () => Observable<SaveSharedHighlightsResponse>;
     user?: { name: string } | null;
+    token?: string;
   } = {},
 ) {
   const user = signal(options.user ?? null);
   const show = vi.fn();
   const save = vi.fn(options.save ?? (() => of(SAVED)));
+  const pageCall = vi.fn(options.page ?? (() => of(PAGE)));
   TestBed.configureTestingModule({
     providers: [
       provideTranslocoForTest(),
@@ -56,7 +58,7 @@ async function setup(
       { provide: ToastService, useValue: { show } },
       {
         provide: SHARED_HIGHLIGHTS_API,
-        useValue: { page: vi.fn(options.page ?? (() => of(PAGE))), save },
+        useValue: { page: pageCall, save },
       },
       {
         provide: AuthStore,
@@ -71,13 +73,21 @@ async function setup(
   await loadEnglish();
   const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
   const fixture = TestBed.createComponent(SharedHighlightsPage);
-  fixture.componentRef.setInput('token', TOKEN);
+  fixture.componentRef.setInput('token', options.token ?? TOKEN);
   await fixture.whenStable();
   await vi.waitFor(() => {
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).not.toContain('Loading the shared page');
   });
-  return { fixture, host: fixture.nativeElement as HTMLElement, show, save, navigate, user };
+  return {
+    fixture,
+    host: fixture.nativeElement as HTMLElement,
+    show,
+    save,
+    navigate,
+    user,
+    pageCall,
+  };
 }
 
 function button(host: HTMLElement, label: string): HTMLElement | undefined {
@@ -111,7 +121,7 @@ describe('SharedHighlightsPage', () => {
     expect(read?.getAttribute('rel')).toBe('noopener noreferrer');
     expect(host.textContent).toContain('Short passages quoted from slowweb.blog');
     expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe(
-      'noindex',
+      'noindex, nofollow',
     );
   });
 
@@ -157,6 +167,12 @@ describe('SharedHighlightsPage', () => {
     expect(button(host, 'Save to my shelf')).toBeUndefined();
   });
 
+  it('is the not-found page without a request for a token that cannot exist', async () => {
+    const { host, pageCall } = await setup({ token: 'not-a-token' });
+    expect(host.querySelector('h1')?.textContent).toContain('This link is no longer shared');
+    expect(pageCall).not.toHaveBeenCalled();
+  });
+
   it('says it could not load, with Try again, on any other failure', async () => {
     const { host } = await setup({ page: () => throwError(() => mockHttpError(500)) });
     expect(host.textContent).toContain('Couldn’t load this page.');
@@ -170,14 +186,19 @@ describe('SharedHighlightsPage', () => {
       button(host, 'Save to my shelf')?.click();
       await vi.waitFor(() => expect(navigate).toHaveBeenCalled());
       expect(save).not.toHaveBeenCalled();
-      expect(sessionStorage.getItem(STORAGE_KEY.PendingSharedSave)).toBe(TOKEN);
+      expect(
+        JSON.parse(sessionStorage.getItem(STORAGE_KEY.PendingSharedSave) ?? '{}'),
+      ).toMatchObject({ token: TOKEN });
       expect(navigate).toHaveBeenCalledWith(['/sign-in'], {
         queryParams: { returnUrl: `/s/${TOKEN}` },
       });
     });
 
     it('finishes the save after the sign-in, once, and shows Saved', async () => {
-      sessionStorage.setItem(STORAGE_KEY.PendingSharedSave, TOKEN);
+      sessionStorage.setItem(
+        STORAGE_KEY.PendingSharedSave,
+        JSON.stringify({ token: TOKEN, ts: Date.now() }),
+      );
       const { host, save, show, fixture } = await setup({ user: { name: 'Ada' } });
       await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(1));
       await vi.waitFor(() => {

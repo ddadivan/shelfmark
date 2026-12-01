@@ -1,5 +1,6 @@
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { inject } from '@angular/core';
+import { SHARE_TOKEN_PATTERN } from '@shelfmark/contracts';
 import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
 import { firstValueFrom } from 'rxjs';
 import { SHARED_HIGHLIGHTS_API } from '../models/shared-highlights-api.const';
@@ -25,6 +26,11 @@ export const SharedHighlightsStore = signalStore(
   withState(initialState),
   withMethods((store, api = inject(SHARED_HIGHLIGHTS_API)) => ({
     async load(token: string): Promise<void> {
+      // A token that cannot exist is the same miss, without a request.
+      if (!SHARE_TOKEN_PATTERN.test(token)) {
+        patchState(store, { ...initialState, token, notFound: true });
+        return;
+      }
       patchState(store, { ...initialState, token, loading: true });
       try {
         const page = await firstValueFrom(api.page(token));

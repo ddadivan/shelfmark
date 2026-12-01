@@ -8,5 +8,7 @@ export interface LinkShareState {
   loading: boolean;
   /** A change is on its way to the server. */
   busy: boolean;
+  /** Stopping is under way: no change is sent, and a queued one is dropped. */
+  stopping: boolean;
   failure: LinkShareFailure | null;
 }

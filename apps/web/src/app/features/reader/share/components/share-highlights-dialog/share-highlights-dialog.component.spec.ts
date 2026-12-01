@@ -8,7 +8,7 @@ import type {
 } from '@shelfmark/contracts';
 import { DIGEST_KIND, DIGEST_SOURCE } from '@shelfmark/contracts';
 import { DialogService, ToastService } from '@shelfmark/ui';
-import { of, throwError, type Observable } from 'rxjs';
+import { Subject, of, throwError, type Observable } from 'rxjs';
 import { axeViolations } from '../../../../../../testing/axe';
 import { highlightOf } from '../../../../../../testing/highlights-fixture';
 import { mockHttpError } from '../../../../../core/api/mock-http-error';
@@ -295,6 +295,77 @@ describe('ShareHighlightsDialogComponent', () => {
     await closed;
     expect(stop).toHaveBeenCalledWith('link-1');
     expect(show).toHaveBeenCalledWith(expect.objectContaining({ title: 'Sharing stopped' }));
+  });
+
+  it('keeps focus on a switch while its change is on its way: no disabling, aria-busy instead', async () => {
+    const answer = new Subject<LinkShareResponse>();
+    const { sent } = await open({
+      share: shareOf({
+        highlightIds: ['a', 'b', 'c'],
+        showNotes: true,
+        showName: true,
+        showDigest: false,
+      }),
+      put: () => answer,
+    });
+    await until(() => expect(boxes()).toHaveLength(3));
+    const notes = switchNamed('Show my notes');
+    notes?.focus();
+    notes?.click();
+    await until(() => expect(sent).toHaveLength(1));
+    expect(notes?.disabled).toBe(false);
+    expect(document.activeElement).toBe(notes);
+    expect(q('.share-hl__settings')?.getAttribute('aria-busy')).toBe('true');
+    // The next toggle is accepted at once; the store sends it right after.
+    switchNamed('Show my name')?.click();
+    answer.next(shareOf(sent[0]!));
+    answer.complete();
+    await until(() => expect(q('.share-hl__settings')?.getAttribute('aria-busy')).toBe('false'));
+    expect(document.activeElement).toBe(notes);
+  });
+
+  it('gives focus back to Stop sharing after Keep sharing, and locks the picks while asking', async () => {
+    await open({
+      share: shareOf({ highlightIds: ['a'], showNotes: true, showName: true, showDigest: false }),
+    });
+    await until(() => expect(buttonNamed('Stop sharing')).toBeDefined());
+    buttonNamed('Stop sharing')?.click();
+    await until(() => expect(buttonNamed('Keep sharing')).toBeDefined());
+    expect(boxes().every((box) => box.disabled)).toBe(true);
+    expect(switchNamed('Show my notes')?.disabled).toBe(true);
+    buttonNamed('Keep sharing')?.click();
+    await until(() => expect(document.activeElement).toBe(buttonNamed('Stop sharing')));
+    expect(boxes().some((box) => box.disabled)).toBe(false);
+  });
+
+  it('Esc inside the question only withdraws the question; the dialog stays', async () => {
+    await open({
+      share: shareOf({ highlightIds: ['a'], showNotes: true, showName: true, showDigest: false }),
+    });
+    await until(() => expect(buttonNamed('Stop sharing')).toBeDefined());
+    buttonNamed('Stop sharing')?.click();
+    await until(() => expect(buttonNamed('Keep sharing')).toBeDefined());
+    buttonNamed('Keep sharing')?.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+    );
+    await until(() => expect(buttonNamed('Keep sharing')).toBeUndefined());
+    expect(dialog()).not.toBeNull();
+    expect(document.activeElement).toBe(buttonNamed('Stop sharing'));
+    // A second Esc, with no question showing, is the dialog's own.
+    expect(q<HTMLInputElement>('input[readonly]')).not.toBeNull();
+  });
+
+  it('keeps the person’s picks and switches when the first Create link fails', async () => {
+    await open({ put: () => throwError(() => mockHttpError(500)) });
+    await until(() => expect(boxes()).toHaveLength(3));
+    boxes()[1]?.click();
+    switchNamed('Show my name')?.click();
+    await until(() => expect(boxes()[1]?.checked).toBe(false));
+    buttonNamed('Create link')?.click();
+    await until(() => expect(dialog()?.textContent).toContain('Couldn’t update the link'));
+    expect(boxes().map((box) => box.checked)).toEqual([true, false, true]);
+    expect(switchNamed('Show my name')?.getAttribute('aria-checked')).toBe('false');
+    expect(buttonNamed('Create link')).toBeDefined();
   });
 
   it('keeps the dialog and says so when stopping fails', async () => {

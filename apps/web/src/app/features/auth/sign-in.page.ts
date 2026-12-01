@@ -19,6 +19,7 @@ import {
   NOTICE_KIND,
   ShakeDirective,
 } from '@shelfmark/ui';
+import { PendingSharedSave } from '../sharing/services/pending-shared-save.service';
 import { ViewportService } from '../../core/layout/viewport.service';
 import { AuthStore } from '../../core/auth/auth.store';
 import { AUTH_DEMO } from '../../core/auth/models/auth-pending.const';
@@ -63,11 +64,18 @@ export default class SignInPage {
 
   protected readonly auth = inject(AuthStore);
   private readonly router = inject(Router);
+  private readonly pendingSave = inject(PendingSharedSave);
   private readonly destroyRef = inject(DestroyRef);
   private destroyed = false;
 
   constructor() {
-    this.destroyRef.onDestroy(() => (this.destroyed = true));
+    this.destroyRef.onDestroy(() => {
+      this.destroyed = true;
+      // Left without signing in: a shared page chosen for "Save to my shelf" is not saved later.
+      if (!this.auth.isSignedIn()) {
+        this.pendingSave.clear();
+      }
+    });
   }
 
   /** `?returnUrl=`, bound from the route; only used after `safeReturnUrl`. */

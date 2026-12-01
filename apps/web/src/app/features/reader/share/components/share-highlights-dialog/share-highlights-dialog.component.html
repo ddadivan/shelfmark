@@ -31,12 +31,18 @@
           <span class="share-hl__muted" role="status">{{
             countKey() | transloco: { selected: selected().size, total: own().length }
           }}</span>
-          <ui-button size="sm" [variant]="BUTTON_VARIANT.Ghost" (click)="toggleAll()">{{
-            (allSelected()
-              ? 'sharedHighlights.dialog.clearAll'
-              : 'sharedHighlights.dialog.selectAll'
-            ) | transloco
-          }}</ui-button>
+          <ui-button
+            size="sm"
+            [variant]="BUTTON_VARIANT.Ghost"
+            [disabled]="confirmingStop()"
+            (click)="toggleAll()"
+            >{{
+              (allSelected()
+                ? 'sharedHighlights.dialog.clearAll'
+                : 'sharedHighlights.dialog.selectAll'
+              ) | transloco
+            }}</ui-button
+          >
         </div>
         <ul class="share-hl__list">
           @for (item of own(); track item.id) {
@@ -45,6 +51,7 @@
                 [label]="item.text"
                 [hint]="showNotes() ? (item.note ?? '') : ''"
                 [checked]="selected().has(item.id)"
+                [disabled]="confirmingStop()"
                 (checkedChange)="toggle(item.id, $event)"
               />
             </li>
@@ -52,14 +59,14 @@
         </ul>
       </section>
 
-      <div class="share-hl__settings">
+      <div class="share-hl__settings" [attr.aria-busy]="store.busy()">
         <ui-settings-row
           [title]="'sharedHighlights.dialog.notes.label' | transloco"
           [description]="'sharedHighlights.dialog.notes.hint' | transloco"
         >
           <ui-switch
             [label]="'sharedHighlights.dialog.notes.label' | transloco"
-            [disabled]="store.busy()"
+            [disabled]="confirmingStop()"
             [checked]="showNotes()"
             (checkedChange)="setNotes($event)"
           />
@@ -70,7 +77,7 @@
         >
           <ui-switch
             [label]="'sharedHighlights.dialog.name.label' | transloco"
-            [disabled]="store.busy()"
+            [disabled]="confirmingStop()"
             [checked]="showName()"
             (checkedChange)="setName($event)"
           />
@@ -82,7 +89,7 @@
           >
             <ui-switch
               [label]="'sharedHighlights.dialog.digest.label' | transloco"
-              [disabled]="store.busy()"
+              [disabled]="confirmingStop()"
               [checked]="showDigest()"
               (checkedChange)="setDigest($event)"
             />
@@ -151,7 +158,7 @@
     }
   </div>
 
-  <div slot="footer" class="share-hl__foot">
+  <div slot="footer" class="share-hl__foot" (keydown.escape)="cancelStop($event)">
     @if (confirmingStop()) {
       <p class="share-hl__confirm" id="share-hl-stop-question" role="alert">
         {{ 'sharedHighlights.dialog.stop.question' | transloco }}
@@ -160,13 +167,16 @@
         <ui-button
           appFocusWhen
           [variant]="BUTTON_VARIANT.Secondary"
-          [disabled]="store.busy()"
-          (click)="confirmingStop.set(false)"
+          [disabled]="store.stopping()"
+          (click)="cancelStop()"
           >{{ 'sharedHighlights.dialog.stop.keep' | transloco }}</ui-button
         >
-        <ui-button [variant]="BUTTON_VARIANT.Danger" [loading]="store.busy()" (click)="stop()">{{
-          'sharedHighlights.dialog.stop.confirm' | transloco
-        }}</ui-button>
+        <ui-button
+          [variant]="BUTTON_VARIANT.Danger"
+          [loading]="store.stopping()"
+          (click)="stop()"
+          >{{ 'sharedHighlights.dialog.stop.confirm' | transloco }}</ui-button
+        >
       </div>
     } @else {
       <span class="share-hl__muted">{{
@@ -178,8 +188,8 @@
       @if (store.enabled()) {
         <ui-button
           [variant]="BUTTON_VARIANT.Ghost"
-          [disabled]="store.busy()"
-          (click)="confirmingStop.set(true)"
+          [appFocusWhen]="returnFocus()"
+          (click)="askStop()"
           >{{ 'sharedHighlights.dialog.stop.action' | transloco }}</ui-button
         >
       }
