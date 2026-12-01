@@ -16,13 +16,13 @@ function toIds(value: unknown): unknown {
 export class HighlightRevisitQueryDto {
   @ApiPropertyOptional({
     type: [String],
-    maxItems: HIGHLIGHT_LIMIT.ListPageMax,
+    maxItems: HIGHLIGHT_LIMIT.RevisitExcludeMax,
     description: 'Ids already shown ("Show others"); repeat the parameter or separate by commas',
   })
   @IsOptional()
   @Transform(({ value }: { value: unknown }) => toIds(value))
   @IsArray()
-  @ArrayMaxSize(HIGHLIGHT_LIMIT.ListPageMax)
+  @ArrayMaxSize(HIGHLIGHT_LIMIT.RevisitExcludeMax)
   @IsUUID('all', { each: true })
   exclude?: string[];
 }

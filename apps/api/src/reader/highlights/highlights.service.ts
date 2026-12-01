@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import {
   buildHighlightSelector,
+  DEMO_LIMIT,
   HIGHLIGHT_ERROR_MESSAGE,
   HIGHLIGHT_LIMIT,
   HIGHLIGHT_ORIGIN,
@@ -14,6 +15,7 @@ import {
   LINK_IMAGE_KIND,
   highlightBlockNumber,
   highlightContext,
+  normalizeReaderText,
   readerArticleText,
   resolveHighlightAnchor,
   searchTerms,
@@ -26,6 +28,7 @@ import {
   type HighlightRevisitResponse,
   type HighlightSummaryResponse,
   type LinkHighlightsResponse,
+  type NormalizedReaderText,
   type ReaderArticle,
   type ReaderText,
 } from '@shelfmark/contracts';
@@ -102,6 +105,7 @@ export class HighlightsService {
     userId: string,
     linkId: string,
     request: CreateHighlightRequest,
+    isDemo = false,
   ): Promise<Highlight> {
     return this.prisma.$transaction(async (tx) => {
       await this.lock(tx, userId);
@@ -124,7 +128,10 @@ export class HighlightsService {
       if ((await tx.highlight.count({ where: { userId, linkId } })) >= HIGHLIGHT_LIMIT.PerLinkMax) {
         throw new ConflictException(HIGHLIGHT_ERROR_MESSAGE.PerLink);
       }
-      if ((await tx.highlight.count({ where: { userId } })) >= HIGHLIGHT_LIMIT.PerUserMax) {
+      if (
+        (await tx.highlight.count({ where: { userId } })) >=
+        (isDemo ? DEMO_LIMIT.MaxHighlights : HIGHLIGHT_LIMIT.PerUserMax)
+      ) {
         throw new ConflictException(HIGHLIGHT_ERROR_MESSAGE.PerUser);
       }
 
@@ -336,17 +343,51 @@ export class HighlightsService {
     await this.lock(tx, userId);
     const rows = await tx.$queryRaw<ReanchorRow[]>`
       SELECT id::text AS id, text, prefix, suffix, start_offset AS "startOffset",
-             end_offset AS "endOffset", text_hash AS "textHash", anchored
+             end_offset AS "endOffset", text_hash AS "textHash", anchored, origin,
+             created_at AS "createdAt"
       FROM highlights
       WHERE user_id = ${userId}::uuid AND link_id = ${linkId}::uuid
       ORDER BY id
       FOR UPDATE`;
     const canonical = readerArticleText(article);
+    // Folded once, and only if a highlight needs the third resolver step.
+    let folded: NormalizedReaderText | null = null;
+    const fold = (): NormalizedReaderText => (folded ??= normalizeReaderText(canonical.text));
+    const resolved = new Map(
+      rows.map((row) => [row.id, resolveHighlightAnchor(canonical, row, fold)] as const),
+    );
+    // Two own highlights must not share text (create refuses an overlap): when the new copy puts
+    // two on overlapping ranges, the earlier one keeps its place and the later one is orphaned.
+    const taken: { start: number; end: number }[] = [];
+    const byAge = rows
+      .filter((row) => row.origin === HIGHLIGHT_ORIGIN.Own)
+      .sort((x, y) => x.createdAt.getTime() - y.createdAt.getTime() || (x.id < y.id ? -1 : 1));
+    for (const row of byAge) {
+      const result = resolved.get(row.id);
+      if (result === undefined || !result.anchored) continue;
+      const clash = taken.some(
+        (range) => range.start < result.endOffset && range.end > result.startOffset,
+      );
+      if (clash) {
+        resolved.set(row.id, {
+          anchored: false,
+          startOffset: row.startOffset,
+          endOffset: row.endOffset,
+        });
+      } else {
+        taken.push({ start: result.startOffset, end: result.endOffset });
+      }
+    }
+
     const updates: ReanchorUpdate[] = [];
     let wouldOrphan = false;
     let anchored = 0;
     for (const row of rows) {
-      const result = resolveHighlightAnchor(canonical, row);
+      const result = resolved.get(row.id) ?? {
+        anchored: false,
+        startOffset: row.startOffset,
+        endOffset: row.endOffset,
+      };
       if (result.anchored) anchored += 1;
       else if (row.anchored) wouldOrphan = true;
       const context = result.anchored
@@ -491,7 +532,8 @@ export class HighlightsService {
     const texts = new Map<string, ReaderText>();
     for (const copy of copies) {
       const article = parseStoredArticle(copy.article);
-      if (article !== null) texts.set(copy.linkId, readerArticleText(article));
+      // Only the segments are read: no SHA-256 on a list page.
+      if (article !== null) texts.set(copy.linkId, readerArticleText(article, { hash: false }));
     }
     for (const row of rows) {
       const text = texts.get(row.linkId);

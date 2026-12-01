@@ -58,6 +58,6 @@ export class LinkHighlightsController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() body: CreateHighlightDto,
   ): Promise<HighlightDto> {
-    return this.highlights.create(user.id, id, body);
+    return this.highlights.create(user.id, id, body, user.isDemo);
   }
 }

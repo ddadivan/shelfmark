@@ -8,4 +8,6 @@ export interface ReanchorRow {
   endOffset: number;
   textHash: string;
   anchored: boolean;
+  origin: string;
+  createdAt: Date;
 }
