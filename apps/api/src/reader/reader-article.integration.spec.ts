@@ -97,8 +97,8 @@ describe('GET /api/links/:id/reader', () => {
   it('stores a page without an article and answers null without asking again', async () => {
     fetch.mockResolvedValue(page(SHOP_HTML));
     const id = await link();
-    expect(await read(id)).toEqual({ article: null });
-    expect(await read(id)).toEqual({ article: null });
+    expect(await read(id)).toEqual({ article: null, savedAt: null });
+    expect(await read(id)).toEqual({ article: null, savedAt: null });
     expect(fetch).toHaveBeenCalledTimes(1);
     expect(await storedRow(id)).toMatchObject({ article: null, failed: false });
   });
@@ -109,22 +109,22 @@ describe('GET /api/links/:id/reader', () => {
       data: { fetchPreviews: false },
     });
     const id = await link();
-    expect(await read(id)).toEqual({ article: null });
+    expect(await read(id)).toEqual({ article: null, savedAt: null });
     expect(fetch).not.toHaveBeenCalled();
     expect(await storedRow(id)).toBeNull();
   });
 
   it('answers null for a video without any request', async () => {
     const id = await link({ kind: LINK_KIND.Video });
-    expect(await read(id)).toEqual({ article: null });
+    expect(await read(id)).toEqual({ article: null, savedAt: null });
     expect(fetch).not.toHaveBeenCalled();
   });
 
   it('stores a failed fetch and asks again only after the retry time', async () => {
     fetch.mockRejectedValue(new SafeFetchError(SAFE_FETCH_ERROR_CODE.Timeout, 'Timed out'));
     const id = await link();
-    expect(await read(id)).toEqual({ article: null });
-    expect(await read(id)).toEqual({ article: null });
+    expect(await read(id)).toEqual({ article: null, savedAt: null });
+    expect(await read(id)).toEqual({ article: null, savedAt: null });
     expect(fetch).toHaveBeenCalledTimes(1);
     expect(await storedRow(id)).toMatchObject({ failed: true });
 
@@ -141,7 +141,7 @@ describe('GET /api/links/:id/reader', () => {
   it.each([404, 500])('treats the status %i as a failed fetch', async (status) => {
     fetch.mockResolvedValue(page(ARTICLE_HTML, status));
     const id = await link();
-    expect(await read(id)).toEqual({ article: null });
+    expect(await read(id)).toEqual({ article: null, savedAt: null });
     expect(await storedRow(id)).toMatchObject({ failed: true });
   });
 

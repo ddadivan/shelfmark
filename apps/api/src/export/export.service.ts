@@ -316,6 +316,9 @@ export class ExportService {
           isFavorite: row.isFavorite,
           folderPath: row.folderId === null ? null : this.pathOf(row.folderId, byId),
           tags: row.tags.map((entry) => entry.tag.name),
+          // Filled by the hl-api branch (ADR 0063); the layout is in place since schema version 2.
+          highlights: [],
+          digest: null,
           lastOpenedAt: row.lastOpenedAt?.toISOString() ?? null,
           createdAt: row.createdAt.toISOString(),
           updatedAt: row.updatedAt.toISOString(),

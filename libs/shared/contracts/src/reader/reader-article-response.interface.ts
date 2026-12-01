@@ -7,4 +7,9 @@ import type { ReaderArticle } from './reader-article.interface';
  */
 export interface ReaderArticleResponse {
   article: ReaderArticle | null;
+  /**
+   * ISO time the stored copy was extracted ("You are reading the copy saved on ..."); `null` when
+   * there is no article.
+   */
+  savedAt: string | null;
 }

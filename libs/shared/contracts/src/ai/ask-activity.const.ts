@@ -9,4 +9,6 @@ export const ASK_ACTIVITY = {
   Read: 'read',
   Browse: 'browse',
   Deep: 'deep',
+  /** Looking through the highlights and notes (the `search_highlights` tool, ADR 0063). */
+  Highlights: 'highlights',
 } as const;
