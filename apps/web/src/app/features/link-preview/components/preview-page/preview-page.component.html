@@ -6,11 +6,12 @@
 >
   <header class="preview-page__head" [class.preview-page__head--rows]="viewport.phone()">
     @if (viewport.phone()) {
-      <!-- Phone (Shelf): row 1 title and site, ⋯, close; row 2 Site / Reader, Aa, Open, then
-           previous / next. Star and Details are in ⋯. -->
+      <!-- Phone (Shelf): row 1 title and site, Notebook (Reader), ⋯, close; row 2 Site / Reader,
+           Aa, Open, then previous / next. Star and Details are in ⋯. -->
       <div class="preview-page__row">
         <ng-container [ngTemplateOutlet]="title" />
         @if (preview.link()) {
+          <ng-container [ngTemplateOutlet]="notebookButton" />
           <ng-container [ngTemplateOutlet]="moreButton" />
         }
         <ng-container [ngTemplateOutlet]="closeButton" />
@@ -19,7 +20,6 @@
         <div class="preview-page__row">
           <ng-container [ngTemplateOutlet]="modeSwitch" />
           <ng-container [ngTemplateOutlet]="readingButton" />
-          <ng-container [ngTemplateOutlet]="notebookButton" />
           @if (preview.href()) {
             <ui-button
               variant="secondary"

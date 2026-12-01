@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  untracked,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import {
@@ -67,6 +74,9 @@ export class PreviewPanelComponent {
   private readonly transloco = inject(TranslocoService);
   private readonly i18n = toSignal(this.transloco.events$, { initialValue: undefined });
 
+  /** The list was hidden by opening the Notebook (and comes back when it closes). */
+  private widenedByNotebook = false;
+
   /** The page the Notebook's highlights belong to (the line of a copied quote). */
   protected readonly notebookSource = computed<NotebookSource | null>(() => {
     const link = this.preview.link();
@@ -92,6 +102,25 @@ export class PreviewPanelComponent {
       { value: PREVIEW_MODE.Reader, label: this.transloco.translate('preview.mode.reader') },
     ];
   });
+
+  constructor() {
+    // The Notebook is 400px: beside the list the text would be a sliver, so the list steps aside
+    // while it is open (as the Wider preview button does) and comes back when it closes.
+    effect(() => {
+      const open = this.notebook.open() && this.reader.reading();
+      untracked(() => {
+        if (open && !this.preview.listHidden() && !this.preview.fullScreen()) {
+          this.widenedByNotebook = true;
+          this.preview.toggleList();
+        } else if (!open && this.widenedByNotebook) {
+          this.widenedByNotebook = false;
+          if (this.preview.listHidden()) {
+            this.preview.toggleList();
+          }
+        }
+      });
+    });
+  }
 
   protected setMode(mode: string): void {
     this.reader.setMode(mode as PreviewMode);

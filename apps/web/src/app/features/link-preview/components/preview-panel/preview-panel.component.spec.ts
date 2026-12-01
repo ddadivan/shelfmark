@@ -9,6 +9,7 @@ import {
   createPreviewReaderStub,
 } from '../../../../../testing/preview-reader-stub';
 import { loadEnglish, provideTranslocoForTest } from '../../../../testing/transloco-testing';
+import { NotebookService } from '../../../reader/notebook/services/notebook.service';
 import { PREVIEW_BODY_KIND } from '../../models/preview-body-kind.const';
 import { LinkActionsService } from '../../../links/services/link-actions.service';
 import { LinkPreviewService } from '../../services/link-preview.service';
@@ -136,6 +137,24 @@ describe('PreviewPanelComponent', () => {
     expect(element.querySelector('app-preview-reader')).not.toBeNull();
     expect(element.querySelector('app-preview-body')).toBeNull();
     expect(await settings()).toHaveLength(1);
+  });
+
+  it('shows the Notebook button only in Reader and steps the list aside while it is open', async () => {
+    const { reader, stub, fixture, element, button } = await setup();
+    stub.toggleList.mockImplementation(() => stub.listHidden.update((hidden) => !hidden));
+    expect(element.querySelector('app-notebook-button')).toBeNull();
+    reader.mode.set('reader');
+    await fixture.whenStable();
+    const notebook = TestBed.inject(NotebookService);
+    await (await button(/^Notebook/)).click();
+    expect(notebook.open()).toBe(true);
+    await fixture.whenStable();
+    // The 400px column needs the room: the list steps aside, as for Wider preview.
+    expect(stub.toggleList).toHaveBeenCalledTimes(1);
+    expect(element.querySelector('app-notebook-panel')).not.toBeNull();
+    notebook.close();
+    await fixture.whenStable();
+    expect(stub.toggleList).toHaveBeenCalledTimes(2);
   });
 
   it('toggles the details panel', async () => {

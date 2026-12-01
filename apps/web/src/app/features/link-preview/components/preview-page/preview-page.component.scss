@@ -18,6 +18,8 @@
 }
 
 .preview-page__head {
+  // Never squeezed by a long article below (the phone's two rows ran over the text).
+  flex: none;
   display: flex;
   align-items: center;
   gap: var(--space-2);

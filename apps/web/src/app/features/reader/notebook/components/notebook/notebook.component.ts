@@ -8,6 +8,7 @@ import {
   input,
   untracked,
 } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { DialogService, type UiDialogRef } from '@shelfmark/ui';
 import { ViewportService } from '../../../../../core/layout/viewport.service';
 import type { NotebookSheetData } from '../../models/notebook-sheet-data.interface';
@@ -23,10 +24,15 @@ import { NotebookSheetComponent } from '../notebook-sheet/notebook-sheet.compone
  */
 @Component({
   selector: 'app-notebook',
-  imports: [NotebookPanelComponent],
+  imports: [TranslocoPipe, NotebookPanelComponent],
   template: `
     @if (notebook.open() && !viewport.phone()) {
-      <app-notebook-panel class="notebook" [source]="source()" />
+      <app-notebook-panel
+        class="notebook"
+        role="complementary"
+        [attr.aria-label]="'notebook.title' | transloco"
+        [source]="source()"
+      />
     }
   `,
   styleUrl: './notebook.component.scss',
