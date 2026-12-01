@@ -413,4 +413,53 @@ describe('migration 20270101120000_highlights', () => {
       expect((await db.query(`SELECT 1 FROM link_digests`)).rows).toHaveLength(0);
     });
   });
+  describe('deleting a user', () => {
+    it('removes their highlights, shares, picks and digests and leaves other users alone', async () => {
+      await db.query(
+        `INSERT INTO links (id, user_id, url, normalized_url, title, title_sort_key, updated_at)
+         VALUES ($1, $2, 'https://a.test/1', 'https://a.test/1', 't', 't', now())
+         ON CONFLICT (id) DO NOTHING`,
+        [LINK_A, USER_A],
+      );
+      const shareId = await share();
+      const mine = await highlight();
+      const theirs = await highlight({ user: USER_B, link: LINK_B });
+      await db.query(
+        `INSERT INTO link_share_highlights (share_id, highlight_id, user_id, link_id, origin)
+         VALUES ($1, $2, $3, $4, 'own')`,
+        [shareId, mine, USER_A, LINK_A],
+      );
+      await digest();
+
+      const userC = '0193a3a0-0000-7000-8000-0000000000c1';
+      const linkC = '0193a3a0-0000-7000-8000-0000000000c2';
+      await db.query(
+        `INSERT INTO users (id, name, email, updated_at) VALUES ($1, 'U', 'c@example.test', now())`,
+        [userC],
+      );
+      await db.query(
+        `INSERT INTO links (id, user_id, url, normalized_url, title, title_sort_key, updated_at)
+         VALUES ($1, $2, 'https://c.test/1', 'https://c.test/1', 't', 't', now())`,
+        [linkC, userC],
+      );
+      await highlight({ user: userC, link: linkC });
+      await share(linkC, 'ZZZZZZZZZZZZZZZZZZZZZZ', userC);
+
+      await db.query(`DELETE FROM users WHERE id = $1`, [userC]);
+      for (const table of ['highlights', 'link_shares']) {
+        const { rows } = await db.query(`SELECT 1 FROM ${table} WHERE user_id = $1`, [userC]);
+        expect(rows).toHaveLength(0);
+      }
+
+      await db.query(`DELETE FROM links WHERE user_id = $1`, [USER_A]);
+      for (const table of ['link_share_highlights', 'link_digests', 'link_shares']) {
+        expect(
+          (await db.query(`SELECT 1 FROM ${table} WHERE user_id = $1`, [USER_A])).rows,
+        ).toEqual([]);
+      }
+      expect(
+        (await db.query(`SELECT 1 FROM highlights WHERE id = $1`, [theirs])).rows,
+      ).toHaveLength(1);
+    });
+  });
 });

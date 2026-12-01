@@ -237,4 +237,42 @@ describe('highlightContext, buildHighlightSelector and highlightBlockNumber', ()
     );
     expect(highlightBlockNumber(mixed, mixed.text.indexOf('b'))).toBe(2);
   });
+  it('keeps a suffix that stops at the end of the text', () => {
+    const short = textOf('hello world');
+    expect(highlightContext(short, 6, 11)).toEqual({ prefix: 'hello ', suffix: '' });
+    expect(highlightContext(short, 0, 11)).toEqual({ prefix: '', suffix: '' });
+  });
+
+  it('takes exactly ContextChars of prefix when more text precedes', () => {
+    const long = textOf('x'.repeat(100));
+    const context = highlightContext(long, 40, 50);
+    expect(context.prefix).toHaveLength(HIGHLIGHT_LIMIT.ContextChars);
+    expect(context.suffix).toHaveLength(HIGHLIGHT_LIMIT.ContextChars);
+  });
+
+  it('accepts a passage of exactly TextMax characters and the whole text', () => {
+    const long = textOf('y'.repeat(HIGHLIGHT_LIMIT.TextMax + 10));
+    const selector = buildHighlightSelector(long, 0, HIGHLIGHT_LIMIT.TextMax);
+    expect(selector?.text).toHaveLength(HIGHLIGHT_LIMIT.TextMax);
+    expect(selector?.prefix).toBe('');
+    const whole = textOf('abc');
+    expect(buildHighlightSelector(whole, 0, 3)).toMatchObject({ text: 'abc', suffix: '' });
+  });
+
+  it.each([
+    [Number.NaN, 3],
+    [0, Number.NaN],
+    [0, Number.POSITIVE_INFINITY],
+    [Number.NEGATIVE_INFINITY, 3],
+  ])('refuses the non-finite range %d-%d', (start, end) => {
+    expect(buildHighlightSelector(textOf('abcdef'), start, end)).toBeNull();
+  });
+
+  it('refuses a range that ends one past the text', () => {
+    expect(buildHighlightSelector(textOf('abcdef'), 0, 7)).toBeNull();
+  });
+
+  it('returns null for the block number of an empty text', () => {
+    expect(highlightBlockNumber(textOf(), 0)).toBeNull();
+  });
 });
