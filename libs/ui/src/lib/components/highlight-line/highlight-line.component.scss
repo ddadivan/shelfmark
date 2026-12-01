@@ -1,0 +1,66 @@
+@use '../../../styles/ui' as *;
+
+// The sage marker, the first highlight as plain text and the count. Colour: the note's sage for
+// the marker and the count, the text colour for the passage.
+:host {
+  @include type(secondary);
+
+  display: flex;
+  gap: var(--space-1-5);
+  align-items: flex-start;
+  min-width: 0;
+  color: var(--text);
+}
+
+.ui-highlight-line__label {
+  @include visually-hidden;
+}
+
+.ui-highlight-line__marker {
+  flex: none;
+  margin-block-start: rem(4px);
+  color: var(--note-text);
+}
+
+.ui-highlight-line__text {
+  @include line-clamp(2);
+
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ui-highlight-line__count {
+  @include type(caption);
+
+  flex: none;
+  font-weight: 600;
+  color: var(--note-text);
+}
+
+:host(.ui-highlight-line--row) .ui-highlight-line__text {
+  @include line-clamp(1);
+
+  flex: 0 1 auto;
+}
+
+// One line on a phone, like the row.
+:host(.ui-highlight-line--card) .ui-highlight-line__text {
+  @include phone {
+    @include line-clamp(1);
+  }
+}
+
+// Headlines: marker and count only, in the meta size.
+:host(.ui-highlight-line--count) {
+  @include type(caption);
+
+  gap: var(--space-1);
+  align-items: center;
+  font-weight: 500;
+  color: var(--note-text);
+
+  .ui-highlight-line__marker {
+    margin-block-start: 0;
+  }
+}

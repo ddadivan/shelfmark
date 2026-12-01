@@ -1,0 +1,10 @@
+@if (label()) {
+  <span class="ui-highlight-line__label">{{ label() }}</span>
+}
+<ui-icon class="ui-highlight-line__marker" name="marker" [size]="ICON_SIZE.Sm" />
+@if (size() !== SIZE.Count) {
+  <span class="ui-highlight-line__text" aria-hidden="true">{{ text() }}</span>
+}
+@if (count() >= 2) {
+  <span class="ui-highlight-line__count" aria-hidden="true">{{ count() }}</span>
+}

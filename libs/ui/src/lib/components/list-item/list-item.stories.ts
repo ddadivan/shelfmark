@@ -257,6 +257,13 @@ export const AllVariants: Story = {
           <div [attr.${THEME_ATTRIBUTE}]="theme" class="cs-pane">
             <div class="cs-list cs-surface">
               <ui-list-item href="https://example.com/">${content()}</ui-list-item>
+              <ui-list-item href="https://example.com/" highlight="The address still works, but the page now says something else" [highlightCount]="3" highlightLabel="3 highlights">${content('With highlights')}</ui-list-item>
+              <ui-list-item href="https://example.com/" highlight="One obvious action per screen beats five equal ones." [highlightCount]="1" highlightLabel="1 highlight">${content('With one highlight')}</ui-list-item>
+              <ui-list-item headline [highlightCount]="3" highlightLabel="3 highlights">
+                <ui-favicon slot="leading" letter="s" />
+                <span slot="title">Headline with highlights</span>
+                <span slot="meta"><span>Oct 14</span></span>
+              </ui-list-item>
               <ui-list-item href="https://example.com/" [selected]="true">${content('Selected row', true)}</ui-list-item>
               <ui-list-item href="https://example.com/" [thumb]="preview">${content('With a preview thumb')}</ui-list-item>
               <ui-list-item href="https://example.com/" thumb="">${content('Missing preview')}</ui-list-item>

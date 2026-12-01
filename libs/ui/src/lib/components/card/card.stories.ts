@@ -111,6 +111,31 @@ export const Default: Story = {
   render: (args) => ({ props: withProps(args), template: cardTemplate(content()) }),
 };
 
+/**
+ * The highlight line: sage marker, the first highlight as plain text (two lines at most, one on a
+ * phone) and the count; the note below stays the one green block.
+ */
+export const WithHighlights: Story = {
+  render: (args) => ({
+    props: withProps(args),
+    template: cardTemplate(
+      content(),
+      `highlight="The address still works, but the page now says something else: an updated article, a paywall" [highlightCount]="3" highlightLabel="3 highlights. First: The address still works"`,
+    ),
+  }),
+};
+
+/** One highlight: the count is left out. */
+export const WithOneHighlight: Story = {
+  render: (args) => ({
+    props: withProps(args),
+    template: cardTemplate(
+      content(),
+      `highlight="One obvious action per screen beats five equal ones." [highlightCount]="1" highlightLabel="1 highlight"`,
+    ),
+  }),
+};
+
 /** Without a preview image the site letter shows on `accent-bg`. */
 export const WithoutImage: Story = {
   args: { image: undefined },
@@ -322,6 +347,8 @@ export const AllVariants: Story = {
             <div class="cs-grid">
               <ui-card [image]="image" href="https://example.com/" [newTab]="true">${content()}</ui-card>
               <ui-card href="https://example.com/" [newTab]="true">${content('Without a preview image')}</ui-card>
+              <ui-card [image]="image" href="https://example.com/" highlight="The address still works, but the page now says something else: an updated article, a paywall" [highlightCount]="3" highlightLabel="3 highlights">${content('With highlights')}</ui-card>
+              <ui-card [image]="image" href="https://example.com/" highlight="One obvious action per screen beats five equal ones." [highlightCount]="1" highlightLabel="1 highlight">${content('With one highlight')}</ui-card>
               <ui-card [image]="image" href="https://example.com/" [selected]="true" [actionsPinned]="true">${content('Selected, with actions and a favorite', true)}</ui-card>
               <ui-card [image]="image" href="https://example.com/" [checked]="true" [selecting]="true">${content('Checked for a bulk action')}</ui-card>
               <ui-card [image]="images.Portrait" media="contain" href="https://example.com/">${content('A product, contained')}</ui-card>

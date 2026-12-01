@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import type { HeadingLevel } from '../../models/heading';
 import { TooltipDirective } from '../../directives/tooltip/tooltip.directive';
+import { HighlightLineComponent } from '../highlight-line/highlight-line.component';
 import { IconComponent } from '../icon/icon.component';
 import { ICON_SIZE } from '../icon/models/icon-size.const';
 import { CARD_MEDIA } from './models/card-media.const';
@@ -32,7 +33,7 @@ let nextId = 0;
  * and `fallback` (shown instead of the image, for example the site letter; without it a picture
  * drawing). In the body: `meta` (the folder: filled icon and name) with `date` at its end,
  * `title` (inside the link, so it names the card), `source` (favicon and channel, repository or
- * price and domain), `summary` (the description, under the source), `tags` (up to three `#tag` words) and `note` (the person's note, with a pen,
+ * price and domain), `summary` (the description, under the source), `tags` (up to three `#tag` words), the highlight line (inputs `highlight`, `highlightCount`, `highlightLabel`) and `note` (the person's note, with a pen,
  * on sage); the default slot is for anything else. Every empty slot takes no room.
  *
  * **One activation target.** The title lives in a single native `<a>` (with `href`) or
@@ -57,7 +58,7 @@ let nextId = 0;
  */
 @Component({
   selector: 'ui-card',
-  imports: [NgTemplateOutlet, TooltipDirective, IconComponent],
+  imports: [NgTemplateOutlet, TooltipDirective, IconComponent, HighlightLineComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'ui-card',
@@ -134,6 +135,16 @@ export class CardComponent {
    * outline never skips a level, for example 3 under an `h2` section title.
    */
   readonly headingLevel = input<HeadingLevel>(2);
+  /**
+   * The first highlight of the link as plain text (at most two lines, one on a phone), with the
+   * sage marker; nothing shows while it is empty or unset. The feature passes the first passage
+   * in reading order.
+   */
+  readonly highlight = input<string | null | undefined>(null);
+  /** How many highlights the link has: the number shows from 2. */
+  readonly highlightCount = input(0);
+  /** Visually hidden text for the highlight line ("3 highlights. First: ..."), translated. */
+  readonly highlightLabel = input('');
   /** Plays the 200 ms fade-in; set it on cards that replace a skeleton. */
   readonly reveal = input(false, { transform: booleanAttribute });
 
