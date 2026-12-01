@@ -16,19 +16,21 @@ const port = process.env['E2E_PORT'] ?? '4210';
 const origin = `http://localhost:${port}`;
 const deployedUrl = process.env['BASE_URL'];
 const baseURL = deployedUrl || getReadyUrl(origin);
-// CI builds the `e2e` bundle once in the `web-build` job and the shards download it into
-// dist/apps/web-e2e-build (#362): `web:serve-prebuilt` then serves it as it is, without a build.
-const prebuilt = process.env['E2E_PREBUILT'] === 'true';
 
 /**
  * The `e2e` build (production plus the hidden /__e2e/csp page) served as static files, on CI and
  * locally: the tests then measure what ships, and a page needs a fraction of the dev server's
- * module requests to start. `E2E_DEV_SERVER=true` serves the dev build instead (hot reload while
- * writing a spec; its first loads are slow, so run few workers).
+ * module requests to start. `tools/e2e/serve-e2e-build.mjs` is one plain Node process: it builds
+ * first through Nx (a cache hit when nothing changed) and listens afterwards, so the readiness wait
+ * below also waits for the build, and a failed build or a busy port fails with its own message. CI
+ * builds the bundle once in the `web-build` job and the shards download it into
+ * dist/apps/web-e2e-build (#362): `E2E_PREBUILT=true` serves it as it is, without a build.
+ * `E2E_DEV_SERVER=true` serves the dev build instead (hot reload while writing a spec; its first
+ * loads are slow, so run few workers).
  */
 function serveCommand(): string {
   if (process.env['E2E_DEV_SERVER'] === 'true') return `npx nx run web:serve --port=${port}`;
-  return `npx nx run web:${prebuilt ? 'serve-prebuilt' : 'serve-static:e2e'} --port=${port}`;
+  return `node tools/e2e/serve-e2e-build.mjs ${port}`;
 }
 
 /** Matches a test that carries one of the tags (ADR 0043): `tablet` and `phone` run only those. */
