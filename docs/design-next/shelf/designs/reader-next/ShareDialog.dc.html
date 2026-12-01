@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Share with highlights</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&amp;family=JetBrains+Mono&amp;display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+.ib{width:32px;height:32px;border:0;background:transparent;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:#6B6B70;padding:0;font:500 13px/16px 'Hanken Grotesk',sans-serif}
+.ib svg{width:16px;height:16px}
+.pill{height:36px;border:0;border-radius:999px;background:#F5F5F5;color:#1C1C1F;font:500 14px/20px 'Hanken Grotesk',sans-serif;padding:0 16px;display:inline-flex;align-items:center;gap:6px}
+.pill svg{width:16px;height:16px}
+.seg{display:inline-flex;background:#F5F5F5;border-radius:10px;padding:2px}
+.seg button{height:28px;border:0;background:transparent;border-radius:8px;padding:0 12px;font:500 14px/20px 'Hanken Grotesk',sans-serif;color:#6B6B70}
+.seg .on{background:#FFFFFF;color:#1C1C1F;box-shadow:0 1px 2px rgba(0,0,0,0.08)}
+.mark{background:#EEF6D6;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:1px 2px}
+.pick{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:12px}
+.cb{width:18px;height:18px;border-radius:5px;background:#1C1C1F;flex:none;margin-top:3px;display:inline-flex;align-items:center;justify-content:center;color:#FFFFFF}
+.cb.off{background:transparent;border:1.5px solid #8A8B90}
+.mt{font-size:12px;line-height:16px;color:#6B6B70}
+</style>
+</helmet>
+<div style="width:1440px;height:900px;background:#FFFFFF;color:#1C1C1F;font-family:'Hanken Grotesk',system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;position:relative">
+  <div style="height:2px;background:#F0F0F0"><div style="width:48%;height:2px;background:#1C1C1F"></div></div>
+  <header style="height:56px;display:flex;align-items:center;gap:6px;padding:0 16px;border-bottom:1px solid rgba(0,0,0,0.08)">
+    <button class="ib" aria-label="Previous link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+    <button class="ib" aria-label="Next link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div style="display:flex;flex-direction:column;margin-left:6px"><span style="font-size:14px;line-height:20px;font-weight:600">Why links break, and how to keep what you saved</span><span style="font-size:12px;line-height:16px;color:#6B6B70">slowweb.blog · 3 of 17</span></div>
+    <div style="flex:1"></div>
+    <div class="seg" role="group" aria-label="View"><button>Site</button><button class="on">Reader</button></div>
+    <button class="ib" aria-label="Reading settings">Aa</button>
+    <button class="ib" aria-label="Notebook, 3 highlights" style="width:auto;padding:0 8px;gap:4px;background:#F0F0F0;color:#1C1C1F"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M14.5 4.5v15"/></svg><span style="font-size:12px">3</span></button>
+    <button class="ib" aria-label="More"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
+    <button class="ib" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+  </header>
+  <div style="flex:1;display:flex;min-height:0">
+    <main style="flex:1;display:flex;justify-content:center;padding:32px 40px 0">
+      <article style="width:640px;font-size:18px;line-height:29px">
+        <p style="margin:0 0 20px">Content drift is the quieter cousin. <span class="mark">The address still works, but the page now says something else</span>: an updated article, a paywall, a different product.</p>
+        <ul style="margin:0 0 20px;padding-left:24px"><li><span class="mark">Keep a copy of the text you care about, not only the address.</span></li><li>Note why you saved it, in a sentence.</li></ul>
+      </article>
+    </main>
+    <aside style="width:400px;flex:none;border-left:1px solid rgba(0,0,0,0.08);display:flex;flex-direction:column">
+      <div style="height:56px;display:flex;align-items:center;padding:0 16px"><div class="seg"><button class="on">Highlights 3</button><button>Digest</button><button>Ask</button></div></div>
+      <div style="flex:1"></div>
+      <footer style="padding:12px 16px;border-top:1px solid rgba(0,0,0,0.08);display:flex;gap:8px">
+        <button class="pill" style="background:#1C1C1F;color:#FFFFFF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l2.8-2.8a4 4 0 0 0-5.7-5.7L11.5 6.8"/><path d="M14 10a4 4 0 0 0-5.7 0l-2.8 2.8a4 4 0 0 0 5.7 5.7l1.3-1.3"/></svg>Share with highlights</button>
+        <button class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>Copy all</button>
+      </footer>
+    </aside>
+  </div>
+
+  <div aria-hidden="true" style="position:absolute;inset:0;background:rgba(20,20,22,0.4)"></div>
+
+  <section role="dialog" aria-modal="true" aria-labelledby="sh-t" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:520px;background:#FFFFFF;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,0.2);display:flex;flex-direction:column">
+    <div style="display:flex;align-items:flex-start;gap:12px;padding:20px 20px 8px">
+      <div style="flex:1">
+        <h2 id="sh-t" style="margin:0;font-size:16px;line-height:24px;font-weight:600">Share with highlights</h2>
+        <p style="margin:4px 0 0;font-size:14px;line-height:20px;color:#6B6B70">Anyone with the link sees the passages you pick and a link to the original. Never the saved copy of the article.</p>
+      </div>
+      <button class="ib" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+
+    <div style="padding:4px 8px;display:flex;flex-direction:column;gap:2px">
+      <div style="display:flex;justify-content:space-between;padding:6px 12px" class="mt"><span>2 of 3 highlights</span><button style="border:0;background:transparent;padding:0;font:500 12px/16px 'Hanken Grotesk',sans-serif;color:#1C1C1F">Select all</button></div>
+      <label class="pick" style="background:#F5F5F5"><span class="cb" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span style="display:flex;flex-direction:column;gap:4px;font-size:16px;line-height:24px"><span><span class="mark">The address still works, but the page now says something else</span></span><span style="font-size:14px;line-height:22px;color:#4A6C06">This is what happened to my old Figma tutorials.</span></span></label>
+      <label class="pick"><span class="cb" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span style="font-size:16px;line-height:24px"><span class="mark">Keep a copy of the text you care about, not only the address.</span></span></label>
+      <label class="pick"><span class="cb off" aria-hidden="true"></span><span style="font-size:16px;line-height:24px;color:#6B6B70">Researchers call this link rot.</span></label>
+    </div>
+
+    <div style="margin:8px 20px 0;padding-top:12px;border-top:1px solid rgba(0,0,0,0.08);display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="display:flex;flex-direction:column"><span style="font-size:14px;line-height:20px;font-weight:500">Show my notes</span><span class="mt">Your green notes appear under the passages</span></span>
+        <span role="switch" aria-checked="true" aria-label="Show my notes" style="width:28px;height:16px;border-radius:999px;background:#1C1C1F;position:relative;display:inline-block;flex:none"><span style="position:absolute;right:2px;top:2px;width:12px;height:12px;border-radius:999px;background:#FFFFFF"></span></span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="display:flex;flex-direction:column"><span style="font-size:14px;line-height:20px;font-weight:500">Show my name</span><span class="mt">“Shared by Sam”, or no name at all</span></span>
+        <span role="switch" aria-checked="true" aria-label="Show my name" style="width:28px;height:16px;border-radius:999px;background:#1C1C1F;position:relative;display:inline-block;flex:none"><span style="position:absolute;right:2px;top:2px;width:12px;height:12px;border-radius:999px;background:#FFFFFF"></span></span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="display:flex;flex-direction:column"><span style="font-size:14px;line-height:20px;font-weight:500">Show my digest</span><span class="mt">Your key points under the passages (only when the article has a digest)</span></span>
+        <span role="switch" aria-checked="false" aria-label="Show my digest" style="width:28px;height:16px;border-radius:999px;background:#D9D9DE;position:relative;display:inline-block;flex:none"><span style="position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:999px;background:#FFFFFF"></span></span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span style="flex:1;height:40px;border-radius:10px;background:#FFFFFF;border:1px solid rgba(20,20,24,0.14);display:flex;align-items:center;padding:0 12px;font:400 14px/22px 'JetBrains Mono',ui-monospace,monospace">shelfmark.app/s/r4n8w2</span>
+        <button class="pill" style="height:40px;background:#1C1C1F;color:#FFFFFF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>Copy link</button>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 20px 18px">
+      <span class="mt">Not shown in search engines · changes apply to the same link</span>
+      <button style="border:0;background:transparent;padding:6px 8px;border-radius:10px;font:500 14px/20px 'Hanken Grotesk',sans-serif;color:#C0352B">Stop sharing</button>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Highlights page and export</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+.nav{display:flex;align-items:center;gap:12px;height:36px;padding:0 12px;border-radius:10px;font-size:14px;line-height:22px;color:#1C1C1F}
+.nav svg{width:16px;height:16px;color:#6B6B70;flex:none}
+.nav .c{margin-left:auto;font-size:12px;color:#6B6B70}
+.pill{height:36px;border:0;border-radius:999px;background:#F5F5F5;color:#1C1C1F;font:500 14px/20px 'Hanken Grotesk',sans-serif;padding:0 14px;display:inline-flex;align-items:center;gap:6px}
+.pill svg{width:16px;height:16px}
+.grp{border:1px solid rgba(0,0,0,0.08);border-radius:16px;overflow:hidden}
+.gh{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid rgba(0,0,0,0.08)}
+.fav{width:16px;height:16px;border-radius:4px;color:#FFFFFF;font-size:10px;line-height:16px;text-align:center;font-weight:600;flex:none}
+.hq{padding:12px 16px;border-bottom:1px solid rgba(0,0,0,0.08);display:flex;flex-direction:column;gap:6px}
+.mark{background:#EEF6D6;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:1px 2px}
+.q{font-size:16px;line-height:24px}
+.note{display:flex;gap:6px;font-size:14px;line-height:22px;color:#4A6C06}
+.mt{font-size:12px;line-height:16px;color:#6B6B70}
+.opt{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;font-size:14px;line-height:20px}
+.chk{width:16px;height:16px;border-radius:4px;background:#1C1C1F;display:inline-flex;align-items:center;justify-content:center;color:#FFFFFF;flex:none}
+.rad{width:16px;height:16px;border-radius:999px;border:1.5px solid #8A8B90;flex:none;position:relative}
+.rad.on{border:5px solid #1C1C1F}
+</style>
+</helmet>
+<div style="width:1440px;height:900px;background:#FFFFFF;color:#1C1C1F;font-family:'Hanken Grotesk',system-ui,sans-serif;display:flex;overflow:hidden;position:relative">
+  <aside style="width:240px;flex:none;border-right:1px solid rgba(0,0,0,0.08);padding:20px 12px;display:flex;flex-direction:column;gap:2px">
+    <div style="display:flex;align-items:center;gap:8px;padding:0 8px 18px;font-size:16px;line-height:24px;font-weight:600"><span style="width:20px;height:20px;border-radius:5px;background:#1C1C1F;position:relative"><span style="position:absolute;right:4px;top:0;width:4px;height:8px;background:#8DBB86"></span></span>Shelfmark</div>
+    <button style="height:40px;border:0;border-radius:999px;background:#1C1C1F;color:#FFFFFF;font:500 14px/20px 'Hanken Grotesk',sans-serif;margin-bottom:16px">+ Add link</button>
+    <span class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg>All links<span class="c">60</span></span>
+    <span class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M4 13h5l1 2h4l1-2h5"/></svg>Unsorted<span class="c">20</span></span>
+    <span class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>Favorites<span class="c">12</span></span>
+    <span class="nav" aria-current="page" style="background:#F0F0F0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#1C1C1F"><path d="M4 20h6"/><path d="M14.5 5.5l4 4L10 18l-4.5.5L6 14z"/></svg>Highlights<span class="c">24</span></span>
+    <span class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7L20 8.5"/><path d="M20 4v4.5h-4.5"/></svg>Revisit</span>
+  </aside>
+
+  <main style="flex:1;padding:28px 48px 0;display:flex;justify-content:center;min-width:0">
+    <div style="width:820px;display:flex;flex-direction:column;gap:18px">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div style="flex:1"><h1 style="margin:0;font-size:24px;line-height:30px;font-weight:600;letter-spacing:-0.01em">Highlights</h1><p style="margin:4px 0 0;font-size:14px;line-height:20px;color:#6B6B70">24 passages you marked in 9 articles.</p></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <label style="flex:1;height:40px;border-radius:12px;background:#F5F5F5;display:flex;align-items:center;gap:8px;padding:0 14px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#6B6B70" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input placeholder="Search your highlights and notes" aria-label="Search your highlights and notes" style="flex:1;border:0;background:transparent;font:400 14px/20px 'Hanken Grotesk',sans-serif;outline:none"></label>
+        <div style="display:inline-flex;background:#F5F5F5;border-radius:10px;padding:2px" role="group" aria-label="Group by"><button style="height:32px;border:0;border-radius:8px;padding:0 12px;background:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,0.08);font:500 14px/22px 'Hanken Grotesk',sans-serif">By article</button><button style="height:32px;border:0;border-radius:8px;padding:0 12px;background:transparent;font:500 14px/22px 'Hanken Grotesk',sans-serif;color:#6B6B70">Newest first</button></div>
+      </div>
+
+      <section class="grp">
+        <div class="gh"><span class="fav" style="background:#24577F">U</span><span style="flex:1;font-size:16px;line-height:24px;font-weight:500">A field guide to calm interfaces</span><span class="mt">uxnotes.io · 5 highlights</span></div>
+        <div class="hq"><span class="q"><span class="mark">One obvious action per screen beats five equal ones.</span></span><span class="mt">Today</span></div>
+        <div class="hq" style="border-bottom:0"><span class="q"><span class="mark">Design systems drift the moment two teams copy a component instead of sharing it.</span></span><span class="note"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Same as our libs/ui rule.</span><span class="mt">Today · <a href="#" style="color:#6B6B70">+3 more</a></span></div>
+      </section>
+      <section class="grp">
+        <div class="gh"><span class="fav" style="background:#3F6B3B">S</span><span style="flex:1;font-size:16px;line-height:24px;font-weight:500">Why links break, and how to keep what you saved</span><span class="mt">slowweb.blog · 3 highlights</span></div>
+        <div class="hq"><span class="q"><span class="mark">Researchers call this link rot.</span></span><span class="mt">Nov 30</span></div>
+        <div class="hq" style="border-bottom:0"><span class="q"><span class="mark">The address still works, but the page now says something else</span></span><span class="note"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>This is what happened to my old Figma tutorials.</span><span class="mt">Nov 30 · <a href="#" style="color:#6B6B70">+1 more</a></span></div>
+      </section>
+    </div>
+  </main>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

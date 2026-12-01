@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reader: Digest</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&amp;family=JetBrains+Mono&amp;display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+.ib{width:32px;height:32px;border:0;background:transparent;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:#6B6B70;padding:0;font:500 13px/16px 'Hanken Grotesk',sans-serif}
+.ib svg{width:16px;height:16px}
+.pill{height:32px;border:0;border-radius:999px;background:#F5F5F5;color:#1C1C1F;font:500 14px/20px 'Hanken Grotesk',sans-serif;padding:0 14px;display:inline-flex;align-items:center;gap:6px}
+.pill svg{width:16px;height:16px}
+.seg{display:inline-flex;background:#F5F5F5;border-radius:10px;padding:2px}
+.seg button{height:28px;border:0;background:transparent;border-radius:8px;padding:0 12px;font:500 14px/20px 'Hanken Grotesk',sans-serif;color:#6B6B70}
+.seg .on{background:#FFFFFF;color:#1C1C1F;box-shadow:0 1px 2px rgba(0,0,0,0.08)}
+.chip{height:28px;border:0;border-radius:10px;background:transparent;padding:0 9px;font:500 12px/16px 'Hanken Grotesk',sans-serif;color:#6B6B70}
+.chip.on{background:#F0F0F0;color:#1C1C1F}
+.pt{display:flex;gap:8px;align-items:flex-start;font-size:16px;line-height:24px;padding:6px 0}
+.grip{color:#8A8B90;flex:none;margin-top:3px}
+.h3{margin:0;font-size:12px;line-height:16px;font-weight:600;color:#6B6B70;text-transform:none}
+.hl{background:#EEF6D6;border-radius:3px;text-decoration:underline solid 1px #4A6C06;text-underline-offset:4px}
+.cb{width:16px;height:16px;border-radius:4px;background:#1C1C1F;flex:none;margin-top:4px;display:inline-flex;align-items:center;justify-content:center;color:#FFFFFF}
+</style>
+</helmet>
+<div style="width:1440px;height:900px;background:#FFFFFF;color:#1C1C1F;font-family:'Hanken Grotesk',system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden">
+  <div style="height:2px;background:#1C1C1F"></div>
+  <header style="height:56px;display:flex;align-items:center;gap:6px;padding:0 16px;border-bottom:1px solid rgba(0,0,0,0.08)">
+    <button class="ib" aria-label="Previous link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+    <button class="ib" aria-label="Next link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div style="display:flex;flex-direction:column;margin-left:6px;min-width:0">
+      <span style="font-size:14px;line-height:20px;font-weight:600">Why links break, and how to keep what you saved</span>
+      <span style="font-size:12px;line-height:16px;color:#6B6B70">slowweb.blog · 3 of 17</span>
+    </div>
+    <div style="flex:1"></div>
+    <div class="seg" role="group" aria-label="View"><button>Site</button><button class="on">Reader</button></div>
+    <button class="ib" aria-label="Reading settings">Aa</button>
+    <button class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Open</button>
+    <button class="ib" aria-label="Favorite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
+    <button class="ib" aria-label="Notebook, 3 highlights" aria-pressed="true" style="width:auto;padding:0 8px;gap:4px;background:#F0F0F0;color:#1C1C1F"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M14.5 4.5v15"/></svg><span style="font-size:12px">3</span></button>
+    <button class="ib" aria-label="Ask about this article" style="color:#4A6C06"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></button>
+    <button class="ib" aria-label="More"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
+    <span style="width:1px;height:20px;background:rgba(0,0,0,0.08);margin:0 4px"></span>
+    <button class="ib" aria-label="Exit full screen" style="background:#F5F5F5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
+    <button class="ib" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+  </header>
+
+  <div style="flex:1;display:flex;min-height:0">
+    <main style="flex:1;display:flex;justify-content:center;padding:32px 40px 0;overflow:hidden">
+      <article style="width:620px;font-size:18px;line-height:29px">
+        <ul style="margin:0 0 20px;padding-left:24px">
+          <li><span class="hl">Keep a copy of the text you care about, not only the address.</span></li>
+          <li>Note why you saved it, in a sentence.</li>
+          <li>Check old links now and then, before you need them.</li>
+        </ul>
+        <blockquote style="margin:0 0 20px;padding-left:20px;border-left:2px solid rgba(20,20,24,0.14);font-style:italic">A saved link is a pointer. A saved copy is a memory.</blockquote>
+        <p style="margin:0 0 32px">None of this needs special tools. It needs a habit, and a place that keeps the words when the page is gone.</p>
+        <div style="border-top:1px solid rgba(0,0,0,0.08);padding-top:24px;display:flex;flex-direction:column;align-items:center;gap:12px">
+          <span style="font-size:14px;line-height:20px;color:#6B6B70">You reached the end · 6 min</span>
+          <button class="pill" style="background:#1C1C1F;color:#FFFFFF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Mark as read</button>
+        </div>
+      </article>
+    </main>
+
+    <aside aria-label="Notebook" style="width:400px;flex:none;border-left:1px solid rgba(0,0,0,0.08);display:flex;flex-direction:column">
+      <div style="height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 16px">
+        <div class="seg" role="tablist" aria-label="Notebook"><button role="tab">Highlights 3</button><button class="on" role="tab" aria-selected="true">Digest</button><button role="tab">Ask</button></div>
+        <button class="ib" aria-label="Close notebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+      </div>
+      <div style="flex:1;overflow:hidden;padding:4px 20px 0;display:flex;flex-direction:column;gap:18px">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font-size:16px;line-height:24px;font-weight:600">Key points</span>
+            <button class="pill" style="height:28px;padding:0 12px;color:#4A6C06;background:#EEF6D6;font-size:13px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>Draft again</button>
+          </div>
+          <div role="group" aria-label="Digest kind" style="display:flex;flex-wrap:wrap;gap:2px;margin-left:-10px">
+            <button class="chip on">Key points</button><button class="chip">Summary</button><button class="chip">Action steps</button><button class="chip">Terms</button><button class="chip">Questions</button><button class="chip">My goal…</button>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column">
+          <div class="pt"><svg class="grip" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></svg><span>Links break in two ways: the page disappears (link rot) or quietly changes (content drift).</span></div>
+          <div class="pt"><svg class="grip" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></svg><span>News and personal sites vanish fastest; documentation lasts longer.</span></div>
+          <div class="pt" style="background:#F5F5F5;border-radius:10px;margin:0 -8px;padding:6px 8px;outline:2px solid #1C1C1F;outline-offset:-2px"><svg class="grip" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></svg><span>Save the text, add one line on why, and check old links before you need them.|</span></div>
+          <button style="align-self:flex-start;margin-top:6px;border:0;background:transparent;padding:0;font:500 14px/22px 'Hanken Grotesk',sans-serif;color:#6B6B70;display:inline-flex;gap:6px;align-items:center"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add point</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <h3 class="h3">Quotes from your highlights</h3>
+          <div class="pt" style="padding:2px 0"><span class="cb" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span>“The address still works, but the page now says something else”</span></div>
+          <div class="pt" style="padding:2px 0"><span class="cb" aria-hidden="true" style="background:transparent;border:1.5px solid #8A8B90"></span><span style="color:#6B6B70">“Researchers call this link rot.”</span></div>
+        </div>
+        <div style="border-radius:12px;background:#F5F5F5;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+            <span style="display:flex;flex-direction:column"><span style="font-size:14px;line-height:20px;font-weight:500">Show on the shared page</span><span style="font-size:12px;line-height:16px;color:#6B6B70">Your points and ticked quotes appear on this article’s share link, under the highlights</span></span>
+            <span role="switch" aria-checked="true" aria-label="Show my digest on the shared page" style="width:28px;height:16px;border-radius:999px;background:#1C1C1F;position:relative;display:inline-block;flex:none"><span style="position:absolute;right:2px;top:2px;width:12px;height:12px;border-radius:999px;background:#FFFFFF"></span></span>
+          </div>
+          <button class="pill" style="align-self:flex-start;height:28px;padding:0 10px;background:#FFFFFF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l2.8-2.8a4 4 0 0 0-5.7-5.7L11.5 6.8"/><path d="M14 10a4 4 0 0 0-5.7 0l-2.8 2.8a4 4 0 0 0 5.7 5.7l1.3-1.3"/></svg>Share with highlights</button>
+        </div>
+      </div>
+      <footer style="padding:12px 16px;border-top:1px solid rgba(0,0,0,0.08);display:flex;gap:8px;align-items:center">
+        <button class="pill" style="background:#1C1C1F;color:#FFFFFF">Save to card</button>
+        <button class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>Copy as text</button>
+        <span style="flex:1"></span>
+        <span style="font-size:12px;color:#6B6B70">Saved</span>
+      </footer>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

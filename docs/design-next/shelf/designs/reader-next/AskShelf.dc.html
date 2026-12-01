@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ask your shelf uses highlights</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+.nav{display:flex;align-items:center;gap:12px;height:36px;padding:0 12px;border-radius:10px;font-size:14px;line-height:22px;color:#1C1C1F}
+.nav svg{width:16px;height:16px;color:#6B6B70;flex:none}
+.nav .c{margin-left:auto;font-size:12px;color:#6B6B70}
+.mark{background:#EEF6D6;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:1px 2px}
+.n{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:5px;background:#F0F0F0;font-size:11px;font-weight:600;color:#6B6B70;vertical-align:2px;margin:0 2px}
+.step{display:flex;align-items:center;gap:6px;font-size:12px;line-height:16px;color:#6B6B70}
+.src{flex:1;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:#F5F5F5;min-width:0}
+.fav{width:16px;height:16px;border-radius:4px;color:#FFFFFF;font-size:10px;line-height:16px;text-align:center;font-weight:600;flex:none}
+.act{border:0;background:transparent;height:32px;padding:0 10px;border-radius:10px;display:inline-flex;align-items:center;gap:6px;font:500 14px/20px 'Hanken Grotesk',sans-serif;color:#1C1C1F}
+.act svg{width:16px;height:16px}
+.conv{padding:8px 10px;border-radius:10px;font-size:14px;line-height:20px}
+</style>
+</helmet>
+<div style="width:1440px;height:900px;background:#FFFFFF;color:#1C1C1F;font-family:'Hanken Grotesk',system-ui,sans-serif;display:flex;overflow:hidden">
+  <aside style="width:240px;flex:none;border-right:1px solid rgba(0,0,0,0.08);padding:20px 12px;display:flex;flex-direction:column;gap:2px">
+    <div style="display:flex;align-items:center;gap:8px;padding:0 8px 18px;font-size:16px;line-height:24px;font-weight:600"><span style="width:20px;height:20px;border-radius:5px;background:#1C1C1F;position:relative"><span style="position:absolute;right:4px;top:0;width:4px;height:8px;background:#8DBB86"></span></span>Shelfmark</div>
+    <button style="height:40px;border:0;border-radius:999px;background:#1C1C1F;color:#FFFFFF;font:500 14px/20px 'Hanken Grotesk',sans-serif;margin-bottom:16px">+ Add link</button>
+    <span class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg>All links<span class="c">60</span></span>
+    <span class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M4 13h5l1 2h4l1-2h5"/></svg>Unsorted<span class="c">20</span></span>
+    <span class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>Favorites<span class="c">12</span></span>
+    <span class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h6"/><path d="M14.5 5.5l4 4L10 18l-4.5.5L6 14z"/></svg>Highlights<span class="c">24</span></span>
+    <span class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7L20 8.5"/><path d="M20 4v4.5h-4.5"/></svg>Revisit</span>
+  </aside>
+
+  <div style="flex:1;display:flex;gap:32px;padding:80px 32px 0;min-width:0">
+    <nav aria-label="Conversations" style="width:240px;flex:none;border:1px solid rgba(0,0,0,0.08);border-radius:16px;padding:12px;align-self:flex-start;display:flex;flex-direction:column;gap:2px">
+      <button style="height:32px;border:0;border-radius:999px;background:#F5F5F5;font:500 14px/20px 'Hanken Grotesk',sans-serif;margin-bottom:8px">+ New conversation</button>
+      <span style="padding:6px 10px;font-size:12px;color:#6B6B70">Today</span>
+      <span class="conv" style="background:#F0F0F0">What did I mark about archiving?</span>
+      <span class="conv">Something to watch this weekend</span>
+    </nav>
+
+    <main style="flex:1;display:flex;flex-direction:column;gap:18px;min-width:0">
+      <div style="align-self:flex-end;background:#F5F5F5;border-radius:16px;padding:10px 16px;font-size:16px;line-height:24px">What did I mark about keeping old pages?</div>
+      <div style="display:flex;gap:14px">
+        <span style="width:28px;height:28px;border-radius:999px;background:#EEF6D6;color:#4A6C06;display:inline-flex;align-items:center;justify-content:center;flex:none"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg></span>
+        <div style="flex:1;display:flex;flex-direction:column;gap:12px;min-width:0">
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <span class="step"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Looked through your 24 highlights first</span>
+            <span class="step"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Then the saved copies of 2 articles</span>
+          </div>
+          <div style="font-size:16px;line-height:24px;display:flex;flex-direction:column;gap:10px">
+            <span>You marked three passages on this, all in October:</span>
+            <span>• <span class="mark">Keep a copy of the text you care about, not only the address.</span><span class="n">1</span></span>
+            <span>• <span class="mark">The address still works, but the page now says something else</span><span class="n">1</span>, with your note: “This is what happened to my old Figma tutorials.”</span>
+            <span>• <span class="mark">Plain text outlives every app it was written in.</span><span class="n">2</span></span>
+            <span>Together: save the words, not just the link, and prefer plain formats.</span>
+          </div>
+          <div style="display:flex;gap:10px">
+            <span class="src"><span class="fav" style="background:#3F6B3B">S</span><span style="min-width:0;display:flex;flex-direction:column"><span style="font-size:14px;line-height:22px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">1. Why links break, and how to keep…</span><span style="font-size:12px;line-height:16px;color:#6B6B70">slowweb.blog · 2 highlights</span></span></span>
+            <span class="src"><span class="fav" style="background:#7A5605">L</span><span style="min-width:0;display:flex;flex-direction:column"><span style="font-size:14px;line-height:22px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">2. The quiet power of plain text</span><span style="font-size:12px;line-height:16px;color:#6B6B70">longform.example · 1 highlight</span></span></span>
+          </div>
+          <div style="display:flex;gap:4px;margin-left:-10px">
+            <button class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h6"/><path d="M14.5 5.5l4 4L10 18l-4.5.5L6 14z"/></svg>Open in Highlights</button>
+            <button class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>Copy</button>
+          </div>
+        </div>
+      </div>
+      <span style="flex:1"></span>
+      <div style="height:64px;border-radius:16px;background:#F5F5F5;display:flex;align-items:center;padding:0 12px 0 18px;gap:10px;margin-bottom:40px">
+        <input placeholder="Ask a follow-up" aria-label="Ask a follow-up" style="flex:1;border:0;background:transparent;font:400 16px/24px 'Hanken Grotesk',sans-serif;outline:none">
+        <button aria-label="Send" style="width:40px;height:40px;border:0;border-radius:999px;background:#1C1C1F;color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

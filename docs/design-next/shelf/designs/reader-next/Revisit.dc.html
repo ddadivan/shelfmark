@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Revisit brings highlights back</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+.nav{display:flex;align-items:center;gap:12px;height:36px;padding:0 12px;border-radius:10px;font-size:14px;line-height:22px;color:#1C1C1F}
+.nav svg{width:16px;height:16px;color:#6B6B70;flex:none}
+.nav .c{margin-left:auto;font-size:12px;color:#6B6B70}
+.panel{border:1px solid rgba(0,0,0,0.08);border-radius:16px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid rgba(0,0,0,0.08)}
+.th{width:72px;height:48px;border-radius:10px;flex:none}
+.mark{background:#EEF6D6;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:1px 2px}
+.mt{font-size:12px;line-height:16px;color:#6B6B70}
+.fav{width:16px;height:16px;border-radius:4px;color:#FFFFFF;font-size:10px;line-height:16px;text-align:center;font-weight:600;flex:none}
+.pill{height:32px;border:0;border-radius:999px;background:#F5F5F5;color:#1C1C1F;font:500 14px/20px 'Hanken Grotesk',sans-serif;padding:0 14px;display:inline-flex;align-items:center;gap:6px}
+.hcard{flex:1;border:1px solid rgba(0,0,0,0.08);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+</style>
+</helmet>
+<div style="width:1440px;height:900px;background:#FFFFFF;color:#1C1C1F;font-family:'Hanken Grotesk',system-ui,sans-serif;display:flex;overflow:hidden">
+  <aside style="width:240px;flex:none;border-right:1px solid rgba(0,0,0,0.08);padding:20px 12px;display:flex;flex-direction:column;gap:2px">
+    <div style="display:flex;align-items:center;gap:8px;padding:0 8px 18px;font-size:16px;line-height:24px;font-weight:600"><span style="width:20px;height:20px;border-radius:5px;background:#1C1C1F;position:relative"><span style="position:absolute;right:4px;top:0;width:4px;height:8px;background:#8DBB86"></span></span>Shelfmark</div>
+    <button style="height:40px;border:0;border-radius:999px;background:#1C1C1F;color:#FFFFFF;font:500 14px/20px 'Hanken Grotesk',sans-serif;margin-bottom:16px">+ Add link</button>
+    <span class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg>All links<span class="c">60</span></span>
+    <span class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M4 13h5l1 2h4l1-2h5"/></svg>Unsorted<span class="c">20</span></span>
+    <span class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>Favorites<span class="c">12</span></span>
+    <span class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h6"/><path d="M14.5 5.5l4 4L10 18l-4.5.5L6 14z"/></svg>Highlights<span class="c">24</span></span>
+    <span class="nav" aria-current="page" style="background:#F0F0F0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#1C1C1F"><path d="M20 12a8 8 0 1 1-2.3-5.7L20 8.5"/><path d="M20 4v4.5h-4.5"/></svg>Revisit</span>
+  </aside>
+
+  <main style="flex:1;padding:36px 48px 0;display:flex;justify-content:center;min-width:0">
+    <div style="width:880px;display:flex;flex-direction:column;gap:14px">
+      <div><h1 style="margin:0;font-size:24px;line-height:30px;font-weight:600;letter-spacing:-0.01em">Revisit</h1><p style="margin:4px 0 0;font-size:14px;line-height:20px;color:#6B6B70">Reminders, half-read articles, your highlights and links you saved and forgot.</p></div>
+
+      <h2 style="margin:10px 0 0;font-size:18px;line-height:26px;font-weight:600">Continue reading <span style="font-size:12px;font-weight:400;color:#6B6B70">1</span></h2>
+      <div class="panel"><div class="row" style="border-bottom:0"><div class="th" style="background:#DDEAF4"></div><div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;line-height:24px;font-weight:500">A field guide to calm interfaces</span><span class="mt">uxnotes.io</span></div><span style="width:160px;height:4px;border-radius:2px;background:#F0F0F0"><span style="display:block;width:40%;height:4px;border-radius:2px;background:#1C1C1F"></span></span><span class="mt">4 min left</span><button class="pill">Continue</button></div></div>
+
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-top:10px">
+        <h2 style="margin:0;font-size:18px;line-height:26px;font-weight:600">From your highlights <span style="font-size:12px;font-weight:400;color:#6B6B70">marked a month ago and earlier</span></h2>
+        <button class="pill" style="height:28px;font-size:13px;background:transparent;color:#6B6B70"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7L20 8.5"/><path d="M20 4v4.5h-4.5"/></svg>Show others</button>
+      </div>
+      <div style="display:flex;gap:16px">
+        <article class="hcard">
+          <span style="font-size:16px;line-height:24px"><span class="mark">Keep a copy of the text you care about, not only the address.</span></span>
+          <span style="display:flex;align-items:center;gap:6px" class="mt"><span class="fav" style="background:#3F6B3B">S</span>Why links break… · Oct 30</span>
+          <div style="display:flex;gap:6px"><button class="pill" style="height:28px;font-size:13px">Open at this place</button></div>
+        </article>
+        <article class="hcard">
+          <span style="font-size:16px;line-height:24px"><span class="mark">A starter is ready when it doubles within six hours at room temperature.</span></span>
+          <span style="display:flex;gap:6px;font-size:14px;line-height:22px;color:#4A6C06"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Try on Saturday.</span>
+          <span style="display:flex;align-items:center;gap:6px" class="mt"><span class="fav" style="background:#8F4423">B</span>Sourdough starter… · Oct 2</span>
+        </article>
+        <article class="hcard">
+          <span style="font-size:16px;line-height:24px"><span class="mark">Plain text outlives every app it was written in.</span></span>
+          <span style="display:flex;align-items:center;gap:6px" class="mt"><span class="fav" style="background:#7A5605">L</span>The quiet power of plain text · Sep 18</span>
+        </article>
+      </div>
+
+      <h2 style="margin:10px 0 0;font-size:18px;line-height:26px;font-weight:600">Recently opened <span style="font-size:12px;font-weight:400;color:#6B6B70">last 30 days</span></h2>
+      <div class="panel">
+        <div class="row"><div class="th" style="background:#E3EEDF"></div><div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;line-height:24px;font-weight:500">Why links break, and how to keep what you saved</span><span class="mt">slowweb.blog</span></div><span class="mt">now</span></div>
+        <div class="row" style="border-bottom:0"><div class="th" style="background:#F6E4DA"></div><div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;line-height:24px;font-weight:500">Sourdough starter, day by day</span><span class="mt">breadcraft.net</span></div><span class="mt">yesterday</span></div>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

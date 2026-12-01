@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Public page: shared highlights</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+.pill{height:40px;border:0;border-radius:999px;background:#F5F5F5;color:#1C1C1F;font:500 14px/20px 'Hanken Grotesk',sans-serif;padding:0 18px;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.pill svg{width:16px;height:16px}
+.mark{background:#EEF6D6;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:2px 3px}
+.q{display:flex;flex-direction:column;gap:10px;padding:24px 0;border-bottom:1px solid rgba(0,0,0,0.08)}
+</style>
+</helmet>
+<div style="width:1440px;height:900px;background:#FFFFFF;color:#1C1C1F;font-family:'Hanken Grotesk',system-ui,sans-serif;overflow:hidden;position:relative">
+  <header style="max-width:1008px;margin:0 auto;height:88px;display:flex;align-items:center;justify-content:space-between">
+    <span style="display:flex;align-items:center;gap:8px;font-size:16px;line-height:24px;font-weight:600"><span style="width:20px;height:20px;border-radius:5px;background:#1C1C1F;position:relative"><span style="position:absolute;right:4px;top:0;width:4px;height:8px;background:#8DBB86"></span></span>Shelfmark</span>
+    <a href="#" class="pill" style="height:32px;padding:0 14px">Start your own shelf</a>
+  </header>
+
+  <main style="max-width:720px;margin:24px auto 0;display:flex;flex-direction:column">
+    <div style="display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px;color:#6B6B70">
+      <span style="width:24px;height:24px;border-radius:999px;background:#F0F0F0;color:#1C1C1F;font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center">S</span>
+      Shared by Sam · 2 highlights · Dec 1
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:28px;font-size:14px;color:#6B6B70"><span style="width:16px;height:16px;border-radius:4px;background:#3F6B3B;color:#FFFFFF;font-size:10px;line-height:16px;text-align:center;font-weight:600">S</span>slowweb.blog · 6 min read</div>
+    <h1 style="margin:10px 0 20px;font-size:32px;line-height:40px;font-weight:600;letter-spacing:-0.02em">Why links break, and how to keep what you saved</h1>
+    <div style="display:flex;gap:10px">
+      <a href="#" class="pill" style="background:#1C1C1F;color:#FFFFFF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Read the article</a>
+      <a href="#" class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg>Save to my shelf</a>
+    </div>
+
+    <div style="margin-top:20px;border-top:1px solid rgba(0,0,0,0.08)">
+      <blockquote class="q" style="margin:0">
+        <span style="font-size:18px;line-height:29px"><span class="mark">The address still works, but the page now says something else</span></span>
+        <span style="display:flex;gap:8px;font-size:16px;line-height:24px;color:#4A6C06"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:3px"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span>Sam: This is what happened to my old Figma tutorials.</span></span>
+      </blockquote>
+      <blockquote class="q" style="margin:0;border-bottom:0">
+        <span style="font-size:18px;line-height:29px"><span class="mark">Keep a copy of the text you care about, not only the address.</span></span>
+      </blockquote>
+    </div>
+
+    <p style="margin:8px 0 0;font-size:14px;line-height:22px;color:#6B6B70">Short passages quoted from slowweb.blog. The full article lives on the original site.</p>
+  </main>
+
+  <div style="position:absolute;left:50%;bottom:40px;transform:translateX(-50%);width:720px;border-radius:16px;background:#F5F5F5;padding:16px 20px;display:flex;align-items:center;gap:16px">
+    <span style="flex:1;font-size:14px;line-height:20px"><b style="font-weight:600">Keep what you read.</b> <span style="color:#6B6B70">Shelfmark saves your links, highlights and notes in one quiet place. Free.</span></span>
+    <a href="#" class="pill" style="height:36px;background:#FFFFFF">Start your own shelf</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

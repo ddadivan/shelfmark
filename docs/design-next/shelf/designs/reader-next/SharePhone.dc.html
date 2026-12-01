@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phone: shared highlights, saved</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+.pill{height:44px;border:0;border-radius:999px;background:#F5F5F5;color:#1C1C1F;font:500 16px/24px 'Hanken Grotesk',sans-serif;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.pill svg{width:16px;height:16px}
+.mark{background:#EEF6D6;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:2px 3px}
+</style>
+</helmet>
+<div style="width:390px;height:844px;background:#FFFFFF;color:#1C1C1F;font-family:'Hanken Grotesk',system-ui,sans-serif;overflow:hidden;position:relative;display:flex;flex-direction:column">
+  <div style="height:44px"></div>
+  <header style="height:56px;padding:0 16px;display:flex;align-items:center;justify-content:space-between">
+    <span style="display:flex;align-items:center;gap:8px;font-size:16px;line-height:24px;font-weight:600"><span style="width:18px;height:18px;border-radius:5px;background:#1C1C1F;position:relative"><span style="position:absolute;right:3px;top:0;width:4px;height:7px;background:#8DBB86"></span></span>Shelfmark</span>
+    <a href="#" class="pill" style="height:36px;padding:0 14px;font-size:14px">Open my shelf</a>
+  </header>
+  <main style="padding:12px 20px 0;display:flex;flex-direction:column">
+    <div style="display:flex;align-items:center;gap:8px;font-size:14px;line-height:22px;color:#6B6B70"><span style="width:22px;height:22px;border-radius:999px;background:#F0F0F0;color:#1C1C1F;font-size:10px;font-weight:600;display:inline-flex;align-items:center;justify-content:center">S</span>Shared by Sam · 2 highlights</div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:20px;font-size:13px;color:#6B6B70"><span style="width:16px;height:16px;border-radius:4px;background:#3F6B3B;color:#FFFFFF;font-size:10px;line-height:16px;text-align:center;font-weight:600">S</span>slowweb.blog</div>
+    <h1 style="margin:8px 0 16px;font-size:24px;line-height:30px;font-weight:600;letter-spacing:-0.01em">Why links break, and how to keep what you saved</h1>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+      <a href="#" class="pill" style="background:#1C1C1F;color:#FFFFFF">Read article</a>
+      <a href="#" class="pill" aria-disabled="true" style="color:#4A6C06;background:#EEF6D6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Saved</a>
+    </div>
+    <div style="margin-top:16px;border-top:1px solid rgba(0,0,0,0.08)">
+      <blockquote style="margin:0;padding:18px 0;border-bottom:1px solid rgba(0,0,0,0.08);display:flex;flex-direction:column;gap:8px">
+        <span style="font-size:18px;line-height:29px"><span class="mark">The address still works, but the page now says something else</span></span>
+        <span style="font-size:14px;line-height:20px;color:#4A6C06">Sam: This is what happened to my old Figma tutorials.</span>
+      </blockquote>
+      <blockquote style="margin:0;padding:18px 0;display:flex;flex-direction:column;gap:8px">
+        <span style="font-size:18px;line-height:29px"><span class="mark">Keep a copy of the text you care about, not only the address.</span></span>
+      </blockquote>
+    </div>
+  </main>
+  <div role="status" style="position:absolute;left:16px;right:16px;bottom:32px;display:flex;align-items:center;gap:10px;padding:12px 14px;background:#1C1C1F;color:#FFFFFF;border-radius:12px;font-size:14px;line-height:20px;box-shadow:0 8px 24px rgba(0,0,0,0.14)">
+    <span style="flex:1">Saved to Unsorted with Sam’s 2 highlights</span>
+    <button style="border:0;background:transparent;color:#FFFFFF;font:600 14px/20px 'Hanken Grotesk',sans-serif;text-decoration:underline;padding:0">Open</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
