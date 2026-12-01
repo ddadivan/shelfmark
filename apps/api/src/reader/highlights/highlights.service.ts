@@ -121,6 +121,13 @@ export class HighlightsService {
       const selector = buildHighlightSelector(canonical, request.startOffset, request.endOffset);
       if (selector === null) throw new BadRequestException(INVALID_PASSAGE);
 
+      if ((await tx.highlight.count({ where: { userId, linkId } })) >= HIGHLIGHT_LIMIT.PerLinkMax) {
+        throw new ConflictException(HIGHLIGHT_ERROR_MESSAGE.PerLink);
+      }
+      if ((await tx.highlight.count({ where: { userId } })) >= HIGHLIGHT_LIMIT.PerUserMax) {
+        throw new ConflictException(HIGHLIGHT_ERROR_MESSAGE.PerUser);
+      }
+
       const overlapping = await tx.highlight.count({
         where: {
           userId,
@@ -132,12 +139,6 @@ export class HighlightsService {
         },
       });
       if (overlapping > 0) throw new ConflictException(HIGHLIGHT_ERROR_MESSAGE.Overlap);
-      if ((await tx.highlight.count({ where: { userId, linkId } })) >= HIGHLIGHT_LIMIT.PerLinkMax) {
-        throw new ConflictException(HIGHLIGHT_ERROR_MESSAGE.PerLink);
-      }
-      if ((await tx.highlight.count({ where: { userId } })) >= HIGHLIGHT_LIMIT.PerUserMax) {
-        throw new ConflictException(HIGHLIGHT_ERROR_MESSAGE.PerUser);
-      }
 
       const row = await tx.highlight.create({
         data: {
