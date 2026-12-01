@@ -26,9 +26,10 @@ export default defineConfig({
     globals: true,
     environment: 'node',
     include: ['src/**/*.spec.ts', 'scripts/**/*.spec.ts', 'test-utils/**/*.spec.ts'],
+    globalSetup: ['./vitest.global-setup.ts'],
     setupFiles: ['./vitest.setup.ts'],
     // Each DB spec boots its own PGlite; parallel files make the first hook slow on small machines.
-    hookTimeout: 30_000,
+    hookTimeout: 60_000,
     // Specs that sign users in through the real flow on PGlite are slow on small machines.
     testTimeout: 30_000,
     reporters: ['default'],
