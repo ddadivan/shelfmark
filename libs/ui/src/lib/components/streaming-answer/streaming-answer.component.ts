@@ -36,7 +36,6 @@ import type { StreamingSegment } from './models/streaming-segment.type';
 export class StreamingAnswerComponent {
   protected readonly STREAMING_PART_KIND = STREAMING_PART_KIND;
   protected readonly ICON_SIZE = ICON_SIZE;
-  protected readonly STREAMING_CITE_STYLE = STREAMING_CITE_STYLE;
 
   /** The user's question, shown as a bubble. */
   readonly question = input.required<string>();
@@ -92,6 +91,11 @@ export class StreamingAnswerComponent {
         : { kind: STREAMING_PART_KIND.Text, text: segment.text },
     );
   });
+
+  /** Citations render as the sage "¶N" chip. */
+  protected readonly paragraphCite = computed(
+    () => this.citeStyle() === STREAMING_CITE_STYLE.Paragraph,
+  );
 
   /** Some answer text arrived (a bare question shows no answer block). */
   protected readonly hasAnswer = computed(() => this.segments().length > 0);

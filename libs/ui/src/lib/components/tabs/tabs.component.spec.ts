@@ -127,6 +127,31 @@ describe('TabsComponent', () => {
     },
   );
 
+  it('does not draw an inactive panel that a component-scoped class gives display: flex', async () => {
+    @Component({
+      imports: [TabsComponent, TabPanelComponent],
+      changeDetection: ChangeDetectionStrategy.OnPush,
+      styles: '.feature-panel { display: flex; }',
+      template: `
+        <ui-tabs [items]="items" value="a" ariaLabel="T">
+          <ui-tab-panel class="feature-panel" value="a">A</ui-tab-panel>
+          <ui-tab-panel class="feature-panel" value="b">B</ui-tab-panel>
+        </ui-tabs>
+      `,
+    })
+    class FeatureHost {
+      readonly items: readonly TabItem[] = [
+        { value: 'a', label: 'A' },
+        { value: 'b', label: 'B' },
+      ];
+    }
+    const fixture = TestBed.createComponent(FeatureHost);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const panels = [...(fixture.nativeElement as HTMLElement).querySelectorAll('ui-tab-panel')];
+    expect(panels.map((p) => getComputedStyle(p).display)).toEqual(['flex', 'none']);
+  });
+
   it('has no axe violations', async () => {
     const { el } = await setup();
     expect(await axeViolations(el)).toEqual([]);

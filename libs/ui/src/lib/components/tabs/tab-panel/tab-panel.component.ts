@@ -3,7 +3,8 @@ import { TabPanel } from '@angular/aria/tabs';
 
 /**
  * The panel of one tab of `ui-tabs`: `role="tabpanel"`, labelled by its tab, `hidden` and `inert`
- * while the tab is not selected (never drawn, out of the accessibility tree, at every width). `value` is the tab's `value`. Put it directly inside `<ui-tabs>`.
+ * while the tab is not selected (never drawn, out of the accessibility tree, at every width).
+ * `value` is the tab's `value`. Put it directly inside `<ui-tabs>`.
  */
 @Component({
   selector: 'ui-tab-panel',

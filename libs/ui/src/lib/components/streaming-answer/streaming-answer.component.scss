@@ -96,6 +96,8 @@
 // Reader Ask board `.cite`: the sage paragraph chip "¶N" (`ai-bg`, `ai`, 600, radius 6).
 .ui-streaming-answer__cite--paragraph {
   min-width: 0;
+
+  // 20px is the board's chip height, not a DS token; the inherited hit area makes it 26px (24px minimum).
   height: rem(20px);
   padding: 0 var(--space-1-5);
   font-weight: 600;
