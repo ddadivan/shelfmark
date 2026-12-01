@@ -49,32 +49,24 @@ async function openReader(page: Page): Promise<Locator> {
  * selection ends: a live DOM selection, which the reader reports once it settles.
  */
 async function selectText(page: Page, paragraph: number, length = 18): Promise<void> {
-  await page.evaluate(
-    ([index, count]) => {
-      const paragraphs = [...document.querySelectorAll('ui-reader p.ui-reader__p, ui-reader p')]
-        .filter((p) => (p.textContent ?? '').length > 80)
-        .filter((p, i, all) => all.indexOf(p) === i);
-      const target = paragraphs[index];
-      if (!target) {
-        throw new Error('No paragraph to select in');
-      }
-      const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
-      let node = walker.nextNode();
-      while (node && (node.textContent ?? '').length < count) {
-        node = walker.nextNode();
-      }
-      if (!node) {
-        throw new Error('No text node long enough');
-      }
-      const range = document.createRange();
-      range.setStart(node, 0);
-      range.setEnd(node, count);
-      const selection = document.getSelection();
-      selection?.removeAllRanges();
-      selection?.addRange(range);
-    },
-    [paragraph, length] as const,
-  );
+  // A string, like the other specs: the e2e project has no DOM types.
+  await page.evaluate(`(() => {
+    const paragraphs = [...document.querySelectorAll('ui-reader p')].filter(
+      (p) => (p.textContent ?? '').length > 80,
+    );
+    const target = paragraphs[${paragraph}];
+    if (!target) throw new Error('No paragraph to select in');
+    const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
+    let node = walker.nextNode();
+    while (node && (node.textContent ?? '').length < ${length}) node = walker.nextNode();
+    if (!node) throw new Error('No text node long enough');
+    const range = document.createRange();
+    range.setStart(node, 0);
+    range.setEnd(node, ${length});
+    const selection = document.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+  })()`);
 }
 
 function notebookButton(page: Page, name: string | RegExp): Locator {
