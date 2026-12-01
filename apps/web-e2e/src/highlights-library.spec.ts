@@ -46,7 +46,9 @@ test.describe('highlights in the library (mock API)', () => {
       const clamp = await lines
         .first()
         .locator('.ui-highlight-line__text')
-        .evaluate((element) => getComputedStyle(element).webkitLineClamp);
+        .evaluate(
+          (element) => element.ownerDocument.defaultView?.getComputedStyle(element).webkitLineClamp,
+        );
       // Two lines on a card, one on a phone.
       expect(clamp).toBe(isPhone(page) ? '1' : '2');
     },
@@ -191,8 +193,8 @@ test.describe('Search and Revisit (mock API)', () => {
       const match = group.locator('ui-highlight b.ui-highlight__match').first();
       await expect(match).toBeVisible();
       const style = await match.evaluate((element) => {
-        const computed = getComputedStyle(element);
-        return { weight: Number(computed.fontWeight), line: computed.textDecorationLine };
+        const computed = element.ownerDocument.defaultView?.getComputedStyle(element);
+        return { weight: Number(computed?.fontWeight), line: computed?.textDecorationLine };
       });
       expect(style.weight).toBeGreaterThanOrEqual(600);
       expect(style.line).toContain('underline');
