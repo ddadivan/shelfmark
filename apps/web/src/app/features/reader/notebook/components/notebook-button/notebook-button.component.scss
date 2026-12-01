@@ -4,10 +4,6 @@
   display: inline-flex;
 }
 
-.notebook-button__count {
-  font-variant-numeric: tabular-nums;
-}
-
 // Narrow heads (the phone's second row, a narrow split panel): the icon and the count, the word
 // stays the accessible name.
 @include phone {

@@ -16,14 +16,9 @@
   border-inline-start: 1px solid var(--border);
 }
 
-// Slides in from the right edge, 200 ms (the drawer's keyframes, `--ui-inline-sign: 1` for the
-// end side); under reduced motion or with Animations off it just appears.
-:host(.notebook-host--open) .notebook {
-  --ui-inline-sign: 1;
-
-  animation: ui-drawer-in var(--duration-base) var(--ease-drawer);
-
-  @include reduced-motion {
-    animation: none;
-  }
+// Slides in from the inline end by its own width (`enter(panel)`); under reduced motion it fades.
+// The exit is instant on purpose: the page and panel layouts collapse the 400px column together
+// with the host, so a slide-out would run over an already closed column.
+.notebook--enter {
+  @include enter(panel);
 }

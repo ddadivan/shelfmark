@@ -5422,11 +5422,10 @@
     "close": "Cerrar el cuaderno",
     "button": {
       "label": "Cuaderno",
-      "empty": "Cuaderno",
       "count": {
-        "one": "Cuaderno, {{count}} resaltado",
-        "many": "Cuaderno, {{count}} de resaltados",
-        "other": "Cuaderno, {{count}} resaltados"
+        "one": "{{count}} resaltado",
+        "many": "{{count}} de resaltados",
+        "other": "{{count}} resaltados"
       }
     },
     "tabs": {

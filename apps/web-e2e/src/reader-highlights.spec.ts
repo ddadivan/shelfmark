@@ -89,7 +89,7 @@ test.describe('Reader highlights and the Notebook (mock API)', () => {
     async ({ page }) => {
       await openReader(page);
       // The mock starts with one orphaned highlight.
-      await expect(notebookButton(page, 'Notebook, 1 highlight')).toBeVisible();
+      await expect(notebookButton(page, 'Notebook 1 highlight')).toBeVisible();
       await expect(page.locator('ui-reader mark')).toHaveCount(0);
 
       // Select: the toolbar (floating on a desktop and a tablet, the bar on a phone) appears.
@@ -109,7 +109,7 @@ test.describe('Reader highlights and the Notebook (mock API)', () => {
       // Highlight: the mark shows at once, with "Highlight saved · Undo".
       await toolbar.getByRole('button', { name: 'Highlight' }).click();
       await expect(page.locator('ui-reader mark')).toHaveCount(1);
-      await expect(notebookButton(page, 'Notebook, 2 highlights')).toBeVisible();
+      await expect(notebookButton(page, 'Notebook 2 highlights')).toBeVisible();
       const toast = page.getByText('Highlight saved');
       await expect(toast).toBeVisible();
       await expect(toolbar).toHaveCount(0);
@@ -117,7 +117,7 @@ test.describe('Reader highlights and the Notebook (mock API)', () => {
       // Undo takes it back.
       await page.getByRole('button', { name: 'Undo' }).click();
       await expect(page.locator('ui-reader mark')).toHaveCount(0);
-      await expect(notebookButton(page, 'Notebook, 1 highlight')).toBeVisible();
+      await expect(notebookButton(page, 'Notebook 1 highlight')).toBeVisible();
 
       // Note: highlight and open the Notebook on the note editor.
       await selectText(page, 0);

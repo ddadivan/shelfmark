@@ -5422,11 +5422,10 @@
     "close": "Fermer le carnet",
     "button": {
       "label": "Carnet",
-      "empty": "Carnet",
       "count": {
-        "one": "Carnet, {{count}} surlignage",
-        "many": "Carnet, {{count}} de surlignages",
-        "other": "Carnet, {{count}} surlignages"
+        "one": "{{count}} surlignage",
+        "many": "{{count}} de surlignages",
+        "other": "{{count}} surlignages"
       }
     },
     "tabs": {

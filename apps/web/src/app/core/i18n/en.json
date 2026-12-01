@@ -5302,10 +5302,9 @@
     "close": "Close Notebook",
     "button": {
       "label": "Notebook",
-      "empty": "Notebook",
       "count": {
-        "one": "Notebook, {{count}} highlight",
-        "other": "Notebook, {{count}} highlights"
+        "one": "{{count}} highlight",
+        "other": "{{count}} highlights"
       }
     },
     "tabs": {

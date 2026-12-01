@@ -160,14 +160,26 @@ describe('vercel.json deployment config', () => {
     }
   });
 
-  it('public collections (/c/:token) are noindex, nothing else is (ADR 0040)', () => {
+  it('public collections (/c/:token) and shared highlights (/s/:token) are noindex, nothing else is (ADR 0040, ADR 0063)', () => {
     const rules = config.headers.filter((rule) => hasHeader(rule, 'X-Robots-Tag'));
-    expect(rules).toHaveLength(1);
-    expect(rules[0].headers).toEqual([{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }]);
-    const regexp = sourceToRegExp(rules[0].source);
-    expect(regexp.test('/c/sampleToken-sampleToke')).toBe(true);
-    for (const path of ['/', '/links', '/about', '/collections', '/api/c/x']) {
-      expect(regexp.test(path), path).toBe(false);
+    expect(rules).toHaveLength(2);
+    for (const rule of rules) {
+      expect(rule.headers).toEqual([{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }]);
+    }
+    const regexps = rules.map((rule) => sourceToRegExp(rule.source));
+    const matches = (path: string): boolean => regexps.some((regexp) => regexp.test(path));
+    expect(matches('/c/sampleToken-sampleToke')).toBe(true);
+    expect(matches('/s/sampleToken-sampleToke')).toBe(true);
+    for (const path of [
+      '/',
+      '/links',
+      '/about',
+      '/collections',
+      '/settings',
+      '/api/c/x',
+      '/api/s/x',
+    ]) {
+      expect(matches(path), path).toBe(false);
     }
   });
 
