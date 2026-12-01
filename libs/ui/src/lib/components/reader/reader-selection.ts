@@ -131,3 +131,30 @@ export function leafAtOffset(root: HTMLElement, offset: number): HTMLElement | n
   }
   return found;
 }
+
+/**
+ * A collapsed-to-one-character range at an offset of the article text, from the `data-seg` leaves
+ * under `root` (text of skipped nodes excluded); `null` when the offset is outside the text.
+ */
+export function rangeAtOffset(root: HTMLElement, offset: number): Range | null {
+  const leaf = leafAtOffset(root, offset);
+  if (!leaf || offset < 0) {
+    return null;
+  }
+  let rest = offset - leafStart(leaf);
+  const walker = leaf.ownerDocument.createTreeWalker(leaf, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (node.parentElement?.closest(`[${READER_SEG_SKIP_ATTRIBUTE}]`)) {
+      continue;
+    }
+    const length = node.textContent?.length ?? 0;
+    if (rest < length) {
+      const range = leaf.ownerDocument.createRange();
+      range.setStart(node, rest);
+      range.setEnd(node, rest + 1);
+      return range;
+    }
+    rest -= length;
+  }
+  return null;
+}
