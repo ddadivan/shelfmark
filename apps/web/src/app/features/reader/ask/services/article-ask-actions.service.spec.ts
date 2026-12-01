@@ -23,9 +23,15 @@ const entry: ArticleAskEntry = {
   counted: false,
 };
 
-function setup(note: string | null, confirm = true) {
+function setup(note: string | null, confirm = true, switchTo: string | null = null) {
   const link = signal({ id: 'l1', title: 'T', note } as LinkResponse);
-  const confirmFn = vi.fn(() => Promise.resolve(confirm));
+  const confirmFn = vi.fn(() => {
+    // The person opens another link while the dialog is open.
+    if (switchTo) {
+      link.set({ id: switchTo, title: 'Other', note: 'Other note' } as LinkResponse);
+    }
+    return Promise.resolve(confirm);
+  });
   const saveNote = vi.fn(() => Promise.resolve(true));
   const addPoint = vi.fn(() => true);
   const ensureLoaded = vi.fn(() => Promise.resolve());
@@ -65,6 +71,12 @@ describe('ArticleAskActionsService', () => {
       expect.objectContaining({ id: 'l1' }),
       'My own note\n\nLink rot means the page is gone [¶2].',
     );
+  });
+
+  it('leaves the note alone when another link is open once the dialog is answered', async () => {
+    const { actions, saveNote } = setup('My own note', true, 'l2');
+    expect(await actions.saveAsNote(entry)).toBe(false);
+    expect(saveNote).not.toHaveBeenCalled();
   });
 
   it('writes the answer alone into an empty note', async () => {

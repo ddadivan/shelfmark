@@ -89,6 +89,11 @@ export const ArticleAskStore = signalStore(
         }
       }
       update(id, (entry) => applyArticleAskEvent(entry, event));
+      // The answer passed its cap: stop reading (the request is aborted); what arrived stays, cut short.
+      const entry = store.entries().find((candidate) => candidate.id === id);
+      if (entry?.state === ARTICLE_ASK_ENTRY_STATE.Streaming && entry.truncated) {
+        stop();
+      }
     };
 
     const start = (id: number, linkId: string, request: ArticleAskRequest): void => {
@@ -120,11 +125,16 @@ export const ArticleAskStore = signalStore(
       });
     };
 
-    const requestOf = (entry: ArticleAskEntry): ArticleAskRequest => ({
-      question: entry.question,
-      ...(entry.quote ? { quote: entry.quote } : {}),
-      history: store.history(),
-    });
+    /** The request for an entry: only the turns before it go as history (a retry sends no later turn). */
+    const requestOf = (entry: ArticleAskEntry): ArticleAskRequest => {
+      const before = store.entries().findIndex((candidate) => candidate.id === entry.id);
+      const earlier = before === -1 ? store.entries() : store.entries().slice(0, before);
+      return {
+        question: entry.question,
+        ...(entry.quote ? { quote: entry.quote } : {}),
+        history: articleAskHistory(articleAskTurns(earlier)),
+      };
+    };
 
     const stop = (): void => {
       subscription?.unsubscribe();

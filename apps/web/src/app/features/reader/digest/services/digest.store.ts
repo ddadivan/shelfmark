@@ -19,6 +19,7 @@ import { DIGEST_CONFLICT_MESSAGE } from '../models/digest-conflict-message.const
 import { DIGEST_LOAD_STATE } from '../models/digest-load-state.const';
 import { DIGEST_NOTICE } from '../models/digest-notice.const';
 import type { DigestNotice } from '../models/digest-notice.type';
+import type { DigestDiscard } from '../models/digest-discard.interface';
 import type { DigestState } from '../models/digest-state.interface';
 import { cleanGoal, cleanPoints, digestChanged, digestRequest } from '../utils/digest-editor';
 
@@ -146,13 +147,46 @@ export const DigestStore = signalStore(
     }
 
     return {
-      /** The Digest belongs to `linkId`; another link (or none) forgets the editor and what was loaded. */
-      bind(linkId: string | null): void {
-        if (store.linkId() === linkId) {
-          return;
+      /**
+       * The Digest belongs to `linkId`; another link (or none) forgets the editor and what was
+       * loaded. Answers the unsaved edits it let go of (points typed, not saved), `null` when there
+       * were none, so the caller can say so and offer to save them.
+       */
+      bind(linkId: string | null): DigestDiscard | null {
+        const before = store.linkId();
+        if (before === linkId) {
+          return null;
         }
+        const lost =
+          before !== null &&
+          store.load() === DIGEST_LOAD_STATE.Ready &&
+          store.dirty() &&
+          store.filled() > 0
+            ? {
+                linkId: before,
+                request: digestRequest({
+                  kind: store.kind(),
+                  goal: store.goal(),
+                  points: store.points(),
+                  quoteIds: store.quoteIds(),
+                  source: store.source(),
+                }),
+              }
+            : null;
         generation += 1;
+        reading = null;
         patchState(store, { ...initialState, linkId });
+        return lost;
+      },
+
+      /** Stores edits the person left behind (the toast's Save); answers whether it worked. */
+      async saveDiscarded(discard: DigestDiscard): Promise<boolean> {
+        try {
+          await firstValueFrom(api.put(discard.linkId, discard.request));
+          return true;
+        } catch {
+          return false;
+        }
       },
 
       /** Reads the stored Digest once (again after a failure); resolves when it was read or failed. */

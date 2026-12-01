@@ -190,6 +190,38 @@ describe('ArticleAskStore', () => {
     expect(requests.at(-1)?.request.question).toBe('Second question');
   });
 
+  it('retries with only the turns before the failed question', () => {
+    const { store, streams, requests } = setup();
+    store.ask('First question');
+    streams[0]?.next(doneEvent('First question', 'First answer'));
+    streams[0]?.complete();
+    store.ask('Second question');
+    streams[1]?.next({ type: 'error', reason: 'unavailable', counted: false, allowance });
+    store.retry(store.entries()[1]!.id);
+    expect(requests.at(-1)?.request.history).toEqual([
+      { question: 'First question', answer: 'First answer' },
+    ]);
+    // A later turn never goes back with an earlier question.
+    streams[2]?.next(doneEvent('Second question', 'Second answer'));
+    streams[2]?.complete();
+    store.ask('Third question');
+    streams[3]?.next({ type: 'error', reason: 'unavailable', counted: false, allowance });
+    store.retry(store.entries()[2]!.id);
+    expect(requests.at(-1)?.request.history).toHaveLength(2);
+  });
+
+  it('stops reading an answer that passes its cap and keeps it cut short', () => {
+    const { store, streams, unsubscribed } = setup();
+    store.ask('A real question');
+    streams[0]?.next({ type: 'text', text: 'x'.repeat(ARTICLE_ASK_LIMIT.AnswerMax - 2) });
+    streams[0]?.next({ type: 'text', text: 'abcdef' });
+    const [entry] = store.entries();
+    expect(unsubscribed).toHaveLength(1);
+    expect(entry).toMatchObject({ state: 'done', truncated: true, turn: null });
+    const text = entry?.segments.map((segment) => ('text' in segment ? segment.text : '')).join('');
+    expect(text).toHaveLength(ARTICLE_ASK_LIMIT.AnswerMax);
+  });
+
   it('reloads the AI settings when Ask is off', () => {
     const { store, streams, settings } = setup();
     store.ask('A real question');

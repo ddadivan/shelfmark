@@ -38,8 +38,8 @@ export class PreviewReaderService {
   private readonly modes = signal<Readonly<Record<string, PreviewMode>>>({});
   /** The last share stored per link (fewer writes while scrolling). */
   private readonly saved = new Map<string, number>();
-  /** The links the person marked as read while the page lives ("Mark as read"). */
-  private readonly finished = signal<ReadonlySet<string>>(new Set());
+  /** The shares stored by this page (the server's answer for them is older). */
+  private readonly stored = signal<ReadonlyMap<string, number>>(new Map());
 
   readonly mode = computed<PreviewMode>(
     () => this.modes()[this.preview.host()] ?? PREVIEW_MODE.Site,
@@ -61,10 +61,26 @@ export class PreviewReaderService {
   readonly article = computed<ReaderArticle | null>(() =>
     this.articleResource.hasValue() ? (this.articleResource.value()?.article ?? null) : null,
   );
-  /** The link on screen was marked as read and not read back up since ("Marked as read"). */
+  /** What the server stored for the link on screen, read once its text is there. */
+  private readonly progressResource = rxResource({
+    params: () =>
+      this.reading() && this.article() ? (this.preview.currentId() ?? undefined) : undefined,
+    stream: ({ params: id }) => this.api.linkProgress(id),
+  });
+
+  /**
+   * The link on screen is stored as read to the end ("Marked as read"): from the stored progress,
+   * so it survives a reload; what this page stored since wins over what the server said before.
+   */
   readonly isFinished = computed(() => {
     const id = this.preview.currentId();
-    return id !== null && this.finished().has(id);
+    if (id === null) {
+      return false;
+    }
+    const remote = this.progressResource.hasValue()
+      ? (this.progressResource.value()?.progress?.fraction ?? null)
+      : null;
+    return (this.stored().get(id) ?? remote ?? 0) >= READER_LIMIT.DoneFraction;
   });
   /** Loaded and without text: the picture, description and note instead. */
   readonly empty = computed(() => this.reading() && !this.loading() && this.article() === null);
@@ -130,10 +146,6 @@ export class PreviewReaderService {
       return;
     }
     this.saved.set(link.id, share);
-    // Reading on past the end changes nothing here; reading back up takes "Marked as read" back.
-    if (share < READER_LIMIT.DoneFraction) {
-      this.setFinished(link.id, false);
-    }
     try {
       await firstValueFrom(
         this.api.saveProgress(link.id, {
@@ -144,6 +156,7 @@ export class PreviewReaderService {
           ),
         }),
       );
+      this.remember(link.id, share);
     } catch {
       // Progress is a convenience: a failed write is retried by the next scroll step.
       this.saved.delete(link.id);
@@ -162,7 +175,7 @@ export class PreviewReaderService {
     try {
       await firstValueFrom(this.api.saveProgress(link.id, { fraction: 1, minutesLeft: 0 }));
       this.saved.set(link.id, 1);
-      this.setFinished(link.id, true);
+      this.remember(link.id, 1);
       this.toasts.show({
         kind: TOAST_KIND.Success,
         title: this.translate.t('preview.reader.markedRead'),
@@ -179,18 +192,7 @@ export class PreviewReaderService {
     }
   }
 
-  private setFinished(linkId: string, finished: boolean): void {
-    this.finished.update((all) => {
-      if (all.has(linkId) === finished) {
-        return all;
-      }
-      const next = new Set(all);
-      if (finished) {
-        next.add(linkId);
-      } else {
-        next.delete(linkId);
-      }
-      return next;
-    });
+  private remember(linkId: string, share: number): void {
+    this.stored.update((all) => new Map(all).set(linkId, share));
   }
 }

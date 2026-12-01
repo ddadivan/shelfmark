@@ -1,6 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { LINK_KIND, READER_BLOCK_KIND, type ReaderArticle } from '@shelfmark/contracts';
-import { of, throwError } from 'rxjs';
+import {
+  LINK_KIND,
+  READER_BLOCK_KIND,
+  type ReaderArticle,
+  type ReaderProgressResponse,
+} from '@shelfmark/contracts';
+import { of, throwError, type Observable } from 'rxjs';
 import { readerBlock } from '../../../../testing/reader-block';
 import { createLinkPreviewStub, PREVIEW_STUB_LINK } from '../../../../testing/link-preview-stub';
 import { loadEnglish, provideTranslocoForTest } from '../../../testing/transloco-testing';
@@ -27,6 +32,7 @@ async function setup(article: ReaderArticle | null | 'fail' = ARTICLE, sample = 
       article === 'fail' ? throwError(() => new Error('offline')) : of({ article }),
     ),
     progress: vi.fn(() => of([])),
+    linkProgress: vi.fn((): Observable<ReaderProgressResponse> => of({ progress: null })),
     saveProgress: vi.fn(() => of(undefined)),
   };
   TestBed.configureTestingModule({
@@ -125,13 +131,11 @@ describe('PreviewReaderService', () => {
     expect(api.saveProgress).toHaveBeenCalledTimes(3);
   });
 
-  it('"Mark as read" stores the progress as done, and scrolling back up undoes it', async () => {
+  it('"Mark as read" stores the progress as done, and reading back up takes it back', async () => {
     const { service, api } = await setup();
     service.setMode(PREVIEW_MODE.Reader);
     await vi.waitFor(() => expect(service.article()).not.toBeNull());
-    expect(service.isFinished()).toBe(false);
-    // Scrolling to the end alone does not mark it: the button is the person's say.
-    await service.onProgress(0.99);
+    await vi.waitFor(() => expect(api.linkProgress).toHaveBeenCalled());
     expect(service.isFinished()).toBe(false);
     await service.markAsRead();
     expect(api.saveProgress).toHaveBeenCalledWith(PREVIEW_STUB_LINK.id, {
@@ -139,9 +143,31 @@ describe('PreviewReaderService', () => {
       minutesLeft: 0,
     });
     expect(service.isFinished()).toBe(true);
-    await service.onProgress(1);
-    expect(service.isFinished()).toBe(true);
     await service.onProgress(0.5);
+    expect(service.isFinished()).toBe(false);
+  });
+
+  it('reads that the link is finished from the stored progress, so it survives a reload', async () => {
+    const { service, api } = await setup();
+    api.linkProgress.mockReturnValue(
+      of({
+        progress: { linkId: PREVIEW_STUB_LINK.id, fraction: 1, minutesLeft: 0, updatedAt: 'now' },
+      }),
+    );
+    service.setMode(PREVIEW_MODE.Reader);
+    await vi.waitFor(() => expect(service.isFinished()).toBe(true));
+    expect(api.linkProgress).toHaveBeenCalledWith(PREVIEW_STUB_LINK.id);
+  });
+
+  it('is not finished for a link read only half way', async () => {
+    const { service, api } = await setup();
+    api.linkProgress.mockReturnValue(
+      of({
+        progress: { linkId: PREVIEW_STUB_LINK.id, fraction: 0.5, minutesLeft: 5, updatedAt: 'now' },
+      }),
+    );
+    service.setMode(PREVIEW_MODE.Reader);
+    await vi.waitFor(() => expect(api.linkProgress).toHaveBeenCalled());
     expect(service.isFinished()).toBe(false);
   });
 

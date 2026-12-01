@@ -5404,7 +5404,16 @@
       "cancel": "Meine behalten"
     },
     "loading": "Zusammenfassung wird geladen",
-    "loadFailed": "Deine Zusammenfassung konnte nicht geladen werden."
+    "loadFailed": "Deine Zusammenfassung konnte nicht geladen werden.",
+    "remove": {
+      "title": "Zusammenfassung entfernen?",
+      "message": "Du hast alle Punkte entfernt. Speichern entfernt die Zusammenfassung dieses Artikels samt angehakter Zitate.",
+      "confirm": "Zusammenfassung entfernen",
+      "cancel": "Weiter bearbeiten"
+    },
+    "discarded": "Deine ungespeicherten Punkte wurden nicht behalten.",
+    "discardedSave": "Speichern",
+    "discardedSaved": "Zusammenfassung gespeichert"
   },
   "articleAsk": {
     "label": "Zu diesem Artikel fragen",
@@ -5468,7 +5477,10 @@
       "copyAnswer": "Antwort kopieren",
       "close": "Schließen",
       "saved": "Zur Notiz hinzugefügt"
-    }
+    },
+    "counter": "Zeichen",
+    "tooLong": "Die Frage ist zu lang. Halte sie unter {{max}} Zeichen.",
+    "tooShort": "Schreib mindestens {{min}} Zeichen, um zu fragen."
   },
   "sharedHighlights": {}
 }

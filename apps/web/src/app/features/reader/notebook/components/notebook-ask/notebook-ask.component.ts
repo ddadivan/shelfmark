@@ -91,14 +91,19 @@ export class NotebookAskComponent {
     this.notebook.flash(block);
   }
 
-  /** Scrolls the newest question to the top of the list. */
+  /**
+   * Scrolls the newest question to the top of the chat list: only that container moves (never the
+   * preview header or the tabs, which `scrollIntoView` would scroll out of view).
+   */
   private revealLatest(): void {
-    const latest = [...this.host.nativeElement.querySelectorAll('app-notebook-ask-entry')].at(-1);
-    if (typeof latest?.scrollIntoView === 'function') {
-      latest.scrollIntoView({
-        block: 'start',
-        behavior: this.motion.reduced() ? 'auto' : 'smooth',
-      });
+    const host = this.host.nativeElement;
+    const area = host.querySelector<HTMLElement>('.notebook-ask__scroll');
+    const latest = [...host.querySelectorAll<HTMLElement>('app-notebook-ask-entry')].at(-1);
+    if (!area || !latest || typeof area.scrollTo !== 'function') {
+      return;
     }
+    const top =
+      latest.getBoundingClientRect().top - area.getBoundingClientRect().top + area.scrollTop;
+    area.scrollTo({ top, behavior: this.motion.reduced() ? 'auto' : 'smooth' });
   }
 }

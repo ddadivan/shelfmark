@@ -130,8 +130,10 @@ export class AskEntryComponent {
     });
   });
   /** The answer started from the highlights: "Open in Highlights" is offered under it. */
-  protected readonly readHighlights = computed(() =>
-    this.entry().steps.some((step) => step.activity === ASK_ACTIVITY.Highlights),
+  protected readonly readHighlights = computed(
+    () =>
+      ASK_HIGHLIGHTS_PATH !== null &&
+      this.entry().steps.some((step) => step.activity === ASK_ACTIVITY.Highlights),
   );
   /** The status line's key: what Ask is doing (never the tool or its words). */
   protected readonly statusKey = computed(() => {
@@ -188,7 +190,9 @@ export class AskEntryComponent {
   }
 
   protected openHighlights(): void {
-    void this.router.navigateByUrl(ASK_HIGHLIGHTS_PATH);
+    if (ASK_HIGHLIGHTS_PATH !== null) {
+      void this.router.navigateByUrl(ASK_HIGHLIGHTS_PATH);
+    }
   }
 
   protected cite(n: number): void {

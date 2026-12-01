@@ -13,9 +13,9 @@ import {
   BUTTON_SIZE,
   ButtonComponent,
   ChipComponent,
-  InputComponent,
   ProgressBarComponent,
   SwitchComponent,
+  TextareaComponent,
   TooltipDirective,
 } from '@shelfmark/ui';
 import { LocaleService } from '../../../../../core/i18n/locale.service';
@@ -50,9 +50,9 @@ import { DigestQuotesComponent } from '../digest-quotes/digest-quotes.component'
     ChipComponent,
     DigestPointsComponent,
     DigestQuotesComponent,
-    InputComponent,
     ProgressBarComponent,
     SwitchComponent,
+    TextareaComponent,
     TooltipDirective,
   ],
   templateUrl: './notebook-digest.component.html',

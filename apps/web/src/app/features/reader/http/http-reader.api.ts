@@ -5,6 +5,7 @@ import {
   type ReaderArticleResponse,
   type ReaderProgress,
   type ReaderProgressRequest,
+  type ReaderProgressResponse,
 } from '@shelfmark/contracts';
 import type { Observable } from 'rxjs';
 import { skipErrorToast } from '../../../core/api/skip-error-toast';
@@ -29,6 +30,13 @@ export class HttpReaderApi implements ReaderApi {
     return this.http.get<ReaderProgress[]>(READER_ENDPOINT.Progress, {
       context: skipErrorToast(),
     });
+  }
+
+  linkProgress(linkId: string): Observable<ReaderProgressResponse> {
+    return this.http.get<ReaderProgressResponse>(
+      READER_ENDPOINT.LinkProgress.replace(':linkId', encodeURIComponent(linkId)),
+      { context: skipErrorToast() },
+    );
   }
 
   saveProgress(linkId: string, request: ReaderProgressRequest): Observable<void> {

@@ -1,4 +1,9 @@
-import { ASK_ERROR_REASON, ASK_EVENT_TYPE, type ArticleAskEvent } from '@shelfmark/contracts';
+import {
+  ARTICLE_ASK_LIMIT,
+  ASK_ERROR_REASON,
+  ASK_EVENT_TYPE,
+  type ArticleAskEvent,
+} from '@shelfmark/contracts';
 import type { StreamingSegment } from '@shelfmark/ui';
 import { ARTICLE_ASK_CLIENT_REASON } from '../models/article-ask-client-reason.const';
 import { ARTICLE_ASK_ENTRY_STATE } from '../models/article-ask-entry-state.const';
@@ -11,6 +16,11 @@ function appendText(segments: readonly StreamingSegment[], text: string): Stream
     : [...segments, { text }];
 }
 
+/** Characters of text in an answer so far (citations carry none). */
+function textLength(segments: readonly StreamingSegment[]): number {
+  return segments.reduce((sum, segment) => sum + ('text' in segment ? segment.text.length : 0), 0);
+}
+
 /**
  * An entry after one stream event (`meta` changes nothing here; the store reads its allowance):
  * text and citations add to the answer, `done` keeps the turn the server wrote, `error` ends it as
@@ -21,8 +31,18 @@ export function applyArticleAskEvent(
   event: ArticleAskEvent,
 ): ArticleAskEntry {
   switch (event.type) {
-    case ASK_EVENT_TYPE.Text:
-      return { ...entry, segments: appendText(entry.segments, event.text) };
+    case ASK_EVENT_TYPE.Text: {
+      // The answer is capped like the API's own answers: more text is cut and the answer is cut short.
+      const room = ARTICLE_ASK_LIMIT.AnswerMax - textLength(entry.segments);
+      if (event.text.length <= room) {
+        return { ...entry, segments: appendText(entry.segments, event.text) };
+      }
+      return {
+        ...entry,
+        segments: room > 0 ? appendText(entry.segments, event.text.slice(0, room)) : entry.segments,
+        truncated: true,
+      };
+    }
     case ASK_EVENT_TYPE.Cite:
       return { ...entry, segments: [...entry.segments, { cite: event.block }] };
     case ASK_EVENT_TYPE.Done:

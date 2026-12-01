@@ -48,8 +48,11 @@ export class NotebookAskComposerComponent {
 
   protected readonly text = signal('');
   protected readonly QUESTION_MAX = ARTICLE_ASK_LIMIT.QuestionMax;
+  protected readonly QUESTION_MIN = ARTICLE_ASK_LIMIT.QuestionMin;
   /** No questions left in the day or month: the field gives way to the limit line. */
-  protected readonly limited = computed(() => this.settings.askAllowance()?.questionsLeft === 0);
+  protected readonly limited = computed(
+    () => !this.store.streaming() && this.settings.askAllowance()?.questionsLeft === 0,
+  );
   protected readonly limitLine = computed(() => {
     const allowance = this.settings.askAllowance();
     if (allowance === null) {
@@ -68,10 +71,15 @@ export class NotebookAskComposerComponent {
     const tier = this.settings.response()?.entitlements.aiTier ?? null;
     return allowance ? articleAskAllowanceLine(allowance, tier) : null;
   });
+  /** The question is longer than the API takes (white space collapsed, like the API). */
+  protected readonly tooLong = computed(
+    () => this.text().trim().replace(/\s+/gu, ' ').length > ARTICLE_ASK_LIMIT.QuestionMax,
+  );
   protected readonly canSend = computed(
     () =>
       !this.store.streaming() &&
       !this.limited() &&
+      !this.tooLong() &&
       this.text().trim().length >= ARTICLE_ASK_LIMIT.QuestionMin,
   );
   /** Focus goes into the field: a selection asked, or the answer it sent has ended. */
@@ -87,6 +95,15 @@ export class NotebookAskComposerComponent {
       }
     });
   }
+
+  /** Why Send is off while there is text: a hint under the field, `null` when it is on or empty. */
+  protected readonly sendHint = computed(() => {
+    if (this.tooLong()) {
+      return 'articleAsk.tooLong';
+    }
+    const length = this.text().trim().length;
+    return length > 0 && length < ARTICLE_ASK_LIMIT.QuestionMin ? 'articleAsk.tooShort' : null;
+  });
 
   /** Enter asks; Shift+Enter (and Enter while an input method composes) adds a line. */
   protected onEnter(event: Event): void {

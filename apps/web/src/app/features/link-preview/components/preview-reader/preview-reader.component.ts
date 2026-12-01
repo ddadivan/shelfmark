@@ -18,7 +18,7 @@ import {
 } from '@shelfmark/ui';
 import { HighlightToolbarComponent } from '../../../reader/highlights/components/highlight-toolbar/highlight-toolbar.component';
 import { ArticleAskStore } from '../../../reader/ask/services/article-ask.store';
-import { DigestStore } from '../../../reader/digest/services/digest.store';
+import { DigestActionsService } from '../../../reader/digest/services/digest-actions.service';
 import { HighlightSelectionService } from '../../../reader/highlights/services/highlight-selection.service';
 import { HighlightsStore } from '../../../reader/highlights/services/highlights.store';
 import { NotebookService } from '../../../reader/notebook/services/notebook.service';
@@ -57,7 +57,7 @@ export class PreviewReaderComponent {
   protected readonly selection = inject(HighlightSelectionService);
   private readonly notebook = inject(NotebookService);
   private readonly articleAsk = inject(ArticleAskStore);
-  private readonly digest = inject(DigestStore);
+  private readonly digest = inject(DigestActionsService);
   private readonly view = viewChild(ReaderComponent);
   protected readonly toolbar = viewChild(HighlightToolbarComponent);
 

@@ -30,6 +30,8 @@
         (store.answered() ? 'articleAsk.followUp' : 'articleAsk.placeholder') | transloco
       "
       [disabled]="store.streaming()"
+      [maxLength]="QUESTION_MAX"
+      [counterLabel]="'articleAsk.counter' | transloco"
       [(value)]="text"
       (keydown.enter)="onEnter($event)"
     >
@@ -50,6 +52,11 @@
         }
       </span>
     </ui-textarea>
+    @if (sendHint(); as hint) {
+      <p class="notebook-ask-composer__hint" role="status">
+        {{ hint | transloco: { min: QUESTION_MIN, max: QUESTION_MAX } }}
+      </p>
+    }
   </form>
 }
 @if (left(); as left) {

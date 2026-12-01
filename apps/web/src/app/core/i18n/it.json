@@ -5525,7 +5525,16 @@
       "cancel": "Tieni i miei"
     },
     "loading": "Caricamento del riepilogo",
-    "loadFailed": "Impossibile caricare il tuo riepilogo."
+    "loadFailed": "Impossibile caricare il tuo riepilogo.",
+    "remove": {
+      "title": "Rimuovere il riepilogo?",
+      "message": "Hai tolto tutti i punti, quindi salvare rimuove il riepilogo di questo articolo, con le citazioni selezionate.",
+      "confirm": "Rimuovi riepilogo",
+      "cancel": "Continua a modificare"
+    },
+    "discarded": "I punti non salvati del riepilogo non sono stati conservati.",
+    "discardedSave": "Salvali",
+    "discardedSaved": "Riepilogo salvato"
   },
   "articleAsk": {
     "label": "Chiedi su questo articolo",
@@ -5591,7 +5600,10 @@
       "copyAnswer": "Copia la risposta",
       "close": "Chiudi",
       "saved": "Aggiunto alla tua nota"
-    }
+    },
+    "counter": "caratteri",
+    "tooLong": "La domanda è troppo lunga. Tienila sotto i {{max}} caratteri.",
+    "tooShort": "Scrivi almeno {{min}} caratteri per chiedere."
   },
   "sharedHighlights": {}
 }

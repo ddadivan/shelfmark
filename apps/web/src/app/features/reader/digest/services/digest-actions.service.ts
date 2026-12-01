@@ -7,6 +7,7 @@ import { Translate } from '../../../../core/i18n/translate.service';
 import { HighlightsStore } from '../../highlights/services/highlights.store';
 import { NOTEBOOK_TAB } from '../../notebook/models/notebook-tab.const';
 import { NotebookService } from '../../notebook/services/notebook.service';
+import type { DigestDiscard } from '../models/digest-discard.interface';
 import { DIGEST_LOAD_STATE } from '../models/digest-load-state.const';
 import { digestAsText } from '../utils/digest-as-text';
 import { digestTitleKey } from '../utils/digest-title-key';
@@ -47,8 +48,32 @@ export class DigestActionsService {
     return this.store.draft();
   }
 
+  /**
+   * The Digest follows the link on screen. Unsaved points of the link just left are not kept, which
+   * a toast says, with Save to keep them after all (the lighter way: nothing blocks the switch).
+   */
+  bind(linkId: string | null): void {
+    const lost = this.store.bind(linkId);
+    if (lost) {
+      this.offerSave(lost);
+    }
+  }
+
   /** "Save to card"; a failure keeps the editor and offers Try again. */
   async save(): Promise<boolean> {
+    if (this.store.filled() === 0 && this.store.saved() !== null && this.store.canSave()) {
+      // No point left: saving removes the stored Digest and the quotes ticked in it.
+      const remove = await this.dialogs.confirm({
+        title: this.translate.t('digest.remove.title'),
+        message: this.translate.t('digest.remove.message'),
+        confirmLabel: this.translate.t('digest.remove.confirm'),
+        cancelLabel: this.translate.t('digest.remove.cancel'),
+        destructive: true,
+      });
+      if (!remove) {
+        return false;
+      }
+    }
     const saved = await this.store.save();
     if (!saved && this.store.canSave()) {
       this.toasts.show({
@@ -107,6 +132,23 @@ export class DigestActionsService {
       action: {
         label: this.translate.t('articleAsk.digest.view'),
         run: () => this.notebook.setTab(NOTEBOOK_TAB.Digest),
+      },
+    });
+  }
+
+  private offerSave(lost: DigestDiscard): void {
+    this.toasts.show({
+      kind: TOAST_KIND.Warn,
+      title: this.translate.t('digest.discarded'),
+      action: {
+        label: this.translate.t('digest.discardedSave'),
+        run: () =>
+          void this.store.saveDiscarded(lost).then((saved) =>
+            this.toasts.show({
+              kind: saved ? TOAST_KIND.Success : TOAST_KIND.Danger,
+              title: this.translate.t(saved ? 'digest.discardedSaved' : 'digest.saveFailed'),
+            }),
+          ),
       },
     });
   }

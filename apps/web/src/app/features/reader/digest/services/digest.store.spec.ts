@@ -205,6 +205,18 @@ describe('DigestStore', () => {
     expect(broken.store.notice()).toBe('failed');
   });
 
+  it('hands back the unsaved points of the link it leaves, and nothing when there are none', async () => {
+    const { store, api } = await loaded();
+    expect(store.bind('link-2')).toBeNull();
+    await store.ensureLoaded();
+    store.addPoint('Typed, not saved');
+    const lost = store.bind('link-3');
+    expect(lost?.linkId).toBe('link-2');
+    expect(lost?.request.points).toEqual(['One', 'Two', 'Typed, not saved']);
+    expect(await store.saveDiscarded(lost!)).toBe(true);
+    expect(api.put).toHaveBeenCalledWith('link-2', lost?.request);
+  });
+
   it('forgets the editor for another link and reads that one afresh', async () => {
     const { store, api } = await loaded();
     store.addPoint('Unsaved');

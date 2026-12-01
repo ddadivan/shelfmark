@@ -5404,7 +5404,16 @@
       "cancel": "Keep mine"
     },
     "loading": "Loading the digest",
-    "loadFailed": "Couldn’t load your digest."
+    "loadFailed": "Couldn’t load your digest.",
+    "remove": {
+      "title": "Remove the digest?",
+      "message": "You removed every point, so saving removes the digest for this article, with its ticked quotes.",
+      "confirm": "Remove digest",
+      "cancel": "Keep editing"
+    },
+    "discarded": "Your unsaved digest points were not kept.",
+    "discardedSave": "Save them",
+    "discardedSaved": "Digest saved"
   },
   "articleAsk": {
     "label": "Ask about this article",
@@ -5468,7 +5477,10 @@
       "copyAnswer": "Copy answer",
       "close": "Close",
       "saved": "Added to your note"
-    }
+    },
+    "counter": "characters",
+    "tooLong": "That question is too long. Keep it under {{max}} characters.",
+    "tooShort": "Write at least {{min}} characters to ask."
   },
   "sharedHighlights": {}
 }

@@ -5525,7 +5525,16 @@
       "cancel": "Garder les miens"
     },
     "loading": "Chargement de la synthèse",
-    "loadFailed": "Impossible de charger votre synthèse."
+    "loadFailed": "Impossible de charger votre synthèse.",
+    "remove": {
+      "title": "Supprimer la synthèse ?",
+      "message": "Vous avez retiré tous les points : enregistrer supprime la synthèse de cet article, avec ses citations cochées.",
+      "confirm": "Supprimer la synthèse",
+      "cancel": "Continuer à modifier"
+    },
+    "discarded": "Vos points non enregistrés n’ont pas été conservés.",
+    "discardedSave": "Les enregistrer",
+    "discardedSaved": "Synthèse enregistrée"
   },
   "articleAsk": {
     "label": "Poser une question sur cet article",
@@ -5591,7 +5600,10 @@
       "copyAnswer": "Copier la réponse",
       "close": "Fermer",
       "saved": "Ajouté à votre note"
-    }
+    },
+    "counter": "caractères",
+    "tooLong": "Cette question est trop longue. Gardez-la sous {{max}} caractères.",
+    "tooShort": "Écrivez au moins {{min}} caractères pour demander."
   },
   "sharedHighlights": {}
 }

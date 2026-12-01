@@ -5525,7 +5525,16 @@
       "cancel": "Conservar los míos"
     },
     "loading": "Cargando el resumen",
-    "loadFailed": "No se pudo cargar tu resumen."
+    "loadFailed": "No se pudo cargar tu resumen.",
+    "remove": {
+      "title": "¿Quitar el resumen?",
+      "message": "Quitaste todos los puntos, así que al guardar se quita el resumen de este artículo, con sus citas marcadas.",
+      "confirm": "Quitar resumen",
+      "cancel": "Seguir editando"
+    },
+    "discarded": "Los puntos sin guardar de tu resumen no se conservaron.",
+    "discardedSave": "Guardarlos",
+    "discardedSaved": "Resumen guardado"
   },
   "articleAsk": {
     "label": "Preguntar sobre este artículo",
@@ -5591,7 +5600,10 @@
       "copyAnswer": "Copiar respuesta",
       "close": "Cerrar",
       "saved": "Añadido a tu nota"
-    }
+    },
+    "counter": "caracteres",
+    "tooLong": "La pregunta es demasiado larga. Manténla por debajo de {{max}} caracteres.",
+    "tooShort": "Escribe al menos {{min}} caracteres para preguntar."
   },
   "sharedHighlights": {}
 }

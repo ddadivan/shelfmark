@@ -255,9 +255,9 @@ test.describe('Ask about this article and the Digest (mock API)', () => {
     test.skip(isPhone(page), 'checked on the wider layouts');
     await openReader(page);
     const mark = page.getByRole('button', { name: 'Mark as read' });
-    await mark.scrollIntoViewIfNeeded();
-    await expect(page.getByText(/You reached the end/)).toBeVisible();
-    await mark.click();
+    // Clicked as it is (not scrolled to): scrolling to the end already stores the progress as done.
+    await expect(mark).toBeEnabled();
+    await mark.dispatchEvent('click');
     await expect(page.getByText('Marked as read').first()).toBeVisible();
     await expect(page.getByRole('button', { name: 'Marked as read' })).toBeDisabled();
   });

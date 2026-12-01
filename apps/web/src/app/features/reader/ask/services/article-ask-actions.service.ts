@@ -102,6 +102,10 @@ export class ArticleAskActionsService {
     }
     // Read again after the dialog: the note may have changed while it was open.
     const fresh = preview.link();
+    if (fresh?.id !== link.id) {
+      // The person moved to another link while the dialog was open: the note stays alone.
+      return false;
+    }
     const appended = appendToNote(fresh?.note ?? null, answer);
     const edits = this.injector.get(LinkInlineEditService);
     if (
