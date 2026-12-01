@@ -6,7 +6,13 @@ import type { McpToolDefinition } from '../models/mcp-tool-definition.interface'
 import type { McpToolRegistry } from '../tools/mcp-tool.registry';
 import { McpDispatcher } from './dispatch';
 
-const PRINCIPAL: McpPrincipal = { userId: 'u', tokenId: 't', includeNotes: false, access: 'read' };
+const PRINCIPAL: McpPrincipal = {
+  userId: 'u',
+  tokenId: 't',
+  tokenName: 'Token',
+  includeNotes: false,
+  access: 'read',
+};
 const DEFINITION = { name: 'echo' } as McpToolDefinition;
 
 function dispatcher(call: (name: string) => Promise<McpToolCall>): McpDispatcher {

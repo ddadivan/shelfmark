@@ -112,4 +112,14 @@ describe('PreviewDetailsComponent', () => {
     expect(text).toContain('opened');
     expect(text).not.toContain('Summary');
   });
+
+  it('shows the token name a link was saved through, and nothing for other links', async () => {
+    const via = await setup({ savedVia: 'Claude <b>desktop</b>' });
+    // Plain interpolation: the name is text, never markup.
+    expect(via.element.textContent).toContain('Saved via Claude <b>desktop</b>');
+    expect(via.element.querySelector('b')).toBeNull();
+    TestBed.resetTestingModule();
+    const plain = await setup({ savedVia: null });
+    expect(plain.element.textContent).not.toContain('Saved via');
+  });
 });

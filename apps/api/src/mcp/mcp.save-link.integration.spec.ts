@@ -270,6 +270,68 @@ describe('MCP save_link', () => {
     });
   });
 
+  describe('saved_via', () => {
+    const savedVia = async (id: string) =>
+      (await t.db.prisma.link.findUniqueOrThrow({ where: { id }, select: { savedVia: true } }))
+        .savedVia;
+
+    it('stores the token name at save time and shows it on the link in the app', async () => {
+      const result = await save(saver, { url: 'page.test/via' });
+      const id = result.structuredContent?.link['id'] as string;
+      expect(await savedVia(id)).toBe('Claude Desktop');
+      const read = (await asUser(t.app, users.owner).get(`/api/links/${id}`).expect(200)).body as {
+        savedVia: string | null;
+      };
+      expect(read.savedVia).toBe('Claude Desktop');
+      // The assistant never reads it back: the tool answer is the allow-list only.
+      expect(JSON.stringify(result)).not.toContain('savedVia');
+    });
+
+    it('is a snapshot: unchanged after the token is renamed and after it is revoked', async () => {
+      const id = (await save(saver, { url: 'page.test/snapshot' })).structuredContent?.link[
+        'id'
+      ] as string;
+      await t.db.prisma.mcpToken.update({ where: { id: saver.id }, data: { name: 'Renamed' } });
+      expect(await savedVia(id)).toBe('Claude Desktop');
+      const next = (await save(saver, { url: 'page.test/after-rename' })).structuredContent?.link[
+        'id'
+      ] as string;
+      expect(await savedVia(next)).toBe('Renamed');
+      await t.db.prisma.mcpToken.delete({ where: { id: saver.id } });
+      expect(await savedVia(id)).toBe('Claude Desktop');
+      expect(await savedVia(next)).toBe('Renamed');
+    });
+
+    it('is never read from a header or the client info, and a web save leaves it empty', async () => {
+      const res = await request(t.app.getHttpServer())
+        .post(MCP_ENDPOINT.Server)
+        .set('Authorization', `Bearer ${saver.secret}`)
+        .set('X-Shelfmark-Client', 'Spoofed')
+        .set('User-Agent', 'Spoofed')
+        .send({
+          jsonrpc: '2.0',
+          id: nextId++,
+          method: 'initialize',
+          params: { clientInfo: { name: 'Spoofed', version: '1' }, protocolVersion: '2025-03-26' },
+        })
+        .expect(200);
+      expect(res.body).toBeDefined();
+      const id = (await save(saver, { url: 'page.test/header' })).structuredContent?.link[
+        'id'
+      ] as string;
+      expect(await savedVia(id)).toBe('Claude Desktop');
+      const web = (
+        await asUser(t.app, users.owner)
+          .post('/api/links')
+          .set('X-Shelfmark-Client', 'Spoofed')
+          .send({ url: 'https://page.test/web', title: 'Web save' })
+          .expect(201)
+      ).body as { id: string; savedVia: string | null };
+      expect(web.savedVia).toBeNull();
+      expect(await savedVia(web.id)).toBeNull();
+    });
+  });
+
   describe('data isolation', () => {
     it('saves only into the owner of the token and resolves folders and tags in their data only', async () => {
       const theirFolder = await folder(users.intruder.userId, 'Their folder');

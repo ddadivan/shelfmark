@@ -1,5 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { type CreateLinkRequest, type LinkResponse, SUMMARY_SOURCE } from '@shelfmark/contracts';
+import {
+  type CreateLinkRequest,
+  LINK_SAVE_SOURCE,
+  type LinkResponse,
+  SUMMARY_SOURCE,
+} from '@shelfmark/contracts';
 import { deriveLinkKind } from '@shelfmark/contracts';
 import { AiEmbedService } from '../../ai/embeddings/ai-embed.service';
 import { AiJobsService } from '../../ai/jobs/ai-jobs.service';
@@ -12,9 +17,13 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { RulesService } from '../../rules/rules.service';
 import { TagsService } from '../../tags/tags.service';
 import { buildLinkDerivedColumns } from '../build-link-derived-columns';
+import type { LinkCreateOptions } from './models/link-create-options.interface';
 import type { CaptureSources } from '../images/models/capture-sources.interface';
 import { LinkImageCaptureService } from '../images/link-image-capture.service';
 import { assertLinkQuotaFits } from '../link-quota';
+import { linkSavePolicy, narrowPolicy, policyMatcher } from '../save/link-save-policy';
+import { LINK_SAVE_RULES } from '../save/models/link-save-rules.const';
+import { LINK_SAVE_FOLDER } from '../save/models/link-save-folder.const';
 import { LinkPreviewService } from '../link-preview.service';
 import { readLinkSavePrefs, savedUrl } from '../link-save-prefs';
 import { mapVanishedLinkError } from '../map-vanished-link-error';
@@ -61,16 +70,22 @@ export class LinkCreateService {
   ) {}
 
   /**
-   * `isDemo` comes from the session (never the request): demo sandboxes have a lower link cap.
-   * `context` carries what the AI step needs from the request (the summary language fallback).
+   * `options.source` says where the save came from and so what it may do on its own
+   * (`linkSavePolicy`: rules, AI, folder). `isDemo` comes from the session (never the request):
+   * demo sandboxes have a lower link cap. `context` carries what the AI step needs from the request
+   * (the summary language fallback).
    */
   async create(
     userId: string,
     request: CreateLinkRequest,
+    options: LinkCreateOptions,
     isDemo = false,
     context: AiRequestContext = {},
   ): Promise<CreateLinkResult> {
     const startedAt = Date.now();
+    const policy = narrowPolicy(linkSavePolicy(options.source), request);
+    const folderId = policy.folder === LINK_SAVE_FOLDER.Request ? request.folderId : undefined;
+    const savedVia = options.source === LINK_SAVE_SOURCE.Mcp ? (options.savedVia ?? null) : null;
     normalizeLinkUrl(request.url);
     assertTagNamesFit(request.tags);
     const key = request.idempotencyKey;
@@ -95,7 +110,7 @@ export class LinkCreateService {
     } else if (title === undefined) {
       // Cheap unlocked checks first, so a request that must fail anyway never costs a page fetch
       // (up to 6 s). The locked checks in the transaction stay authoritative.
-      await this.precheck(userId, request.folderId, isDemo);
+      await this.precheck(userId, folderId, isDemo);
       const { preview, fetched } = await this.previews.load(url);
       title = titleOrUrl(preview.title, url);
       if (request.kind === undefined) kind = preview.kind;
@@ -118,24 +133,28 @@ export class LinkCreateService {
           if (replay) return { link: replay, created: false };
         }
         // The draft job row is locked after `folders:` and before `tags:` (ADR 0049 point 4).
+        // A draft is only picked up where AI may run (`policy.ai`); otherwise it is ignored.
         const draft =
-          request.aiDraftId === undefined
+          request.aiDraftId === undefined || !policy.ai
             ? null
             : await this.aiJobs.lockDraft(tx, userId, request.aiDraftId);
-        if (request.folderId !== undefined) {
-          await this.folders.requireOwned(tx, userId, request.folderId);
+        if (folderId !== undefined) {
+          await this.folders.requireOwned(tx, userId, folderId);
         }
         await assertLinkQuotaFits(tx, userId, 1, isDemo, 'single');
         // Domain rules (#398) fill what the save left open; read under the folders lock, so the
-        // rule's folder is live now. An explicit folder or tag list always wins.
+        // rule's folder is live now. An explicit folder or tag list always wins; the policy decides
+        // how much of a rule applies (tags only for a shared copy).
         const rule =
-          request.applyRules === false ? null : (await this.rules.matcher(tx, userId))(url);
+          policy.rules === LINK_SAVE_RULES.Off
+            ? null
+            : policyMatcher(await this.rules.matcher(tx, userId), policy)(url);
         const tagNames = request.tags?.length ? request.tags : (rule?.tags ?? []);
         const tagIds = await this.tags.resolveNames(userId, tagNames, tx);
         const row = await tx.link.create({
           data: {
             userId,
-            folderId: request.folderId ?? rule?.folderId ?? null,
+            folderId: folderId ?? rule?.folderId ?? null,
             url,
             title: finalTitle,
             ...buildLinkDerivedColumns(url, finalTitle, { normalizedUrl, kind }),
@@ -144,24 +163,28 @@ export class LinkCreateService {
             faviconSourceUrl,
             imageSourceUrl,
             idempotencyKey: key ?? null,
+            savedVia,
             tags: { create: tagIds.map((tagId) => ({ tagId })) },
           },
           include: LINK_INCLUDE,
         });
         // AI (ADR 0049): attach the draft or enqueue a job; nothing while AI is off.
-        const ai = await this.aiJobs.afterCreate(
-          tx,
-          userId,
-          {
-            linkId: row.id,
-            folderSet: row.folderId !== null,
-            tagsSet: tagIds.length > 0,
-            // `summary: null`: the user cleared AI's text; no AI summary for this save (#507).
-            summaryDeclined: request.summary === null,
-          },
-          draft,
-          context,
-        );
+        const ai = !policy.ai
+          ? { jobIds: [], touched: false }
+          : await this.aiJobs.afterCreate(
+              tx,
+              userId,
+              {
+                linkId: row.id,
+                // Unsorted by policy (a shared copy): Automatic folder mode never files it.
+                folderSet: row.folderId !== null || policy.folder === LINK_SAVE_FOLDER.Unsorted,
+                tagsSet: tagIds.length > 0,
+                // `summary: null`: the user cleared AI's text; no AI summary for this save (#507).
+                summaryDeclined: request.summary === null,
+              },
+              draft,
+              context,
+            );
         aiJobIds = ai.jobIds;
         const saved = ai.touched
           ? await tx.link.findFirstOrThrow({ where: { id: row.id, userId }, include: LINK_INCLUDE })

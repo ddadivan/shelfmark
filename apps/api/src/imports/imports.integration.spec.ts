@@ -371,19 +371,28 @@ describe('imports API (#387)', () => {
       expect(link.url).toBe('https://example.test/a?id=1');
     });
 
-    it('does not apply domain rules', async () => {
+    it('applies the tags of a domain rule but never its folder (ADR 0056 amendment)', async () => {
       const folder = await t.db.prisma.folder.create({
         data: { userId: users.owner.userId, name: 'Rule folder' },
       });
       await t.db.prisma.linkRule.create({
-        data: { userId: users.owner.userId, domain: 'example.test', folderId: folder.id },
+        data: {
+          userId: users.owner.userId,
+          domain: 'example.test',
+          folderId: folder.id,
+          tagNames: ['from-rule'],
+        },
       });
       const res = await start(startBody());
       await send(res.id, [item('https://example.test/a')]);
       const link = await t.db.prisma.link.findFirstOrThrow({
         where: { userId: users.owner.userId, importId: res.id },
+        include: { tags: { include: { tag: true } } },
       });
       expect(link.folderId).toBeNull();
+      expect(link.tags.map((entry) => entry.tag.name)).toEqual(['from-rule']);
+      // The tag the rule made belongs to the import, so Undo removes it with the links.
+      expect(link.tags[0]?.tag.importId).toBe(res.id);
     });
 
     it('applies the demo link cap', async () => {

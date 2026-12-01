@@ -33,6 +33,8 @@ export interface LinkResponse {
   summarySource: SummarySource | null;
   /** Latest AI job of the link (cards show a skeleton while `pending`); `null` when AI never ran for it. */
   aiStatus: AiJobStatus | null;
+  /** Name of the MCP token the link was saved through, as it was at save time (ADR 0063 section 7); `null` for every other way of saving. */
+  savedVia: string | null;
   createdAt: string;
   updatedAt: string;
 }

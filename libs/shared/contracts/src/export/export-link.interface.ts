@@ -15,6 +15,8 @@ export interface ExportLink {
   highlights: ExportHighlight[];
   /** The link's Digest (schema version 2); `null` when none. */
   digest: ExportDigest | null;
+  /** Name of the MCP token the link was saved through, as at save time; `null` for every other way of saving. */
+  savedVia: string | null;
   lastOpenedAt: string | null;
   createdAt: string;
   updatedAt: string;

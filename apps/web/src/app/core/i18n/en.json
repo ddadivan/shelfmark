@@ -4637,6 +4637,7 @@
       "address": "Address",
       "saved": "Saved",
       "savedOpened": "{{saved}} · opened {{opened}}",
+      "savedVia": "Saved via {{name}}",
       "saveFailed": "Couldn't save the change",
       "retry": "Try again"
     }

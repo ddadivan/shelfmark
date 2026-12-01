@@ -128,7 +128,13 @@ describe('SaveLinkTool.parse', () => {
 });
 
 describe('McpToolRegistry scopes', () => {
-  const read: McpPrincipal = { userId: 'u', tokenId: 't', includeNotes: false, access: 'read' };
+  const read: McpPrincipal = {
+    userId: 'u',
+    tokenId: 't',
+    tokenName: 'Token',
+    includeNotes: false,
+    access: 'read',
+  };
   const save: McpPrincipal = { ...read, access: 'save' };
   const plain = { definition: { name: 'x' } };
   const saveTool = {

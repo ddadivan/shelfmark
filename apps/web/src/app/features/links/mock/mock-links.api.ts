@@ -202,6 +202,7 @@ export class MockLinksApi implements LinksApi {
         // Like the API (#507): text is the user's summary; null or left out saves none.
         ...summaryFields({ summary: null, summarySource: null }, request.summary ?? null),
         aiStatus: null,
+        savedVia: null,
         createdAt: now,
         updatedAt: now,
       };
@@ -526,6 +527,7 @@ export class MockLinksApi implements LinksApi {
           summary: null,
           summarySource: null,
           aiStatus: null,
+          savedVia: null,
           createdAt: at,
           updatedAt: at,
         };
