@@ -50,6 +50,7 @@ import { MOCK_LINKS_SCENARIO_KEY } from '../models/mock-links-scenario-key.const
 import type { LinksApi } from '../models/links-api.interface';
 import { linkFieldsProblems } from './link-fields-problems';
 import { MockAiData } from '../../ai/mock/mock-ai-data';
+import { MockHighlightsData } from '../../highlights/mock/mock-highlights-data';
 import { MockLibraryData } from './mock-library-data';
 import {
   decodeCursor,
@@ -75,6 +76,11 @@ export class MockLinksApi implements LinksApi {
   private readonly data = inject(MockLibraryData);
   /** The mock AI: queues a job per saved link and picks up the draft of Add link (#389). */
   private readonly ai = inject(MockAiData);
+  /**
+   * The mock highlights: they put the `highlights` summary on the library's links before a read.
+   * Optional because a spec that builds its own bare injector has none.
+   */
+  private readonly highlights = inject(MockHighlightsData, { optional: true });
   /** Links created per `idempotencyKey`: the same key answers the same link, like the server. */
   private readonly created = new Map<string, LinkResponse>();
   /** Ids whose images were "captured" by `captureImages`. */
@@ -83,6 +89,8 @@ export class MockLinksApi implements LinksApi {
   private readonly pending = new Set<string>();
 
   private get links(): LinkResponse[] {
+    // The first read puts the highlight summaries on the library's links.
+    this.highlights?.ensureSeeded();
     return this.data.links;
   }
 

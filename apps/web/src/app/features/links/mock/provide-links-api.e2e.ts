@@ -51,6 +51,10 @@ import { HttpRediscoverApi } from '../../rediscover/http/http-rediscover.api';
 import { MockRediscoverApi } from '../../rediscover/mock/mock-rediscover.api';
 import { REDISCOVER_API } from '../../rediscover/models/rediscover-api.const';
 import type { RediscoverApi } from '../../rediscover/models/rediscover-api.interface';
+import { HttpHighlightsLibraryApi } from '../../highlights/http/http-highlights-library.api';
+import { MockHighlightsLibraryApi } from '../../highlights/mock/mock-highlights-library.api';
+import { HIGHLIGHTS_LIBRARY_API } from '../../highlights/models/highlights-library-api.const';
+import type { HighlightsLibraryApi } from '../../highlights/models/highlights-library-api.interface';
 import { HttpHighlightsApi } from '../../reader/highlights/http/http-highlights.api';
 import { MockHighlightsApi } from '../../reader/highlights/mock/mock-highlights.api';
 import { HIGHLIGHTS_API } from '../../reader/highlights/models/highlights-api.const';
@@ -221,6 +225,11 @@ export function provideLinksApi(): Provider[] {
       provide: HIGHLIGHTS_API,
       useFactory: (): HighlightsApi =>
         useRealApi() ? inject(HttpHighlightsApi) : inject(MockHighlightsApi),
+    },
+    {
+      provide: HIGHLIGHTS_LIBRARY_API,
+      useFactory: (): HighlightsLibraryApi =>
+        useRealApi() ? inject(HttpHighlightsLibraryApi) : inject(MockHighlightsLibraryApi),
     },
     { provide: READER_SAMPLE, useFactory: (): boolean => !useRealApi() },
     { provide: EXPORT_API, useExisting: MockExportApi },
