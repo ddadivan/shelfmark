@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { axeViolations } from '../../../testing/axe';
 import { KEYBOARD_KEY } from '../../models/keyboard';
 import type { SelectionToolbarAnchor } from './models/selection-toolbar-anchor.interface';
@@ -124,6 +124,32 @@ describe('SelectionToolbarComponent', () => {
     expect(toolbar?.classList.contains('ui-selection-toolbar--bar')).toBe(true);
     expect(toolbar?.hasAttribute('data-placed')).toBe(false);
     expect(toolbar?.style.left).toBe('');
+  });
+
+  it('is a manual popover shown in the top layer, so ancestors cannot shift it', async () => {
+    const show = vi.fn();
+    const proto = HTMLElement.prototype as unknown as { showPopover?: () => void };
+    const original = proto.showPopover;
+    proto.showPopover = show;
+    try {
+      const { el } = await setup();
+      const toolbar = el.querySelector<HTMLElement>('ui-selection-toolbar');
+      expect(toolbar?.getAttribute('popover')).toBe('manual');
+      expect(show).toHaveBeenCalledTimes(1);
+    } finally {
+      if (original) {
+        proto.showPopover = original;
+      } else {
+        delete proto.showPopover;
+      }
+    }
+  });
+
+  it('works without the Popover API: no popover attribute, still placed', async () => {
+    const { el } = await setup();
+    const toolbar = el.querySelector('ui-selection-toolbar');
+    expect(toolbar?.hasAttribute('popover')).toBe(false);
+    expect(toolbar?.hasAttribute('data-placed')).toBe(true);
   });
 
   it('floating without an anchor is not placed', async () => {

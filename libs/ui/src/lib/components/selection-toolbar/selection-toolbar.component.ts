@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  afterNextRender,
   computed,
   effect,
   inject,
@@ -39,6 +40,11 @@ const FALLBACK_SIZE = { width: 288, height: 44 } as const;
  * a button never takes focus or the selection from the text (`pointerdown` / `mousedown` are
  * default-prevented), so the feature still reads the selection in its handler. A keyboard user in
  * the text reaches the toolbar through `focus()` (the feature binds a shortcut).
+ *
+ * The host is a manual popover shown on render, so it lives in the top layer: it is placed against
+ * the viewport whatever its ancestors do (`container-type`, `transform`, `contain` and `filter` make
+ * an ancestor the containing block of a `fixed` element, which would shift `anchor`). Without the
+ * Popover API it falls back to `position: fixed`.
  *
  * `askLabel` empty leaves Ask out (AI off). All labels come in, already translated. The outputs
  * carry nothing: the feature reads its own selection.
@@ -105,6 +111,11 @@ export class SelectionToolbarComponent {
   });
 
   constructor() {
+    // Only with a working Popover API: an unshown `popover` element is `display: none`.
+    if (typeof this.host.showPopover === 'function') {
+      this.host.setAttribute('popover', 'manual');
+      afterNextRender(() => this.showInTopLayer());
+    }
     effect((onCleanup) => {
       const element = this.box()?.nativeElement;
       if (!element || typeof ResizeObserver === 'undefined') {
@@ -119,6 +130,16 @@ export class SelectionToolbarComponent {
       observer.observe(element);
       onCleanup(() => observer.disconnect());
     });
+  }
+
+  private showInTopLayer(): void {
+    try {
+      if (!this.host.matches(':popover-open')) {
+        this.host.showPopover();
+      }
+    } catch {
+      // No Popover API (or already shown): `position: fixed` places it.
+    }
   }
 
   /** Moves focus to the first button (a keyboard shortcut of the feature). */

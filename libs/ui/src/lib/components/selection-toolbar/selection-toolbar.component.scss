@@ -2,9 +2,20 @@
 
 // The host is the positioning box: fixed over the selection (floating) or docked at the bottom
 // (bar). The inner `box` is the visible surface and plays the pop-in.
+// It is a manual popover (the top layer), so the UA popover box is reset here: placed by `left` /
+// `top` or the bar's insets, no margin, border, padding, fill or clipping of its own.
 :host {
   position: fixed;
   z-index: 20;
+  inset: auto;
+  inline-size: auto;
+  block-size: auto;
+  padding: 0;
+  margin: 0;
+  overflow: visible;
+  color: var(--text);
+  background: transparent;
+  border: 0;
 }
 
 // Floating: placed by `left` / `top` from the component; hidden until the first placement so it
