@@ -1,5 +1,4 @@
-import type { AskEvent } from '@shelfmark/contracts';
-import type { ArticleAskEvent } from '../models/article-ask-event.type';
+import type { ArticleAskEvent, AskEvent } from '@shelfmark/contracts';
 import type { Response } from 'express';
 import type { AskSink } from '../models/ask-sink.interface';
 

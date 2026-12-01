@@ -7,6 +7,7 @@ import {
   READER_BLOCK_KIND,
   type ApiError,
   type ArticleAskCiteEvent,
+  type ArticleAskEvent,
   type ArticleAskRequest,
   type AskDoneEvent,
   type AskErrorEvent,
@@ -28,7 +29,6 @@ import { AI_ENV } from '../../ai/models/ai-env.const';
 import { MockAiProvider } from '../../ai/providers/mock-ai.provider';
 import { SafeFetcherService } from '../../fetcher/safe-fetcher.service';
 import { newBlock } from '../extract/new-block';
-import type { ArticleAskEvent } from '../../ai/models/article-ask-event.type';
 
 const P1 = 'Good bread needs time more than it needs skill.';
 const P2 = 'Start with a simple dough: flour, water, salt and a little yeast.';

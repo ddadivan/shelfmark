@@ -1,4 +1,4 @@
-import type { ArticleAskEvent } from './article-ask-event.type';
+import type { ArticleAskEvent } from '@shelfmark/contracts';
 
 /** Where the article ask service writes its events (the SSE response; a fake in unit specs). */
 export interface ArticleAskSink {

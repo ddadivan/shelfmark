@@ -3,6 +3,7 @@ import { ASK_ACTIVITY, searchTerms } from '@shelfmark/contracts';
 import { escapeLike } from '../../../common/util/escape-like';
 import type { Prisma } from '../../../generated/prisma/client';
 import { PrismaService } from '../../../prisma/prisma.service';
+import type { SearchHighlightsArgs } from '../../models/search-highlights-args.interface';
 import type { AskHighlightItem } from '../../models/ask-highlight-item.interface';
 import { ASK_TOOL_LIMIT } from '../../models/ask-tool-limit.const';
 import { ASK_TOOL_NAME } from '../../models/ask-tool-name.const';
@@ -16,13 +17,6 @@ import { accept, argsObject, onlyKeys, optionalInt, optionalText, refuse } from 
 
 const KEYS = ['query', 'ref', 'limit'] as const;
 const UNKNOWN_REF = 'Unknown ref; use a ref from this conversation';
-
-/** The narrowed arguments of `search_highlights`. */
-export interface SearchHighlightsArgs {
-  query: string | null;
-  ref: number | null;
-  limit: number;
-}
 
 /** `search_highlights` arguments: `query` words and/or one link `ref` (at least one), `limit`. */
 export function parseSearchHighlightsArgs(input: unknown): AskParse<SearchHighlightsArgs> {
