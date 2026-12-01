@@ -68,6 +68,9 @@
   if (page === 'settings') settingsVariant();
   if (extensionBanner()) root.setAttribute('data-boot-extension', '');
   if (extensionRow()) root.setAttribute('data-boot-extension-row', '');
+  // A browser that cannot install the extension (a phone or tablet, Firefox, Safari, Opera) gets no
+  // "Browser extension" row in Settings > Library, which makes that section shorter.
+  if (!extensionBrowser()) root.setAttribute('data-boot-no-extension-browser', '');
   root.setAttribute('data-boot-skeleton', '');
   setTimeout(function () {
     const left = document.querySelector('[data-app-skeleton]');

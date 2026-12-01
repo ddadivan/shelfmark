@@ -110,6 +110,8 @@ interface BootScenario {
   readonly storage?: Record<string, string>;
   /** A desktop-wide (80em) window; the default is 1440px. */
   readonly width?: number;
+  /** The browser's identity; the default is Firefox. */
+  readonly navigator?: { userAgent: string; userAgentData?: unknown };
 }
 
 function runBootScript(scenario: BootScenario): BootRun {
@@ -135,7 +137,7 @@ function runBootScript(scenario: BootScenario): BootRun {
       matches:
         query === '(width >= 64em)' ? width >= 1024 : query === '(width >= 80em)' && width >= 1280,
     }),
-    navigator: { userAgent: 'Firefox', userAgentData: undefined },
+    navigator: scenario.navigator ?? { userAgent: 'Firefox', userAgentData: undefined },
     URLSearchParams,
     setTimeout: () => 0,
   };
@@ -410,6 +412,52 @@ describe('boot-skeleton.js and odd input', () => {
     });
     expect(run.attributes['data-boot-skeleton']).toBe('');
     expect(run.attributes['data-boot-view']).toBe('grid');
+  });
+});
+
+describe('boot-skeleton.js and the browser extension row', () => {
+  const NO_EXTENSION = 'data-boot-no-extension-browser';
+  const chrome = (mobile: boolean, platform = 'Linux') => ({
+    userAgent: 'Mozilla/5.0 Chrome/130.0',
+    userAgentData: {
+      mobile,
+      platform,
+      brands: [{ brand: 'Google Chrome' }, { brand: 'Chromium' }],
+    },
+  });
+
+  it('marks a browser the extension cannot be installed in (as isExtensionBrowser)', () => {
+    const marked = (identity: BootScenario['navigator']): boolean =>
+      NO_EXTENSION in
+      runBootScript({ path: '/settings/library', storage: SIGNED_IN, navigator: identity })
+        .attributes;
+    expect(marked(chrome(false))).toBe(false);
+    expect(marked(chrome(true))).toBe(true);
+    expect(marked(chrome(false, 'Android'))).toBe(true);
+    expect(
+      marked({
+        userAgent: 'Mozilla/5.0 Chrome/130.0 OPR/110',
+        userAgentData: {
+          mobile: false,
+          platform: 'Linux',
+          brands: [{ brand: 'Opera' }, { brand: 'Chromium' }],
+        },
+      }),
+    ).toBe(true);
+    // Without brands the user agent decides.
+    expect(marked({ userAgent: 'Mozilla/5.0 Chrome/130.0 Safari/537.36' })).toBe(false);
+    expect(
+      marked({ userAgent: 'Mozilla/5.0 (Linux; Android 14) Chrome/130.0 Mobile Safari' }),
+    ).toBe(true);
+    expect(marked({ userAgent: 'Firefox' })).toBe(true);
+  });
+
+  it('shortens the second section of Settings > Library from 64em for such a browser', () => {
+    const styles = readRepoFile('apps/web/src/_boot-skeleton.scss');
+    expect(styles).toContain(`:root[${NO_EXTENSION}] {`);
+    expect(styles).toContain(
+      '--sk-library-s2: #{math.div(sk.$library-no-extension-s2, 16) * 1rem}',
+    );
   });
 });
 

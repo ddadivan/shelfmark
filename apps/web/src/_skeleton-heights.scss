@@ -1,6 +1,6 @@
 // Heights of the loading placeholders that change with the width: one source for the boot overlay
 // (`_boot-skeleton.scss`, drawn by `index.html`) and the in-app skeletons (`ai-settings.page.scss`,
-// `revisit.page.scss`).
+// `notifications.page.scss`, `revisit-loading.scss`).
 
 // Why: the real pages' sections hold text that wraps, so their heights step with the width; a
 // placeholder with one height per breakpoint shifts the page when it arrives at the widths in
@@ -11,10 +11,11 @@
 // box changed and by how much.
 
 //// The tables become custom properties on `:root` (`--sk-<page>-s<n>`, the AI rows `--sk-ai-r<n>`,
-// `--sk-revisit-body`), set once in the global sheet by `emit-height-vars` (`_boot-skeleton.scss`):
+// `--sk-revisit-b1`), set once in the global sheet by `emit-height-vars` (`_boot-skeleton.scss`):
 // a row only sets what changed from the one before, since a later `min-width` rule overrides an
 // earlier one, so the whole stylesheet stays small. The boot overlay and the in-app skeletons
-// (`ai-settings.page.scss`, `notifications.page.scss`, `revisit.page.scss`) read the properties.
+// (`ai-settings.page.scss`, `notifications.page.scss`, `revisit-loading.scss`) read the properties, without a fallback: the
+// global sheet always loads, and a fallback would be a second copy of a number that has a table.
 
 // How they were measured: the loaded page of the mock demo (an account with `isDemo`; the AI tables
 // are a real mock account with AI on), English, a window 360 to 1300px wide changed one pixel at a
@@ -37,8 +38,9 @@
 /// Emits the custom properties of a table (see the header): `$groups` names the lists of heights of a
 /// row (`('s')`: `--sk-<page>-s1`, `s2`, ...; the AI table has `('r', 's')`: its rows, then its
 /// sections). A row sets only the heights that differ from the row before; the first sets all.
-/// `$coarse` puts the rules behind `pointer: coarse` (after the fine ones, so they win), and a table
-/// of it sets only what differs from the fine table.
+/// `$coarse` puts the rules behind `pointer: coarse` (after the fine ones, so they win). A coarse table
+/// is read the same way: its first row sets every height (`null`: the fine one stays), and each later
+/// row sets only what differs from the previous coarse row.
 @mixin emit-height-vars($page, $table, $groups: ('s'), $coarse: false) {
   $previous: null;
 
@@ -107,6 +109,12 @@ $library: (
   (650, (497, 159, 139, 94, 159)),  // tablet (640px)
   (1024, (497, 224, 139, 94, 159))  // desktop (1024px)
 );
+
+// Settings > Library from 64em in a browser without the "Browser extension" row (a phone or tablet,
+// Firefox, Safari: `html[data-boot-no-extension-browser]`): the second section is as tall as below
+// 64em. Only the second section changes (measured at 1024 to 1600px, fine and touch).
+$library-no-extension-s2: 159;
+$library-no-extension-s2-coarse: 163;
 
 // Settings > Library, touch.
 // prettier-ignore
@@ -292,7 +300,7 @@ $ai-coarse: (
   (1083, (82, 83, 73, 65, 83, 101, 83), (600, 163, 164, 181, 98))  // text wraps: row 7 -18, sec 1 -18
 );
 
-// Revisit: a card is its 4:3 picture and a body (`--sk-revisit-body`). Where the column is narrow (under
+// Revisit: a card is its 4:3 picture and a body (`--sk-revisit-b1`). Where the column is narrow (under
 // about 264px) the title wraps and the body is taller (148px, 172px with a touch screen) than in a
 // wide one (112px, 124px): the windows of the tablet's 2 and 3 columns and of the desktop's 3 (the
 // desktop's start earlier with a touch screen: the scrollbar's room).

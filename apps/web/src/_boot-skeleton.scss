@@ -1864,6 +1864,20 @@
 // shelf's chart, the theme picker): their height is what is kept, not their look.
 @include sk.emit-height-vars('library', sk.$library);
 @include sk.emit-height-vars('library', sk.$library-coarse, $coarse: true);
+
+// No "Browser extension" row in Settings > Library: the second section is shorter from 64em.
+@media (width >= 64em) {
+  :root[data-boot-no-extension-browser] {
+    --sk-library-s2: #{math.div(sk.$library-no-extension-s2, 16) * 1rem};
+  }
+
+  @media (pointer: coarse) {
+    :root[data-boot-no-extension-browser] {
+      --sk-library-s2: #{math.div(sk.$library-no-extension-s2-coarse, 16) * 1rem};
+    }
+  }
+}
+
 @include sk.emit-height-vars('account', sk.$account);
 @include sk.emit-height-vars('account', sk.$account-coarse, $coarse: true);
 @include sk.emit-height-vars('appearance', sk.$appearance);

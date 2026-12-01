@@ -88,7 +88,7 @@
 // body is 148px (172px on touch).
 .revisit__cards--loading {
   // The card's body below its 4:3 picture, by width (`_skeleton-heights.scss`).
-  --ui-skeleton-card-body-height: var(--sk-revisit-b1, #{rem(112px)});
+  --ui-skeleton-card-body-height: var(--sk-revisit-b1);
 }
 
 // The Due row wraps its text below about 380px: 83px, not 68px (the demo's row).

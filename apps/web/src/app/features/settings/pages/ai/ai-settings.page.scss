@@ -31,21 +31,21 @@
 @for $index from 1 through 6 {
   .ai-settings__sk-row:nth-of-type(#{$index}) {
     // stylelint-disable-next-line custom-property-pattern -- built from the row's number
-    block-size: var(--sk-ai-r#{$index + 1}, #{rem(83px)});
+    block-size: var(--sk-ai-r#{$index + 1});
   }
 }
 
 .ai-settings__sk-section--sent {
-  --ui-skeleton-height: var(--sk-ai-s2, #{rem(159px)});
+  --ui-skeleton-height: var(--sk-ai-s2);
 }
 
 // A real account is offered "AI hasn't read N older links" under the count; the demo is not.
 .ai-settings__sk-section--usage.ai-settings__sk-section--backfill {
-  --ui-skeleton-height: var(--sk-ai-s3, #{rem(164px)});
+  --ui-skeleton-height: var(--sk-ai-s3);
 }
 
 .ai-settings__sk-section--data {
-  --ui-skeleton-height: var(--sk-ai-s4, #{rem(177px)});
+  --ui-skeleton-height: var(--sk-ai-s4);
 }
 
 .ai-settings__sk-title {

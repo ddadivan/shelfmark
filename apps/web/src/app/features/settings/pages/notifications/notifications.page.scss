@@ -72,13 +72,13 @@
 }
 
 .notifications__sk--send {
-  --ui-skeleton-height: var(--sk-notifications-s2, #{rem(159px)});
+  --ui-skeleton-height: var(--sk-notifications-s2);
 }
 
 .notifications__sk--quiet {
-  --ui-skeleton-height: var(--sk-notifications-s3, #{rem(94px)});
+  --ui-skeleton-height: var(--sk-notifications-s3);
 }
 
 .notifications__sk--devices {
-  --ui-skeleton-height: var(--sk-notifications-s4, #{rem(94px)});
+  --ui-skeleton-height: var(--sk-notifications-s4);
 }
