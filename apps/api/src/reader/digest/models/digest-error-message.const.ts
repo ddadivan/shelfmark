@@ -1,5 +1,7 @@
-/** Messages of the Digest routes (409 / 429 bodies). */
+/** Messages of the Digest routes. */
 export const DIGEST_ERROR_MESSAGE = {
-  /** The Ask allowance (day or month) is used up: a draft counts one Ask question. */
-  QuotaUsed: 'The question allowance is used up',
+  /** 409: another question of the user (Ask, article ask or a draft) is running. */
+  Busy: 'Another question is still running',
+  /** 400: a Digest needs at least one non-blank point. */
+  NoPoints: 'Add at least one point',
 } as const;

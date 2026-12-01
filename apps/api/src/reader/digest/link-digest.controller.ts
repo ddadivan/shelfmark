@@ -91,12 +91,14 @@ export class LinkDigestController {
   @ApiOkResponse({ type: DraftDigestResponseDto })
   @ApiNotFoundResponse({ description: 'Unknown, trashed or foreign link' })
   @ApiBadRequestResponse({ description: 'Invalid id or body' })
-  @ApiConflictResponse({ description: 'AI is off, or the link has no saved copy' })
-  @ApiTooManyRequestsResponse({ description: 'The Ask question allowance is used up' })
+  @ApiConflictResponse({
+    description: 'AI is off, another question is running, or the link has no saved copy',
+  })
+  @ApiTooManyRequestsResponse({ description: 'Rate limit' })
   @ApiOperation({
     summary: 'Draft a Digest with AI',
     description:
-      'One model call over the stored copy (never fetched here). Counts one Ask question, refunded when the draft fails. Nothing is stored until PUT.',
+      'One model call over the stored copy (never fetched here). Counts one Ask question, refunded when the draft fails; `status: quota` when the allowance is used up. Nothing is stored until PUT.',
   })
   draft(
     @CurrentUser() user: AuthUser,

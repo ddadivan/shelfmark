@@ -26,6 +26,7 @@ import { seedLink } from '../../../test-utils/seed-link';
 import { AiBackgroundService } from '../../ai/background/ai-background.service';
 import { AI_ENV } from '../../ai/models/ai-env.const';
 import { MockAiProvider } from '../../ai/providers/mock-ai.provider';
+import { DIGEST_DRAFT_LIMIT } from './models/digest-draft-limit.const';
 import { RATE_LIMIT } from '../../common/rate-limit/models/rate-limit.const';
 import { SafeFetcherService } from '../../fetcher/safe-fetcher.service';
 import { newBlock } from '../extract/new-block';
@@ -283,6 +284,20 @@ describe('Digest of a link (ADR 0063 section 3)', () => {
       expect(await t.db.prisma.linkDigest.count()).toBe(0);
     });
 
+    it('refuses a digest whose points are all blank, and keeps the stored one', async () => {
+      const id = await linkOf();
+      await store(id);
+      for (const points of [[], ['', '   ']]) {
+        const res = await a.put(digestUrl(id)).send(put(id, { points }));
+        expect(res.status).toBe(400);
+        expect((res.body as ApiError).message).toBe('Add at least one point');
+      }
+      expect(((await a.get(digestUrl(id))).body as LinkDigest).points).toEqual([
+        'Time matters.',
+        'Use the fridge.',
+      ]);
+    });
+
     it('rate limits writes with RATE_LIMIT.DigestWrite', async () => {
       const id = await linkOf();
       for (let i = 0; i < RATE_LIMIT.DigestWrite.limit; i += 1) {
@@ -368,18 +383,66 @@ describe('Digest of a link (ADR 0063 section 3)', () => {
       expect(await usage()).toBe(0);
     });
 
-    it('answers 429 without a model call when the Ask allowance is used', async () => {
+    it('answers the quota status without a model call when the Ask allowance is used', async () => {
       const id = await linkOf();
       await turnOn();
       await t.db.prisma.$executeRaw`
         INSERT INTO ai_ask_usage (user_id, day, questions)
         VALUES (${owner()}::uuid, (now() AT TIME ZONE 'UTC')::date, 5)`;
       const spy = vi.spyOn(MockAiProvider.prototype, 'draftDigest');
-      const res = await draft(id, { kind: 'summary' });
-      expect(res.status).toBe(429);
-      expect((res.body as ApiError).message).toBe('The question allowance is used up');
+      const res = await draft(id, { kind: 'summary' }).expect(200);
+      expect(res.body).toEqual({ status: DIGEST_DRAFT_STATUS.Quota });
       expect(spy).not.toHaveBeenCalled();
       expect(await usage()).toBe(5);
+      expect(
+        (await t.db.prisma.aiSettings.findFirstOrThrow({ where: { userId: owner() } }))
+          .askLeaseUntil,
+      ).toBeNull();
+    });
+
+    it('takes the Ask lease: 409 while another question runs, and releases it afterwards', async () => {
+      const id = await linkOf();
+      await turnOn();
+      await t.db.prisma.aiSettings.update({
+        where: { userId: owner() },
+        data: { askLeaseUntil: new Date(Date.now() + 20_000) },
+      });
+      const spy = vi.spyOn(MockAiProvider.prototype, 'draftDigest');
+      const busy = await draft(id, { kind: 'summary' });
+      expect(busy.status).toBe(409);
+      expect((busy.body as ApiError).message).toBe('Another question is still running');
+      expect(spy).not.toHaveBeenCalled();
+      expect(await usage()).toBe(0);
+      await t.db.prisma.aiSettings.update({
+        where: { userId: owner() },
+        data: { askLeaseUntil: null },
+      });
+      await draft(id, { kind: 'summary' }).expect(200);
+      expect(
+        (await t.db.prisma.aiSettings.findFirstOrThrow({ where: { userId: owner() } }))
+          .askLeaseUntil,
+      ).toBeNull();
+    });
+
+    it('gives up at the deadline, answers failed and refunds', async () => {
+      const id = await linkOf();
+      await turnOn();
+      const limit = DIGEST_DRAFT_LIMIT as { DeadlineMs: number };
+      const original = limit.DeadlineMs;
+      limit.DeadlineMs = 30;
+      try {
+        vi.spyOn(MockAiProvider.prototype, 'draftDigest').mockImplementation(
+          () =>
+            new Promise((resolve) =>
+              setTimeout(() => resolve({ type: 'output', output: { points: ['late'] } }), 300),
+            ),
+        );
+        const res = await draft(id, { kind: 'summary' }).expect(200);
+        expect(res.body).toEqual({ status: DIGEST_DRAFT_STATUS.Failed });
+        expect(await usage()).toBe(0);
+      } finally {
+        limit.DeadlineMs = original;
+      }
     });
 
     it('answers 409 while AI or Ask is off and for a link without a stored copy', async () => {

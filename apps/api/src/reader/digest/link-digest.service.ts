@@ -1,8 +1,15 @@
-import { Injectable } from '@nestjs/common';
-import { DIGEST_KIND, type LinkDigest, type PutLinkDigestRequest } from '@shelfmark/contracts';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  DIGEST_KIND,
+  LINK_ERROR_MESSAGE,
+  type LinkDigest,
+  type PutLinkDigestRequest,
+} from '@shelfmark/contracts';
+import { DIGEST_ERROR_MESSAGE } from './models/digest-error-message.const';
+import type { LinkDigestWriteRow } from './models/link-digest-write-row.interface';
 import { requireLiveLink } from '../../links/link-ownership';
 import { PrismaService } from '../../prisma/prisma.service';
-import { toLinkDigest } from './to-link-digest';
+import { toDigestKind, toDigestPoints, toDigestSource, toLinkDigest } from './to-link-digest';
 
 /**
  * The Digest of a link (ADR 0063 section 3, Notebook › Digest): one row per link. Every query
@@ -28,13 +35,28 @@ export class LinkDigestService {
     const points = request.points.map((point) => point.trim()).filter((point) => point !== '');
     const goal = request.kind === DIGEST_KIND.Goal ? request.goal.replace(/\s+/gu, ' ').trim() : '';
     const quoteIds = await this.liveQuoteIds(userId, linkId, request.quoteIds);
-    const data = { kind: request.kind, goal, points, quoteIds, source: request.source };
-    const row = await this.prisma.linkDigest.upsert({
-      where: { linkId },
-      create: { linkId, userId, ...data },
-      update: { ...data, updatedAt: new Date() },
-    });
-    return toLinkDigest(row, quoteIds);
+    if (points.length === 0) throw new BadRequestException(DIGEST_ERROR_MESSAGE.NoPoints);
+    // One statement; the conflict branch only touches a row of the same user (the composite FK
+    // already pins the row to the link's owner), so `user_id` is part of the write, never assumed.
+    const rows = await this.prisma.$queryRaw<LinkDigestWriteRow[]>`
+      INSERT INTO link_digests (link_id, user_id, kind, goal, points, quote_ids, source, updated_at)
+      VALUES (${linkId}::uuid, ${userId}::uuid, ${request.kind}, ${goal},
+              ${JSON.stringify(points)}::jsonb, ${quoteIds}::uuid[], ${request.source}, now())
+      ON CONFLICT (link_id) DO UPDATE
+        SET kind = EXCLUDED.kind, goal = EXCLUDED.goal, points = EXCLUDED.points,
+            quote_ids = EXCLUDED.quote_ids, source = EXCLUDED.source, updated_at = now()
+        WHERE link_digests.user_id = EXCLUDED.user_id
+      RETURNING kind, goal, points, source, updated_at AS "updatedAt"`;
+    const row = rows[0];
+    if (row === undefined) throw new NotFoundException(LINK_ERROR_MESSAGE.NotFound);
+    return {
+      kind: toDigestKind(row.kind),
+      goal: row.goal,
+      points: toDigestPoints(row.points),
+      quoteIds,
+      source: toDigestSource(row.source),
+      updatedAt: row.updatedAt.toISOString(),
+    };
   }
 
   /** Removes the Digest (idempotent). */
