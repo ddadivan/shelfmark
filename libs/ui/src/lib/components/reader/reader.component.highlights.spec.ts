@@ -11,6 +11,7 @@ import type { ReaderSelection } from './models/reader-selection.interface';
 import type { ReaderViewBlock } from './models/reader-view-block.interface';
 import type { ReaderViewSpan } from './models/reader-view-span.interface';
 import { ReaderComponent } from './reader.component';
+import { MARK_ID_ATTRIBUTE } from './models/mark-id-attribute.const';
 import { rangeToOffsets } from './reader-selection';
 import { readerViewText } from './reader-text';
 
@@ -128,7 +129,7 @@ describe('ui-reader highlights', () => {
       host.marks.set([{ id: 'a', start: at('brave'), end: at('brave') + 5 }]);
       fixture.detectChanges();
       expect(marksIn(el).map((m) => m.textContent)).toEqual(['brave']);
-      expect(marksIn(el)[0].getAttribute('data-mark-id')).toBe('a');
+      expect(marksIn(el)[0].getAttribute(MARK_ID_ATTRIBUTE)).toBe('a');
       expect(el.querySelector('p')?.textContent).toContain('Hello brave world');
       expect(el.querySelector('strong mark')).not.toBeNull();
     });
@@ -398,7 +399,7 @@ describe('ui-reader highlights', () => {
       expect(host.selections[1].rect.top).toBe(200);
     });
 
-    it('reads the live selection on scroll and falls back to the stored range', () => {
+    it('reads the live selection on scroll and keeps no range of its own', () => {
       const { el, host } = setup();
       hostBox(el);
       select([textNode(el, 'Hello '), 0], [textNode(el, 'Hello '), 5]);
@@ -407,7 +408,7 @@ describe('ui-reader highlights', () => {
       rect = rectOf(70);
       scrolled(el);
       expect(host.selections[1].rect.top).toBe(70);
-      // No live selection is left: the stored range keeps the box, nothing is emitted.
+      // No live selection is left: nothing is followed, nothing is emitted.
       window.getSelection()?.removeAllRanges();
       scrolled(el);
       expect(host.selections).toHaveLength(2);

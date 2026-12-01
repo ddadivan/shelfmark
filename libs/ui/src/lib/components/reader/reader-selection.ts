@@ -2,8 +2,6 @@
 export const READER_SEG_ATTRIBUTE = 'data-seg';
 /** Attribute on text that is drawn but is not article text (the "opens in a new tab" hint). */
 export const READER_SEG_SKIP_ATTRIBUTE = 'data-seg-skip';
-/** Attribute on a highlight `<mark>`: the id of the mark (read by the reader on click). */
-export const MARK_ID_ATTRIBUTE = 'data-mark-id';
 
 /** How many characters of the leaf lie before the boundary point (text of skipped nodes excluded). */
 function charsBefore(leaf: HTMLElement, container: Node, offset: number): number {
@@ -46,26 +44,51 @@ export function rangeToOffsets(
   root: HTMLElement,
   text: string,
 ): { start: number; end: number } | null {
-  // Only the leaves the range touches matter; the boundary leaves are the first and last of them,
-  // so the text walk below runs for one or two leaves, not for all of them.
-  const leaves = [...root.querySelectorAll<HTMLElement>(`[${READER_SEG_ATTRIBUTE}]`)].filter(
-    (leaf) => range.intersectsNode(leaf),
-  );
+  const seg = `[${READER_SEG_ATTRIBUTE}]`;
+  const leafOf = (node: Node): HTMLElement | null =>
+    (node instanceof Element ? node : node.parentElement)?.closest<HTMLElement>(seg) ?? null;
+  // Fast path: a boundary inside a leaf is read from that leaf alone (its `data-seg` start plus
+  // the text before the point), without walking the other leaves. Only a boundary between
+  // leaves (an element container) falls back to scanning the leaves the range touches.
+  let touched: HTMLElement[] | null = null;
+  const touching = (): HTMLElement[] => {
+    touched ??= [...root.querySelectorAll<HTMLElement>(seg)].filter((leaf) =>
+      range.intersectsNode(leaf),
+    );
+    return touched;
+  };
   let start: number | null = null;
-  for (const leaf of leaves) {
-    const length = leafLength(leaf);
-    const before = charsBefore(leaf, range.startContainer, range.startOffset);
-    if (before < length) {
-      start = leafStart(leaf) + before;
-      break;
+  const startLeaf = leafOf(range.startContainer);
+  if (startLeaf && root.contains(startLeaf)) {
+    const before = charsBefore(startLeaf, range.startContainer, range.startOffset);
+    if (before < leafLength(startLeaf)) {
+      start = leafStart(startLeaf) + before;
+    }
+  }
+  if (start === null) {
+    for (const leaf of touching()) {
+      const before = charsBefore(leaf, range.startContainer, range.startOffset);
+      if (before < leafLength(leaf)) {
+        start = leafStart(leaf) + before;
+        break;
+      }
     }
   }
   let end: number | null = null;
-  for (const leaf of leaves.toReversed()) {
-    const before = charsBefore(leaf, range.endContainer, range.endOffset);
+  const endLeaf = leafOf(range.endContainer);
+  if (endLeaf && root.contains(endLeaf)) {
+    const before = charsBefore(endLeaf, range.endContainer, range.endOffset);
     if (before > 0) {
-      end = leafStart(leaf) + before;
-      break;
+      end = leafStart(endLeaf) + before;
+    }
+  }
+  if (end === null) {
+    for (const leaf of touching().toReversed()) {
+      const before = charsBefore(leaf, range.endContainer, range.endOffset);
+      if (before > 0) {
+        end = leafStart(leaf) + before;
+        break;
+      }
     }
   }
   if (start === null || end === null) {
