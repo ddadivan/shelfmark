@@ -36,7 +36,7 @@ import type { ReaderSelection } from './models/reader-selection.interface';
 import type { ReaderViewBlock } from './models/reader-view-block.interface';
 import { markSpans, normalizeMarks } from './reader-marks';
 import { MARK_ID_ATTRIBUTE } from './models/mark-id-attribute.const';
-import { leafAtOffset, rangeAtOffset, rangeToOffsets } from './reader-selection';
+import { rangeAtOffset, rangeToOffsets } from './reader-selection';
 import { ReaderSpansComponent } from './reader-spans/reader-spans.component';
 import { readerLeafKey, readerViewLeaves, readerViewText } from './reader-text';
 
@@ -307,7 +307,7 @@ export class ReaderComponent {
     if (!block) {
       return false;
     }
-    this.scrollTo(block);
+    this.scrollToRect(block.getBoundingClientRect());
     block.classList.remove(FLASH_CLASS, FLASH_STATIC_CLASS);
     const reduced = this.motion.reduced();
     // Restart the animation when the same block is flashed twice in a row.
@@ -430,15 +430,6 @@ export class ReaderComponent {
       element.scrollTo({ top, behavior });
     } else {
       element.scrollTop = top;
-    }
-  }
-
-  private scrollTo(element: HTMLElement): void {
-    if (typeof element.scrollIntoView === 'function') {
-      element.scrollIntoView({
-        block: 'center',
-        behavior: this.motion.reduced() ? 'auto' : 'smooth',
-      });
     }
   }
 
