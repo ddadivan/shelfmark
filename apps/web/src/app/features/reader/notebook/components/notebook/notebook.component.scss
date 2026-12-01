@@ -16,12 +16,9 @@
   border-inline-start: 1px solid var(--border);
 }
 
-// Slides in from the inline end by its own width and back out (`enter(panel)` / `leave(panel)`);
-// under reduced motion it fades.
+// Slides in from the inline end by its own width (`enter(panel)`); under reduced motion it fades.
+// The exit is instant on purpose: the page and panel layouts collapse the 400px column together
+// with the host, so a slide-out would run over an already closed column.
 .notebook--enter {
   @include enter(panel);
-}
-
-.notebook--leave {
-  @include leave(panel);
 }
