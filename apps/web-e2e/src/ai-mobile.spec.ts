@@ -56,6 +56,31 @@ test.describe('AI in the mobile shell (#389, mock API)', { tag: E2E_TAG.Mobile }
     }
   });
 
+  test('an account that never turned AI off has it on, and can turn it off and on again (ADR 0063)', async ({
+    page,
+  }) => {
+    await seedAi(page, { enabled: true }, false);
+    await openLinks(page);
+    await openAiSettings(page);
+
+    const main = page.getByRole('switch', { name: 'Use AI in Shelfmark' });
+    await expect(main).toBeChecked();
+    await expect(page.getByText('On unless you turn it off.')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'This month' })).toBeVisible();
+    await expect(page.getByRole('switch', { name: 'Summaries' })).toBeChecked();
+
+    await main.click();
+    await expect(main).not.toBeChecked();
+    await expect(page.getByRole('heading', { name: 'This month' })).toHaveCount(0);
+
+    // Back on: the AI intro was never seen, so the person is asked once.
+    await main.click();
+    const intro = page.getByRole('dialog', { name: /^Turn on AI/ });
+    await expect(intro).toBeVisible();
+    await intro.getByRole('button', { name: /^Not now$/ }).click();
+    await expect(main).not.toBeChecked();
+  });
+
   test('the Add link sheet shows suggestion chips and the summary lands on the card', async ({
     page,
   }) => {

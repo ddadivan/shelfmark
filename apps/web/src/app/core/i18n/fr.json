@@ -67,7 +67,7 @@
     "ai": {
       "badge": "IA facultative",
       "title": "De l’aide pour ranger, quand vous le voulez",
-      "text": "Activez l’IA et chaque nouveau lien arrive avec des tags, un dossier et un résumé de deux lignes suggérés. Rien ne bouge tant que vous ne touchez pas.",
+      "text": "Chaque nouveau lien arrive avec des tags, un dossier et un résumé de deux lignes suggérés. Rien ne bouge tant que vous ne touchez pas.",
       "points": {
         "suggest": {
           "title": "Des suggestions que vous acceptez",
@@ -82,7 +82,7 @@
           "text": "Une question avec vos mots, une réponse tirée de vos liens, avec les sources."
         }
       },
-      "note": "Désactivée tant que vous ne l’activez pas. Vos liens ne servent jamais à entraîner des modèles d’IA.",
+      "note": "Activée par défaut, et vous pouvez la désactiver à tout moment dans les paramètres. Vos liens ne servent jamais à entraîner des modèles d’IA.",
       "privacy": "Comment l’IA fonctionne dans Shelfmark",
       "demo": {
         "suggestLabel": "Un nouveau lien avec des suggestions de l’IA : le dossier Apprendre, les tags architecture et backend et un nouveau tag system design",
@@ -641,8 +641,8 @@
       "hosting": "L’API tourne sur Vercel dans la région fra1 (Francfort) et la base de données sur Neon dans eu-central-1 (Francfort). Les fichiers statiques de l’application sont servis par le réseau mondial de Vercel."
     },
     "ai": {
-      "title": "Fonctions d’IA (facultatives)",
-      "intro": "L’IA reste désactivée tant que vous ne l’activez pas dans Paramètres › IA. Une fois activée, elle suggère des tags et des dossiers et rédige de courts résumés. Tout ce qu’elle produit porte une petite étincelle et peut être inexact ; rien n’est appliqué sans votre accord ou le mode automatique.",
+      "title": "Fonctions d’IA",
+      "intro": "L’IA est activée par défaut pour les comptes qui ne l’ont jamais désactivée, et vous pouvez la désactiver à tout moment dans Paramètres › IA. Tant qu’elle est activée, elle suggère des tags et des dossiers et rédige de courts résumés. Tout ce qu’elle produit porte une petite étincelle et peut être inexact ; rien n’est appliqué sans votre accord ou le mode automatique.",
       "processor": {
         "term": "Qui les traite :",
         "text": "Anthropic PBC (États-Unis), en tant que sous-traitant, uniquement pour produire le résultat demandé."
@@ -1705,7 +1705,7 @@
       "account": "Votre profil, votre étagère et vos données.",
       "appearance": "Enregistré au fur et à mesure et synchronisé sur tous vos appareils.",
       "library": "Comment les liens sont affichés, enregistrés et conservés.",
-      "ai": "De l’aide pour organiser, seulement quand vous le voulez. Désactivée tant que vous ne l’activez pas.",
+      "ai": "De l’aide pour organiser. Activée par défaut ; désactivez-la à tout moment.",
       "language": "La langue de l'interface, les dates et l'horloge.",
       "privacy": "Importez des liens, exportez-les et choisissez ce que Shelfmark retient.",
       "shortcuts": "Travaillez sans la souris.",
@@ -1903,7 +1903,7 @@
       },
       "ai": {
         "title": "Fonctions d’IA",
-        "body": "L’IA est facultative et désactivée tant que vous ne l’activez pas. Une fois activée, l’adresse, le titre et le texte de la page d’un lien sont envoyés à notre fournisseur d’IA pour suggérer des tags et des dossiers et rédiger des résumés. Jamais utilisés pour entraîner des modèles ni pour des statistiques.",
+        "body": "L’IA est activée par défaut et vous pouvez la désactiver à tout moment. Tant qu’elle est activée, l’adresse, le titre et le texte de la page d’un lien sont envoyés à notre fournisseur d’IA pour suggérer des tags et des dossiers et rédiger des résumés. Jamais utilisés pour entraîner des modèles ni pour des statistiques.",
         "delete": {
           "label": "Supprimer les données d’IA",
           "hint": "Retire tous les résumés et suggestions de l’IA, dans Paramètres › IA",
@@ -3784,7 +3784,7 @@
       },
       "enabled": {
         "label": "Utiliser l’IA dans Shelfmark",
-        "hint": "Envoie l’adresse, le titre et un court extrait de la page d’un lien à notre fournisseur d’IA pour suggérer des tags et rédiger des résumés. Jamais utilisé pour entraîner des modèles ni pour des statistiques."
+        "hint": "Activée tant que vous ne la désactivez pas. Envoie l’adresse, le titre et un court extrait de la page d’un lien à notre fournisseur d’IA pour suggérer des tags et rédiger des résumés. Jamais utilisé pour entraîner des modèles ni pour des statistiques."
       },
       "unavailable": "L’IA ne répond pas pour le moment. Vos liens s’enregistrent normalement ; suggestions et résumés suivront dès son retour.",
       "folder": {
@@ -4444,7 +4444,7 @@
     },
     "announce": {
       "title": "Shelfmark peut désormais vous aider avec l’IA",
-      "lead": "Elle reste désactivée tant que vous ne l’activez pas. C’est toujours vous qui décidez, et chaque suggestion peut être annulée.",
+      "lead": "Elle est activée sur votre compte. C’est toujours vous qui décidez, et chaque suggestion peut être annulée.",
       "close": "Fermer",
       "folder": {
         "title": "Dossier et étiquettes",
@@ -4462,9 +4462,9 @@
         "title": "Interroger votre étagère",
         "text": "Des réponses tirées de vos liens, avec les sources"
       },
-      "turnOn": "Activer l’IA…",
-      "notNow": "Plus tard",
-      "note": "Vous verrez ensuite ce qui est envoyé et où, puis vous déciderez. Vous pouvez la désactiver à tout moment dans Paramètres › IA."
+      "turnOff": "Désactiver l’IA",
+      "gotIt": "Compris",
+      "note": "Ce qui est envoyé et où figure dans Paramètres › IA. Vous pouvez la désactiver à tout moment."
     }
   },
   "rediscover": {
@@ -5070,7 +5070,7 @@
         "sections": {
           "s1": {
             "title": "L’activer",
-            "b0": "La recherche par sens fait partie de l’IA. Activez l’IA dans les paramètres et elle fonctionne dans le champ de recherche."
+            "b0": "La recherche par sens fait partie de l’IA. Tant que l’IA est activée, ce qui est le cas par défaut, elle fonctionne dans le champ de recherche ; si vous avez désactivé l’IA, réactivez-la dans les paramètres."
           },
           "s2": {
             "title": "Associés par le sens",
@@ -5180,12 +5180,12 @@
         }
       },
       "turn-on-ai": {
-        "title": "Activer l’IA",
-        "lead": "L’IA est facultative et reste désactivée tant que vous ne l’activez pas.",
+        "title": "Activer ou désactiver l’IA",
+        "lead": "L’IA est activée par défaut et vous pouvez la désactiver à tout moment.",
         "sections": {
           "s1": {
-            "title": "L’activer",
-            "b0": "Ouvrez **Paramètres** › **IA** et activez **Utiliser l’IA dans Shelfmark**."
+            "title": "L’activer ou la désactiver",
+            "b0": "Ouvrez **Paramètres** › **IA** et utilisez l’interrupteur **Utiliser l’IA dans Shelfmark**."
           },
           "s2": {
             "title": "La désactiver à nouveau",
@@ -5193,7 +5193,7 @@
           }
         },
         "images": {
-          "settings-ai": "Réglages, IA : l’interrupteur « Utiliser l’IA dans Shelfmark », désactivé tant que vous ne l’activez pas, et vos données d’IA en dessous."
+          "settings-ai": "Réglages, IA : l’interrupteur « Utiliser l’IA dans Shelfmark », activé par défaut, et vos données d’IA en dessous."
         }
       },
       "ai-suggestions": {

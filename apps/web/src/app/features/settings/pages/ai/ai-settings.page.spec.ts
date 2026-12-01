@@ -201,6 +201,16 @@ describe('AiSettingsPage', () => {
     expect(await axeViolations(root)).toEqual([]);
   });
 
+  it('says AI is on unless turned off, for an account that never decided (ADR 0063)', async () => {
+    const { root } = await setup({ initial: response(ON) });
+
+    expect(mainSwitch(root).getAttribute('aria-checked')).toBe('true');
+    expect(root.textContent).toContain('On unless you turn it off.');
+    expect(root.textContent).toContain('Never used to train models');
+    expect(root.textContent).not.toContain('opt');
+    expect(await axeViolations(root)).toEqual([]);
+  });
+
   it('opens the intro the first time AI is turned on; its Turn on AI saves and shows the choices', async () => {
     const { root, open, api, settle } = await setup({ introResult: 'turn-on' });
 

@@ -88,7 +88,7 @@ describe('PrivacyDataPage', () => {
     const { root, harness } = await setup();
     const link = root.querySelector<HTMLElement>('a[href="/settings/ai#ai-data"]');
 
-    expect(root.textContent).toContain('AI is optional and off until you turn it on.');
+    expect(root.textContent).toContain('AI is on by default and you can turn it off any time.');
     expect(link?.getAttribute('aria-label')).toBe('Open Delete AI data in Settings › AI');
 
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);

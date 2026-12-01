@@ -39,9 +39,15 @@ export interface AiSeed {
 
 /**
  * Stores the mock account's AI settings before the app starts (once: a reload keeps what the app
- * saved since). AI on with the intro seen by default; a regular mock account otherwise starts off.
+ * saved since). AI on with the intro seen by default; a regular mock account otherwise starts off
+ * (the mock keeps it off so the other specs run without AI jobs; the API default is on, ADR 0063).
+ * `introSeen: false` is an account that never decided: AI on, no AI intro seen yet.
  */
-export async function seedAi(page: Page, settings: AiSeed = { enabled: true }): Promise<void> {
+export async function seedAi(
+  page: Page,
+  settings: AiSeed = { enabled: true },
+  introSeen = true,
+): Promise<void> {
   await page.addInitScript(
     ([key, flag, account]) => {
       if (!sessionStorage.getItem(flag)) {
@@ -52,7 +58,7 @@ export async function seedAi(page: Page, settings: AiSeed = { enabled: true }): 
     [
       MOCK_AI_KEY,
       AI_SEEDED_FLAG,
-      JSON.stringify({ settings: { enabled: true, ...settings }, introSeen: true }),
+      JSON.stringify({ settings: { enabled: true, ...settings }, introSeen }),
     ],
   );
 }

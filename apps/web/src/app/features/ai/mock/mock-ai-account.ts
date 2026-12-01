@@ -53,7 +53,9 @@ function readSettings(value: unknown, fallback: AiSettings): AiSettings {
 /**
  * The mock account's AI settings and usage from `localStorage`. Nothing stored: AI off for a mock
  * account (AI pack, so "Process existing links" can be tried), on with the intro seen for the demo
- * (Free, like the API's demo seed). A count of another month reads as 0.
+ * (Free, like the API's demo seed). A count of another month reads as 0. The mock keeps AI off on
+ * purpose, so the specs that save links run without AI jobs; the API's default is on (ADR 0063
+ * section 7), and a spec seeds `enabled: true` to try that.
  */
 export function readMockAiAccount(
   storage: Storage | undefined,

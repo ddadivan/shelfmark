@@ -9,7 +9,7 @@ import { PRIVACY_LINKS } from './models/privacy-links.const';
 
 /**
  * Public privacy policy (`/privacy`): static text from translation keys, no data, no guard. The
- * "AI features (optional)" section is `#ai` (Settings › AI and the AI intro link there); its
+ * "AI features" section is `#ai` (Settings › AI and the AI intro link there); its
  * bracketed provider and retention placeholders are filled in by the author once chosen.
  */
 @Component({

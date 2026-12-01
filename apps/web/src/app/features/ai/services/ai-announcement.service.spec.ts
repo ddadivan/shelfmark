@@ -26,6 +26,7 @@ function setup(
     user?: AuthUser | null;
     on?: boolean;
     seen?: boolean;
+    introSeen?: boolean;
     available?: boolean;
     whatsNewPending?: boolean;
     onboardingDue?: boolean;
@@ -38,7 +39,8 @@ function setup(
   const settings = {
     loaded: signal(true),
     available: signal(options.available ?? true),
-    isOn: signal(options.on ?? false),
+    isOn: signal(options.on ?? true),
+    introSeen: signal(options.introSeen ?? false),
     announcementSeen: signal(options.seen ?? false),
     update: vi.fn((change: { announcementSeen?: true }) => {
       if (change.announcementSeen) {
@@ -71,29 +73,30 @@ function setup(
 describe('AiAnnouncementService (#507)', () => {
   afterEach(() => vi.useRealTimers());
 
-  it('opens once when AI is available and off, and remembers it as it opens', async () => {
+  it('opens once when AI is available and on, and remembers it as it opens', async () => {
     const { dialogs, settings } = setup();
     await vi.advanceTimersByTimeAsync(AI_ANNOUNCEMENT_DELAY.Show);
     expect(dialogs.open).toHaveBeenCalledTimes(1);
     expect(settings.update).toHaveBeenCalledWith({ announcementSeen: true });
   });
 
-  it('"Turn on AI…" hands over to the AI intro through the settings flow', async () => {
+  it('"Turn off AI" turns AI off through the settings flow', async () => {
     const { dialogs, actions, result } = setup();
     result.set(Promise.resolve(true));
     await vi.advanceTimersByTimeAsync(AI_ANNOUNCEMENT_DELAY.Show);
     expect(dialogs.open).toHaveBeenCalledTimes(1);
-    expect(actions.setEnabled).toHaveBeenCalledWith(true);
+    expect(actions.setEnabled).toHaveBeenCalledWith(false);
   });
 
-  it('"Not now" does not open the intro', async () => {
+  it('"Got it" leaves AI on', async () => {
     const { actions } = setup();
     await vi.advanceTimersByTimeAsync(AI_ANNOUNCEMENT_DELAY.Show);
     expect(actions.setEnabled).not.toHaveBeenCalled();
   });
 
   it.each([
-    ['AI is already on', { on: true }],
+    ['AI is off', { on: false }],
+    ['the person turned AI on themselves', { introSeen: true }],
     ['it was seen', { seen: true }],
     ['AI is not available', { available: false }],
     ['nobody is signed in', { user: null }],

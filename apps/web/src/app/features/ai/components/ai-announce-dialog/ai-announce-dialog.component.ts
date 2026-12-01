@@ -11,8 +11,9 @@ import { AI_ANNOUNCE_POINTS } from './models/ai-announce-points.const';
 
 /**
  * The one-time AI announcement (AiAnnounce mockup, #507): "Shelfmark can now help with AI" with
- * four feature cards. "Turn on AI…" closes with `true` (the opener then shows the AI intro, where
- * the consent happens); "Not now", the close button, Esc and the scrim close with `false`. The
+ * four feature cards. AI is on by default (ADR 0063 section 7), so it is informational: "Turn off
+ * AI" closes with `true` (the opener then turns AI off); "Got it", the close button, Esc and the
+ * scrim close with `false` and leave AI on. The
  * entrance (spark tile, title, cards one by one, a soft glow) is CSS and stands still under
  * reduced motion. `ui-dialog` draws it as a bottom sheet on a phone.
  */
@@ -30,11 +31,11 @@ export class AiAnnounceDialogComponent {
 
   private readonly ref = inject<UiDialogRef<boolean>>(UiDialogRef);
 
-  protected turnOn(): void {
+  protected turnOff(): void {
     this.ref.close(true);
   }
 
-  protected notNow(): void {
+  protected gotIt(): void {
     this.ref.close(false);
   }
 }
