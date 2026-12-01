@@ -70,6 +70,12 @@ import { HttpReaderApi } from '../../reader/http/http-reader.api';
 import { MockReaderApi } from '../../reader/mock/mock-reader.api';
 import { READER_API } from '../../reader/models/reader-api.const';
 import { READER_SAMPLE } from '../../reader/models/reader-sample.const';
+import { lazyLinkShareApi } from '../../reader/share/mock/lazy-link-share-api';
+import { LINK_SHARE_API } from '../../reader/share/models/link-share-api.const';
+import type { LinkShareApi } from '../../reader/share/models/link-share-api.interface';
+import { lazySharedHighlightsApi } from '../../sharing/mock/lazy-shared-highlights-api';
+import { SHARED_HIGHLIGHTS_API } from '../../sharing/models/shared-highlights-api.const';
+import type { SharedHighlightsApi } from '../../sharing/models/shared-highlights-api.interface';
 import { HttpNotificationsApi } from '../../notifications/http/http-notifications.api';
 import { MockNotificationsApi } from '../../notifications/mock/mock-notifications.api';
 import { NOTIFICATIONS_API } from '../../notifications/models/notifications-api.const';
@@ -245,6 +251,31 @@ export function provideLinksApi(): Provider[] {
             : async () =>
                 (await import('../../highlights/mock/mock-highlights-library.api'))
                   .MockHighlightsLibraryApi,
+        ),
+    },
+    {
+      provide: LINK_SHARE_API,
+      // Loaded on first use: the mock and the client stay out of the initial bundle.
+      useFactory: (): LinkShareApi =>
+        lazyLinkShareApi(
+          useRealApi()
+            ? async () =>
+                (await import('../../reader/share/http/http-link-share.api')).HttpLinkShareApi
+            : async () =>
+                (await import('../../reader/share/mock/mock-link-share.api')).MockLinkShareApi,
+        ),
+    },
+    {
+      provide: SHARED_HIGHLIGHTS_API,
+      useFactory: (): SharedHighlightsApi =>
+        lazySharedHighlightsApi(
+          useRealApi()
+            ? async () =>
+                (await import('../../sharing/http/http-shared-highlights.api'))
+                  .HttpSharedHighlightsApi
+            : async () =>
+                (await import('../../sharing/mock/mock-shared-highlights.api'))
+                  .MockSharedHighlightsApi,
         ),
     },
     {
