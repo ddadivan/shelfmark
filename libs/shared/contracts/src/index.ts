@@ -454,6 +454,7 @@ export { SUMMARY_SOURCE } from './ai/summary-source.const';
 export { TIDY_LIMIT } from './ai/tidy-limit.const';
 export type { CreateMcpTokenRequest } from './mcp/create-mcp-token-request.interface';
 export type { CreateMcpTokenResponse } from './mcp/create-mcp-token-response.interface';
+export type { McpSaveLinkArguments } from './mcp/mcp-save-link-arguments.interface';
 export type { McpTokenSummary } from './mcp/mcp-token-summary.interface';
 export type { McpTokensResponse } from './mcp/mcp-tokens-response.interface';
 export { MCP_ENDPOINT } from './mcp/mcp-endpoint.const';

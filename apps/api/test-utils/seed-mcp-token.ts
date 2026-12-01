@@ -1,3 +1,4 @@
+import { MCP_TOKEN_ACCESS, type McpTokenAccess } from '@shelfmark/contracts';
 import type { PrismaService } from '../src/prisma/prisma.service';
 import { generateToken } from '../src/mcp/tokens/generate-token';
 import type { SeededMcpToken } from './models/seeded-mcp-token.interface';
@@ -9,7 +10,7 @@ import type { SeededMcpToken } from './models/seeded-mcp-token.interface';
 export async function seedMcpToken(
   prisma: PrismaService,
   userId: string,
-  options: { includeNotes?: boolean; name?: string } = {},
+  options: { includeNotes?: boolean; name?: string; access?: McpTokenAccess } = {},
 ): Promise<SeededMcpToken> {
   const generated = generateToken();
   const row = await prisma.mcpToken.create({
@@ -17,6 +18,7 @@ export async function seedMcpToken(
       userId,
       name: options.name ?? 'Test client',
       includeNotes: options.includeNotes ?? false,
+      access: options.access ?? MCP_TOKEN_ACCESS.Read,
       tokenHash: generated.hash,
       last4: generated.last4,
     },

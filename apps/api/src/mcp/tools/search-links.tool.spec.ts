@@ -4,7 +4,7 @@ import type { McpMeaningSearch } from '../models/mcp-meaning-search.interface';
 import { MCP_TOOL_CALL_KIND } from '../models/mcp-tool-call-kind.const';
 import { SearchLinksTool } from './search-links.tool';
 
-const PRINCIPAL = { userId: 'u1', tokenId: 't1', includeNotes: false };
+const PRINCIPAL = { userId: 'u1', tokenId: 't1', includeNotes: false, access: 'read' as const };
 
 function row(id: string): McpLinkRow {
   return {

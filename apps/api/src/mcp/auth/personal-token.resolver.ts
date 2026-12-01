@@ -5,6 +5,7 @@ import type { McpAuthResolver } from '../models/mcp-auth-resolver.interface';
 import { MCP_ACCOUNT_SELECT } from '../models/mcp-account-select.const';
 import type { McpCaller } from '../models/mcp-caller.interface';
 import { hashToken } from '../tokens/hash-token';
+import { toMcpTokenAccess } from '../tokens/to-mcp-token-access';
 import { parseBearerToken } from './parse-bearer-token';
 
 /**
@@ -25,6 +26,7 @@ export class PersonalTokenResolver implements McpAuthResolver {
         id: true,
         userId: true,
         includeNotes: true,
+        access: true,
         expiresAt: true,
         user: { select: MCP_ACCOUNT_SELECT },
       },
@@ -32,7 +34,12 @@ export class PersonalTokenResolver implements McpAuthResolver {
     if (!row) return null;
     if (row.expiresAt !== null && row.expiresAt.getTime() <= now.getTime()) return null;
     return {
-      principal: { userId: row.userId, tokenId: row.id, includeNotes: row.includeNotes },
+      principal: {
+        userId: row.userId,
+        tokenId: row.id,
+        includeNotes: row.includeNotes,
+        access: toMcpTokenAccess(row.access),
+      },
       account: row.user,
     };
   }

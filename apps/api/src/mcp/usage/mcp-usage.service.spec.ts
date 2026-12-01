@@ -104,6 +104,41 @@ describe('McpUsageService', () => {
     expect(await database.prisma.mcpTokenUsage.count()).toBe(0);
   });
 
+  it('counts saves per UTC day, refuses past the save cap and gives a save back', async () => {
+    const now = new Date('2026-12-02T10:00:00Z');
+    await database.prisma.mcpTokenUsage.create({
+      data: {
+        tokenId,
+        day: new Date('2026-12-02'),
+        calls: 7,
+        saves: MCP_LIMIT.SavesPerTokenPerDay - 1,
+      },
+    });
+    expect(await usage.reserveSave(tokenId, now)).toBe(true);
+    expect(await usage.reserveSave(tokenId, now)).toBe(false);
+    expect((await rows())[0]).toMatchObject({ calls: 7, saves: MCP_LIMIT.SavesPerTokenPerDay });
+    await usage.releaseSave(tokenId, now);
+    expect((await rows())[0].saves).toBe(MCP_LIMIT.SavesPerTokenPerDay - 1);
+    // A new day starts at zero, and creates the row without a call.
+    expect(await usage.reserveSave(tokenId, new Date('2026-12-03T00:00:01Z'))).toBe(true);
+    expect((await rows())[1]).toMatchObject({ calls: 0, saves: 1 });
+    // Never below zero.
+    await usage.releaseSave(tokenId, new Date('2026-12-03T00:00:02Z'));
+    await usage.releaseSave(tokenId, new Date('2026-12-03T00:00:03Z'));
+    expect((await rows())[1].saves).toBe(0);
+  });
+
+  it('gives no save to a token that is gone, whether the row or the foreign key says so', async () => {
+    expect(await usage.reserveSave('0192e3a0-0000-7000-8000-0000000000ff')).toBe(false);
+    const raceFk = Object.assign(new Error('fk'), { code: 'P2003' });
+    const racing = (error: unknown) =>
+      new McpUsageService({
+        $queryRaw: vi.fn().mockRejectedValue(error),
+      } as unknown as PrismaService);
+    expect(await racing(raceFk).reserveSave(tokenId)).toBe(false);
+    await expect(racing('boom').reserveSave(tokenId)).rejects.toBe('boom');
+  });
+
   it('reads a foreign key error of a revoke racing the statement as revoked', async () => {
     const raceFk = Object.assign(new Error('fk'), {
       code: 'P2010',

@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { LinkCreateModule } from '../links/create/link-create.module';
 import { TagsModule } from '../tags/tags.module';
 import { PersonalTokenResolver } from './auth/personal-token.resolver';
 import { McpDispatcher } from './json-rpc/dispatch';
@@ -13,16 +14,16 @@ import { GetLinkTool } from './tools/get-link.tool';
 import { ListFoldersTool } from './tools/list-folders.tool';
 import { ListTagsTool } from './tools/list-tags.tool';
 import { McpToolRegistry } from './tools/mcp-tool.registry';
+import { SaveLinkTool } from './tools/save-link.tool';
 import { SearchLinksTool } from './tools/search-links.tool';
 import { McpTokensService } from './tokens/mcp-tokens.service';
 import { McpUsageService } from './usage/mcp-usage.service';
 
 /**
- * Shelfmark MCP server (#395, ADR 0054): personal tokens (session routes) and the read-only
- * Streamable HTTP endpoint `/api/mcp` (bearer token only, never a cookie).
+ * Shelfmark MCP server (#395, ADR 0054): personal tokens (session routes) and the Streamable HTTP endpoint `/api/mcp` (bearer token only, never a cookie).
  */
 @Module({
-  imports: [TagsModule],
+  imports: [TagsModule, LinkCreateModule],
   controllers: [McpTokensController, McpController],
   providers: [
     McpTokensService,
@@ -36,6 +37,7 @@ import { McpUsageService } from './usage/mcp-usage.service';
     GetLinkTool,
     ListFoldersTool,
     ListTagsTool,
+    SaveLinkTool,
     McpToolRegistry,
     McpDispatcher,
     McpServerService,

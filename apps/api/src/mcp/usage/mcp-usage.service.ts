@@ -68,4 +68,33 @@ export class McpUsageService {
     if (row.calls === null) return { kind: MCP_USAGE_OUTCOME.Capped };
     return { kind: MCP_USAGE_OUTCOME.Counted, calls: row.calls };
   }
+
+  /**
+   * Takes one of today's `SavesPerTokenPerDay` saves of the token (the `save_link` tool's own cap, on
+   * top of the call cap): one statement, atomic across instances. `false` when the cap is reached or
+   * the token is gone; nothing is written then.
+   */
+  async reserveSave(tokenId: string, now = new Date()): Promise<boolean> {
+    const day = usageDay(now);
+    try {
+      const rows = await this.prisma.$queryRaw<{ saves: number }[]>`
+        INSERT INTO mcp_token_usage (token_id, day, calls, saves)
+        SELECT id, ${day}::date, 0, 1 FROM mcp_tokens WHERE id = ${tokenId}::uuid
+        ON CONFLICT (token_id, day) DO UPDATE SET saves = mcp_token_usage.saves + 1
+        WHERE mcp_token_usage.saves < ${MCP_LIMIT.SavesPerTokenPerDay}
+        RETURNING saves`;
+      return rows.length > 0;
+    } catch (error) {
+      if (isForeignKeyViolation(error)) return false;
+      throw error;
+    }
+  }
+
+  /** Gives a reserved save back when the create failed (never below zero). */
+  async releaseSave(tokenId: string, now = new Date()): Promise<void> {
+    const day = usageDay(now);
+    await this.prisma.$executeRaw`
+      UPDATE mcp_token_usage SET saves = GREATEST(saves - 1, 0)
+      WHERE token_id = ${tokenId}::uuid AND day = ${day}::date`;
+  }
 }
