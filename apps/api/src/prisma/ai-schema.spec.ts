@@ -30,13 +30,13 @@ describe('AI schema (#389)', () => {
       },
     });
 
-  it('defaults the plan to free without an AI pack, and AI settings to off', async () => {
+  it('defaults the plan to free without an AI pack, and AI settings to on', async () => {
     const user = await createUser();
     expect(user.plan).toBe('free');
     expect(user.aiPack).toBe(false);
     const settings = await database.prisma.aiSettings.create({ data: { userId: user.id } });
     expect(settings).toMatchObject({
-      enabled: false,
+      enabled: true,
       folderMode: 'suggest',
       tagsMode: 'suggest',
       summaries: true,

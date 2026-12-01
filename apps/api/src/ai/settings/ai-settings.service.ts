@@ -26,6 +26,7 @@ import { AiSearchStatusService } from '../embeddings/ai-search-status.service';
 import { AiProviderRegistry } from '../providers/ai-provider.registry';
 import { stopScopedRun } from '../backfill/close-import-pass';
 import { AiUsageService } from '../usage/ai-usage.service';
+import { ensureAiSettingsRow } from './ensure-ai-settings-row';
 import { aiEntitlements } from './ai-entitlements';
 import { toBackfillStatus } from './to-backfill-status';
 import { toStoredAiSettings } from './to-ai-settings';
@@ -52,8 +53,8 @@ const SETTINGS_SELECT = {
 } as const;
 
 /**
- * Settings › AI (#389). A user without an `ai_settings` row has the defaults with AI off; the row is
- * written by the first `PATCH`. Turning AI off stops what is queued: pending and running jobs are
+ * Settings › AI (#389). A user without an `ai_settings` row has the defaults with AI on (ADR 0063 section 7);
+ * the row is written the first time it is needed (`read`) or by the first `PATCH`. Turning AI off stops what is queued: pending and running jobs are
  * skipped (`off`; a running job's result is discarded when it finishes, see `AiApplyService`), a
  * running backfill stops and open batches are cancelled. What was generated stays.
  */
@@ -70,8 +71,14 @@ export class AiSettingsService {
     private readonly askUsage: AskUsageService,
   ) {}
 
-  /** The stored settings of the user (defaults when there is no row). */
+  /**
+   * The stored settings of the user. A missing row is created with the defaults (AI on) first: the
+   * leases, the allowance and the backfill update it in plain SQL and need it to exist.
+   */
   async read(db: AiDbClient, userId: string): Promise<StoredAiSettings> {
+    const found = await db.aiSettings.findUnique({ where: { userId }, select: SETTINGS_SELECT });
+    if (found) return toStoredAiSettings(found);
+    await ensureAiSettingsRow(db, userId);
     const row = await db.aiSettings.findUnique({ where: { userId }, select: SETTINGS_SELECT });
     return toStoredAiSettings(row);
   }

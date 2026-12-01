@@ -20,6 +20,7 @@ import { AiUsageService } from '../usage/ai-usage.service';
 import { AiSearchStatusService } from './ai-search-status.service';
 import { buildEmbeddingText, embeddingTextHash } from './build-embedding-text';
 import { toVectorLiteral } from './embedding-sql';
+import { ensureAiSettingsRow } from '../settings/ensure-ai-settings-row';
 
 /**
  * The embed pass (ADR 0052 point 4): no job rows; per user it works on the derived set of live links
@@ -54,6 +55,7 @@ export class AiEmbedService {
    */
   async kick(userId: string): Promise<void> {
     try {
+      await ensureAiSettingsRow(this.prisma, userId);
       const on = await this.prisma.aiSettings.findFirst({
         where: { userId, enabled: true, meaningSearch: true },
         select: { userId: true },

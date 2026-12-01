@@ -1,0 +1,90 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { PGlite } from '@electric-sql/pglite';
+import { MIGRATIONS_DIR, migrationFiles } from '../../test-utils/migration-files';
+import { PGLITE_EXTENSIONS } from '../../test-utils/pglite-template';
+
+const MIGRATION = '20270102120000_ai_default_on';
+
+interface Row {
+  email: string;
+  enabled: boolean;
+}
+
+describe('migration 20270102120000_ai_default_on (AI on by default, ADR 0063 section 7)', () => {
+  let db: PGlite;
+
+  beforeAll(async () => {
+    db = await PGlite.create({ extensions: PGLITE_EXTENSIONS });
+    // Every migration before this one: the database as it was when the rule runs.
+    for (const file of migrationFiles()) {
+      if (file.includes(MIGRATION)) break;
+      await db.exec(readFileSync(file, 'utf8'));
+    }
+  });
+
+  afterAll(async () => {
+    await db.close();
+  });
+
+  const user = async (email: string): Promise<string> => {
+    const { rows } = await db.query<{ id: string }>(
+      `INSERT INTO users (id, name, email, email_verified, created_at, updated_at)
+       VALUES (gen_random_uuid(), $1, $2, true, now(), now()) RETURNING id`,
+      [email, email],
+    );
+    return rows[0].id;
+  };
+
+  const settings = async (
+    email: string,
+    columns: { enabled: boolean; enabledAt?: string; announcementSeenAt?: string },
+  ): Promise<void> => {
+    const id = await user(email);
+    await db.query(
+      `INSERT INTO ai_settings (user_id, enabled, enabled_at, announcement_seen_at, updated_at)
+       VALUES ($1, $2, $3, $4, now())`,
+      [id, columns.enabled, columns.enabledAt ?? null, columns.announcementSeenAt ?? null],
+    );
+  };
+
+  const read = async (): Promise<Record<string, boolean>> => {
+    const { rows } = await db.query<Row>(
+      `SELECT u.email, s.enabled FROM ai_settings s JOIN users u ON u.id = s.user_id`,
+    );
+    return Object.fromEntries(rows.map((row) => [row.email, row.enabled]));
+  };
+
+  it('switches on only the rows that never decided and keeps every other choice', async () => {
+    const now = '2026-11-01T10:00:00Z';
+    await settings('never@example.test', { enabled: false });
+    await settings('turned-off@example.test', { enabled: false, enabledAt: now });
+    await settings('declined@example.test', { enabled: false, announcementSeenAt: now });
+    await settings('turned-off-after-announcement@example.test', {
+      enabled: false,
+      enabledAt: now,
+      announcementSeenAt: now,
+    });
+    await settings('on@example.test', { enabled: true, enabledAt: now });
+    const withoutRow = await user('no-row@example.test');
+
+    await db.exec(readFileSync(join(MIGRATIONS_DIR, MIGRATION, 'migration.sql'), 'utf8'));
+
+    expect(await read()).toEqual({
+      'never@example.test': true,
+      'turned-off@example.test': false,
+      'declined@example.test': false,
+      'turned-off-after-announcement@example.test': false,
+      'on@example.test': true,
+    });
+    // A user without a row gets none from the migration: the service reads it as on.
+    const { rows } = await db.query(`SELECT 1 FROM ai_settings WHERE user_id = $1`, [withoutRow]);
+    expect(rows).toHaveLength(0);
+  });
+
+  it('makes AI on the column default for a row created afterwards', async () => {
+    const id = await user('later@example.test');
+    await db.query(`INSERT INTO ai_settings (user_id, updated_at) VALUES ($1, now())`, [id]);
+    expect((await read())['later@example.test']).toBe(true);
+  });
+});

@@ -25,7 +25,7 @@ function isBackfillState(value: string): value is AiBackfillState {
   return BACKFILL_STATES.includes(value);
 }
 
-/** A row (or none: the defaults, AI off); anything a hand edit put past the CHECKs reads as the default. */
+/** A row (or none: the defaults, AI on); anything a hand edit put past the CHECKs reads as the default. */
 export function toStoredAiSettings(row: AiSettingsRow | null): StoredAiSettings {
   if (row === null) {
     return {

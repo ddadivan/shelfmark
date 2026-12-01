@@ -146,7 +146,11 @@ describe('POST /api/imports/groups (#387, ADR 0056 decision 10)', () => {
       await aiPack();
       const res = await a.post(GROUPS).send({ links: FILE, folderNames: [] }).expect(409);
       expect(res.body.message).toBe(IMPORT_ERROR_MESSAGE.AiUnavailable);
-      expect(await t.db.prisma.aiSettings.count()).toBe(0);
+      expect(await settingsRow()).toMatchObject({
+        enabled: false,
+        backfillUsed: 0,
+        importAiPrepaid: 0,
+      });
     });
 
     it('is 409 AiUnavailable on a plan without the allowance for existing links', async () => {

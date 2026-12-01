@@ -13,6 +13,7 @@ import { AI_CATCH_UP_LIMIT } from '../models/ai-catch-up-limit.const';
 import { AI_BACKFILL_LIMIT } from '../models/ai-backfill-limit.const';
 import { AI_JOB_STATE } from '../models/ai-job-state.const';
 import { AiSettingsService } from '../settings/ai-settings.service';
+import { ensureAiSettingsRow } from '../settings/ensure-ai-settings-row';
 import { AiBackfillService } from './ai-backfill.service';
 
 /** Link AI states a pass may (re)process, like the backfill itself. */
@@ -68,6 +69,7 @@ export class AiImportPassService {
   async begin(userId: string, importId: string): Promise<void> {
     let startRun = false;
     const state = await this.prisma.$transaction(async (tx): Promise<ImportAiState | null> => {
+      await ensureAiSettingsRow(tx, userId);
       const locked = await tx.$queryRaw<{ enabled: boolean; state: string; used: number }[]>`
         SELECT enabled, backfill_state AS state, backfill_used AS used FROM ai_settings
         WHERE user_id = ${userId}::uuid FOR UPDATE`;

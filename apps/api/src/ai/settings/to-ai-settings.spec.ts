@@ -22,7 +22,7 @@ const ROW = {
 };
 
 describe('toStoredAiSettings', () => {
-  it('answers the defaults with AI off when there is no row', () => {
+  it('answers the defaults with AI on when there is no row', () => {
     expect(toStoredAiSettings(null)).toEqual({
       settings: AI_SETTINGS_DEFAULT,
       enabledAt: null,
@@ -34,7 +34,7 @@ describe('toStoredAiSettings', () => {
       backfillUsed: 0,
       embedFailedAt: null,
     });
-    expect(AI_SETTINGS_DEFAULT.enabled).toBe(false);
+    expect(AI_SETTINGS_DEFAULT.enabled).toBe(true);
   });
 
   it('maps a row', () => {
