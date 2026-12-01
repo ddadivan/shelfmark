@@ -1,4 +1,6 @@
 import {
+  DEMO_LIMIT,
+  HIGHLIGHT_ERROR_MESSAGE,
   HIGHLIGHT_LIMIT,
   type HighlightRevisitResponse,
   type HighlightSummaryResponse,
@@ -69,5 +71,29 @@ describe('demo seed: highlights', () => {
         expect(copy.paragraphs.filter((paragraph) => paragraph.includes(quote))).toHaveLength(1);
       }
     }
+  });
+
+  it('caps a demo sandbox at DEMO_LIMIT.MaxHighlights with the usual message', async () => {
+    const demo = await signInDemo(t.app, t.baseUrl);
+    const agent = asUser(t.app, demo);
+    const copy = DEMO_READER_COPIES[0]!;
+    const link = await t.db.prisma.link.findFirstOrThrow({
+      where: { userId: demo.userId, url: copy.url },
+    });
+    const existing = await t.db.prisma.highlight.count({ where: { userId: demo.userId } });
+    await t.db.prisma.$executeRaw`
+      INSERT INTO highlights (id, user_id, link_id, text, start_offset, end_offset, text_hash, updated_at)
+      SELECT gen_random_uuid(), ${demo.userId}::uuid, ${link.id}::uuid, 'row ' || g, 1000 + g * 10,
+             1005 + g * 10, repeat('a', 64), now()
+      FROM generate_series(1, ${DEMO_LIMIT.MaxHighlights - existing}::int) AS g`;
+    const first = (
+      (await agent.get(`/api/links/${link.id}/highlights`).expect(200))
+        .body as LinkHighlightsResponse
+    ).items[0]!;
+    const res = await agent
+      .post(`/api/links/${link.id}/highlights`)
+      .send({ startOffset: first.startOffset, endOffset: first.endOffset, text: first.text })
+      .expect(409);
+    expect((res.body as { message: string }).message).toBe(HIGHLIGHT_ERROR_MESSAGE.PerUser);
   });
 });

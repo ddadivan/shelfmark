@@ -6,6 +6,9 @@ import {
   type ReaderArticleResponse,
 } from '@shelfmark/contracts';
 import { vi } from 'vitest';
+import { PrismaService } from '../../prisma/prisma.service';
+import { READER_STORE_TRANSACTION } from '../models/reader-store-transaction.const';
+import { READER_CACHE } from '../models/reader-cache.const';
 import { createAuthTestApp } from '../../../test-utils/auth-test-app';
 import { createIsolationUsers } from '../../../test-utils/isolation/create-isolation-users';
 import { asUser } from '../../../test-utils/isolation/test-agent';
@@ -227,5 +230,154 @@ describe('highlights are re-anchored when a new copy is stored', () => {
     expect(await t.db.prisma.linkShare.count({ where: { linkId: id } })).toBe(0);
     expect(await t.db.prisma.linkReaderArticle.count({ where: { linkId: id } })).toBe(0);
     expect(await row(mine.id)).toMatchObject({ text: SENTENCE, linkId: id });
+  });
+  it('stores a large copy with 300 highlights in one transaction with explicit limits', async () => {
+    const paragraphs = Array.from(
+      { length: 380 },
+      (_, n) =>
+        `<p>Paragraph number ${n} of the long essay says something distinct about subject ${n}, and then continues with enough plain words to look like prose rather than navigation or boilerplate text.</p>`,
+    );
+    fetch.mockResolvedValue({
+      finalUrl: URL_A,
+      status: 200,
+      contentType: 'text/html',
+      body: `<!doctype html><html><head><title>Long</title></head><body><article>${paragraphs.join('')}</article></body></html>`,
+    });
+    const id = await link();
+    const rows = Array.from({ length: 300 }, (_, n) => ({
+      userId: users.owner.userId,
+      linkId: id,
+      text: `says something distinct about subject ${n},`,
+      startOffset: n * 7,
+      endOffset: n * 7 + 40,
+      textHash: OLD_HASH,
+    }));
+    await t.db.prisma.highlight.createMany({ data: rows });
+    const spy = vi.spyOn(t.app.get(PrismaService), '$transaction');
+    await read(id);
+    const options = spy.mock.calls.map((call) => call[1]).find((value) => value !== undefined);
+    expect(options).toEqual(READER_STORE_TRANSACTION);
+    expect(READER_STORE_TRANSACTION.timeout).toBeGreaterThan(5_000);
+    spy.mockRestore();
+
+    const canonical = await storedCanonical(id);
+    const stored = await t.db.prisma.highlight.findMany({ where: { linkId: id } });
+    expect(stored).toHaveLength(300);
+    expect(stored.every((item) => item.anchored && item.textHash === canonical.hash)).toBe(true);
+    expect(
+      stored.every((item) => canonical.text.slice(item.startOffset, item.endOffset) === item.text),
+    ).toBe(true);
+  }, 60_000);
+
+  describe('a kept older copy', () => {
+    const keptAt = (linkId: string): Promise<unknown> =>
+      t.db.prisma.linkReaderArticle
+        .findUniqueOrThrow({ where: { linkId } })
+        .then((stored) => (stored.article as Record<string, unknown>)['keptAttemptAt']);
+
+    it('is not extracted and re-planned on every open, only after the retry time', async () => {
+      const id = await link();
+      await storeCopy(id, legacy('A passage only the old copy has.'));
+      await highlight(id, 'only the old copy', 10, true);
+      expect((await read(id)).article?.title).toBe('Old title');
+      expect(fetch).toHaveBeenCalledTimes(1);
+      expect(typeof (await keptAt(id))).toBe('number');
+
+      expect((await read(id)).article?.title).toBe('Old title');
+      expect((await read(id)).article?.title).toBe('Old title');
+      expect(fetch).toHaveBeenCalledTimes(1);
+
+      await t.db.prisma.$executeRaw`
+        UPDATE link_reader_articles
+        SET article = jsonb_set(article, '{keptAttemptAt}', to_jsonb(${Date.now() - READER_CACHE.FailedRetryMs - 1000}::bigint))
+        WHERE link_id = ${id}::uuid`;
+      await read(id);
+      expect(fetch).toHaveBeenCalledTimes(2);
+      expect(typeof (await keptAt(id))).toBe('number');
+    });
+
+    it('also waits after the page could not be read', async () => {
+      fetch.mockRejectedValue(new Error('down'));
+      const id = await link();
+      await storeCopy(id, legacy('Old text'));
+      await read(id);
+      await read(id);
+      expect(fetch).toHaveBeenCalledTimes(1);
+    });
+
+    it('is dropped when a new copy is written', async () => {
+      const id = await link();
+      await storeCopy(id, legacy(SENTENCE));
+      await t.db.prisma.$executeRaw`
+        UPDATE link_reader_articles
+        SET article = jsonb_set(article, '{keptAttemptAt}', to_jsonb(1::bigint))
+        WHERE link_id = ${id}::uuid`;
+      expect((await read(id)).article?.title).toBe('Slow bread at home');
+      expect(await keptAt(id)).toBeUndefined();
+    });
+  });
+
+  it('orphans the later of two own highlights that land on the same range', async () => {
+    const id = await link();
+    const base = {
+      userId: users.owner.userId,
+      linkId: id,
+      text: SENTENCE,
+      startOffset: 500,
+      endOffset: 500 + SENTENCE.length,
+      textHash: OLD_HASH,
+    };
+    const later = await t.db.prisma.highlight.create({
+      data: { ...base, createdAt: new Date('2026-06-02T00:00:00Z') },
+    });
+    const earlier = await t.db.prisma.highlight.create({
+      data: { ...base, createdAt: new Date('2026-06-01T00:00:00Z') },
+    });
+    const received = await t.db.prisma.highlight.create({
+      data: {
+        ...base,
+        origin: HIGHLIGHT_ORIGIN.Received,
+        fromName: 'Ana',
+        createdAt: new Date('2026-06-03T00:00:00Z'),
+      },
+    });
+    await read(id);
+    expect((await row(earlier.id)).anchored).toBe(true);
+    expect(await row(later.id)).toMatchObject({ anchored: false, startOffset: 500 });
+    // Received copies are the sender's text and are not held to the own-overlap rule.
+    expect((await row(received.id)).anchored).toBe(true);
+  });
+
+  describe('a highlight created while the copy is extracted again', () => {
+    it.each([0, 15, 40, 90])(
+      'leaves every anchored highlight true to the stored copy (%i ms)',
+      async (delay) => {
+        const id = await link();
+        const old = legacy('Intro before the article.', SENTENCE);
+        await storeCopy(id, old);
+        const oldCanonical = readerArticleText(parseStoredArticle(old) as ReaderArticle);
+        fetch.mockImplementation(async () => {
+          await new Promise((resolve) => setTimeout(resolve, delay));
+          return { finalUrl: URL_A, status: 200, contentType: 'text/html', body: HTML };
+        });
+        const quote = 'Intro before the article.';
+        const [reading, creating] = await Promise.all([
+          a.get(`/api/links/${id}/reader`),
+          a
+            .post(`/api/links/${id}/highlights`)
+            .send({ startOffset: 0, endOffset: quote.length, text: quote }),
+        ]);
+        expect(reading.status).toBe(200);
+        expect([201, 409]).toContain(creating.status);
+        expect(oldCanonical.text.startsWith(quote)).toBe(true);
+
+        const canonical = await storedCanonical(id);
+        for (const item of await t.db.prisma.highlight.findMany({ where: { linkId: id } })) {
+          if (!item.anchored) continue;
+          expect(canonical.text.slice(item.startOffset, item.endOffset)).toBe(item.text);
+          expect(item.textHash).toBe(canonical.hash);
+        }
+      },
+    );
   });
 });

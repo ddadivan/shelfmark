@@ -631,6 +631,14 @@ describe('highlights', () => {
       const theirs = await linkOf(users.intruder.userId);
       await insertRows(users.intruder.userId, theirs, 3, { createdAt: old });
       expect(await revisit()).toEqual({ items: [] });
+      const ids = (count: number): string =>
+        Array.from({ length: count }, () => randomUuidV7()).join(',');
+      await a
+        .get(`/api/highlights/revisit?exclude=${ids(HIGHLIGHT_LIMIT.RevisitExcludeMax)}`)
+        .expect(200);
+      await a
+        .get(`/api/highlights/revisit?exclude=${ids(HIGHLIGHT_LIMIT.RevisitExcludeMax + 1)}`)
+        .expect(400);
       await a.get('/api/highlights/revisit?exclude=nope').expect(400);
       await a.get(`/api/highlights/revisit?exclude=${randomUuidV7()},bad`).expect(400);
     });
