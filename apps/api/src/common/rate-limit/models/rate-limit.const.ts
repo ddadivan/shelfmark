@@ -107,4 +107,18 @@ export const RATE_LIMIT = {
   // AI groups by topic (ADR 0056 decision 10): an embedding pass and a model call each; once per file.
   // Also the limit of the `DELETE` that releases the units again.
   ImportGroups: { limit: 10, ttl: HOUR_MS },
+  // Highlights and shares (ADR 0063): writes (create, note, remove) are one per selection, reads
+  // (lists, search, summary, revisit) one per page or settled query; the owner's share write, the
+  // anonymous page (strict, a capability lookup) and its favicon, the recipient's "Save to my shelf".
+  HighlightWrite: { limit: 60, ttl: MINUTE_MS },
+  HighlightRead: { limit: 60, ttl: MINUTE_MS },
+  LinkShareWrite: { limit: 20, ttl: MINUTE_MS },
+  PublicHighlights: { limit: 30, ttl: MINUTE_MS },
+  PublicHighlightsFavicon: { limit: 120, ttl: MINUTE_MS },
+  SharedSave: { limit: 10, ttl: MINUTE_MS },
+  // Digest save and delete (cheap writes), the AI draft (one model call each), Ask about an article
+  // (a streamed model answer).
+  DigestWrite: { limit: 30, ttl: MINUTE_MS },
+  DigestDraft: { limit: 10, ttl: MINUTE_MS },
+  ArticleAsk: { limit: 10, ttl: MINUTE_MS },
 } as const satisfies Record<string, RateLimitPreset>;
