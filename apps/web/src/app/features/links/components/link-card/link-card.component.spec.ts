@@ -356,6 +356,36 @@ describe('LinkCardComponent', () => {
     expect(requested).toHaveBeenCalledTimes(1);
   });
 
+  describe('Share with highlights (Reader next)', () => {
+    const MARKED: LinkResponse = { ...LINK, highlights: { count: 2, first: 'A passage.' } };
+
+    async function openMenu(link: LinkResponse) {
+      const result = await setup(link);
+      result.element
+        .querySelector<HTMLButtonElement>('button[aria-label="Actions for Angular overview"]')
+        ?.click();
+      await result.fixture.whenStable();
+      return result;
+    }
+
+    it('is in the actions menu of a link with highlights and emits shareHighlightsRequested', async () => {
+      const { fixture } = await openMenu(MARKED);
+      const requested = vi.fn();
+      fixture.componentInstance.shareHighlightsRequested.subscribe(requested);
+      menuItem('Share with highlights').click();
+      expect(requested).toHaveBeenCalledTimes(1);
+    });
+
+    it('is not offered for a link without highlights', async () => {
+      await openMenu({ ...LINK, highlights: null });
+      expect(
+        [...document.querySelectorAll('[role="menuitem"]')].some((item) =>
+          item.textContent?.includes('Share with highlights'),
+        ),
+      ).toBe(false);
+    });
+  });
+
   it('opens the actions menu with a right click on the card', async () => {
     const { fixture, element } = await setup();
     const requested = vi.fn();

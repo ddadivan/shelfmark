@@ -374,4 +374,28 @@ describe('LinkRowComponent', () => {
       expect(requested).toHaveBeenCalledTimes(1);
     });
   });
+  it('offers Share with highlights only for a link with highlights', async () => {
+    const withHighlights = await setup({ ...LINK, highlights: { count: 1, first: 'A passage.' } });
+    const shared = vi.fn();
+    withHighlights.fixture.componentInstance.shareHighlightsRequested.subscribe(shared);
+    withHighlights.element
+      .querySelector<HTMLButtonElement>('button[aria-label="Actions for Angular overview"]')
+      ?.click();
+    await withHighlights.fixture.whenStable();
+    menuItem('Share with highlights').click();
+    expect(shared).toHaveBeenCalledTimes(1);
+    TestBed.resetTestingModule();
+    document.querySelectorAll('.cdk-overlay-container > *').forEach((node) => node.remove());
+
+    const without = await setup({ ...LINK, highlights: null });
+    without.element
+      .querySelector<HTMLButtonElement>('button[aria-label="Actions for Angular overview"]')
+      ?.click();
+    await without.fixture.whenStable();
+    expect(
+      [...document.querySelectorAll('[role="menuitem"]')].some((item) =>
+        item.textContent?.includes('Share with highlights'),
+      ),
+    ).toBe(false);
+  });
 });
