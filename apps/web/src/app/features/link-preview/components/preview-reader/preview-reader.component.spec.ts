@@ -11,6 +11,9 @@ import { loadEnglish, provideTranslocoForTest } from '../../../../testing/transl
 import { PREVIEW_MODE } from '../../models/preview-mode.const';
 import { LinkPreviewService } from '../../services/link-preview.service';
 import { PreviewReaderService } from '../../services/preview-reader.service';
+import { NotebookService } from '../../../reader/notebook/services/notebook.service';
+import { ReaderComponent } from '@shelfmark/ui';
+import { HighlightsStore } from '../../../reader/highlights/services/highlights.store';
 import { PreviewReaderComponent } from './preview-reader.component';
 
 async function setup() {
@@ -90,5 +93,45 @@ describe('PreviewReaderComponent', () => {
     element.querySelector('ui-reader')?.dispatchEvent(new Event('scroll'));
     await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
     expect(reader.onProgress).toHaveBeenCalled();
+  });
+
+  it('scrolls the text to the offset a highlight asks for (Notebook, Open at this place)', async () => {
+    const { reader, fixture } = await setup();
+    reader.article.set({
+      version: 2,
+      title: 'The article',
+      author: null,
+      publishedAt: null,
+      minutes: 3,
+      blocks: [readerBlock(READER_BLOCK_KIND.Paragraph, 'A paragraph of the article text.')],
+    });
+    await fixture.whenStable();
+    const scroll = vi.spyOn(ReaderComponent.prototype, 'scrollToOffset');
+    TestBed.inject(NotebookService).scrollTo(12);
+    await fixture.whenStable();
+    expect(scroll).toHaveBeenCalledWith(12);
+  });
+
+  it('scrolls to the mark of the active highlight, which has a box (a text leaf has none)', async () => {
+    const { reader, fixture, element } = await setup();
+    reader.article.set({
+      version: 2,
+      title: 'The article',
+      author: null,
+      publishedAt: null,
+      minutes: 3,
+      blocks: [readerBlock(READER_BLOCK_KIND.Paragraph, 'A paragraph of the article text.')],
+    });
+    await fixture.whenStable();
+    const mark = document.createElement('mark');
+    mark.setAttribute('data-mark-id', 'h1');
+    mark.scrollIntoView = vi.fn();
+    element.querySelector('ui-reader')?.append(mark);
+    TestBed.inject(HighlightsStore).setActive('h1');
+    const leaf = vi.spyOn(ReaderComponent.prototype, 'scrollToOffset');
+    TestBed.inject(NotebookService).scrollTo(12);
+    await fixture.whenStable();
+    expect(mark.scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ block: 'center' }));
+    expect(leaf).not.toHaveBeenCalled();
   });
 });

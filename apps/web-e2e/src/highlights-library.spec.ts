@@ -112,7 +112,9 @@ test.describe('Highlights page (mock API)', () => {
       // A group with more than two highlights offers "+N more" and opens the rest.
       const more = page.getByRole('button', { name: /^\+\d+ more$/ }).first();
       await expect(more).toBeVisible();
-      const group = groups.filter({ has: more }).first();
+      // Found by its title: the button leaves the group once it was used.
+      const title = await groups.filter({ has: more }).first().getByRole('heading').innerText();
+      const group = groups.filter({ has: page.getByRole('heading', { name: title }) });
       const before = await group.locator('ui-highlight-card').count();
       expect(before).toBe(2);
       await more.click();
@@ -158,13 +160,19 @@ test.describe('Highlights page (mock API)', () => {
   test('a passage opens its article in Reader at that place', async ({ page }) => {
     await fakeThirdPartyPages(page.context());
     await openHighlights(page);
-    const passage = page.locator('.ui-highlight-card__quote-button').first();
+    // Not the orphaned one of the first article (it is in no copy of the text, so it has no place).
+    const passage = page
+      .locator('.ui-highlight-card__quote-button')
+      .filter({ hasNotText: 'earlier copy' })
+      .first();
     await passage.click();
     await expect(page).toHaveURL(/\/links\?.*preview=/);
     await expect(page.locator('ui-reader')).toBeVisible();
     // The parameter is used up once the Reader is there.
     await expect(page).not.toHaveURL(/highlight=/);
-    await expect(page.locator('ui-reader mark.ui-reader-spans__mark--active')).toBeInViewport();
+    await expect(
+      page.locator('ui-reader mark.ui-reader-spans__mark--active').first(),
+    ).toBeInViewport();
   });
 });
 
@@ -180,9 +188,14 @@ test.describe('Search and Revisit (mock API)', () => {
       const group = page.getByRole('region', { name: /^In your highlights/ });
       await expect(group).toBeVisible();
       expect(await group.locator('.search-highlights__row').count()).toBeLessThanOrEqual(3);
-      const mark = group.locator('ui-highlight mark').first();
-      await expect(mark).toBeVisible();
-      expect(await mark.evaluate((element) => getComputedStyle(element).fontWeight)).toBe('600');
+      const match = group.locator('ui-highlight b.ui-highlight__match').first();
+      await expect(match).toBeVisible();
+      const style = await match.evaluate((element) => {
+        const computed = getComputedStyle(element);
+        return { weight: Number(computed.fontWeight), line: computed.textDecorationLine };
+      });
+      expect(style.weight).toBeGreaterThanOrEqual(600);
+      expect(style.line).toContain('underline');
       await group.getByRole('link', { name: 'Show all in Highlights' }).click();
       await expect(page).toHaveURL(/\/highlights\?q=the/);
       await expect(page.locator('app-highlights-group').first()).toBeVisible();
@@ -229,7 +242,9 @@ test.describe('Search and Revisit (mock API)', () => {
       await expect(page).toHaveURL(/\/links\?.*preview=/);
       await expect(page.locator('ui-reader')).toBeVisible();
       await expect(page).not.toHaveURL(/highlight=/);
-      await expect(page.locator('ui-reader mark.ui-reader-spans__mark--active')).toBeInViewport();
+      await expect(
+        page.locator('ui-reader mark.ui-reader-spans__mark--active').first(),
+      ).toBeInViewport();
     },
   );
 });

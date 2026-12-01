@@ -26,6 +26,12 @@
       [meta]="counts()?.favorites?.toString()"
     />
     <app-library-tile
+      [href]="'/' + APP_PATH.Highlights"
+      icon="marker"
+      [label]="'highlights.page.title' | transloco"
+      [meta]="highlightsMeta()"
+    />
+    <app-library-tile
       [href]="'/' + APP_PATH.Recent"
       icon="clock"
       popup

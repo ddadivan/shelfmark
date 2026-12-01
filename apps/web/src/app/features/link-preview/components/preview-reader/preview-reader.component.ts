@@ -1,9 +1,12 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   effect,
+  ElementRef,
   inject,
+  Injector,
   untracked,
   viewChild,
 } from '@angular/core';
@@ -15,6 +18,7 @@ import {
   IconComponent,
   ProgressBarComponent,
   ReaderComponent,
+  ReducedMotion,
 } from '@shelfmark/ui';
 import { HighlightToolbarComponent } from '../../../reader/highlights/components/highlight-toolbar/highlight-toolbar.component';
 import { HighlightSelectionService } from '../../../reader/highlights/services/highlight-selection.service';
@@ -54,6 +58,9 @@ export class PreviewReaderComponent {
   protected readonly highlights = inject(HighlightsStore);
   protected readonly selection = inject(HighlightSelectionService);
   private readonly notebook = inject(NotebookService);
+  private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly motion = inject(ReducedMotion);
   private readonly view = viewChild(ReaderComponent);
   protected readonly toolbar = viewChild(HighlightToolbarComponent);
 
@@ -78,6 +85,33 @@ export class PreviewReaderComponent {
   protected readonly aiSummary = computed(
     () => this.preview.link()?.summarySource === SUMMARY_SOURCE.Ai,
   );
+
+  /**
+   * Scrolls the text to the active highlight once its mark is drawn. The mark is the target:
+   * `ReaderComponent.scrollToOffset` scrolls to a text leaf, a `display: contents` element that
+   * has no box, so on its own it does nothing (reported as a libs/ui gap); it stays the fallback
+   * for a highlight without a mark.
+   */
+  private scrollToHighlight(offset: number): void {
+    const id = this.highlights.activeId();
+    afterNextRender(
+      () => {
+        const mark =
+          id === null
+            ? null
+            : this.host.querySelector<HTMLElement>(`mark[data-mark-id="${CSS.escape(id)}"]`);
+        if (mark) {
+          mark.scrollIntoView({
+            block: 'center',
+            behavior: this.motion.reduced() ? 'auto' : 'smooth',
+          });
+        } else {
+          this.view()?.scrollToOffset(offset);
+        }
+      },
+      { injector: this.injector },
+    );
+  }
 
   constructor() {
     // A new link starts at the top of its text.
@@ -104,11 +138,11 @@ export class PreviewReaderComponent {
         untracked(() => this.reader.reloadArticle());
       }
     });
-    // A highlight chosen in the Notebook: scroll the article to it.
+    // A highlight chosen in the Notebook or opened from another page: scroll the article to it.
     effect(() => {
       const request = this.notebook.scrollRequest();
       if (request) {
-        untracked(() => this.view()?.scrollToOffset(request.offset));
+        untracked(() => this.scrollToHighlight(request.offset));
       }
     });
   }

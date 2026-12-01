@@ -48,6 +48,11 @@ export class MockHighlightsData {
   private readonly texts = new Map<string, ReaderText | null>();
   private seeded = false;
 
+  constructor() {
+    // The summaries are on the library's links from the moment this exists (the mock links API injects it).
+    this.ensureSeeded();
+  }
+
   /** Seeds the library once and puts the summaries on its links; safe to call often. */
   ensureSeeded(): void {
     if (this.seeded) {

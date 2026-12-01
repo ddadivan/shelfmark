@@ -76,11 +76,6 @@ export class MockLinksApi implements LinksApi {
   private readonly data = inject(MockLibraryData);
   /** The mock AI: queues a job per saved link and picks up the draft of Add link (#389). */
   private readonly ai = inject(MockAiData);
-  /**
-   * The mock highlights: they put the `highlights` summary on the library's links before a read.
-   * Optional because a spec that builds its own bare injector has none.
-   */
-  private readonly highlights = inject(MockHighlightsData, { optional: true });
   /** Links created per `idempotencyKey`: the same key answers the same link, like the server. */
   private readonly created = new Map<string, LinkResponse>();
   /** Ids whose images were "captured" by `captureImages`. */
@@ -88,9 +83,13 @@ export class MockLinksApi implements LinksApi {
   /** Ids saved by `createBatch` whose capture has not run yet (pending images, like the server). */
   private readonly pending = new Set<string>();
 
+  constructor() {
+    // Creating the mock highlights puts the `highlights` summary on the library's links. Optional:
+    // a spec that builds its own bare injector has none.
+    inject(MockHighlightsData, { optional: true });
+  }
+
   private get links(): LinkResponse[] {
-    // The first read puts the highlight summaries on the library's links.
-    this.highlights?.ensureSeeded();
     return this.data.links;
   }
 
