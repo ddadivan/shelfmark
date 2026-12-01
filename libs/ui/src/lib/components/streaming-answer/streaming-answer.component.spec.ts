@@ -122,6 +122,13 @@ describe('ui-streaming-answer', () => {
     expect(cite?.textContent).toBe('1');
   });
 
+  it('keeps the chip a nowrap flex row so the pilcrow and number never stack', () => {
+    const css = compileScss('lib/components/streaming-answer/streaming-answer.component.scss');
+    const rule = (css.match(/\.ui-streaming-answer__cite\s*\{[^}]*\}/g) ?? []).join('\n');
+    expect(rule).toContain('display: inline-flex');
+    expect(rule).toContain('white-space: nowrap');
+  });
+
   it('has no axe violations with paragraph chips', async () => {
     const { host, update } = setup();
     update((c) => {
