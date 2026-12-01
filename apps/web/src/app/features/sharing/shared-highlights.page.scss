@@ -1,0 +1,189 @@
+@use 'ui' as *;
+
+// SharePage / SharePhone: a 720px column under the logo bar: who shared it, the source line, the
+// title, Read the article and Save, the picked passages, the Digest, and for a guest the invitation.
+:host {
+  display: block;
+  min-height: 100dvh;
+  color: var(--text);
+  background: var(--bg);
+  font-family: var(--font-sans);
+}
+
+.shared {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: rem(768px);
+  margin: 0 auto;
+  padding: 0 var(--space-5) var(--space-8);
+}
+
+.shared__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: rem(56px);
+  padding-top: var(--space-4);
+}
+
+.shared__home {
+  display: inline-flex;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+
+  --ui-logo-size: 1.5rem;
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.shared__main {
+  display: flex;
+  flex-direction: column;
+}
+
+.shared__by,
+.shared__source {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  align-items: center;
+  margin: 0;
+  color: var(--text-muted);
+
+  @include type(secondary);
+}
+
+.shared__source {
+  margin-top: var(--space-6);
+
+  @include type(caption);
+}
+
+.shared__title {
+  margin: var(--space-2) 0 var(--space-5);
+  overflow-wrap: anywhere;
+
+  @include type(title);
+}
+
+.shared__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.shared__list {
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--sep);
+}
+
+.shared__digest {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-block: var(--space-6);
+  border-block-end: 1px solid var(--sep);
+}
+
+.shared__digest-title {
+  margin: 0;
+
+  @include type(heading);
+}
+
+.shared__digest-goal {
+  margin: 0;
+  color: var(--text-muted);
+
+  @include type(secondary);
+}
+
+.shared__digest-points {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding-inline-start: var(--space-5);
+
+  @include type(body);
+}
+
+.shared__attribution {
+  margin: var(--space-2) 0 var(--space-6);
+  color: var(--text-muted);
+
+  @include type(secondary);
+}
+
+.shared__cta {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.shared__cta-text {
+  flex: 1 1 14rem;
+  margin: 0;
+  color: var(--text-muted);
+
+  @include type(secondary);
+
+  strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+}
+
+.shared__status {
+  margin: 0;
+  color: var(--text-muted);
+  text-align: center;
+
+  @include type(body);
+}
+
+.shared__retry {
+  align-self: center;
+  margin-top: var(--space-4);
+}
+
+.shared__footer {
+  color: var(--text-muted);
+
+  @include type(caption);
+}
+
+.shared__footer-link {
+  color: inherit;
+  border-radius: var(--radius-sm);
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+// SharePhone: the two actions share one row, full-height touch targets, smaller title.
+@include phone {
+  .shared {
+    gap: var(--space-4);
+    padding-inline: var(--space-5);
+  }
+
+  .shared__title {
+    margin-bottom: var(--space-4);
+  }
+
+  .shared__actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(rem(140px), 1fr));
+  }
+}
