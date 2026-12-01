@@ -74,6 +74,7 @@ export class LinkSharesService {
   ): Promise<LinkShareResponse> {
     if (user.isDemo) throw new ForbiddenException(LINK_SHARE_ERROR_MESSAGE.DemoUser);
     const userId = user.id;
+    // The DTO already refuses repeats; this guards the count check below if the DTO ever changes.
     const ids = [...new Set(request.highlightIds)];
     try {
       return await withTokenRetry(() =>

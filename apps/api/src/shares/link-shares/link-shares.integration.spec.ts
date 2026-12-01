@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import {
   HIGHLIGHT_ERROR_MESSAGE,
   LINK_ERROR_MESSAGE,
@@ -88,6 +89,33 @@ describe('link shares: owner routes', () => {
       },
     });
     return row.id;
+  }
+
+  /** `count` more shares of the owner straight into the tables (each with one pick). */
+  async function seedShares(count: number): Promise<void> {
+    for (let n = 1; n <= count; n++) {
+      const linkId = await seedLink(t.db.prisma, users.owner.userId);
+      const row = await t.db.prisma.highlight.create({
+        data: {
+          userId: users.owner.userId,
+          linkId,
+          text: `row ${n}`,
+          startOffset: 0,
+          endOffset: 5,
+          textHash: 'b'.repeat(64),
+        },
+      });
+      const created = await t.db.prisma.linkShare.create({
+        data: {
+          userId: users.owner.userId,
+          linkId,
+          token: `t${String(n).padStart(9, '0')}${randomBytes(6).toString('hex')}`,
+        },
+      });
+      await t.db.prisma.linkShareHighlight.create({
+        data: { shareId: created.id, highlightId: row.id, userId: users.owner.userId, linkId },
+      });
+    }
   }
 
   it('data isolation of the share', async () => {
@@ -283,31 +311,7 @@ describe('link shares: owner routes', () => {
       .put(share(first))
       .send(body([firstHighlight]))
       .expect(200);
-    // Fill the rest straight into the tables.
-    for (let n = 1; n < LINK_SHARE_LIMIT.PerUserMax; n++) {
-      const linkId = await seedLink(t.db.prisma, users.owner.userId);
-      const row = await t.db.prisma.highlight.create({
-        data: {
-          userId: users.owner.userId,
-          linkId,
-          text: `row ${n}`,
-          startOffset: 0,
-          endOffset: 5,
-          textHash: 'b'.repeat(64),
-        },
-      });
-      const created = await t.db.prisma.linkShare.create({
-        data: { userId: users.owner.userId, linkId, token: `t${String(n).padStart(21, '0')}` },
-      });
-      await t.db.prisma.linkShareHighlight.create({
-        data: {
-          shareId: created.id,
-          highlightId: row.id,
-          userId: users.owner.userId,
-          linkId,
-        },
-      });
-    }
+    await seedShares(LINK_SHARE_LIMIT.PerUserMax - 1);
     const extra = await linkWithCopy();
     const extraHighlight = await highlight(extra, P1);
     const res = await a.put(share(extra)).send(body([extraHighlight]));
@@ -325,6 +329,37 @@ describe('link shares: owner routes', () => {
       .put(share(other))
       .send(body([otherHighlight]))
       .expect(200);
+  });
+
+  it('parallel first writes on one link end in one share with one token', async () => {
+    const id = await linkWithCopy();
+    const h = await highlight(id, P1);
+    const results = await Promise.all([
+      a.put(share(id)).send(body([h])),
+      a.put(share(id)).send(body([h], { showNotes: false })),
+      a.put(share(id)).send(body([h])),
+    ]);
+    for (const res of results) expect(res.status).toBe(200);
+    expect(new Set(results.map((res) => (res.body as LinkShareResponse).token)).size).toBe(1);
+    expect(await t.db.prisma.linkShare.count()).toBe(1);
+    expect(await t.db.prisma.linkShareHighlight.count()).toBe(1);
+  });
+
+  it('parallel first writes at the cap create exactly the last share', async () => {
+    await seedShares(LINK_SHARE_LIMIT.PerUserMax - 1);
+    const targets = await Promise.all(
+      [0, 1, 2].map(async () => {
+        const linkId = await linkWithCopy();
+        return { linkId, highlightId: await highlight(linkId, P1) };
+      }),
+    );
+    const results = await Promise.all(
+      targets.map((target) => a.put(share(target.linkId)).send(body([target.highlightId]))),
+    );
+    expect(results.map((res) => res.status).sort()).toEqual([200, 409, 409]);
+    expect(await t.db.prisma.linkShare.count({ where: { userId: users.owner.userId } })).toBe(
+      LINK_SHARE_LIMIT.PerUserMax,
+    );
   });
 
   it('answers 429 after RATE_LIMIT.LinkShareWrite writes', async () => {

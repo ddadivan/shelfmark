@@ -1,4 +1,5 @@
 import {
+  DEMO_LIMIT,
   HIGHLIGHT_LIMIT,
   HIGHLIGHT_ORIGIN,
   LINK_SHARE_ERROR_MESSAGE,
@@ -8,6 +9,7 @@ import {
   type SaveSharedHighlightsResponse,
 } from '@shelfmark/contracts';
 import { vi } from 'vitest';
+import { signInDemo } from '../../../test-utils/sign-in-demo';
 import { createAuthTestApp } from '../../../test-utils/auth-test-app';
 import { createIsolationUsers } from '../../../test-utils/isolation/create-isolation-users';
 import { anonymous, asUser } from '../../../test-utils/isolation/test-agent';
@@ -297,6 +299,50 @@ describe('shared highlights: Save to my shelf', () => {
     });
     expect(await saved()).toEqual({ linkId: copyId, created: false, added: 1 });
     expect(await saved()).toEqual({ linkId: copyId, created: false, added: 0 });
+  });
+
+  /** Rows straight into the table (caps): `count` own highlights of `userId` on `linkId`. */
+  async function fill(userId: string, linkId: string, count: number): Promise<void> {
+    await t.db.prisma.$executeRaw`
+      INSERT INTO highlights (id, user_id, link_id, text, start_offset, end_offset, text_hash)
+      SELECT gen_random_uuid(), ${userId}::uuid, ${linkId}::uuid, 'row ' || g, g, g + 1,
+             repeat('e', 64)
+      FROM generate_series(1, ${count}::int) AS g`;
+  }
+
+  it('leaves out the passages beyond the per-user cap', async () => {
+    const other = await seedLink(t.db.prisma, users.intruder.userId, {
+      url: 'https://other.test/',
+    });
+    const total = HIGHLIGHT_LIMIT.PerUserMax - 1;
+    // Spread over links so the per-link cap is not the one that bites.
+    for (let left = total, n = 0; left > 0; n++) {
+      const chunk = Math.min(left, HIGHLIGHT_LIMIT.PerLinkMax);
+      await fill(
+        users.intruder.userId,
+        n === 0 ? other : await seedLink(t.db.prisma, users.intruder.userId),
+        chunk,
+      );
+      left -= chunk;
+    }
+    const result = await saved();
+    expect(result.added).toBe(1);
+    expect(await t.db.prisma.highlight.count({ where: { userId: users.intruder.userId } })).toBe(
+      HIGHLIGHT_LIMIT.PerUserMax,
+    );
+    expect(await saved()).toMatchObject({ added: 0 });
+  });
+
+  it('holds a demo user to the demo highlight cap', async () => {
+    const demo = await signInDemo(t.app, t.baseUrl);
+    const demoAgent = asUser(t.app, demo);
+    const parking = await seedLink(t.db.prisma, demo.userId, { url: 'https://parking.test/' });
+    const held = await t.db.prisma.highlight.count({ where: { userId: demo.userId } });
+    await fill(demo.userId, parking, DEMO_LIMIT.MaxHighlights - 1 - held);
+    expect((await saved(demoAgent)).added).toBe(1);
+    expect(await t.db.prisma.highlight.count({ where: { userId: demo.userId } })).toBe(
+      DEMO_LIMIT.MaxHighlights,
+    );
   });
 
   it(`answers 429 after RATE_LIMIT.SharedSave saves`, async () => {

@@ -19,7 +19,7 @@ function liveShare(token: string): Prisma.LinkShareWhereUniqueInput {
 
 /**
  * The anonymous side of shared highlights (ADR 0063 section 4). A token is shape-checked first (no
- * query for garbage) and resolved with one indexed equality lookup on `link_shares.token`; a
+ * query for garbage) and resolved with one lookup for the share (an indexed equality on `link_shares.token`, its relations loaded with it); a
  * missing, malformed or revoked token, a trashed link and a share with no live pick are the same
  * 404. Only an allow-list leaves this service: the owner's first name while "Show my name" is on,
  * the link's title, URL, host, reading minutes and favicon path, the picked passages in reading
