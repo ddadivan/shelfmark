@@ -2,6 +2,8 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { axeViolations } from '../../../testing/axe';
 import { compileScss } from '../../../testing/scss';
+import { STREAMING_CITE_STYLE } from './models/streaming-cite-style.const';
+import type { StreamingCiteStyle } from './models/streaming-cite-style.type';
 import type { StreamingSegment } from './models/streaming-segment.type';
 import { StreamingAnswerComponent } from './streaming-answer.component';
 
@@ -16,6 +18,7 @@ const HOSTILE = '<img src=x onerror=alert(1)> **bold** [link](https://evil.examp
       [segments]="segments()"
       [streaming]="streaming()"
       [citeLabel]="citeLabel"
+      [citeStyle]="citeStyle()"
       [disabledCites]="disabled()"
       [status]="status()"
       [steps]="steps()"
@@ -42,6 +45,7 @@ class HostComponent {
   readonly status = signal<string | null>(null);
   readonly steps = signal<readonly string[]>([]);
   readonly cards = signal(false);
+  readonly citeStyle = signal<StreamingCiteStyle>(STREAMING_CITE_STYLE.Number);
   readonly citeLabel = (n: number): string => `Source ${n}`;
 }
 
@@ -90,6 +94,42 @@ describe('ui-streaming-answer', () => {
     expect(host.querySelector('.ui-streaming-answer__text')?.textContent).toBe(
       'Quickest is the weeknight ramen 1, and a tonkotsu 2.',
     );
+  });
+
+  it('renders the sage paragraph chip "¶N" as a labelled, keyboard-activatable button', () => {
+    const { host, update, cmp } = setup();
+    update((c) => {
+      c.citeStyle.set(STREAMING_CITE_STYLE.Paragraph);
+      c.segments.set([{ text: 'Link rot ' }, { cite: 2 }, { text: ' and drift ' }, { cite: 5 }]);
+      c.streaming.set(false);
+    });
+    const cites = host.querySelectorAll<HTMLButtonElement>('.ui-streaming-answer__cite');
+    expect([...cites].map((c) => c.textContent)).toEqual(['¶2', '¶5']);
+    expect([...cites].map((c) => c.getAttribute('aria-label'))).toEqual(['Source 2', 'Source 5']);
+    expect(
+      [...cites].every((c) => c.classList.contains('ui-streaming-answer__cite--paragraph')),
+    ).toBe(true);
+    expect(cites[0]?.tabIndex).toBe(0);
+    cites[1]?.click();
+    expect(cmp.clicks()).toEqual([5]);
+  });
+
+  it('keeps the numbered chip by default', () => {
+    const { host, update } = setup();
+    update((c) => c.segments.set([{ cite: 1 }]));
+    const cite = host.querySelector('.ui-streaming-answer__cite');
+    expect(cite?.classList.contains('ui-streaming-answer__cite--paragraph')).toBe(false);
+    expect(cite?.textContent).toBe('1');
+  });
+
+  it('has no axe violations with paragraph chips', async () => {
+    const { host, update } = setup();
+    update((c) => {
+      c.citeStyle.set(STREAMING_CITE_STYLE.Paragraph);
+      c.segments.set([{ text: 'Link rot ' }, { cite: 2 }]);
+      c.streaming.set(false);
+    });
+    expect(await axeViolations(host)).toEqual([]);
   });
 
   it('never turns answer text into markup', () => {
