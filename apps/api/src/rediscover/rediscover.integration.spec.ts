@@ -99,8 +99,18 @@ describe('Rediscover (F8)', () => {
     for (let i = 0; i < 12; i += 1) await old(owner(), `Old ${i}`);
     const service = t.app.get(RediscoverService);
     const user = { id: owner(), isDemo: false } as never;
-    const monday = new Date('2026-11-16T08:00:00.000Z');
-    const sunday = new Date('2026-11-22T20:00:00.000Z');
+    // The Monday of the current week, relative to now: the seeded links are 60 days old, so a fixed
+    // week would stop finding them once the calendar moves on.
+    const today = new Date();
+    const monday = new Date(
+      Date.UTC(
+        today.getUTCFullYear(),
+        today.getUTCMonth(),
+        today.getUTCDate() - ((today.getUTCDay() + 6) % 7),
+        8,
+      ),
+    );
+    const sunday = new Date(monday.getTime() + 6 * DAY + 12 * 60 * 60 * 1000);
     const first = titles(await service.block(user, monday));
     expect(first).toHaveLength(5);
     expect(titles(await service.block(user, sunday))).toEqual(first);
