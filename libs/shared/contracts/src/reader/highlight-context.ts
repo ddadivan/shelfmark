@@ -46,7 +46,10 @@ export function buildHighlightSelector(
  * "Paragraph N" of a highlight: `blockIndex + 1` of the leaf that holds `startOffset` (an offset on
  * a separator belongs to the next leaf), `null` when the offset is outside every leaf.
  */
-export function highlightBlockNumber(text: ReaderText, startOffset: number): number | null {
+export function highlightBlockNumber(
+  text: Pick<ReaderText, 'segments'>,
+  startOffset: number,
+): number | null {
   const segment = text.segments.find((candidate) => startOffset < candidate.end);
   if (segment === undefined || startOffset < 0) return null;
   return segment.blockIndex + 1;

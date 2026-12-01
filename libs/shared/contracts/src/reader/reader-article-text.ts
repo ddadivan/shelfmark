@@ -35,9 +35,13 @@ function listLeaves(
  * after their parent, each table cell), empty leaves skipped, joined with `"\n"`. Never includes
  * URLs, `imageUrl`, `alt` or a note's label. Pure and deterministic: the server stores offsets into
  * this text and the web maps a selection onto it. Changing which leaves count changes every offset,
- * so it goes with a `READER_ARTICLE_VERSION` bump.
+ * so it goes with a `READER_ARTICLE_VERSION` bump. `options.hash: false` leaves the hash out
+ * (`''`) when only the text and segments are used (block numbers of a list).
  */
-export function readerArticleText(article: ReaderArticle): ReaderText {
+export function readerArticleText(
+  article: ReaderArticle,
+  options: { hash?: boolean } = {},
+): ReaderText {
   const leaves: Leaf[] = [];
   article.blocks.forEach((block, blockIndex) => {
     switch (block.kind) {
@@ -72,5 +76,6 @@ export function readerArticleText(article: ReaderArticle): ReaderText {
     length += leaf.text.length;
   }
   const text = parts.join(READER_TEXT_SEPARATOR);
-  return { text, segments, hash: sha256Hex(text) };
+  // `hash: false` skips the SHA-256 (`hash` is then `''`) for callers that only need the segments.
+  return { text, segments, hash: options.hash === false ? '' : sha256Hex(text) };
 }

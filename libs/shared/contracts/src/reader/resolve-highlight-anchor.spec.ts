@@ -7,6 +7,7 @@ import {
   highlightBlockNumber,
   highlightContext,
 } from './highlight-context';
+import { normalizeReaderText } from './normalize-reader-text';
 import { readerArticleText } from './reader-article-text';
 import { resolveHighlightAnchor } from './resolve-highlight-anchor';
 
@@ -274,5 +275,18 @@ describe('highlightContext, buildHighlightSelector and highlightBlockNumber', ()
 
   it('returns null for the block number of an empty text', () => {
     expect(highlightBlockNumber(textOf(), 0)).toBeNull();
+  });
+
+  it('folds the text through the given function, only when step 3 is reached', () => {
+    const text = textOf('Alpha “beta” gamma.', 'Delta epsilon.');
+    const selector = { ...select(text, '“beta”'), text: '"beta"', textHash: 'x'.repeat(64) };
+    const fold = vi.fn(() => normalizeReaderText(text.text));
+    expect(resolveHighlightAnchor(text, selector, fold)).toMatchObject({ anchored: true });
+    expect(fold).toHaveBeenCalledTimes(1);
+
+    const exact = { ...select(text, 'Delta'), textHash: 'x'.repeat(64) };
+    fold.mockClear();
+    expect(resolveHighlightAnchor(text, exact, fold).anchored).toBe(true);
+    expect(fold).not.toHaveBeenCalled();
   });
 });

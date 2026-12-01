@@ -75,4 +75,13 @@ describe('readerArticleText', () => {
       readerArticleText(article([paragraph('same')])).hash,
     );
   });
+
+  it('leaves the hash out on request and keeps text and segments the same', () => {
+    const doc = article([paragraph('One.'), paragraph('Two.')]);
+    const full = readerArticleText(doc);
+    const light = readerArticleText(doc, { hash: false });
+    expect(light.hash).toBe('');
+    expect(light.text).toBe(full.text);
+    expect(light.segments).toEqual(full.segments);
+  });
 });
