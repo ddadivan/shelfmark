@@ -28,6 +28,7 @@ function setup(note: string | null, confirm = true) {
   const confirmFn = vi.fn(() => Promise.resolve(confirm));
   const saveNote = vi.fn(() => Promise.resolve(true));
   const addPoint = vi.fn(() => true);
+  const ensureLoaded = vi.fn(() => Promise.resolve());
   const toasts = { show: vi.fn() };
   Object.defineProperty(navigator, 'clipboard', {
     value: { writeText: vi.fn(() => Promise.resolve()) },
@@ -37,7 +38,7 @@ function setup(note: string | null, confirm = true) {
     providers: [
       ArticleAskActionsService,
       NotebookService,
-      { provide: DigestStore, useValue: { addPoint } },
+      { provide: DigestStore, useValue: { addPoint, ensureLoaded, load: signal('ready') } },
       { provide: LinkPreviewService, useValue: { link } },
       { provide: LinkInlineEditService, useValue: { saveNote } },
       { provide: DialogService, useValue: { confirm: confirmFn } },
@@ -50,6 +51,7 @@ function setup(note: string | null, confirm = true) {
     confirmFn,
     saveNote,
     addPoint,
+    ensureLoaded,
     toasts,
   };
 }
@@ -92,17 +94,18 @@ describe('ArticleAskActionsService', () => {
     );
   });
 
-  it('adds the answer to the digest without its markers, cut to a point', () => {
-    const { actions, addPoint, toasts } = setup(null);
-    actions.addToDigest(entry);
+  it('adds the answer to the digest without its markers, cut to a point, after the Digest was read', async () => {
+    const { actions, addPoint, ensureLoaded, toasts } = setup(null);
+    await actions.addToDigest(entry);
+    expect(ensureLoaded).toHaveBeenCalled();
     expect(addPoint).toHaveBeenCalledWith('Link rot means the page is gone.');
     expect(toasts.show).toHaveBeenCalledWith(expect.objectContaining({ kind: 'success' }));
   });
 
-  it('warns when the digest is full', () => {
+  it('warns when the digest is full', async () => {
     const { actions, addPoint, toasts } = setup(null);
     addPoint.mockReturnValueOnce(false);
-    actions.addToDigest(entry);
+    await actions.addToDigest(entry);
     expect(toasts.show).toHaveBeenCalledWith(expect.objectContaining({ kind: 'warn' }));
     expect(DIGEST_LIMIT.PointsMax).toBe(12);
   });

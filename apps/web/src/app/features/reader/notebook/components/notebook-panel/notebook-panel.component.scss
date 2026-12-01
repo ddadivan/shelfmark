@@ -39,3 +39,8 @@
   block-size: 100%;
   margin-inline: calc(var(--space-4) * -1);
 }
+
+// Only the selected tab's panel takes room: the tabs' own `hidden` is not enough on its own here.
+.notebook-panel__panel--off {
+  display: none;
+}

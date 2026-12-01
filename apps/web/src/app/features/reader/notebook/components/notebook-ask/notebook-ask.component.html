@@ -16,9 +16,9 @@
         [entry]="entry"
         (retry)="store.retry(entry.id)"
         (cited)="cite($event)"
-        (copy)="actions.copy(entry)"
-        (addToDigest)="actions.addToDigest(entry)"
-        (saveAsNote)="actions.saveAsNote(entry)"
+        (copyRequested)="actions.copy(entry)"
+        (digestRequested)="actions.addToDigest(entry)"
+        (noteRequested)="actions.saveAsNote(entry)"
       />
     }
     @if (showStarters()) {

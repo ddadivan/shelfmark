@@ -63,6 +63,13 @@ describe('DigestStore', () => {
     expect(store.dirty()).toBe(false);
   });
 
+  it('shares one read between callers, so a point added meanwhile waits for it', async () => {
+    const { store, api } = setup();
+    await Promise.all([store.ensureLoaded(), store.ensureLoaded()]);
+    expect(api.get).toHaveBeenCalledTimes(1);
+    expect(store.load()).toBe('ready');
+  });
+
   it('starts empty without a stored Digest and blocks saving after a failed load', async () => {
     const empty = await loaded({}, null);
     expect(empty.store.points()).toEqual([]);

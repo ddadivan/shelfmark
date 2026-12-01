@@ -7,6 +7,7 @@ import { Translate } from '../../../../core/i18n/translate.service';
 import { HighlightsStore } from '../../highlights/services/highlights.store';
 import { NOTEBOOK_TAB } from '../../notebook/models/notebook-tab.const';
 import { NotebookService } from '../../notebook/services/notebook.service';
+import { DIGEST_LOAD_STATE } from '../models/digest-load-state.const';
 import { digestAsText } from '../utils/digest-as-text';
 import { digestTitleKey } from '../utils/digest-title-key';
 import { DigestStore } from './digest.store';
@@ -86,8 +87,14 @@ export class DigestActionsService {
   }
 
   /** "Add to digest" in a highlight's menu: its passage is ticked in the Digest. */
-  addQuote(highlight: Highlight): void {
+  async addQuote(highlight: Highlight): Promise<void> {
     if (highlight.origin !== HIGHLIGHT_ORIGIN.Own) {
+      return;
+    }
+    // The stored Digest is read first, or it would replace the tick when it arrives.
+    await this.store.ensureLoaded();
+    if (this.store.load() !== DIGEST_LOAD_STATE.Ready) {
+      this.toasts.show({ kind: TOAST_KIND.Danger, title: this.translate.t('digest.loadFailed') });
       return;
     }
     if (!this.store.addQuote(highlight.id)) {

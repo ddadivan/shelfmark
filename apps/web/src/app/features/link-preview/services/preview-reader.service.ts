@@ -38,7 +38,7 @@ export class PreviewReaderService {
   private readonly modes = signal<Readonly<Record<string, PreviewMode>>>({});
   /** The last share stored per link (fewer writes while scrolling). */
   private readonly saved = new Map<string, number>();
-  /** The links read to the end while the page lives (scrolled there or "Mark as read"). */
+  /** The links the person marked as read while the page lives ("Mark as read"). */
   private readonly finished = signal<ReadonlySet<string>>(new Set());
 
   readonly mode = computed<PreviewMode>(
@@ -61,7 +61,7 @@ export class PreviewReaderService {
   readonly article = computed<ReaderArticle | null>(() =>
     this.articleResource.hasValue() ? (this.articleResource.value()?.article ?? null) : null,
   );
-  /** The text of the link on screen was read to the end ("Marked as read"). */
+  /** The link on screen was marked as read and not read back up since ("Marked as read"). */
   readonly isFinished = computed(() => {
     const id = this.preview.currentId();
     return id !== null && this.finished().has(id);
@@ -130,7 +130,10 @@ export class PreviewReaderService {
       return;
     }
     this.saved.set(link.id, share);
-    this.setFinished(link.id, share >= READER_LIMIT.DoneFraction);
+    // Reading on past the end changes nothing here; reading back up takes "Marked as read" back.
+    if (share < READER_LIMIT.DoneFraction) {
+      this.setFinished(link.id, false);
+    }
     try {
       await firstValueFrom(
         this.api.saveProgress(link.id, {

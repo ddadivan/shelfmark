@@ -27,9 +27,9 @@ async function setup(patch: Partial<ArticleAskEntry> = {}) {
   const emitted = { cited: [] as number[], retry: 0, copy: 0, add: 0, note: 0 };
   fixture.componentInstance.cited.subscribe((block) => emitted.cited.push(block));
   fixture.componentInstance.retry.subscribe(() => emitted.retry++);
-  fixture.componentInstance.copy.subscribe(() => emitted.copy++);
-  fixture.componentInstance.addToDigest.subscribe(() => emitted.add++);
-  fixture.componentInstance.saveAsNote.subscribe(() => emitted.note++);
+  fixture.componentInstance.copyRequested.subscribe(() => emitted.copy++);
+  fixture.componentInstance.digestRequested.subscribe(() => emitted.add++);
+  fixture.componentInstance.noteRequested.subscribe(() => emitted.note++);
   return { element, emitted };
 }
 

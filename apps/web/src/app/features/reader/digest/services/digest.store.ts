@@ -121,6 +121,8 @@ export const DigestStore = signalStore(
     const settings = inject(AiSettingsStore);
     // Bumped by every bind: an answer of an older link or load is dropped.
     let generation = 0;
+    // The read in flight, so a second caller waits for it instead of starting another.
+    let reading: Promise<void> | null = null;
 
     /** Still the link and the load the request was made for. */
     const current = (started: number): boolean => started === generation;
@@ -153,17 +155,19 @@ export const DigestStore = signalStore(
         patchState(store, { ...initialState, linkId });
       },
 
-      /** Reads the stored Digest once (again after a failure). */
+      /** Reads the stored Digest once (again after a failure); resolves when it was read or failed. */
       async ensureLoaded(): Promise<void> {
         const linkId = store.linkId();
-        if (
-          linkId === null ||
-          store.load() === DIGEST_LOAD_STATE.Loading ||
-          store.load() === DIGEST_LOAD_STATE.Ready
-        ) {
+        if (linkId === null || store.load() === DIGEST_LOAD_STATE.Ready) {
           return;
         }
-        await load(generation, linkId);
+        if (reading === null) {
+          const started = generation;
+          reading = load(started, linkId).finally(() => {
+            reading = null;
+          });
+        }
+        await reading;
       },
 
       setKind(kind: DigestKind): void {

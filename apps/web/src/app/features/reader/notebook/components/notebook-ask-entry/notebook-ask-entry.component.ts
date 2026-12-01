@@ -36,9 +36,9 @@ export class NotebookAskEntryComponent {
   readonly retry = output<void>();
   /** A `¶N` citation was pressed: the paragraph number. */
   readonly cited = output<number>();
-  readonly copy = output<void>();
-  readonly addToDigest = output<void>();
-  readonly saveAsNote = output<void>();
+  readonly copyRequested = output<void>();
+  readonly digestRequested = output<void>();
+  readonly noteRequested = output<void>();
 
   private readonly translate = inject(Translate);
   private readonly locale = inject(LocaleService);

@@ -18,13 +18,13 @@
     }
     @if (complete()) {
       <div class="notebook-ask-entry__actions">
-        <ui-button variant="ghost" iconLeft="copy" [size]="size()" (click)="copy.emit()">
+        <ui-button variant="ghost" iconLeft="copy" [size]="size()" (click)="copyRequested.emit()">
           {{ 'articleAsk.actions.copy' | transloco }}
         </ui-button>
-        <ui-button variant="ghost" iconLeft="add" [size]="size()" (click)="addToDigest.emit()">
+        <ui-button variant="ghost" iconLeft="add" [size]="size()" (click)="digestRequested.emit()">
           {{ 'articleAsk.actions.addToDigest' | transloco }}
         </ui-button>
-        <ui-button variant="ghost" iconLeft="edit" [size]="size()" (click)="saveAsNote.emit()">
+        <ui-button variant="ghost" iconLeft="edit" [size]="size()" (click)="noteRequested.emit()">
           {{ 'articleAsk.actions.saveAsNote' | transloco }}
         </ui-button>
       </div>

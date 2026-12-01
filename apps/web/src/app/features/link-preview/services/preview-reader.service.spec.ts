@@ -125,6 +125,35 @@ describe('PreviewReaderService', () => {
     expect(api.saveProgress).toHaveBeenCalledTimes(3);
   });
 
+  it('"Mark as read" stores the progress as done, and scrolling back up undoes it', async () => {
+    const { service, api } = await setup();
+    service.setMode(PREVIEW_MODE.Reader);
+    await vi.waitFor(() => expect(service.article()).not.toBeNull());
+    expect(service.isFinished()).toBe(false);
+    // Scrolling to the end alone does not mark it: the button is the person's say.
+    await service.onProgress(0.99);
+    expect(service.isFinished()).toBe(false);
+    await service.markAsRead();
+    expect(api.saveProgress).toHaveBeenCalledWith(PREVIEW_STUB_LINK.id, {
+      fraction: 1,
+      minutesLeft: 0,
+    });
+    expect(service.isFinished()).toBe(true);
+    await service.onProgress(1);
+    expect(service.isFinished()).toBe(true);
+    await service.onProgress(0.5);
+    expect(service.isFinished()).toBe(false);
+  });
+
+  it('says so and stays unfinished when Mark as read fails', async () => {
+    const { service, api } = await setup();
+    service.setMode(PREVIEW_MODE.Reader);
+    await vi.waitFor(() => expect(service.article()).not.toBeNull());
+    api.saveProgress.mockReturnValueOnce(throwError(() => new Error('offline')));
+    await service.markAsRead();
+    expect(service.isFinished()).toBe(false);
+  });
+
   it('toggles the details and changes the reading settings', async () => {
     const { service } = await setup();
     expect(service.detailsOpen()).toBe(false);
