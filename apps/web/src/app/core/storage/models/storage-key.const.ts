@@ -60,6 +60,12 @@ export const STORAGE_KEY = {
   Language: 'sm-language',
   /** Width of the link preview list. */
   PreviewWidth: 'sm-preview-width',
+  /**
+   * The shared page a guest chose "Save to my shelf" on, kept until they are signed in (ADR 0063
+   * section 6). Lives in `sessionStorage` (`SafeSessionStorage`), not `localStorage`: the choice
+   * is about this tab's sign-in round trip only.
+   */
+  PendingSharedSave: 'sm-pending-shared-save',
   /** Prefix of the "How it works" card state; the user id follows it. */
   HowItWorksPrefix: 'sm-how-it-works:',
 } as const;
