@@ -71,6 +71,7 @@ A note is plain text on the highlight (`note`, up to `HIGHLIGHT_LIMIT.NoteMax` =
 - **Ask quotas stay as they are** (`AI_QUOTA`); Ask about the article and Draft with AI count against the existing Ask allowance and the boards show the real allowance ("4 of 5 questions left this month").
 - **Imports get rule tags only** (the file keeps deciding folders, no AI job): amends ADR 0056 decision 4 (see its amendment).
 - **Mark as read** at the end of an article sets reading progress to done until read / unread (#396) exists.
+- **`links.saved_via`** (nullable `varchar(40)`): a link saved through MCP `save_link` stores the name of the token at save time (the name the person gave it, for example "Claude Desktop"); every other way of saving leaves it `NULL`. A snapshot, so revoking or renaming the token later does not change it; plain text, rendered by interpolation; never taken from client headers or the MCP `initialize` `clientInfo` (the server is stateless and those are client-chosen). `LinkResponse.savedVia: string | null`; the Link page Details show "Saved via Claude Desktop"; included in the JSON export. Migration `20270103120000_link_saved_via` (expand-only), built by the auto-tag branch.
 
 ### 8. Design audit of Dec 1, 2026
 
