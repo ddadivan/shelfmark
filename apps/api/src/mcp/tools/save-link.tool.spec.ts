@@ -1,4 +1,9 @@
-import { ConflictException, InternalServerErrorException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  InternalServerErrorException,
+} from '@nestjs/common';
+import { type CreateLinkRequest, MCP_ERROR_MESSAGE } from '@shelfmark/contracts';
 import type { CreateLinkResult } from '../../links/models/create-link-result.interface';
 import { MCP_TOOL_CALL_KIND } from '../models/mcp-tool-call-kind.const';
 import { SaveLinkTool } from './save-link.tool';
@@ -33,7 +38,9 @@ describe('SaveLinkTool budget', () => {
       },
       folder: { findMany: vi.fn().mockResolvedValue([]) },
     };
-    const creator = { create: vi.fn(create) };
+    const creator = {
+      create: vi.fn((_userId: string, _request: CreateLinkRequest) => create()),
+    };
     const usage = {
       reserveSave: vi.fn().mockResolvedValue(true),
       releaseSave: vi.fn().mockResolvedValue(undefined),
@@ -121,6 +128,51 @@ describe('SaveLinkTool budget', () => {
       .map((call) => (call[0] as { where: { idempotencyKey: string } }).where.idempotencyKey);
     expect(new Set(looked).size).toBe(3);
     expect(creator.create.mock.calls[0][1].idempotencyKey).toBe(looked[2]);
+  });
+
+  it('maps an unknown 4xx text to a generic refusal', async () => {
+    const { tool, prisma } = build(() =>
+      Promise.reject(new BadRequestException('internal detail: column x')),
+    );
+    noCommittedLink(prisma);
+    expect(await tool.run(PRINCIPAL, { url: 'https://example.test/a' })).toEqual({
+      kind: MCP_TOOL_CALL_KIND.Error,
+      message: MCP_ERROR_MESSAGE.SaveRefused,
+    });
+  });
+
+  it('keeps the original refusal when giving the save back fails', async () => {
+    const { tool, usage, prisma } = build(() =>
+      Promise.reject(new ConflictException('Link limit reached')),
+    );
+    noCommittedLink(prisma);
+    usage.releaseSave.mockRejectedValue(new Error('db down'));
+    expect(await tool.run(PRINCIPAL, { url: 'https://example.test/a' })).toEqual({
+      kind: MCP_TOOL_CALL_KIND.Error,
+      message: 'Link limit reached',
+    });
+  });
+
+  it('retries once with a salted key when the replayed link was trashed meanwhile', async () => {
+    const { tool, creator, usage, prisma } = build(() =>
+      Promise.resolve({ link: { id: 'old' } as never, created: false }),
+    );
+    creator.create
+      .mockResolvedValueOnce({ link: { id: 'old' } as never, created: false })
+      .mockResolvedValueOnce({ link: { id: 'l1' } as never, created: true });
+    prisma.link.findFirst.mockReset();
+    prisma.link.findFirst
+      .mockResolvedValueOnce(null) // recent
+      .mockResolvedValueOnce(null) // trashed key
+      .mockResolvedValueOnce(null) // replayed link is not live
+      .mockResolvedValue(ROW);
+    const outcome = await tool.run(PRINCIPAL, { url: 'https://example.test/a' });
+    expect(outcome).toMatchObject({ kind: MCP_TOOL_CALL_KIND.Ok, structured: { created: true } });
+    expect(creator.create).toHaveBeenCalledTimes(2);
+    expect(creator.create.mock.calls[1][1].idempotencyKey).not.toBe(
+      creator.create.mock.calls[0][1].idempotencyKey,
+    );
+    expect(usage.releaseSave).not.toHaveBeenCalled();
   });
 
   it('refuses without creating anything when the daily cap is reached', async () => {

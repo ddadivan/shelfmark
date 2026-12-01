@@ -1,4 +1,4 @@
-import { HttpException, Injectable } from '@nestjs/common';
+import { HttpException, Injectable, Logger } from '@nestjs/common';
 import {
   LINK_ERROR_MESSAGE,
   LINK_LIMIT,
@@ -33,6 +33,7 @@ import { toMcpLink } from '../to-mcp-link';
 import { McpUsageService } from '../usage/mcp-usage.service';
 import { buildFolderTree, loadFolderPaths, loadFolderRows } from './folder-tree';
 import { resolveFolderRef } from './resolve-folder-ref';
+import { isKnownRefusalMessage } from './is-known-refusal-message';
 import { saveDedupeKey } from './save-dedupe-key';
 import { hasOnlyKeys, invalidArgs, validArgs } from './tool-args';
 
@@ -52,6 +53,8 @@ const SERVER_ERROR_FROM = 500;
  */
 @Injectable()
 export class SaveLinkTool implements McpTool<McpSaveLinkArguments> {
+  private readonly logger = new Logger(SaveLinkTool.name);
+
   readonly requiredAccess = MCP_TOKEN_ACCESS.Save;
 
   readonly definition: McpToolDefinition = {
@@ -186,30 +189,52 @@ export class SaveLinkTool implements McpTool<McpSaveLinkArguments> {
     if (!(await this.usage.reserveSave(tokenId, now))) {
       return this.failed(MCP_ERROR_MESSAGE.SaveLimitReached);
     }
-    const idempotencyKey = await this.freshKey(userId, normalizedUrl, now, windowMs);
-    let result: CreateLinkResult;
-    try {
-      result = await this.creator.create(userId, {
-        url: args.url,
-        ...(args.title === undefined ? {} : { title: args.title }),
-        ...(args.note === undefined ? {} : { note: args.note }),
-        ...(folderId === undefined ? {} : { folderId }),
-        ...(args.tags === undefined ? {} : { tags: args.tags }),
-        idempotencyKey,
-      });
-    } catch (error) {
-      // A throw after the commit (images, AI hooks) leaves a saved link: keep the slot, answer it.
-      const committed = await this.prisma.link.findFirst({
-        where: { userId, idempotencyKey, deletedAt: null },
+    // Two parallel calls straddling a bucket edge get different keys and can both create a link:
+    // accepted (at most one duplicate).
+    let idempotencyKey = await this.freshKey(userId, normalizedUrl, now, windowMs);
+    for (let attempt = 0; ; attempt++) {
+      let result: CreateLinkResult;
+      try {
+        result = await this.creator.create(userId, {
+          url: args.url,
+          ...(args.title === undefined ? {} : { title: args.title }),
+          ...(args.note === undefined ? {} : { note: args.note }),
+          ...(folderId === undefined ? {} : { folderId }),
+          ...(args.tags === undefined ? {} : { tags: args.tags }),
+          idempotencyKey,
+        });
+      } catch (error) {
+        // A throw after the commit leaves a saved link: keep the slot, answer it.
+        const committed = await this.prisma.link.findFirst({
+          where: { userId, idempotencyKey, deletedAt: null },
+          select: { id: true },
+        });
+        if (committed) return this.answer(principal, committed.id, true);
+        await this.giveBack(tokenId, now);
+        return this.refusal(error);
+      }
+      if (result.created) return this.answer(principal, result.link.id, true);
+      // A replay of the key. If that link was trashed meanwhile (a parallel call won, then the user
+      // deleted it), retry once with a key salted by it instead of answering "not found".
+      const live = await this.prisma.link.findFirst({
+        where: { id: result.link.id, userId, deletedAt: null },
         select: { id: true },
       });
-      if (committed) return this.answer(principal, committed.id, true);
-      await this.usage.releaseSave(tokenId, now);
-      return this.refusal(error);
+      if (live || attempt > 0) {
+        await this.giveBack(tokenId, now);
+        return this.answer(principal, result.link.id, false);
+      }
+      idempotencyKey = saveDedupeKey(userId, normalizedUrl, now, windowMs, result.link.id);
     }
-    // A replay (a parallel call with the same address won) did not add a link: give the save back.
-    if (!result.created) await this.usage.releaseSave(tokenId, now);
-    return this.answer(principal, result.link.id, result.created);
+  }
+
+  /** Gives a reserved save back; a failure here is logged (fixed text) and never replaces the real answer. */
+  private async giveBack(tokenId: string, now: Date): Promise<void> {
+    try {
+      await this.usage.releaseSave(tokenId, now);
+    } catch {
+      this.logger.warn('Could not give a reserved MCP save back');
+    }
   }
 
   /**
@@ -266,10 +291,15 @@ export class SaveLinkTool implements McpTool<McpSaveLinkArguments> {
     };
   }
 
-  /** A 4xx of the create path (quota, tag limit, a folder gone meanwhile) is a result the assistant reads. */
+  /**
+   * A 4xx of the create path (quota, tag limit, a folder gone meanwhile) is a result the assistant
+   * reads, but only when its message is one of ours; any other 4xx text becomes a generic refusal.
+   */
   private refusal(error: unknown): McpToolOutcome {
     if (error instanceof HttpException && error.getStatus() < SERVER_ERROR_FROM) {
-      return this.failed(error.message);
+      return this.failed(
+        isKnownRefusalMessage(error.message) ? error.message : MCP_ERROR_MESSAGE.SaveRefused,
+      );
     }
     throw error;
   }

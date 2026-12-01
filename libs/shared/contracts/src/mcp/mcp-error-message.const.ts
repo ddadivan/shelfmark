@@ -14,6 +14,8 @@ export const MCP_ERROR_MESSAGE = {
   /** `save_link` with a read-only token (the tool is not listed for it either). */
   SaveNotAllowed: 'This connection is read-only: create a "Read and save" token to save links',
   SaveLimitReached: `Daily save limit reached (${MCP_LIMIT.SavesPerTokenPerDay})`,
+  /** `save_link` refused for a reason that is not one of the known messages. */
+  SaveRefused: 'The link could not be saved',
   FolderNotFound: 'Folder not found: use a path or name from list_folders',
   FolderAmbiguous: 'More than one folder has that name: use its full path from list_folders',
 } as const;
