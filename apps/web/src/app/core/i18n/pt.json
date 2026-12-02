@@ -2418,12 +2418,6 @@
     "skip": "Pular",
     "back": "Voltar",
     "next": "Avançar",
-    "ai": {
-      "text": "A IA está ligada: ela envia o endereço, o título e o texto da página de um link ao nosso provedor de IA para sugerir tags e escrever um resumo. Nunca usados para treinar modelos.",
-      "turnOff": "Desligar a IA",
-      "policy": "Ler a política de privacidade",
-      "off": "A IA está desligada. Você pode ligá-la em Configurações › IA."
-    },
     "addFirst": "Adicione seu primeiro link",
     "collect": {
       "title": "Todos os seus links em um só lugar",
@@ -4473,30 +4467,6 @@
         "hint": "Deixe um assistente compatível com MCP pesquisar e ler a sua estante.",
         "open": "Abrir"
       }
-    },
-    "announce": {
-      "title": "O Shelfmark agora pode ajudar com IA",
-      "lead": "A IA está ligada na sua conta. Ao salvar um link, o endereço, o título e o texto da página são enviados ao nosso provedor de IA para sugerir uma pasta, tags e um resumo. A decisão é sempre sua, e cada sugestão pode ser desfeita.",
-      "close": "Fechar",
-      "folder": {
-        "title": "Pasta e tags",
-        "text": "Sugeridas ao salvar, preenchidas com um clique"
-      },
-      "summaries": {
-        "title": "Resumos curtos",
-        "text": "Duas linhas em cada cartão, para lembrar por que você salvou"
-      },
-      "meaning": {
-        "title": "Busca por significado",
-        "text": "Encontra links mesmo quando as palavras não coincidem"
-      },
-      "ask": {
-        "title": "Pergunte à sua estante",
-        "text": "Respostas a partir dos seus links, com fontes"
-      },
-      "turnOff": "Desligar a IA",
-      "gotIt": "Entendi",
-      "note": "O que é enviado e para onde está em Configurações › IA e na página de privacidade. Você pode desligá-la a qualquer momento."
     }
   },
   "rediscover": {

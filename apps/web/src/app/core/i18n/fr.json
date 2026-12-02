@@ -2418,12 +2418,6 @@
     "skip": "Passer",
     "back": "Retour",
     "next": "Suivant",
-    "ai": {
-      "text": "L’IA est activée : elle envoie l’adresse, le titre et le texte de la page d’un lien à notre fournisseur d’IA pour suggérer des tags et rédiger un résumé. Jamais utilisés pour entraîner des modèles.",
-      "turnOff": "Désactiver l’IA",
-      "policy": "Lire la politique de confidentialité",
-      "off": "L’IA est désactivée. Vous pouvez l’activer dans Paramètres › IA."
-    },
     "addFirst": "Ajouter votre premier lien",
     "collect": {
       "title": "Tous vos liens au même endroit",
@@ -4473,30 +4467,6 @@
         "hint": "Laissez un assistant compatible MCP chercher et lire votre étagère.",
         "open": "Ouvrir"
       }
-    },
-    "announce": {
-      "title": "Shelfmark peut désormais vous aider avec l’IA",
-      "lead": "L’IA est activée sur votre compte. Quand vous enregistrez un lien, son adresse, son titre et le texte de la page sont envoyés à notre fournisseur d’IA pour suggérer un dossier, des tags et un résumé. C’est toujours vous qui décidez, et chaque suggestion peut être annulée.",
-      "close": "Fermer",
-      "folder": {
-        "title": "Dossier et étiquettes",
-        "text": "Proposés pendant l’enregistrement, remplis en un clic"
-      },
-      "summaries": {
-        "title": "Résumés courts",
-        "text": "Deux lignes sur chaque carte pour se rappeler pourquoi vous l’avez gardé"
-      },
-      "meaning": {
-        "title": "Recherche par sens",
-        "text": "Trouve des liens même quand les mots ne correspondent pas"
-      },
-      "ask": {
-        "title": "Interroger votre étagère",
-        "text": "Des réponses tirées de vos liens, avec les sources"
-      },
-      "turnOff": "Désactiver l’IA",
-      "gotIt": "Compris",
-      "note": "Ce qui est envoyé et où figure dans Paramètres › IA et sur la page de confidentialité. Vous pouvez la désactiver à tout moment."
     }
   },
   "rediscover": {

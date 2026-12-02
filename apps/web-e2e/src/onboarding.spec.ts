@@ -1,6 +1,5 @@
 import { type Page } from '@playwright/test';
 import { expect, test } from './support/test';
-import { seedAi } from './support/ai';
 import { NEW_USER, seedSession } from './support/mock-session';
 import { E2E_TAG } from './models/e2e-tag.const';
 
@@ -32,22 +31,6 @@ test.describe('onboarding (mock API)', () => {
       await expect(page.getByRole('dialog')).toHaveCount(0);
     },
   );
-
-  test('says AI is on and what it sends before any link is saved; Turn off AI turns it off', async ({
-    page,
-  }) => {
-    await seedAi(page, { enabled: true }, false);
-    await signInAsNewUser(page);
-    const dialog = page.getByRole('dialog', { name: FIRST_TITLE });
-    await expect(dialog).toContainText('AI is on: it sends a link’s address, title and page text');
-    await expect(dialog.getByRole('link', { name: 'Read the privacy policy' })).toHaveAttribute(
-      'href',
-      '/privacy#ai',
-    );
-    await dialog.getByRole('button', { name: 'Turn off AI' }).click();
-    await expect(dialog).toContainText('AI is off. You can turn it on in Settings › AI.');
-    await expect(dialog.getByRole('button', { name: 'Turn off AI' })).toHaveCount(0);
-  });
 
   test('steps through with Next, Back and the arrow keys to the add-link dialog', async ({
     page,

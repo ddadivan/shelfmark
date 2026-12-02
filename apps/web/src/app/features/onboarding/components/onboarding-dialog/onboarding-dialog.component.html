@@ -18,31 +18,6 @@
         [current]="current()"
         [label]="'onboarding.stepLabel' | transloco: { current: current(), count: count }"
       />
-      <!-- AI is on by default (ADR 0063): the notice comes before the first link can be sent. -->
-      @if (aiShown()) {
-        <p class="onboarding__ai">
-          {{ 'onboarding.ai.text' | transloco }}
-          <ui-button
-            class="onboarding__ai-off"
-            [variant]="BUTTON_VARIANT.Ghost"
-            [size]="BUTTON_SIZE.Sm"
-            (click)="turnOffAi()"
-          >
-            {{ 'onboarding.ai.turnOff' | transloco }}
-          </ui-button>
-          <ui-button
-            class="onboarding__ai-policy"
-            newTab
-            [variant]="BUTTON_VARIANT.Ghost"
-            [size]="BUTTON_SIZE.Sm"
-            [href]="privacyHref"
-          >
-            {{ 'onboarding.ai.policy' | transloco }}
-          </ui-button>
-        </p>
-      } @else if (aiTurnedOff()) {
-        <p class="onboarding__ai" role="status">{{ 'onboarding.ai.off' | transloco }}</p>
-      }
     </div>
     <div class="onboarding__sr" role="status">
       {{

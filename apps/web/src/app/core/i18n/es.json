@@ -2418,12 +2418,6 @@
     "skip": "Omitir",
     "back": "Atrás",
     "next": "Siguiente",
-    "ai": {
-      "text": "La IA está activada: envía la dirección, el título y el texto de la página de un enlace a nuestro proveedor de IA para sugerir etiquetas y escribir un resumen. Nunca se usa para entrenar modelos.",
-      "turnOff": "Desactivar la IA",
-      "policy": "Leer la política de privacidad",
-      "off": "La IA está desactivada. Puedes activarla en Ajustes › IA."
-    },
     "addFirst": "Añade tu primer enlace",
     "collect": {
       "title": "Todos tus enlaces en un solo lugar",
@@ -4473,30 +4467,6 @@
         "hint": "Deja que un asistente compatible con MCP busque y lea tu estantería.",
         "open": "Abrir"
       }
-    },
-    "announce": {
-      "title": "Shelfmark ya puede ayudarte con IA",
-      "lead": "La IA está activada en tu cuenta. Al guardar un enlace, su dirección, su título y el texto de la página se envían a nuestro proveedor de IA para sugerir una carpeta, etiquetas y un resumen. Siempre decides tú, y cada sugerencia se puede deshacer.",
-      "close": "Cerrar",
-      "folder": {
-        "title": "Carpeta y etiquetas",
-        "text": "Sugeridas al guardar, se rellenan con un clic"
-      },
-      "summaries": {
-        "title": "Resúmenes breves",
-        "text": "Dos líneas en cada tarjeta, para recordar por qué lo guardaste"
-      },
-      "meaning": {
-        "title": "Búsqueda por significado",
-        "text": "Encuentra enlaces aunque las palabras no coincidan"
-      },
-      "ask": {
-        "title": "Pregunta a tu estantería",
-        "text": "Respuestas a partir de tus enlaces, con fuentes"
-      },
-      "turnOff": "Desactivar la IA",
-      "gotIt": "Entendido",
-      "note": "Qué se envía y adónde está en Ajustes › IA y en la página de privacidad. Puedes desactivarla en cualquier momento."
     }
   },
   "rediscover": {

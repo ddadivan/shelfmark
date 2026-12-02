@@ -2364,12 +2364,6 @@
     "skip": "Skip",
     "back": "Back",
     "next": "Next",
-    "ai": {
-      "text": "AI is on: it sends a link’s address, title and page text to our AI provider to suggest tags and write a summary. Never used to train models.",
-      "turnOff": "Turn off AI",
-      "policy": "Read the privacy policy",
-      "off": "AI is off. You can turn it on in Settings › AI."
-    },
     "addFirst": "Add your first link",
     "collect": {
       "title": "All your links in one place",
@@ -4365,30 +4359,6 @@
         "hint": "Let an assistant that speaks MCP search and read your shelf.",
         "open": "Open"
       }
-    },
-    "announce": {
-      "title": "Shelfmark can now help with AI",
-      "lead": "AI is on for your account. When you save a link, its address, title and page text are sent to our AI provider to suggest a folder, tags and a summary. Your choice always wins, and every suggestion can be undone.",
-      "close": "Close",
-      "folder": {
-        "title": "Folder and tags",
-        "text": "Suggested as you save, one click to fill in"
-      },
-      "summaries": {
-        "title": "Short summaries",
-        "text": "Two lines on each card, so you know why you saved it"
-      },
-      "meaning": {
-        "title": "Search by meaning",
-        "text": "Finds links even when the words don’t match"
-      },
-      "ask": {
-        "title": "Ask your shelf",
-        "text": "Questions answered from your links, with sources"
-      },
-      "turnOff": "Turn off AI",
-      "gotIt": "Got it",
-      "note": "What is sent and where is in Settings › AI and on the privacy page. You can turn it off any time."
     }
   },
   "rediscover": {
