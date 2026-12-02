@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { MOCK_ID } from '@shelfmark/contracts/testing';
+import { FoldersStore } from '../../../../stores/folders.store';
 import { RulesStore } from '../../../../stores/rules.store';
 import { loadEnglish, provideTranslocoForTest } from '../../../../testing/transloco-testing';
 import { axeViolations } from '../../../../../testing/axe';
@@ -32,6 +33,9 @@ async function setup(rules: MockLibraryData['rules'] = [], load = true) {
   document.body.appendChild(fixture.nativeElement as HTMLElement);
   if (load) {
     await TestBed.inject(RulesStore).load();
+    // The component loads the folders itself (simulated latency): wait for them too, or a row may
+    // be read before its folder name is known.
+    await TestBed.inject(FoldersStore).load();
   }
   await fixture.whenStable();
   const element = fixture.nativeElement as HTMLElement;
