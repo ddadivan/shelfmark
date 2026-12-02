@@ -17,7 +17,7 @@ import {
 import { seedSession } from './support/mock-session';
 import { silenceReminders } from './support/reminders';
 import { settled } from './support/settled';
-import { openSidebar } from './support/sidebar';
+import { isCompact, openSidebar } from './support/sidebar';
 import { expect, test } from './support/test';
 
 /**
@@ -56,9 +56,16 @@ interface RouteCase {
   warm?: (page: Page) => Promise<void>;
   /** A box of the loaded page: the reload is done when it is visible and no skeleton is left. */
   ready: string;
-  anchors: Anchor[];
+  anchors: Anchor[] | ((page: Page) => Anchor[]);
   /** Mock account's AI on (Settings › AI draws its sections, Unsorted its Tidy row, only then). */
   ai?: boolean;
+  /** Ask your shelf on as well (the Ask page is a guarded route). */
+  ask?: boolean;
+  /**
+   * A route guard that waits for the mock data holds the first navigation: the app draws nothing
+   * (no shell, no in-app skeleton) until it answers, so only the overlay and the page are compared.
+   */
+  guarded?: boolean;
 }
 
 const CARD: Anchor = { boot: '.boot__card', app: '.ui-skeleton__card, .ui-card' };
@@ -89,6 +96,20 @@ function settingsPage(section: string, sections: number, ai = false): RouteCase 
       })),
     ],
   };
+}
+
+/**
+ * Ask your shelf: no header row, so the page starts at the top of the column. The conversations
+ * card is the desktop's (from 64em); the start's spark tile and the question box are every width's.
+ */
+function askAnchors(page: Page): Anchor[] {
+  return [
+    ...(isCompact(page)
+      ? []
+      : [{ boot: '.boot__ask-side', app: '.ask-page__history' } satisfies Anchor]),
+    { boot: '.boot__ask-tile', app: '.ask-conversation__spark' },
+    { boot: '.boot__ask-composer', app: 'app-ask-composer .ask-composer__form', tail: true },
+  ];
 }
 
 const ROUTES: RouteCase[] = [
@@ -178,10 +199,20 @@ const ROUTES: RouteCase[] = [
   settingsPage('library', 2),
   settingsPage('notifications', 4),
   settingsPage('ai', 4, true),
+  {
+    name: 'ask',
+    path: '/ask',
+    ready: '.ask-page__main',
+    ai: true,
+    ask: true,
+    guarded: true,
+    anchors: askAnchors,
+  },
 ];
 
 /** Warms the route up, then measures the overlay, the in-app skeleton and the loaded page. */
 async function expectStableLoad(page: Page, route: RouteCase): Promise<void> {
+  const anchors = typeof route.anchors === 'function' ? route.anchors(page) : route.anchors;
   // The demo library: a due and an upcoming reminder, links saved this week (the pages the
   // skeletons were measured on). A reload keeps it (session storage).
   await page.addInitScript(
@@ -191,7 +222,7 @@ async function expectStableLoad(page: Page, route: RouteCase): Promise<void> {
   await silenceReminders(page);
   await seedSession(page);
   if (route.ai) {
-    await seedAi(page);
+    await seedAi(page, route.ask ? { enabled: true, ask: true } : { enabled: true });
   }
   await observeLayoutShifts(page);
 
@@ -217,14 +248,17 @@ async function expectStableLoad(page: Page, route: RouteCase): Promise<void> {
   await page.goto(route.path, { waitUntil: 'commit' });
   const boot = await test.step(LOAD_PHASE.Boot, async () => {
     await expect(page.locator('[data-app-skeleton]')).toBeVisible();
-    return settledAnchors(page, route.anchors, LOAD_PHASE.Boot, LOAD_MS);
+    return settledAnchors(page, anchors, LOAD_PHASE.Boot, LOAD_MS);
   });
 
   releaseBundle();
   const skeleton = await test.step(LOAD_PHASE.Skeleton, async () => {
+    if (route.guarded) {
+      return [];
+    }
     // The overlay leaves once the shell is drawn; the page's data is still out.
     await expect(page.locator('[data-app-skeleton]')).toHaveCount(0, { timeout: LOAD_MS });
-    return settledAnchors(page, route.anchors, LOAD_PHASE.Skeleton, LOAD_MS);
+    return settledAnchors(page, anchors, LOAD_PHASE.Skeleton, LOAD_MS);
   });
 
   await releaseMockData(page);
@@ -235,15 +269,15 @@ async function expectStableLoad(page: Page, route: RouteCase): Promise<void> {
       timeout: LOAD_MS,
     });
     await expect(() => settled(page)).toPass();
-    return settledAnchors(page, route.anchors, LOAD_PHASE.Page, LOAD_MS);
+    return settledAnchors(page, anchors, LOAD_PHASE.Page, LOAD_MS);
   });
 
   expect(
     anchorMoves(
-      route.anchors,
+      anchors,
       [
         { phase: LOAD_PHASE.Boot, boxes: boot },
-        { phase: LOAD_PHASE.Skeleton, boxes: skeleton },
+        ...(route.guarded ? [] : [{ phase: LOAD_PHASE.Skeleton, boxes: skeleton }]),
         { phase: LOAD_PHASE.Page, boxes: loaded },
       ],
       ANCHOR_TOLERANCE_PX,

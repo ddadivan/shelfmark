@@ -2451,12 +2451,20 @@ $boot-settings-connect-phone: (63, 90, 40, 250, 177);
   }
 }
 
+// Ask has no header row (no search field, no Ask button: you are on Ask), so the page starts at the
+// top of the column, 24px down like the real one (ask.page.scss).
+:root[data-boot-page='ask'] .boot__header {
+  display: none;
+}
+
 // Ask (ask.page): the conversations card and the conversation, the question box at the bottom.
 .boot__ask {
   flex-direction: row;
   gap: var(--space-6);
   align-items: stretch;
+  flex: 1 1 auto;
   max-inline-size: rem(1124px);
+  min-block-size: 0;
   padding-block-start: 0;
 }
 
@@ -2549,43 +2557,111 @@ $boot-settings-connect-phone: (63, 90, 40, 250, 177);
   margin-inline: auto;
 }
 
+// The tab page's Conversations button (below 64em): 44px, 8px up and 8px past the page edge.
+.boot__ask-tools {
+  display: none;
+  align-self: flex-end;
+  width: rem(44px);
+  height: rem(44px);
+  margin-block: calc(var(--space-2) * -1) calc(var(--space-6) * -1);
+  margin-inline-end: calc(var(--space-2) * -1);
+  border-radius: var(--radius-full);
+
+  @include compact {
+    display: block;
+  }
+}
+
+// The start (conversation.component.scss): 16px of the host's padding, then 32px above the 48px
+// tile, the 40px title and the lead two lines long (44px); the phone's start is the 40px tile and a
+// one line lead, 16px above and 8px under, pulled 16px into the gap.
 .boot__ask-start {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-2);
   align-items: center;
-  padding-block-start: var(--space-4);
+  padding-block: var(--space-8) 0;
+  margin-block: var(--space-4) var(--space-2);
+
+  @include compact {
+    padding-block: var(--space-4) var(--space-2);
+    margin-block: var(--space-4) calc(var(--space-4) * -1);
+  }
 }
 
 .boot__ask-tile {
-  width: rem(40px);
-  height: rem(40px);
+  width: rem(48px);
+  height: rem(48px);
+  margin-block-end: var(--space-2);
   border-radius: var(--radius-md);
+
+  @include compact {
+    width: rem(40px);
+    height: rem(40px);
+    margin-block-end: 0;
+  }
 }
 
 .boot__ask-title {
   width: rem(180px);
-  height: rem(28px);
+  height: rem(40px);
+  margin-block-end: calc(var(--space-2) * -1);
+
+  @include compact {
+    display: none;
+  }
 }
 
 .boot__ask-lead {
   width: 60%;
-  height: rem(12px);
+  height: rem(44px);
+
+  @include compact {
+    height: rem(22px);
+  }
 }
 
+// The four starter cards (2 x 2, 146px each); below 64em four pills in a column (200px on a
+// tablet, 220px on a phone).
 .boot__ask-cards {
   display: grid;
   gap: var(--space-3);
   grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  @include compact {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
 }
 
 .boot__ask-card {
-  height: rem(120px);
+  height: rem(146px);
   border-radius: var(--radius-card);
+
+  @include compact {
+    height: rem(44px);
+    border-radius: var(--radius-full);
+  }
+
+  @include phone {
+    height: rem(49px);
+  }
 }
 
+// The question box rides the bottom of the column (the composer bar is sticky): 66px high, its
+// bottom 68px over the edge on a desktop (the "Answers are written by AI" line and the paddings),
+// 88px on a tablet and 60px on a phone (no fine line, over the tab bar).
 .boot__ask-composer {
-  height: rem(56px);
-  margin-block-start: auto;
+  height: rem(66px);
+  margin-block: auto rem(68px);
   border-radius: var(--radius-lg);
+
+  @include compact {
+    margin-block-end: rem(88px);
+  }
+
+  @include phone {
+    margin-block-end: rem(60px);
+  }
 }

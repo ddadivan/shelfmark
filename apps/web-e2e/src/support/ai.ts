@@ -35,6 +35,7 @@ export interface AiSeed {
   folderMode?: AiMode;
   tagsMode?: AiMode;
   summaries?: boolean;
+  ask?: boolean;
 }
 
 /**
