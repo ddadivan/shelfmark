@@ -20,6 +20,7 @@ import {
   ListItemComponent,
   PopoverComponent,
   PopoverTriggerDirective,
+  FluidHoverDirective,
 } from '@shelfmark/ui';
 import { catchError, of } from 'rxjs';
 import { linkHost, safeHref, siteLetter } from '../../../links/utils/link-view';
@@ -38,6 +39,7 @@ import { AiSettingsStore } from '../../services/ai-settings.store';
 @Component({
   selector: 'app-related-links',
   imports: [
+    FluidHoverDirective,
     TranslocoPipe,
     ButtonComponent,
     FaviconComponent,

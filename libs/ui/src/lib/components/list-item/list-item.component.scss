@@ -44,7 +44,7 @@
 }
 
 :host(.ui-list-item--pinned) {
-  background: var(--ui-row-hover, var(--fill));
+  background: var(--fill);
 }
 
 :host(.ui-list-item--selected) {

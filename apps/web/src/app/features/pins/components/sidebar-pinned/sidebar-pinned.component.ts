@@ -43,6 +43,7 @@ import {
   ToastService,
   TREE_REORDER_TOUCH_DELAY_MS,
   TooltipDirective,
+  FluidHoverDirective,
 } from '@shelfmark/ui';
 import { ReorderAnnouncer } from '../../../../core/a11y/reorder-announcer.service';
 import { ViewportService } from '../../../../core/layout/viewport.service';
@@ -72,6 +73,7 @@ import { PinActionsService } from '../../services/pin-actions.service';
 @Component({
   selector: 'app-sidebar-pinned',
   imports: [
+    FluidHoverDirective,
     ButtonComponent,
     CdkDrag,
     CdkDragPlaceholder,

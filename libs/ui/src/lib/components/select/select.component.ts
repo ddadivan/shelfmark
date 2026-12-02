@@ -27,6 +27,7 @@ import { BadgeComponent } from '../badge/badge.component';
 import { BADGE_TONE } from '../badge/models/badge-tone.const';
 import { fillName } from '../tag-input/tag-input-rows';
 import { FieldPopup } from '../../services/overlay/field-popup';
+import { FluidHoverDirective } from '../../directives/fluid-hover/fluid-hover.directive';
 import { RippleDirective } from '../../directives/ripple/ripple.directive';
 import { SELECT_APPEARANCE } from './models/select-appearance.const';
 import type { SelectAppearance } from './models/select-appearance.type';
@@ -70,6 +71,7 @@ const COARSE_POINTER = '(pointer: coarse)';
   selector: 'ui-select',
   imports: [
     BadgeComponent,
+    FluidHoverDirective,
     FieldShellComponent,
     FolderIconComponent,
     IconComponent,

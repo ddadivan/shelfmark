@@ -8,7 +8,7 @@
     </h2>
     <span class="hl-group__meta">{{ summary() }}</span>
   </header>
-  <ul class="hl-group__list">
+  <ul class="hl-group__list" [uiFluidHover]="'.hl-group__list > li'">
     @for (item of shown(); track item.id) {
       <li>
         <ui-highlight-card

@@ -47,11 +47,9 @@
   align-items: center;
   border-radius: var(--radius-sm);
 
-  // The tree rows' soft hover (round 13): the fill eases in like theirs.
-  @include hover-fade;
-
+  // The glide (`uiFluidHover` on `.pinned__clip`) replaces this hover tint.
   @include hover {
-    background: var(--surface-hover);
+    background: var(--ui-row-hover, var(--surface-hover));
   }
 
   &:has(.is-active) {

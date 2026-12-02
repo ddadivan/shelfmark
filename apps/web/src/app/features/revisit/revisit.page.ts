@@ -17,6 +17,7 @@ import {
   MeterComponent,
   SKELETON_SHAPE,
   SkeletonComponent,
+  FluidHoverDirective,
 } from '@shelfmark/ui';
 import { LocaleService } from '../../core/i18n/locale.service';
 import { ViewportService } from '../../core/layout/viewport.service';
@@ -44,6 +45,7 @@ import { RevisitService } from './services/revisit.service';
 @Component({
   selector: 'app-revisit-page',
   imports: [
+    FluidHoverDirective,
     TranslocoPipe,
     ButtonComponent,
     CardComponent,

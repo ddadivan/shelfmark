@@ -10,6 +10,7 @@
 .today-week {
   padding: 0;
   margin: 0;
+  overflow: hidden;
   list-style: none;
 }
 
@@ -21,6 +22,10 @@
   align-items: center;
   min-block-size: rem(52px);
   padding: var(--space-2) var(--space-4);
+
+  @include hover {
+    background: var(--ui-row-hover, var(--surface-hover));
+  }
 
   & + & {
     border-block-start: 1px solid var(--sep);

@@ -48,6 +48,7 @@ import {
   mediaMatch,
   UiResizeDirective,
   UiInViewDirective,
+  FluidHoverDirective,
 } from '@shelfmark/ui';
 import { PIN_KIND } from '@shelfmark/contracts';
 import { Router } from '@angular/router';
@@ -113,6 +114,11 @@ import { SearchQuestionHintComponent } from '../search/components/search-questio
  */
 const SKELETON_COUNT = 36;
 
+/** Rows of the feed that are not link rows: a subfolder row (List and Headlines views). */
+const FEED_ROWS_OUTSIDE_PANEL = '.folder-tile--row .folder-tile__link';
+const FEED_LINK_ROW = 'ui-list-item';
+const FEED_ROWS_ALL = `${FEED_LINK_ROW}, ${FEED_ROWS_OUTSIDE_PANEL}`;
+
 /**
  * The links feed of one scope (all, unsorted, favorites; the route data sets `scope`): a toolbar
  * with the count and the cards / list switch, then the links, with a skeleton on first load,
@@ -124,6 +130,7 @@ const LABELLED_TOOLS_BELOW_QUERY = '(width < 100em)';
 @Component({
   selector: 'app-library-page',
   imports: [
+    FluidHoverDirective,
     ScrollFadeDirective,
     LibraryViewMenuComponent,
     HelpTextComponent,
@@ -301,6 +308,18 @@ export default class LibraryPage {
   );
   /** The List or Headlines view: rows in a column instead of cards. */
   protected readonly rowsView = computed(() => isRowsView(this.view()));
+
+  /**
+   * The one highlight of the feed's rows (`uiFluidHover`): link rows and subfolder rows glide
+   * together. The Headlines panel paints its own opaque ground over the
+   * scroll area, so its link rows glide on the panel (`panelGlide`) instead.
+   */
+  protected readonly feedGlide = computed(() =>
+    this.view() === UI_VIEW.Headlines ? FEED_ROWS_OUTSIDE_PANEL : FEED_ROWS_ALL,
+  );
+  protected readonly panelGlide = computed(() =>
+    this.view() === UI_VIEW.Headlines ? FEED_LINK_ROW : '',
+  );
   protected readonly LINKS_SCOPE = LINKS_SCOPE;
   protected readonly SKELETON_SHAPE = SKELETON_SHAPE;
   protected readonly pluralKey = pluralKey;

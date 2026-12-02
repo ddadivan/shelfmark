@@ -9,8 +9,6 @@
   min-height: rem(36px);
   border-radius: var(--radius-sm);
   color: var(--text);
-
-  @include hover-fade;
 }
 
 @media (hover: hover) {

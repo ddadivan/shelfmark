@@ -23,6 +23,7 @@ import {
   SkeletonComponent,
   SKELETON_SHAPE,
   type SegmentedOption,
+  FluidHoverDirective,
 } from '@shelfmark/ui';
 import { LocaleService } from '../../core/i18n/locale.service';
 import { Translate } from '../../core/i18n/translate.service';
@@ -44,6 +45,7 @@ import { highlightOpenParams } from './utils/highlight-open-params';
 @Component({
   selector: 'app-highlights-page',
   imports: [
+    FluidHoverDirective,
     TranslocoPipe,
     ButtonComponent,
     EmptyStateComponent,

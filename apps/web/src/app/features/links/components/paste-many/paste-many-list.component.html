@@ -45,7 +45,11 @@
         />
       }
 
-      <ul class="paste-many__list" [attr.aria-label]="'links.many.listLabel' | transloco">
+      <ul
+        class="paste-many__list"
+        [uiFluidHover]="'.paste-many__row'"
+        [attr.aria-label]="'links.many.listLabel' | transloco"
+      >
         @for (view of views(); track view.row.key) {
           <li class="paste-many__row" [class.paste-many__row--off]="!view.checked">
             <ui-checkbox

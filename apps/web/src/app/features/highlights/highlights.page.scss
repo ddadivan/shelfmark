@@ -75,6 +75,10 @@
 
   > li {
     padding-inline: var(--space-4);
+
+    @include hover {
+      background: var(--ui-row-hover, var(--surface-hover));
+    }
   }
 }
 

@@ -116,7 +116,10 @@
   @if (!foldersOnly()) {
     <!-- The footer stays put (#335): the "Data & help" row (desktop only; the phone has the same
       entries in the You list) that opens a menu upwards (#387), then Trash under its divider. -->
-    <div class="sidebar__footer">
+    <!-- One highlight glides over the footer rows (their trees leave the rows to it). The scroll area
+        above keeps one highlight per list: its folder drag auto-scrolls, which a highlight over the
+        whole area disturbed. -->
+    <div class="sidebar__footer" [uiFluidHover]="'.ui-tree__row'">
       @if (howItWorks.cardVisible()) {
         <app-how-it-works-card class="sidebar__how-it-works" />
       }

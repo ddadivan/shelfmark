@@ -10,6 +10,7 @@ import {
   NoticeComponent,
   SKELETON_SHAPE,
   SkeletonComponent,
+  FluidHoverDirective,
 } from '@shelfmark/ui';
 import { APP_PATH } from '../../../../models/app-path.const';
 import { UserSettingsStore } from '../../../../stores/user-settings.store';
@@ -28,6 +29,7 @@ import { LINKS_SCOPE_LABEL_KEY } from '../../../links/models/links-scope-label-k
 @Component({
   selector: 'app-today-week',
   imports: [
+    FluidHoverDirective,
     RouterLink,
     TranslocoPipe,
     ButtonComponent,

@@ -32,7 +32,7 @@
       [class.pinned__body--foldable]="collapsible()"
       [class.is-collapsed]="folded()"
     >
-      <div class="pinned__clip">
+      <div class="pinned__clip" [uiFluidHover]="'.pinned__item'">
         @if (pins.rows().length === 0) {
           <!-- Phone Library page only: an empty Pinned section still says where pins live (#315). -->
           <ui-button
