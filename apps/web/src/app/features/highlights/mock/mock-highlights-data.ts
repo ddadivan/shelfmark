@@ -21,7 +21,7 @@ import { mockHighlightSentences, pickMockSentences } from './mock-highlight-sent
 
 /** The passage of the demo orphan: it is in no mock article, so it lands in "Not in the current copy". */
 const ORPHAN_TEXT = 'This sentence was in an earlier copy of the page.';
-const ORPHAN_NOTE = 'Kept from the first time I read it.';
+const ORPHAN_NOTE = 'This passage was in an earlier copy of the page.';
 
 let nextId = 0;
 
@@ -36,10 +36,10 @@ export function newMockHighlightId(): string {
  * `MockHighlightsApi` and the across-links `MockHighlightsLibraryApi`), so a highlight made in the
  * Reader shows up on the Highlights page and in a card's line, and a link's `highlights` summary
  * (count and first passage, like `LinkResponse.highlights`) is rewritten into the mock library
- * after every change. The library starts with highlights on its next readable links, spread
- * over the last months (several older than the 30 days Revisit needs), some with notes, and the
- * first readable link has only one orphaned highlight ("Not in the current copy"). A reload
- * forgets everything.
+ * after every change. The library starts with highlights on its readable links (real sentences of
+ * their mock article, so each shows as a mark in the Reader), spread over the last months
+ * (several older than the 30 days Revisit needs), some with notes, and one orphaned highlight
+ * ("Not in the current copy") on the second readable link. A reload forgets everything.
  */
 @Service()
 export class MockHighlightsData {
@@ -62,9 +62,9 @@ export class MockHighlightsData {
     const now = Date.now();
     const readable = this.library.links.filter((link) => this.canonical(link.id) !== null);
     readable.forEach((link, index) => {
-      const items: Highlight[] = index === 0 ? [this.orphan(link)] : [];
-      // The first readable link keeps only its orphan (the Reader's own demo and specs).
-      const count = index === 0 ? 0 : (MOCK_HIGHLIGHTS_SEED.Counts[index - 1] ?? 0);
+      // The one orphan sits on a different article than the first, which has only anchored ones.
+      const items: Highlight[] = index === MOCK_HIGHLIGHTS_SEED.OrphanAt ? [this.orphan(link)] : [];
+      const count = MOCK_HIGHLIGHTS_SEED.Counts[index] ?? 0;
       const canonical = this.canonical(link.id);
       if (canonical && count > 0) {
         const sentences = mockHighlightSentences(
