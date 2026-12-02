@@ -236,12 +236,13 @@
 // in the card's top right corner over the first body row. That row keeps clear of it: its inline
 // end reserves the pill's open width (star, plus the ⋯ when projected) past the body padding, so
 // the text truncates with an ellipsis instead of running under the pill and nothing shifts when the
-// pill opens. The first row is the meta line, or the title when there is no meta line.
+// pill opens (the body's inline padding is `--space-3` in every density). The first row is the
+// meta line, or the title when there is no meta line.
 :host-context([data-card-preview='off']) {
   .ui-card__body {
     --ui-card-reserve-action: #{rem(28px)};
     --ui-card-reserve-pill: var(--ui-card-reserve-action);
-    --ui-card-reserve-edge: calc(var(--space-2-5) + var(--space-1-5) - var(--density-card-padding));
+    --ui-card-reserve-edge: calc(var(--space-2-5) + var(--space-1-5) - var(--space-3));
     --ui-card-reserve: max(0rem, calc(var(--ui-card-reserve-pill) + var(--ui-card-reserve-edge)));
 
     @include coarse {
