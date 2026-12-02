@@ -14,6 +14,7 @@ import { hasApiMessage } from '../../../../core/api/api-error';
 import { Translate } from '../../../../core/i18n/translate.service';
 import { UndoToastService } from '../../../../core/undo/undo-toast.service';
 import { HighlightsChange } from '../../../highlights/services/highlights-change.service';
+import { HighlightHint } from './highlight-hint.service';
 import { HIGHLIGHTS_API } from '../models/highlights-api.const';
 import type { HighlightsState } from '../models/highlights-state.interface';
 import { blockNumberAt } from '../utils/block-number-at';
@@ -64,6 +65,7 @@ export const HighlightsStore = signalStore(
     const toasts = inject(ToastService);
     const translate = inject(Translate);
     const change = inject(HighlightsChange);
+    const hint = inject(HighlightHint);
     // Bumped by every load and clear: a late list of an older load is dropped.
     let generation = 0;
     // The create requests on their way, by pending id (Undo and edits wait for the real id).
@@ -327,6 +329,8 @@ export const HighlightsStore = signalStore(
           updatedAt: now,
         };
         insertInOrder(pending);
+        // The first highlight is made: the Reader's hint has done its job.
+        hint.dismiss();
         patchState(store, { activeId: pending.id });
         const sending = send(pending, request);
         creating.set(pending.id, sending);

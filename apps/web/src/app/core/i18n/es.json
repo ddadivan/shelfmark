@@ -5418,6 +5418,10 @@
       "remove": "Eliminar resaltado",
       "actions": "Acciones del resaltado"
     },
+    "hint": {
+      "text": "Selecciona cualquier texto para resaltarlo o añadir una nota",
+      "dismiss": "Cerrar la sugerencia"
+    },
     "page": {
       "title": "Resaltados",
       "lead": "{{passages}} que marcaste en {{articles}}.",

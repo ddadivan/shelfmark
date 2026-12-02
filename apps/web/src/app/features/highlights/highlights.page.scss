@@ -37,7 +37,7 @@
 .highlights__tools {
   display: flex;
   gap: var(--space-3);
-  align-items: flex-end;
+  align-items: center;
 
   // The grouping switch goes under the field on a phone.
   @include phone {
@@ -53,6 +53,9 @@
 
 .highlights__sort {
   flex: none;
+
+  // The board's switch is as tall as the 40px field (2px track + 36px segments), centred beside it.
+  --control-xs: calc(var(--control-md) - #{rem(4px)});
 }
 
 .highlights__list {
@@ -69,6 +72,10 @@
   background: var(--surface);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
+
+  > li {
+    padding-inline: var(--space-4);
+  }
 }
 
 .highlights__sk {

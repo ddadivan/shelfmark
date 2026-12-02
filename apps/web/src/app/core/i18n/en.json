@@ -5297,6 +5297,10 @@
       "remove": "Remove highlight",
       "actions": "Highlight actions"
     },
+    "hint": {
+      "text": "Select any text to highlight it or add a note",
+      "dismiss": "Dismiss the hint"
+    },
     "page": {
       "title": "Highlights",
       "lead": "{{passages}} you marked in {{articles}}.",

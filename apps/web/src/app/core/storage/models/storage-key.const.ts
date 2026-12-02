@@ -66,6 +66,8 @@ export const STORAGE_KEY = {
    * is about this tab's sign-in round trip only.
    */
   PendingSharedSave: 'sm-pending-shared-save',
+  /** `1` once the Reader's "Select any text to highlight it" hint was closed or a first highlight was made. */
+  HighlightHintDismissed: 'sm-highlight-hint-dismissed',
   /** Prefix of the "How it works" card state; the user id follows it. */
   HowItWorksPrefix: 'sm-how-it-works:',
 } as const;

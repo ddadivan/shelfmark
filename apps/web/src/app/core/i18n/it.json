@@ -5418,6 +5418,10 @@
       "remove": "Rimuovi evidenziazione",
       "actions": "Azioni per l’evidenziazione"
     },
+    "hint": {
+      "text": "Seleziona del testo per evidenziarlo o aggiungere una nota",
+      "dismiss": "Chiudi il suggerimento"
+    },
     "page": {
       "title": "Evidenziazioni",
       "lead": "{{passages}} che hai evidenziato in {{articles}}.",

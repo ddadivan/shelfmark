@@ -1,0 +1,60 @@
+@use 'ui' as *;
+
+:host {
+  display: block;
+}
+
+// One quiet `fill` line like the summary box above the text. The row is a grid so that leaving can
+// fold its height to 0 (the 16px under it go with it) instead of the text jumping up.
+.hl-hint {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.hl-hint__clip {
+  min-height: 0;
+  padding-block-end: var(--space-4);
+  overflow: hidden;
+}
+
+.hl-hint__box {
+  @include type(secondary);
+
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--text-muted);
+  background: var(--fill);
+  border-radius: var(--radius-md);
+}
+
+.hl-hint__icon {
+  flex: none;
+}
+
+.hl-hint__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.hl-hint__close {
+  flex: none;
+}
+
+@keyframes hl-hint-out {
+  to {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
+.hl-hint--leave {
+  animation: hl-hint-out var(--duration-base) var(--ease-out) forwards;
+
+  @include reduced-motion {
+    @include leave(fade);
+  }
+}

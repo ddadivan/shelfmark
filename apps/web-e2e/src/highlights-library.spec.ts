@@ -134,12 +134,11 @@ test.describe('Highlights page (mock API)', () => {
   );
 
   test(
-    'the search field has a visible label and narrows the passages and notes',
+    'the search field is named by its label and narrows the passages and notes',
     { tag: E2E_TAG.Mobile },
     async ({ page }) => {
       await openHighlights(page);
       const field = page.getByRole('searchbox', { name: 'Search your highlights and notes' });
-      await expect(page.getByText('Search your highlights and notes').first()).toBeVisible();
       const all = await page.locator('app-highlights-group').count();
       await field.fill('zzzqq');
       await expect(page.getByRole('heading', { name: 'No highlights match' })).toBeVisible();
@@ -148,6 +147,20 @@ test.describe('Highlights page (mock API)', () => {
       await expect(page.locator('app-highlights-group')).toHaveCount(all);
     },
   );
+
+  test('a note row has its pencil and every row is inset from the card edge', async ({ page }) => {
+    await openHighlights(page);
+    const group = page.locator('app-highlights-group').first();
+    const icon = group.locator('.ui-highlight-card__note-icon').first();
+    await expect(icon).toBeVisible();
+    const box = await icon.boundingBox();
+    expect(box?.width).toBeCloseTo(16, 0);
+    await expect(icon.locator('use[href$="#sm-edit-16"]')).toHaveCount(1);
+    // 16px between the card edge and the passage (the board's row padding).
+    const card = await group.boundingBox();
+    const quote = await group.locator('.ui-highlight-card__quote-button').first().boundingBox();
+    expect((quote?.x ?? 0) - (card?.x ?? 0)).toBeGreaterThanOrEqual(16);
+  });
 
   test('the sidebar row Highlights shows the count and opens the page', async ({ page }) => {
     test.skip(isCompact(page), 'the sidebar is inline from 64em');
@@ -163,7 +176,7 @@ test.describe('Highlights page (mock API)', () => {
   test('a passage opens its article in Reader at that place', async ({ page }) => {
     await fakeThirdPartyPages(page.context());
     await openHighlights(page);
-    // Not the orphaned one of the first article (it is in no copy of the text, so it has no place).
+    // Not the orphaned demo one (it is in no copy of the text, so it has no place).
     const passage = page
       .locator('.ui-highlight-card__quote-button')
       .filter({ hasNotText: 'earlier copy' })

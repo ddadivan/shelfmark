@@ -5418,6 +5418,10 @@
       "remove": "Remover destaque",
       "actions": "Ações do destaque"
     },
+    "hint": {
+      "text": "Selecione qualquer texto para destacá-lo ou adicionar uma nota",
+      "dismiss": "Fechar a dica"
+    },
     "page": {
       "title": "Destaques",
       "lead": "{{passages}} que você marcou em {{articles}}.",

@@ -106,19 +106,29 @@ describe('MockHighlightsApi', () => {
     expect(error.error.message).toBe(HIGHLIGHT_ERROR_MESSAGE.NoCopy);
   });
 
-  it('keeps an orphaned highlight on the first readable link, last in the list', async () => {
-    const { api, readable, request } = setup();
-    const first = readable[0]!;
-    const firstText = readerArticleText(mockReaderArticle(first)!).text;
-    await run(
-      api.create(
-        first.id,
-        request({ startOffset: 10, endOffset: 30, text: firstText.slice(10, 30) }),
-      ),
-    );
-    const items = (await run(api.list(first.id))).items;
-    expect(items.map((item) => item.anchored)).toEqual([true, false]);
-    expect(items[1]?.blockNumber).toBeNull();
+  it('starts every readable link with anchored highlights and one orphan on the second, last in the list', async () => {
+    const { api, readable } = setup();
+    const first = (await run(api.list(readable[0]!.id))).items;
+    expect(first.length).toBeGreaterThan(0);
+    expect(first.every((item) => item.anchored)).toBe(true);
+    const text = readerArticleText(mockReaderArticle(readable[0]!)!).text;
+    for (const item of first) {
+      expect(text.slice(item.startOffset, item.endOffset)).toBe(item.text);
+    }
+
+    const second = (await run(api.list(readable[1]!.id))).items;
+    const orphans = second.filter((item) => !item.anchored);
+    expect(orphans).toHaveLength(1);
+    expect(second.at(-1)).toBe(orphans[0]);
+    expect(orphans[0]?.blockNumber).toBeNull();
+    expect(orphans[0]?.note).toBe('This passage was in an earlier copy of the page.');
+
+    let orphanCount = 0;
+    for (const link of readable) {
+      const items = (await run(api.list(link.id))).items;
+      orphanCount += items.filter((item) => !item.anchored).length;
+    }
+    expect(orphanCount).toBe(1);
   });
 
   it('does not edit a highlight it does not know', async () => {
