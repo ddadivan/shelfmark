@@ -49,25 +49,45 @@ test.describe('fluid hover on lists (mock API)', () => {
     await seedSession(page);
   });
 
-  test('sidebar rows (folders, Pinned, Tags) share one gliding highlight', async ({ page }) => {
+  test('sidebar Pinned rows glide', async ({ page }) => {
     test.skip(isCompact(page), 'phones have no sidebar');
     await page.goto('/links');
     await pickFolderMenuItem(page, 'Reading', 'Pin to sidebar');
-    const scroll = page.locator('.sidebar__scroll');
-    const pinned = page.locator('app-sidebar-pinned .pinned__item').first();
-    await expect(pinned).toBeVisible();
-    await expect(scroll).toHaveClass(/ui-fluid-hover--on/);
-    // From a tree row to a Pinned row: the one highlight of the sidebar moves, no second one.
-    await page.locator('.ui-tree__row').first().hover();
-    const onTree = await placement(scroll);
-    await pinned.hover();
-    await expect.poll(() => placement(scroll)).not.toBe(onTree);
-    await expect(scroll.locator(`${HIGHLIGHT}--shown`)).toHaveCount(1);
-    const own = await pinned.evaluate((element) => {
-      const computed = element.ownerDocument.defaultView?.getComputedStyle(element);
-      return computed?.backgroundColor ?? '';
-    });
-    expect(own).toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
+    // Reading's children: the twisty opens it without choosing the row.
+    await page
+      .getByRole('treeitem', { name: /^Reading\b/ })
+      .locator('.ui-tree__twist')
+      .first()
+      .click();
+    await pickFolderMenuItem(page, 'Angular', 'Pin to sidebar');
+    await expectGlide(
+      page.locator('.pinned__clip'),
+      page.locator('app-sidebar-pinned .pinned__item'),
+    );
+  });
+
+  test('sidebar footer rows (Data & help, Trash) share one highlight', async ({ page }) => {
+    test.skip(isCompact(page), 'phones have no sidebar');
+    await page.goto('/links');
+    const footer = page.locator('.sidebar__footer');
+    await expectGlide(footer, footer.locator('.ui-tree__row'));
+    // The trees inside leave the rows to the footer: only its highlight is shown.
+    await expect(footer.locator(`${HIGHLIGHT}--shown`)).toHaveCount(1);
+  });
+
+  test('sidebar Tags rows glide', async ({ page }) => {
+    test.skip(isCompact(page), 'phones have no sidebar');
+    await page.goto('/links');
+    const toggle = page.getByRole('button', { name: 'Show or hide tags' });
+    await expect(toggle).toBeVisible();
+    if ((await toggle.getAttribute('aria-expanded')) === 'false') {
+      await toggle.click();
+    }
+    await expect(page.locator('.tags__clip ui-chip.ui-chip--nav').nth(1)).toBeVisible();
+    await expectGlide(
+      page.locator('.tags__clip'),
+      page.locator('.tags__clip ui-chip.ui-chip--nav'),
+    );
   });
 
   test('library List rows glide', async ({ page }) => {
