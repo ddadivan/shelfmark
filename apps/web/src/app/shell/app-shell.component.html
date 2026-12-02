@@ -33,7 +33,7 @@
         <ng-container [ngTemplateOutlet]="account" />
       </header>
     }
-    <!-- Settings pages have nothing to search and no header (#335, Shelf 05-settings); Ask has no search row either. -->
+    <!-- Settings pages have nothing to search and no header (#335, Shelf 05-settings); Ask and Highlights have no search row either. -->
     @if (headerRow()) {
       <header class="shell__header">
         <app-header-search />

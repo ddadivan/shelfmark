@@ -127,6 +127,7 @@
     if (path === '/tags') return 'tags';
     if (path === '/import') return 'import';
     if (path === '/ask') return 'ask';
+    if (path === '/highlights') return 'highlights';
     // The Web Share Target (`/share?url=`) is signed in only: a guest is sent to sign-in, so the hint holds.
     if (path === '/share') return 'share';
     if (path === '/unsorted/tidy') return 'tidy';
