@@ -59,6 +59,11 @@
   padding: 0;
   margin: 0;
   list-style: none;
+
+  // Board `.hq`: 16px beside the passage, note and date (the card brings the 12px above and below).
+  > li {
+    padding-inline: var(--space-4);
+  }
 }
 
 .hl-group__more {
