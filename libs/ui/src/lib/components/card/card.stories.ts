@@ -391,16 +391,18 @@ export const PreviewOffAndSmall: Story = {
                   <span slot="date">2 days</span>
                   <ui-button slot="favorite" variant="${BUTTON_VARIANT.Glass}" size="${BUTTON_SIZE.Sm}" iconOnly iconLeft="star" ariaLabel="Add to favorites" />
                   <ui-button slot="actions" variant="${BUTTON_VARIANT.Glass}" size="${BUTTON_SIZE.Sm}" iconOnly iconLeft="more" ariaLabel="More actions" />
-                  <span slot="title">With a date</span>
+                  <ui-checkbox slot="select" hideLabel label="Select link" />
+                  <span slot="title">With a date and a checkbox</span>
                   <span slot="source">example.com</span>
                 </ui-card>
-                <ui-card [image]="image" href="https://example.com/" [newTab]="true" [actionsPinned]="true">
+                <ui-card [image]="image" href="https://example.com/" [newTab]="true" [actionsPinned]="true" [selecting]="true">
                   <ui-icon slot="meta" name="folder-filled" [size]="16" />
                   <span slot="meta">A very long folder name that has to be cut with an ellipsis</span>
                   <ui-badge slot="date" tone="warning" icon="bell">Due 3 hours</ui-badge>
                   <ui-button slot="favorite" variant="${BUTTON_VARIANT.Glass}" size="${BUTTON_SIZE.Sm}" iconOnly iconLeft="star-filled" [ariaPressed]="true" ariaLabel="Remove from favorites" />
                   <ui-button slot="actions" variant="${BUTTON_VARIANT.Glass}" size="${BUTTON_SIZE.Sm}" iconOnly iconLeft="more" ariaLabel="More actions" />
-                  <span slot="title">A reminder and a long folder, pill open</span>
+                  <ui-checkbox slot="select" hideLabel label="Select link" />
+                  <span slot="title">A reminder and a long folder, pill open, selecting</span>
                   <span slot="source">example.com</span>
                 </ui-card>
                 <ui-card [image]="image" href="https://example.com/" [newTab]="true">

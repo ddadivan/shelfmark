@@ -260,9 +260,25 @@
     --ui-card-reserve: 0;
   }
 
+  // The select checkbox (top left, 28px, never on touch) takes the start the same way, only when
+  // the card is selectable, so nothing shifts when it appears.
+  .ui-card__body {
+    --ui-card-reserve-start: 0rem;
+  }
+
+  .ui-card__body:has(~ .ui-card__select:not(:empty)) {
+    --ui-card-reserve-start: calc(
+      var(--space-2-5) + #{rem(28px)} + var(--space-1-5) - var(--space-3)
+    );
+
+    @include coarse {
+      --ui-card-reserve-start: 0rem;
+    }
+  }
+
   .ui-card__meta,
   .ui-card__meta:not(:has(.ui-card__site:not(:empty), .ui-card__date:not(:empty)))
     + .ui-card__heading {
-    padding-inline-end: var(--ui-card-reserve);
+    padding-inline: var(--ui-card-reserve-start) var(--ui-card-reserve);
   }
 }

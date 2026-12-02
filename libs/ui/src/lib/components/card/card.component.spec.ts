@@ -408,9 +408,14 @@ describe('CardComponent', () => {
       expect(css).toContain(':host-context([data-card-preview=off])');
       // The meta line (or the title without one) reserves the pill's open width; no layout shift.
       expect(css).toMatch(
-        /\.ui-card__meta,[^{]*\.ui-card__meta:not\(:has\([^{]*\+ \.ui-card__heading\s*\{\s*padding-inline-end: var\(--ui-card-reserve\)/,
+        /\.ui-card__meta,[^{]*\.ui-card__meta:not\(:has\([^{]*\+ \.ui-card__heading\s*\{\s*padding-inline: var\(--ui-card-reserve-start\) var\(--ui-card-reserve\)/,
       );
       expect(css).toMatch(/--ui-card-reserve-pill: calc\(var\(--ui-card-reserve-action\) \* 2\)/);
+      // The select checkbox reserves the start, only when projected.
+      expect(css).toMatch(/\.ui-card__body:has\(~ \.ui-card__select:not\(:empty\)\)\s*\{/);
+      expect(css).toMatch(
+        /padding-inline: var\(--ui-card-reserve-start\) var\(--ui-card-reserve\)/,
+      );
       // A read-only card has no pill: nothing reserved.
       expect(css).toMatch(/--ui-card-reserve: 0/);
     });
