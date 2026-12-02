@@ -182,6 +182,60 @@ test.describe('Ask your shelf (AI-4 chat, mock API)', () => {
     await expect(panel.getByRole('textbox', { name: 'Ask about your links' })).toHaveCount(0);
   });
 
+  test('the Ask page has no search row: no field, no Ask button, the page starts at the top; other pages keep them', async ({
+    page,
+  }) => {
+    await openLibrary(page);
+    const desktop = !isCompact(page);
+    const searchField = page.getByRole('combobox', { name: SEARCH_FIELD_NAME });
+    // The header's Ask pill (the Ask page's own send button is named differently).
+    const askButton = page.locator('.shell__header').getByRole('button', { name: 'Ask' });
+    if (desktop) {
+      await expect(searchField).toBeVisible();
+      await expect(askButton).toBeVisible();
+    }
+    const main = await openAsk(page);
+    await expect(page.locator('app-header-search')).toHaveCount(0);
+    await expect(page.locator('app-ask-header-button')).toHaveCount(0);
+    await expect(searchField).toHaveCount(0);
+    await expect(askButton).toHaveCount(0);
+    // A conversation keeps it that way.
+    if (desktop) {
+      await ask(main, 'find ramen');
+      await expect(page).toHaveURL(/\/ask\?c=/);
+      await expect(searchField).toHaveCount(0);
+      await expect(askButton).toHaveCount(0);
+      // The page moves up cleanly: the conversations card sits 24px under the top of the column
+      // (the shell's own padding), where the header row used to be.
+      const gap = await page.locator('.ask-page__history').evaluate((history) => {
+        const column = history.closest('.shell__content');
+        const top = column?.getBoundingClientRect().top ?? 0;
+        const style = history.ownerDocument.defaultView?.getComputedStyle(history);
+        return {
+          offset: history.getBoundingClientRect().top - top,
+          margin: Number.parseFloat(style?.marginBlockStart ?? '0'),
+        };
+      });
+      expect(gap.margin).toBe(0);
+      expect(gap.offset).toBeCloseTo(24, 0);
+      // Cmd or Ctrl + K still opens the search dialog (no field takes the shortcut here).
+      await page.keyboard.press('Control+k');
+      await expect(
+        page.getByRole('dialog', { name: 'Search' }).getByRole('combobox', {
+          name: SEARCH_FIELD_NAME,
+        }),
+      ).toBeVisible();
+      await page.keyboard.press('Escape');
+    }
+    // Back on a library page the row is there again (desktop).
+    await page.goto('/links');
+    await expect(page.locator('ui-card').first()).toBeVisible();
+    if (desktop) {
+      await expect(searchField).toBeVisible();
+      await expect(askButton).toBeVisible();
+    }
+  });
+
   test('chats on the desktop page: status pill, cards and their menu, follow-ups, a count, a deeper answer', async ({
     page,
   }) => {
