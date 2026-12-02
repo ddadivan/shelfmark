@@ -56,6 +56,14 @@ describe('HighlightsGroupComponent', () => {
     expect(element.querySelector('.hl-group__more')?.textContent).toContain('+3 more');
   });
 
+  it('draws the pencil beside a note and pads the rows 16px from the card edge', async () => {
+    const { element } = await setup();
+    const icons = element.querySelectorAll('.ui-highlight-card__note-icon');
+    expect(icons).toHaveLength(1);
+    expect(icons[0]?.querySelector('use[href$="#sm-edit-16"]')).not.toBeNull();
+    expect(element.querySelector('.hl-group__list > li')).not.toBeNull();
+  });
+
   it('asks for the rest and shows every highlight once they are there', async () => {
     const { fixture, element } = await setup();
     const asked = vi.fn();

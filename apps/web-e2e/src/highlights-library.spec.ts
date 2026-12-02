@@ -148,6 +148,20 @@ test.describe('Highlights page (mock API)', () => {
     },
   );
 
+  test('a note row has its pencil and every row is inset from the card edge', async ({ page }) => {
+    await openHighlights(page);
+    const group = page.locator('app-highlights-group').first();
+    const icon = group.locator('.ui-highlight-card__note-icon').first();
+    await expect(icon).toBeVisible();
+    const box = await icon.boundingBox();
+    expect(box?.width).toBeCloseTo(16, 0);
+    await expect(icon.locator('use[href$="#sm-edit-16"]')).toHaveCount(1);
+    // 16px between the card edge and the passage (the board's row padding).
+    const card = await group.boundingBox();
+    const quote = await group.locator('.ui-highlight-card__quote-button').first().boundingBox();
+    expect((quote?.x ?? 0) - (card?.x ?? 0)).toBeGreaterThanOrEqual(16);
+  });
+
   test('the sidebar row Highlights shows the count and opens the page', async ({ page }) => {
     test.skip(isCompact(page), 'the sidebar is inline from 64em');
     await seedSession(page);
