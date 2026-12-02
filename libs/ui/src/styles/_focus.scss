@@ -18,9 +18,12 @@
     box-shadow var(--duration-fast) var(--ease-out);
 
   &:focus-within {
-    border-color: var(--focus-ring);
+    border-color: var(--ui-field-focus-border, var(--focus-ring));
     outline: 2px solid transparent;
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus-ring) 22%, transparent);
+    box-shadow: var(
+      --ui-field-focus-shadow,
+      0 0 0 3px color-mix(in srgb, var(--focus-ring) 22%, transparent)
+    );
   }
 
   :where(input, textarea, [contenteditable]):focus-visible {

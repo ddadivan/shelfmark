@@ -13,7 +13,10 @@
   margin-inline: calc(-1 * var(--ui-settings-row-inset, 0rem));
   padding-block: var(--space-3);
   padding-inline: var(--ui-settings-row-inset, 0);
-  border-top: 1px solid var(--border);
+
+  // No divider: rows are told apart by room. The 1px stays (transparent), as the height tables of
+  // the loading placeholders (`_skeleton-heights.scss`) were measured with it.
+  border-top: 1px solid transparent;
 }
 
 // The first row has no line above it.

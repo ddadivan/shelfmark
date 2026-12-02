@@ -15,7 +15,7 @@ This system is built from the home page the author approved (`shelfmark-home-v2-
 ## Visual foundations
 
 ### Colour
-White page (`canvas`), white cards with a hairline (`surface` + `line`), light grey fills (`surface-hover`) for the search field, the Add link and Ask buttons, the View button and the view switch. The selected row or tab is one step darker (`surface-pressed`). Text is near-black (`text`), meta is `text-muted`.
+White page (`canvas`), light grey cards and list panels (`card-bg`, no edge; see Quiet panels), light grey fills (`surface-hover`) for the search field, the Add link and Ask buttons, the View button and the view switch. The selected row or tab is one step darker (`surface-pressed`). Text is near-black (`text`), meta is `text-muted`.
 
 The only colour of the interface is **sage** (`ai`, `ai-bg`, `note-text`): the person's note on a card, and the AI spark. Folder colours (`folder-*`) tint only folder icons. The Ask button's hover glow (`wave-1…4`) is the one decorative moment.
 
@@ -30,8 +30,11 @@ Hanken Grotesk 400 / 500 / 600; the family name is 'Hanken Grotesk' (self-hosted
 - Cards and the search field: 16px (`radius-card`).
 - Previews in list rows, menus, dialogs, the intro card: 12px (`radius-md`).
 
+### Quiet panels
+Every list box (a group of rows: Highlights groups and the Newest list, Today's boxes, Revisit, Recently opened, Trash, Reminders, Headlines, the search highlights, the Ask history, settings sections) wears one look, the card's: `panel` (the `card-bg` fill: light grey `surface-hover` in light, `surface` in dark), `radius-card`, **no border, no shadow, no dividers**. Rows sit 6px in from the edge with 2px between them (Headlines touch, edge to edge) and are told apart by room and by the gliding hover (`uiFluidHover`). Inside a panel `surface-hover` is the panel's own hover step (`panel-hover`: `surface-pressed` in light, `surface-hover` in dark, 4.5:1 for muted text on it), so the glide stays visible on the fill. Panels do not nest. In code: the `panel` Sass mixin (`@include panel($rows: true)`), `ui-panel`, `ui-history-group`; selected and focus states keep their own tokens.
+
 ### Elevation
-Flat at rest: a card is set off by its hairline (light) or its lighter fill (dark), never a shadow. A hovered card gets `shadow-hover`. Menus and the View menu float on `shadow-l2`; dialogs on `shadow-l3` over `scrim`.
+Flat at rest: a card is set off by its lighter fill (light grey in light, `surface` in dark), never a hairline or a shadow. A hovered card gets `shadow-hover`. Menus and the View menu float on `shadow-l2`; dialogs on `shadow-l3` over `scrim`.
 
 ### Glass
 Over a preview the star and ⋯ form one 28px pill at the top right: `surface` with a 1.5px `line-strong` edge and a `sep` divider.

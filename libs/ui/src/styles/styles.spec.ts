@@ -120,9 +120,37 @@ describe('focus mixins', () => {
   it('field-focus turns the border focus-ring with a 3px halo over the fast duration', () => {
     const out = css('.a { @include field-focus; }');
     expect(out).toContain('.a:focus-within');
-    expect(out).toContain('border-color: var(--focus-ring)');
+    expect(out).toContain('border-color: var(--ui-field-focus-border, var(--focus-ring))');
     expect(out).toContain('0 0 0 3px color-mix(in srgb, var(--focus-ring) 22%, transparent)');
     expect(out).toContain('var(--duration-fast)');
+  });
+});
+
+describe('panel and search field mixins', () => {
+  it('panel is the quiet panel: card fill and radius, no edge, no shadow, its own hover step', () => {
+    const out = css('.a { @include panel; }');
+    expect(out).toContain('background: var(--panel)');
+    expect(out).toContain('border-radius: var(--radius-card)');
+    expect(out).toContain('border: 0');
+    expect(out).toContain('box-shadow: none');
+    expect(out).toContain('--surface-hover: var(--panel-hover)');
+    expect(out).not.toContain('padding');
+  });
+
+  it('panel with rows is a column 6px in from the edge with 2px between rows', () => {
+    const out = css('.a { @include panel($rows: true); }');
+    expect(out).toContain('flex-direction: column');
+    expect(out).toContain('gap: 0.125rem');
+    expect(out).toContain('padding: var(--space-1-5)');
+  });
+
+  it('search-field-vars carries the header search values from tokens', () => {
+    const out = css('.a { @include search-field-vars; }');
+    expect(out).toContain('--ui-search-height: 3rem');
+    expect(out).toContain('--ui-search-bg: var(--surface-hover)');
+    expect(out).toContain('--ui-search-bg-hover: var(--surface-pressed)');
+    expect(out).toContain('--ui-search-radius: var(--radius-card)');
+    expect(out).toContain('--ui-search-hairline: var(--search-hairline)');
   });
 });
 

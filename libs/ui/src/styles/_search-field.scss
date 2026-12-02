@@ -1,0 +1,14 @@
+@use 'functions' as *;
+
+// The Shelf search field, one set of values for every field that wears it (the header search
+// `ui-command-list popup`, `ui-search-trigger`, and `ui-input variant="search"`, which is the field
+// of the Highlights page): `surface-hover` fill, 48px, `radius-card`, a neutral inset hairline,
+// the 16px icon; hover goes one step darker. Included on the host, the parts read the properties.
+@mixin search-field-vars {
+  --ui-search-hairline: var(--search-hairline);
+  --ui-search-height: #{rem(48px)};
+  --ui-search-bg: var(--surface-hover);
+  --ui-search-bg-hover: var(--surface-pressed);
+  --ui-search-radius: var(--radius-card);
+  --ui-icon-size: var(--icon-size-sm);
+}

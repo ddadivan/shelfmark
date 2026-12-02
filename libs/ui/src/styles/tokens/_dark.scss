@@ -95,6 +95,10 @@
   --card-checked-ring: color-mix(in srgb, var(--accent) 50%, transparent);
   --card-checked-ring-hover: color-mix(in srgb, var(--accent) 75%, transparent);
 
+  // Quiet panels (the `panel` mixin): the card fill, no edge; rows hover one step lighter.
+  --panel: var(--card-bg);
+  --panel-hover: var(--surface-hover);
+
   // Code-only (token-sync.spec.ts): the neutral hairline of the search fields (prototypes draw
   // `inset 0 0 0 1px rgba(127,127,127,.25)` in both themes) and the soft lift under the slider
   // thumb.

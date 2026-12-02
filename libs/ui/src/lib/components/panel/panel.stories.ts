@@ -13,7 +13,7 @@ const meta: Meta<PanelComponent> = {
     docs: {
       description: {
         component:
-          'Groups related content or settings on `surface` with `shadow-card` (22px corners, 24px padding, 16px gap). ' +
+          'Groups related content or settings as a quiet panel: the card fill (`panel`), `radius-card`, no border and no shadow, 24px padding, 16px gap. The same look is the `panel` Sass mixin for list boxes. ' +
           'Content is projected. Panels never nest: inside a panel, group with a `bg` inset instead.',
       },
     },
