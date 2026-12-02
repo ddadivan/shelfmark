@@ -134,12 +134,11 @@ test.describe('Highlights page (mock API)', () => {
   );
 
   test(
-    'the search field has a visible label and narrows the passages and notes',
+    'the search field is named by its label and narrows the passages and notes',
     { tag: E2E_TAG.Mobile },
     async ({ page }) => {
       await openHighlights(page);
       const field = page.getByRole('searchbox', { name: 'Search your highlights and notes' });
-      await expect(page.getByText('Search your highlights and notes').first()).toBeVisible();
       const all = await page.locator('app-highlights-group').count();
       await field.fill('zzzqq');
       await expect(page.getByRole('heading', { name: 'No highlights match' })).toBeVisible();
@@ -163,7 +162,7 @@ test.describe('Highlights page (mock API)', () => {
   test('a passage opens its article in Reader at that place', async ({ page }) => {
     await fakeThirdPartyPages(page.context());
     await openHighlights(page);
-    // Not the orphaned one of the first article (it is in no copy of the text, so it has no place).
+    // Not the orphaned demo one (it is in no copy of the text, so it has no place).
     const passage = page
       .locator('.ui-highlight-card__quote-button')
       .filter({ hasNotText: 'earlier copy' })

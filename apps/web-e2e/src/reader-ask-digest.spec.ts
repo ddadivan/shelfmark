@@ -6,10 +6,10 @@ import { seedSession } from './support/mock-session';
 import { isPhone } from './support/sidebar';
 import { expect, test } from './support/test';
 
-// The first readable link of the mock library (MockHighlightsApi gives it one orphaned highlight,
-// which the Digest can quote).
+// The first readable link of the mock library (MockHighlightsApi gives it two highlights that are
+// marks in the text; the Digest can quote them).
 const FIRST = 'Angular overview';
-const ORPHAN = 'This sentence was in an earlier copy of the page.';
+const QUOTE = "Historically, it's been a challenge";
 
 /** Third-party pages never leave the test machine (as in reader-highlights.spec.ts). */
 async function fakeThirdPartyPages(context: BrowserContext): Promise<void> {
@@ -237,10 +237,7 @@ test.describe('Ask about this article and the Digest (mock API)', () => {
         .getByRole('textbox', { name: /^Point \d$/ })
         .last()
         .fill('One more point');
-      await notebook(page)
-        .locator('ui-checkbox', { hasText: ORPHAN.slice(0, 20) })
-        .locator('label')
-        .click();
+      await notebook(page).locator('ui-checkbox', { hasText: QUOTE }).locator('label').click();
       await expect(notebook(page).getByText('Not saved yet')).toBeVisible();
       await notebook(page).getByRole('button', { name: 'Save to card' }).click();
       await expect(notebook(page).getByRole('status').filter({ hasText: 'Saved' })).toBeVisible();

@@ -5,10 +5,14 @@ import { seedSession } from './support/mock-session';
 import { isPhone } from './support/sidebar';
 import { expect, test } from './support/test';
 
-// The first readable link of the mock library: its mock highlights start with one orphaned
-// passage (MockHighlightsApi), so "Not in the current copy" has something to show.
+// The first readable link of the mock library starts with two highlights that are real marks in
+// the text (MockHighlightsApi). The second readable one also has the one orphaned passage, so
+// "Not in the current copy" has something to show.
 const FIRST = 'Angular overview';
+const FIRST_COUNT = 2;
+const WITH_ORPHAN = 'Saved article 4';
 const ORPHAN = 'This sentence was in an earlier copy of the page.';
+const ORPHAN_NOTE = 'This passage was in an earlier copy of the page.';
 
 /** Third-party pages never leave the test machine (as in link-reader.spec.ts). */
 async function fakeThirdPartyPages(context: BrowserContext): Promise<void> {
@@ -23,19 +27,19 @@ async function fakeThirdPartyPages(context: BrowserContext): Promise<void> {
 }
 
 /** Opens the first link in Reader (the split panel on a desktop, the pushed page below 80em). */
-async function openReader(page: Page): Promise<Locator> {
+async function openReader(page: Page, title = FIRST): Promise<Locator> {
   await fakeThirdPartyPages(page.context());
   await seedSession(page);
   await page.goto('/links');
   await expect(page.locator('ui-card').first()).toBeVisible();
   await openCardMenu(
-    page.locator('app-link-card', { hasText: FIRST }).first(),
-    `Actions for ${FIRST}`,
+    page.locator('app-link-card', { hasText: title }).first(),
+    `Actions for ${title}`,
   );
   await page.getByRole('menuitem', { name: /Preview here/ }).click();
   const preview = page
-    .getByRole('dialog', { name: `Preview: ${FIRST}` })
-    .or(page.getByRole('region', { name: `Preview: ${FIRST}` }));
+    .getByRole('dialog', { name: `Preview: ${title}` })
+    .or(page.getByRole('region', { name: `Preview: ${title}` }));
   await expect(preview.first()).toBeVisible();
   // A click event on the radio itself (the segmented control's label sits over it).
   await preview.first().getByRole('radio', { name: 'Reader' }).dispatchEvent('click');
@@ -84,13 +88,16 @@ test.describe('Reader highlights and the Notebook (mock API)', () => {
   test.skip(!!process.env['BASE_URL'], 'deployed builds have no mock APIs');
 
   test(
-    'select, highlight, Undo, note, remove, and the group for passages not in the copy',
+    'select, highlight, Undo, note and remove, next to the demo highlights that are already marks',
     { tag: [E2E_TAG.Mobile] },
     async ({ page }) => {
       await openReader(page);
-      // The mock starts with one orphaned highlight.
-      await expect(notebookButton(page, 'Notebook 1 highlight')).toBeVisible();
-      await expect(page.locator('ui-reader mark')).toHaveCount(0);
+      // The mock starts with real, anchored highlights: marks in the text, none orphaned.
+      await expect(notebookButton(page, `Notebook ${FIRST_COUNT} highlights`)).toBeVisible();
+      const marks = page.locator('ui-reader mark');
+      await expect(marks.first()).toBeVisible();
+      const baseline = await marks.count();
+      expect(baseline).toBeGreaterThanOrEqual(FIRST_COUNT);
 
       // Select: the toolbar (floating on a desktop and a tablet, the bar on a phone) appears.
       await selectText(page, 0);
@@ -108,16 +115,16 @@ test.describe('Reader highlights and the Notebook (mock API)', () => {
 
       // Highlight: the mark shows at once, with "Highlight saved · Undo".
       await toolbar.getByRole('button', { name: 'Highlight' }).click();
-      await expect(page.locator('ui-reader mark')).toHaveCount(1);
-      await expect(notebookButton(page, 'Notebook 2 highlights')).toBeVisible();
+      await expect(marks).toHaveCount(baseline + 1);
+      await expect(notebookButton(page, `Notebook ${FIRST_COUNT + 1} highlights`)).toBeVisible();
       const toast = page.getByText('Highlight saved');
       await expect(toast).toBeVisible();
       await expect(toolbar).toHaveCount(0);
 
       // Undo takes it back.
       await page.getByRole('button', { name: 'Undo' }).click();
-      await expect(page.locator('ui-reader mark')).toHaveCount(0);
-      await expect(notebookButton(page, 'Notebook 1 highlight')).toBeVisible();
+      await expect(marks).toHaveCount(baseline);
+      await expect(notebookButton(page, `Notebook ${FIRST_COUNT} highlights`)).toBeVisible();
 
       // Note: highlight and open the Notebook on the note editor.
       await selectText(page, 0);
@@ -129,14 +136,10 @@ test.describe('Reader highlights and the Notebook (mock API)', () => {
       await editor.fill('Why this matters');
       await notebook(page).getByRole('button', { name: 'Save' }).click();
       await expect(notebook(page).getByText('Why this matters')).toBeVisible();
-      await expect(page.locator('ui-reader mark')).toHaveCount(1);
-
-      // The orphaned passage is in its own group and has no mark in the text.
+      await expect(marks).toHaveCount(baseline + 1);
       await expect(
         notebook(page).getByRole('heading', { name: 'Not in the current copy' }),
-      ).toBeVisible();
-      await expect(notebook(page).getByText(ORPHAN)).toBeVisible();
-      await expect(page.locator('ui-reader').getByText(ORPHAN)).toHaveCount(0);
+      ).toHaveCount(0);
 
       // Phone targets in the sheet are at least 44px (the card's own "Add note" is libs/ui's).
       if (isPhone(page)) {
@@ -155,12 +158,14 @@ test.describe('Reader highlights and the Notebook (mock API)', () => {
 
       // Remove from the item menu.
       const cards = notebook(page).locator('ui-highlight-card');
-      await expect(cards).toHaveCount(2);
-      await cards.first().getByRole('button', { name: 'Highlight actions' }).click();
+      await expect(cards).toHaveCount(FIRST_COUNT + 1);
+      await cards
+        .filter({ hasText: 'Why this matters' })
+        .getByRole('button', { name: 'Highlight actions' })
+        .click();
       await page.getByRole('menuitem', { name: 'Remove highlight' }).click();
-      await expect(page.locator('ui-reader mark')).toHaveCount(0);
-      await expect(cards).toHaveCount(1);
-      await expect(cards.first()).toContainText(ORPHAN);
+      await expect(marks).toHaveCount(baseline);
+      await expect(cards).toHaveCount(FIRST_COUNT);
 
       // Copy all is there, and Share with highlights is open while an own passage is left.
       await expect(notebook(page).getByRole('button', { name: 'Copy all' })).toBeEnabled();
@@ -169,6 +174,41 @@ test.describe('Reader highlights and the Notebook (mock API)', () => {
       ).toBeEnabled();
     },
   );
+
+  test('the one orphaned demo highlight sits in its own group with a note that says why', async ({
+    page,
+  }) => {
+    await openReader(page, WITH_ORPHAN);
+    // The other highlights of this article are real marks; the orphan has none.
+    await expect(page.locator('ui-reader mark').first()).toBeVisible();
+    await notebookButton(page, /^Notebook/).click();
+    await expect(
+      notebook(page).getByRole('heading', { name: 'Not in the current copy' }),
+    ).toBeVisible();
+    const card = notebook(page).locator('ui-highlight-card', { hasText: ORPHAN });
+    await expect(card).toBeVisible();
+    await expect(card).toContainText(ORPHAN_NOTE);
+    await expect(page.locator('ui-reader').getByText(ORPHAN)).toHaveCount(0);
+  });
+
+  test('an article without highlights hints at selecting text, once', async ({ page }) => {
+    const WITHOUT = 'Saved article 34';
+    await openReader(page, WITHOUT);
+    const hint = page.getByText('Select any text to highlight it or add a note');
+    await expect(hint).toBeVisible();
+    // The Notebook says the same where the list would be.
+    await notebookButton(page, /^Notebook/).click();
+    await expect(
+      notebook(page).getByText('Select text in the article to highlight it or add a note.'),
+    ).toBeVisible();
+    // Closed with the ×, it is not asked again on this device, even after a reload.
+    await page.getByRole('button', { name: 'Dismiss the hint' }).filter({ visible: true }).click();
+    await expect(hint).toHaveCount(0);
+    // A fresh page load, another article without highlights: no hint.
+    await openReader(page, 'Saved article 37');
+    await expect(page.locator('ui-reader p').first()).toBeVisible();
+    await expect(hint).toHaveCount(0);
+  });
 
   test('the Notebook is 400px wide beside the text and closes with its button', async ({
     page,

@@ -79,7 +79,7 @@ describe('HighlightsPageComponent', () => {
     expect(element.querySelectorAll('app-highlights-group')).toHaveLength(1);
   });
 
-  it('names the search field with a visible label and offers the two groupings', async () => {
+  it('names the search field with a (visually hidden, as on the board) label and offers the two groupings', async () => {
     const { element } = await setup();
     const label = element.querySelector('label');
     expect(label?.textContent).toContain('Search your highlights and notes');

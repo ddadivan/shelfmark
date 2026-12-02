@@ -6,10 +6,12 @@ import { asGuest, notebookOf, readLinkShares } from './support/shared-highlights
 import { isPhone } from './support/sidebar';
 import { expect, test } from './support/test';
 
-// The first readable link of the mock library: it starts with one orphaned own highlight, so the
-// owner has something to share even before selecting text.
+// The first readable link of the mock library: it starts with two own highlights (real marks in
+// the text), so the owner has something to share even before selecting text; the spec adds a
+// third one with a note.
 const FIRST = 'Angular overview';
-const ORPHAN = 'This sentence was in an earlier copy of the page.';
+// Start of one of the two demo highlights of `FIRST`.
+const DEMO = "Historically, it's been a challenge for web developers";
 const NOTE = 'Why this matters to me';
 const SHARE_DIALOG = 'Share with highlights';
 const WELCOME = 'All your links in one place';
@@ -122,10 +124,10 @@ test.describe('Share with highlights (mock API)', () => {
       await notebookOf(page).getByRole('button', { name: SHARE_DIALOG }).click();
       const dialog = shareDialog(page);
       await expect(dialog).toBeVisible();
-      await expect(dialog.getByText('2 of 2 highlights')).toBeVisible();
-      await expect(dialog.getByRole('checkbox')).toHaveCount(2);
+      await expect(dialog.getByText('3 of 3 highlights')).toBeVisible();
+      await expect(dialog.getByRole('checkbox')).toHaveCount(3);
       await dialog.getByRole('button', { name: 'Clear all' }).click();
-      await expect(dialog.getByText('0 of 2 highlights')).toBeVisible();
+      await expect(dialog.getByText('0 of 3 highlights')).toBeVisible();
       await expect(dialog.getByRole('button', { name: 'Create link' })).toBeDisabled();
       await dialog.getByRole('button', { name: 'Select all' }).click();
       await expect(dialog.getByRole('switch', { name: 'Show my notes' })).toHaveAttribute(
@@ -152,8 +154,8 @@ test.describe('Share with highlights (mock API)', () => {
       await guest.goto(path);
       await expect(guest.getByRole('heading', { level: 1, name: FIRST })).toBeVisible();
       await expect(guest.getByText('Shared by E2E')).toBeVisible();
-      await expect(guest.getByText('2 highlights')).toBeVisible();
-      await expect(guest.getByText(ORPHAN)).toBeVisible();
+      await expect(guest.getByText('3 highlights')).toBeVisible();
+      await expect(guest.getByText(DEMO)).toBeVisible();
       await expect(guest.getByText(NOTE)).toBeVisible();
       await expect(guest.getByRole('link', { name: 'Read the article' })).toHaveAttribute(
         'href',
@@ -176,7 +178,7 @@ test.describe('Share with highlights (mock API)', () => {
       await expect(guest).toHaveURL(/\/sign-in\?returnUrl=%2Fs%2F/);
       await guest.getByRole('button', { name: 'Continue with GitHub' }).click();
       await expect(guest).toHaveURL(new RegExp(`${path}$`));
-      await expect(guest.getByText(/Added E2E.s 2 highlights to your saved copy/)).toBeVisible();
+      await expect(guest.getByText(/Added E2E.s 3 highlights to your saved copy/)).toBeVisible();
       await expect(guest.getByRole('button', { name: 'Saved' })).toBeVisible();
       expect(
         await guest.evaluate(() => sessionStorage.getItem('sm-pending-shared-save')),
@@ -199,7 +201,7 @@ test.describe('Share with highlights (mock API)', () => {
         .first()
         .click();
       const received = notebookOf(guest).locator('ui-highlight-card', { hasText: 'from E2E' });
-      await expect(received).toHaveCount(2);
+      await expect(received).toHaveCount(3);
       await expect(received.first().getByRole('button', { name: 'Add note' })).toHaveCount(0);
       await context.close();
     },
@@ -241,7 +243,7 @@ test.describe('Share with highlights (mock API)', () => {
       await expect(
         gone.guest.getByRole('heading', { level: 1, name: 'This link is no longer shared' }),
       ).toBeVisible();
-      await expect(gone.guest.getByText(ORPHAN)).toHaveCount(0);
+      await expect(gone.guest.getByText(DEMO)).toHaveCount(0);
       // A malformed token is the same page.
       await gone.guest.goto('/s/not-a-token');
       await expect(
