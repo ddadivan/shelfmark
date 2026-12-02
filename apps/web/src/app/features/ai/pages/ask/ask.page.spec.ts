@@ -10,6 +10,7 @@ import {
   ASK_PERIOD,
   type AskConversationListResponse,
   type AskConversationResponse,
+  type AiSettingsResponse,
   type AskEvent,
 } from '@shelfmark/contracts';
 import { DialogService, ToastService, type ConfirmDialogConfig } from '@shelfmark/ui';
@@ -92,11 +93,22 @@ async function setup({
   url = '/ask',
   leave = true,
   getFails = false,
+  preload = true,
+  gate,
+}: {
+  compact?: boolean;
+  ask?: boolean;
+  url?: string;
+  leave?: boolean;
+  getFails?: boolean;
+  preload?: boolean;
+  gate?: Subject<AiSettingsResponse>;
 } = {}) {
   const api = fakeAiApi(
     aiSettingsResponse({ settings: { ...AI_SETTINGS_DEFAULT, enabled: true, ask } }),
   );
   const stream = new Subject<AskEvent>();
+  if (gate) api.getSettings.mockReturnValue(gate);
   api.ask.mockReturnValue(stream);
   const history = {
     list: vi.fn(() => of(LIST)),
@@ -144,7 +156,7 @@ async function setup({
     ],
   });
   await firstValueFrom(TestBed.inject(TranslocoService).load(APP_LANG.En));
-  await TestBed.inject(AiSettingsStore).load();
+  if (preload) await TestBed.inject(AiSettingsStore).load();
   const harness = await RouterTestingHarness.create();
   await harness.navigateByUrl(url);
   await harness.fixture.whenStable();
@@ -369,5 +381,31 @@ describe('AskPage (#499, Ask history)', () => {
     const { harness, router } = await setup({ ask: false });
     expect(harness.fixture.nativeElement.querySelector('.ask-page')).toBeNull();
     await vi.waitFor(() => expect(router.url).toBe('/library'));
+  });
+
+  it('draws its skeleton at once while the settings load, then the page (the route does not wait)', async () => {
+    const gate = new Subject<AiSettingsResponse>();
+    const { harness, api, host } = await setup({ preload: false, compact: false, gate });
+    // The settings were not read before the navigation: the page is up with its skeleton.
+    expect(host.querySelector('[data-testid="ask-skeleton"]')).not.toBeNull();
+    expect(host.querySelector('app-ask-composer')).toBeNull();
+    gate.next(
+      aiSettingsResponse({ settings: { ...AI_SETTINGS_DEFAULT, enabled: true, ask: true } }),
+    );
+    await vi.waitFor(() => expect(host.querySelector('app-ask-composer')).not.toBeNull());
+    expect(host.querySelector('[data-testid="ask-skeleton"]')).toBeNull();
+    expect(api.getSettings).toHaveBeenCalled();
+    expect(harness.fixture.nativeElement.querySelector('.ask-page')).not.toBeNull();
+  });
+
+  it('goes from the skeleton to Library when Ask turns out to be off, never showing the composer', async () => {
+    const gate = new Subject<AiSettingsResponse>();
+    const { router, host } = await setup({ preload: false, ask: false, gate });
+    expect(host.querySelector('app-ask-composer')).toBeNull();
+    gate.next(
+      aiSettingsResponse({ settings: { ...AI_SETTINGS_DEFAULT, enabled: true, ask: false } }),
+    );
+    await vi.waitFor(() => expect(router.url).toBe('/library'));
+    expect(host.querySelector('app-ask-composer')).toBeNull();
   });
 });

@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { E2E_TAG } from './models/e2e-tag.const';
+import { seedAi } from './support/ai';
 import { seedSession } from './support/mock-session';
 import { isCompact, isPhone } from './support/sidebar';
 import { SEARCH_BUTTON, SEARCH_FIELD_NAME } from './support/search-button';
@@ -480,5 +481,15 @@ test.describe('Ask in the header with AI off (Shelf: always shown)', () => {
     await page.goto('/links');
     await page.getByRole('button', { name: 'Ask', exact: true }).click();
     await expect(page.getByRole('dialog', { name: /Turn on AI/ })).toBeVisible();
+  });
+
+  test('opening /ask directly with AI off lands on Library and never shows the composer', async ({
+    page,
+  }) => {
+    await seedSession(page);
+    await seedAi(page, { enabled: false });
+    await page.goto('/ask');
+    await expect(page).toHaveURL(/\/library$|\/links/u);
+    await expect(page.locator('app-ask-composer')).toHaveCount(0);
   });
 });
