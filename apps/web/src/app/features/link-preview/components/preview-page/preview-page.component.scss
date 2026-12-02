@@ -1,4 +1,5 @@
 @use 'ui' as *;
+@use '../../preview-head' as head;
 
 :host {
   position: fixed;
@@ -28,6 +29,10 @@
   padding-block-start: max(var(--space-2), env(safe-area-inset-top));
   border-block-end: 1px solid var(--sep);
 
+  // The tablet's labels and buttons fold with the head's width (the `preview-page-head` container,
+  // like the split panel; Notebook's label answers the same one).
+  container: preview-page-head / inline-size;
+
   // Phone (Shelf): two deliberate rows.
   &--rows {
     flex-direction: column;
@@ -36,6 +41,21 @@
     padding: var(--space-2);
     padding-block-start: max(var(--space-2), env(safe-area-inset-top));
   }
+}
+
+// The tablet head's one line (two rows when narrow, like the split panel).
+.preview-page__line {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.preview-page__mode {
+  flex: none;
+  min-inline-size: max-content;
 }
 
 .preview-page__row {
@@ -54,6 +74,7 @@
   display: flex;
   flex: none;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--space-1);
 }
 
@@ -66,9 +87,9 @@
 
 .preview-page__title {
   display: flex;
-  flex: 1 1 auto;
+  flex: 1 1 0;
   flex-direction: column;
-  min-inline-size: 0;
+  min-inline-size: 10rem;
   padding-inline: var(--space-1);
 }
 
@@ -160,4 +181,33 @@
 
 .preview-page__star--on {
   color: var(--star);
+}
+
+// The tablet head folds like the split panel's (`PREVIEW_HEAD_WIDTH`): labels go, then Details,
+// the star and Ask move into ⋯, then the tools take a second row. Never a third.
+@container preview-page-head (width < #{head.$page-icons}) {
+  .preview-page__open-label {
+    @include visually-hidden;
+  }
+}
+
+@container preview-page-head (width < #{head.$page-folded}) {
+  .preview-page__line .preview-page__details-toggle,
+  .preview-page__line .preview-page__star,
+  .preview-page__line .preview-page__ask {
+    display: none;
+  }
+}
+
+@container preview-page-head (width < #{head.$page-rows}) {
+  .preview-page__line {
+    flex-wrap: wrap;
+    row-gap: var(--space-2);
+  }
+
+  .preview-page__tools {
+    flex: 1 0 100%;
+    order: 1;
+    justify-content: space-between;
+  }
 }

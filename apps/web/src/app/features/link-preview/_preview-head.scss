@@ -1,0 +1,11 @@
+// The widths (rem of the panel, or of the pushed page's head line) where the preview head folds,
+// the same lines as `PREVIEW_HEAD_WIDTH` and `PREVIEW_PAGE_HEAD_WIDTH` in `models/` (the ⋯ menu
+// follows them). The panel and the pushed page's head are the `preview-panel` container.
+// Panel: measured with Related, Ask and every other tool present and a 10rem title.
+$head-icons: 68rem; // below: Notebook, Open and Related show only their icon (and count)
+$head-folded: 57rem; // below: Wider, Details, the star and Ask are in ⋯
+$head-rows: 48rem; // below: the tools take a second row (never a third)
+// Page (no Related, no Wider).
+$page-icons: 54rem;
+$page-folded: 46rem;
+$page-rows: 42rem;

@@ -1,4 +1,5 @@
 @use 'ui' as *;
+@use '../../../link-preview/preview-head' as head;
 
 // "Related on your shelf" (#572): a "Related · N" button in the link preview toolbar (the phone
 // preview's bottom bar) and a popover of compact rows. The rows fit the popover: titles and the
@@ -7,13 +8,13 @@
   display: contents;
 }
 
-// The short form (spark and count) shows only in a narrow link preview panel (round 11); the full
-// "Related · N" stays the accessible name there.
+// The short form (spark and count) shows only in a narrowing link preview panel (round 13, the
+// first stage of the head's folding); the full "Related · N" stays the accessible name there.
 .related-links__count {
   display: none;
 }
 
-@container preview-panel (width < 42rem) {
+@container preview-panel (width < #{head.$head-icons}) {
   .related-links__label {
     @include visually-hidden;
   }

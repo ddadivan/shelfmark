@@ -6,6 +6,16 @@
       </ui-menu-item>
       <ui-menu-separator />
     }
+    @if (ask() && reader.reading() && ai.askOn()) {
+      <ui-menu-item
+        icon="spark"
+        type="checkbox"
+        [selected]="notebook.askActive()"
+        (activated)="notebook.toggleAsk()"
+      >
+        {{ 'articleAsk.open' | transloco }}
+      </ui-menu-item>
+    }
     @if (details()) {
       <ui-menu-item
         icon="panel-right"
