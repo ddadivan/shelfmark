@@ -11,6 +11,14 @@ import type { PreviewKey } from '../models/preview-key.type';
  */
 const ARROW_OWNERS =
   '.cdk-overlay-container, [role="tree"], [role="radiogroup"], [role="tablist"], [role="slider"], [role="separator"]:not([aria-orientation="vertical"]), [role="grid"]';
+/**
+ * The preview toolbar (split panel): the Site | Reader switch is a native radio group, which
+ * would take ↑ / ↓ for itself (move and select the other option), so the author could not step
+ * through the sites after clicking it. On that switch ↑ / ↓ always step the links (← / → stay
+ * with the switch: a deliberate trade-off against the native radio keys, author, Dec 2); the
+ * caller's `preventDefault` stops the radios moving. Other arrow owners in the bar keep their keys.
+ */
+const ARROW_TOOLBAR_SWITCH = '.preview-panel__bar [role="radiogroup"]';
 /** Where ↵ means "open the previewed link in a new tab": a feed link or nothing in particular. */
 const ENTER_TARGETS = '.ui-card__link, .ui-list-item__link';
 
@@ -36,7 +44,7 @@ export function previewKey(event: KeyboardEvent): PreviewKey | null {
   switch (event.key) {
     case KEYBOARD_KEY.ArrowUp:
     case KEYBOARD_KEY.ArrowDown:
-      if (target?.closest(ARROW_OWNERS)) {
+      if (target?.closest(ARROW_OWNERS) && !target.closest(ARROW_TOOLBAR_SWITCH)) {
         return null;
       }
       return event.key === KEYBOARD_KEY.ArrowUp ? PREVIEW_KEY.Previous : PREVIEW_KEY.Next;

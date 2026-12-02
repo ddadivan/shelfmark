@@ -77,4 +77,24 @@ describe('previewKey', () => {
     event.preventDefault();
     expect(previewKey(event)).toBeNull();
   });
+
+  it('steps links with ↑ / ↓ from the Site | Reader switch in the preview toolbar only', () => {
+    const bar = document.createElement('div');
+    bar.className = 'preview-panel__bar';
+    const group = document.createElement('div');
+    group.setAttribute('role', 'radiogroup');
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    group.append(radio);
+    bar.append(group);
+    const other = document.createElement('div');
+    other.setAttribute('role', 'radiogroup');
+    const otherRadio = document.createElement('input');
+    otherRadio.type = 'radio';
+    other.append(otherRadio);
+    document.body.append(bar, other);
+    expect(previewKey(press('ArrowDown', radio))).toBe(PREVIEW_KEY.Next);
+    expect(previewKey(press('ArrowUp', radio))).toBe(PREVIEW_KEY.Previous);
+    expect(previewKey(press('ArrowDown', otherRadio))).toBeNull();
+  });
 });

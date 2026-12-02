@@ -135,6 +135,47 @@ test.describe('link preview (mock API)', () => {
     await expect(current).toHaveAttribute('data-link-id', ids[5] ?? '');
   });
 
+  test('↑ ↓ keep stepping the links after Site / Reader and the Notebook button took the focus', async ({
+    page,
+  }) => {
+    // Regression: the Site | Reader radio group owned ↑ / ↓ (it moved the radios), so after a click
+    // on it the author could no longer step through the sites.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openLibrary(page);
+    await previewFromMenu(page, FIRST);
+    const panel = page.getByRole('region', { name: `Preview: ${FIRST}` });
+    await expect(panel).toBeVisible();
+
+    const site = panel.getByRole('radio', { name: 'Site' });
+    const reader = panel.getByRole('radio', { name: 'Reader' });
+    // The label sits over the native radio: click through an event, then focus it like a click does.
+    await site.dispatchEvent('click');
+    await reader.dispatchEvent('click');
+    await reader.focus();
+    await expect(reader).toBeFocused();
+
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('region', { name: `Preview: ${SECOND}` })).toBeVisible();
+    await page.keyboard.press('ArrowUp');
+    await expect(page.getByRole('region', { name: `Preview: ${FIRST}` })).toBeVisible();
+    // The switch kept its choice: ↑ / ↓ did not move the radios.
+    await expect(
+      page
+        .getByRole('region', { name: `Preview: ${FIRST}` })
+        .getByRole('radio', { name: 'Reader' }),
+    ).toBeChecked();
+
+    // Same after the Notebook button (Reader mode shows it).
+    await page
+      .getByRole('region', { name: `Preview: ${FIRST}` })
+      .getByRole('button', { name: /^Notebook/ })
+      .click();
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('region', { name: `Preview: ${SECOND}` })).toBeVisible();
+    await page.keyboard.press('ArrowUp');
+    await expect(page.getByRole('region', { name: `Preview: ${FIRST}` })).toBeVisible();
+  });
+
   test('resizes the list with the keyboard and hides it with Wider preview', async ({ page }) => {
     // Wide enough for the toolbar to keep Wider preview as its own button (it moves into ⋯ below
     // a 35rem panel).

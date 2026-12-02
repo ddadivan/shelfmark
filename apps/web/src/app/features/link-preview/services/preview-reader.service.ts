@@ -1,4 +1,4 @@
-import { computed, inject, Service, signal } from '@angular/core';
+import { computed, effect, inject, Service, signal, untracked } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { TranslocoService } from '@jsverse/transloco';
 import { LINK_KIND, READER_LIMIT, type ReaderArticle } from '@shelfmark/contracts';
@@ -12,6 +12,7 @@ import type { ReaderSettings } from '../../reader/models/reader-settings.interfa
 import { ReaderSettingsService } from '../../reader/services/reader-settings.service';
 import { progressToSave } from '../../reader/utils/progress-to-save';
 import { readerMeta } from '../../reader/utils/reader-meta';
+import { NotebookService } from '../../reader/notebook/services/notebook.service';
 import { PREVIEW_BODY_KIND } from '../models/preview-body-kind.const';
 import { PREVIEW_MODE } from '../models/preview-mode.const';
 import type { PreviewMode } from '../models/preview-mode.type';
@@ -34,6 +35,7 @@ export class PreviewReaderService {
   private readonly locale = inject(LocaleService);
   private readonly toasts = inject(ToastService);
   private readonly translate = inject(Translate);
+  private readonly notebook = inject(NotebookService);
 
   private readonly modes = signal<Readonly<Record<string, PreviewMode>>>({});
   /** The last share stored per link (fewer writes while scrolling). */
@@ -50,6 +52,16 @@ export class PreviewReaderService {
   readonly settings = this.readerSettings.settings;
   /** The details panel beside (desktop) or under (phone) the page; hidden until asked (D13). */
   readonly detailsOpen = signal(false);
+
+  constructor() {
+    // The Notebook and Details share the right-hand slot: whoever opens the Notebook (its button,
+    // Ask, a highlight) closes Details.
+    effect(() => {
+      if (this.notebook.open()) {
+        untracked(() => this.detailsOpen.set(false));
+      }
+    });
+  }
 
   private readonly articleResource = rxResource({
     params: () => (this.reading() ? (this.preview.currentId() ?? undefined) : undefined),
@@ -130,8 +142,14 @@ export class PreviewReaderService {
     this.modes.update((all) => ({ ...all, [host]: mode }));
   }
 
+  /** Details open in the Notebook's place: opening them closes the Notebook (and back). */
   toggleDetails(): void {
-    this.detailsOpen.update((open) => !open);
+    if (this.detailsOpen()) {
+      this.detailsOpen.set(false);
+      return;
+    }
+    this.notebook.close();
+    this.detailsOpen.set(true);
   }
 
   setSettings(change: Partial<ReaderSettings>): void {

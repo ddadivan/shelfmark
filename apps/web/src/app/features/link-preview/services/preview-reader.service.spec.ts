@@ -10,6 +10,7 @@ import { readerBlock } from '../../../../testing/reader-block';
 import { createLinkPreviewStub, PREVIEW_STUB_LINK } from '../../../../testing/link-preview-stub';
 import { loadEnglish, provideTranslocoForTest } from '../../../testing/transloco-testing';
 import { READER_API } from '../../reader/models/reader-api.const';
+import { NotebookService } from '../../reader/notebook/services/notebook.service';
 import { READER_SAMPLE } from '../../reader/models/reader-sample.const';
 import { PREVIEW_BODY_KIND } from '../models/preview-body-kind.const';
 import { PREVIEW_MODE } from '../models/preview-mode.const';
@@ -39,6 +40,7 @@ async function setup(article: ReaderArticle | null | 'fail' = ARTICLE, sample = 
     providers: [
       provideTranslocoForTest(),
       PreviewReaderService,
+      NotebookService,
       { provide: LinkPreviewService, useValue: preview },
       { provide: READER_API, useValue: api },
       { provide: READER_SAMPLE, useValue: sample },
@@ -47,7 +49,8 @@ async function setup(article: ReaderArticle | null | 'fail' = ARTICLE, sample = 
   await loadEnglish();
   const service = TestBed.inject(PreviewReaderService);
   const settle = () => TestBed.tick();
-  return { service, preview, api, settle };
+  const notebook = TestBed.inject(NotebookService);
+  return { service, preview, api, settle, notebook };
 }
 
 describe('PreviewReaderService', () => {
@@ -187,5 +190,28 @@ describe('PreviewReaderService', () => {
     expect(service.detailsOpen()).toBe(true);
     service.setSettings({ font: 'serif' });
     expect(service.settings().font).toBe('serif');
+  });
+
+  it('closes the Notebook when Details open, and Details when the Notebook opens', async () => {
+    const { service, notebook, settle } = await setup();
+    notebook.show();
+    settle();
+    expect(service.detailsOpen()).toBe(false);
+
+    service.toggleDetails();
+    settle();
+    expect(notebook.open()).toBe(false);
+    expect(service.detailsOpen()).toBe(true);
+
+    notebook.show();
+    settle();
+    expect(notebook.open()).toBe(true);
+    expect(service.detailsOpen()).toBe(false);
+
+    service.toggleDetails();
+    settle();
+    expect(service.detailsOpen()).toBe(true);
+    service.toggleDetails();
+    expect(service.detailsOpen()).toBe(false);
   });
 });
