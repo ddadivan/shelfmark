@@ -9,8 +9,11 @@ import { isCompact } from './support/sidebar';
 async function expectFade(row: Locator): Promise<void> {
   await expect(row).toBeVisible();
   const style = await row.evaluate((element) => {
-    const computed = getComputedStyle(element);
-    return { property: computed.transitionProperty, duration: computed.transitionDuration };
+    const computed = element.ownerDocument.defaultView?.getComputedStyle(element);
+    return {
+      property: computed?.transitionProperty ?? '',
+      duration: computed?.transitionDuration ?? '0s',
+    };
   });
   expect(style.property).toMatch(/background-color|all/);
   expect(parseFloat(style.duration)).toBeGreaterThan(0);
