@@ -2465,6 +2465,11 @@ $boot-settings-connect-phone: (63, 90, 40, 250, 177);
   min-inline-size: 0;
   block-size: rem(48px);
   border-radius: var(--radius-card);
+
+  // Stacked on a phone: its own height, not a share of the column.
+  @include phone {
+    flex: none;
+  }
 }
 
 .boot__hls-sort {
@@ -2473,8 +2478,10 @@ $boot-settings-connect-phone: (63, 90, 40, 250, 177);
   block-size: rem(40px);
   border-radius: var(--radius-full);
 
+  // Stacked under the field on a phone: full width, 44px (the touch size of the switch).
   @include phone {
     inline-size: auto;
+    block-size: rem(44px);
   }
 }
 
