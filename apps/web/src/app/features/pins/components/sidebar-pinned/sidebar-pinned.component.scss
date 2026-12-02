@@ -48,11 +48,7 @@
   border-radius: var(--radius-sm);
 
   // The tree rows' soft hover (round 13): the fill eases in like theirs.
-  transition: background-color var(--duration-fast) var(--ease-out);
-
-  @include reduced-motion {
-    transition: none;
-  }
+  @include hover-fade;
 
   @include hover {
     background: var(--surface-hover);

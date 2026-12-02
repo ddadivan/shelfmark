@@ -58,6 +58,8 @@
   min-width: 0;
   padding: var(--space-2) var(--space-3);
 
+  @include hover-fade;
+
   & + & {
     border-block-start: 1px solid var(--sep);
   }
