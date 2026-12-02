@@ -113,3 +113,181 @@ $ask-bar-offset: rem(16px) - $shell-tab-bar-room;
   margin-block-end: 0;
   padding-block-end: var(--space-2);
 }
+
+// The skeleton (the settings are still out): the boot overlay's `ask` picture, box for box
+// (`_boot-skeleton.scss`, `.boot__ask-*`), laid out by the page's own classes so the loaded page
+// takes its place without a move. Sizes are the loaded page's.
+.ask-sk__side {
+  display: flex;
+  flex-direction: column;
+  gap: rem(2px);
+  align-self: start;
+  box-sizing: border-box;
+  padding: var(--space-3) var(--space-2);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.ask-sk__new {
+  margin: 0 var(--space-1) var(--space-2);
+
+  --ui-skeleton-height: #{rem(32px)};
+  --ui-skeleton-radius: var(--radius-full);
+}
+
+.ask-sk__sec,
+.ask-sk__hrow {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-inline: var(--space-2-5);
+}
+
+.ask-sk__sec {
+  block-size: rem(32px);
+  padding-block-start: var(--space-2);
+}
+
+.ask-sk__hrow {
+  block-size: rem(38px);
+}
+
+.ask-sk__sec-bar {
+  --ui-skeleton-width: 28%;
+  --ui-skeleton-height: #{rem(10px)};
+}
+
+.ask-sk__hrow-bar {
+  --ui-skeleton-width: 65%;
+  --ui-skeleton-height: #{rem(14px)};
+}
+
+.ask-sk__sep {
+  margin-block-start: var(--space-3);
+  border-block-start: 1px solid var(--sep);
+}
+
+.ask-sk__foot {
+  box-sizing: border-box;
+  block-size: rem(64px);
+  padding: var(--space-3) var(--space-2-5) 0;
+}
+
+.ask-sk__foot-line {
+  margin-block: rem(3px) var(--space-1);
+
+  --ui-skeleton-width: 70%;
+  --ui-skeleton-height: #{rem(10px)};
+}
+
+.ask-sk__foot-btn {
+  margin-block: rem(11px);
+
+  --ui-skeleton-width: #{rem(64px)};
+  --ui-skeleton-height: #{rem(10px)};
+}
+
+// Below 64em: the Conversations button's room (44px, 8px up and past the edge).
+.ask-sk__tools {
+  align-self: flex-end;
+  margin-block: calc(var(--space-2) * -1) 0;
+  margin-inline-end: calc(var(--space-2) * -1);
+
+  --ui-skeleton-width: #{rem(44px)};
+  --ui-skeleton-height: #{rem(44px)};
+  --ui-skeleton-radius: var(--radius-full);
+}
+
+.ask-sk__start {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: center;
+  padding-block: var(--space-4) var(--space-2);
+  margin-block: var(--space-4) calc(var(--space-4) * -1);
+
+  @include desktop {
+    padding-block: var(--space-8) 0;
+    margin-block: var(--space-4) var(--space-2);
+  }
+}
+
+.ask-sk__tile {
+  --ui-skeleton-width: #{rem(40px)};
+  --ui-skeleton-height: #{rem(40px)};
+  --ui-skeleton-radius: var(--radius-md);
+
+  @include desktop {
+    margin-block-end: var(--space-2);
+
+    --ui-skeleton-width: #{rem(48px)};
+    --ui-skeleton-height: #{rem(48px)};
+  }
+}
+
+.ask-sk__title {
+  margin-block-end: calc(var(--space-2) * -1);
+
+  --ui-skeleton-width: #{rem(180px)};
+  --ui-skeleton-height: #{rem(40px)};
+}
+
+.ask-sk__lead {
+  inline-size: 60%;
+
+  --ui-skeleton-width: 100%;
+  --ui-skeleton-height: #{rem(22px)};
+
+  @include desktop {
+    --ui-skeleton-height: #{rem(44px)};
+  }
+}
+
+.ask-sk__cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-block-start: var(--space-6);
+
+  @include desktop {
+    display: grid;
+    gap: var(--space-3);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.ask-sk__card {
+  --ui-skeleton-width: 100%;
+  --ui-skeleton-height: #{rem(44px)};
+  --ui-skeleton-radius: var(--radius-full);
+
+  @include phone {
+    --ui-skeleton-height: #{rem(49px)};
+  }
+
+  @include desktop {
+    --ui-skeleton-height: #{rem(146px)};
+    --ui-skeleton-radius: var(--radius-card);
+  }
+}
+
+// The question box in the page's own composer bar (sticky, at the end of the column), with the
+// fine line's room under it from a tablet up (the phone leaves it out).
+.ask-sk__bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ask-sk__composer {
+  --ui-skeleton-width: 100%;
+  --ui-skeleton-height: #{rem(66px)};
+  --ui-skeleton-radius: var(--radius-lg);
+}
+
+.ask-sk__fine {
+  @include type(caption);
+
+  block-size: 1lh;
+}

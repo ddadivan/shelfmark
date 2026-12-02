@@ -59,7 +59,7 @@ interface RouteCase {
   anchors: Anchor[] | ((page: Page) => Anchor[]);
   /** Mock account's AI on (Settings › AI draws its sections, Unsorted its Tidy row, only then). */
   ai?: boolean;
-  /** Ask your shelf on as well (the Ask page is a guarded route). */
+  /** Ask your shelf on as well (the Ask page is only for an account with Ask on). */
   ask?: boolean;
   /**
    * A route guard that waits for the mock data holds the first navigation: the app draws nothing
@@ -107,8 +107,12 @@ function askAnchors(page: Page): Anchor[] {
     ...(isCompact(page)
       ? []
       : [{ boot: '.boot__ask-side', app: '.ask-page__history' } satisfies Anchor]),
-    { boot: '.boot__ask-tile', app: '.ask-conversation__spark' },
-    { boot: '.boot__ask-composer', app: 'app-ask-composer .ask-composer__form', tail: true },
+    { boot: '.boot__ask-tile', app: '.ask-conversation__spark, .ask-sk__tile' },
+    {
+      boot: '.boot__ask-composer',
+      app: 'app-ask-composer .ask-composer__form, .ask-sk__composer',
+      tail: true,
+    },
   ];
 }
 
@@ -205,7 +209,6 @@ const ROUTES: RouteCase[] = [
     ready: '.ask-page__main',
     ai: true,
     ask: true,
-    guarded: true,
     anchors: askAnchors,
   },
 ];

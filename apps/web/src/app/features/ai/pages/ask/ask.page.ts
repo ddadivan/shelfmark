@@ -10,7 +10,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { ButtonComponent } from '@shelfmark/ui';
+import { ButtonComponent, SKELETON_SHAPE, SkeletonComponent } from '@shelfmark/ui';
 import { PushedPage } from '../../../../core/layout/pushed-page.service';
 import { ViewportService } from '../../../../core/layout/viewport.service';
 import { APP_PATH } from '../../../../models/app-path.const';
@@ -38,13 +38,15 @@ import { listenBeforeUnload } from '../../../../core/browser/listen-before-unloa
  * gets its `?c` once the server stored the first turn. Owns the chat (`AskStore`): leaving asks
  * first while something is not stored (`AskLeaveGuard`: the route's `askLeaveGuard`, New
  * conversation, another conversation, Back, and the browser's prompt on tab close or reload).
- * While Ask is off it leaves for Library.
+ * The route does not wait for the AI settings: until they arrive the page shows its skeleton, then
+ * the page, or, while Ask is off, a leave for Library (never a frame of the composer).
  */
 @Component({
   selector: 'app-ask-page',
   imports: [
     TranslocoPipe,
     ButtonComponent,
+    SkeletonComponent,
     AskComposerComponent,
     AskConversationComponent,
     AskHistoryListComponent,
@@ -64,6 +66,13 @@ export default class AskPage {
   private readonly leave = inject(AskLeaveGuard);
   private readonly opener = inject(AskConversationOpener);
   private readonly sheet = inject(AskHistorySheet);
+  protected readonly SKELETON_SHAPE = SKELETON_SHAPE;
+  /** Rows of the two day groups of the conversations card, as the loaded list is drawn. */
+  protected readonly SKELETON_GROUPS: readonly (readonly number[])[] = [
+    [0, 1],
+    [0, 1, 2],
+  ];
+  protected readonly SKELETON_CARDS = [0, 1, 2, 3] as const;
   protected readonly libraryHref = `/${APP_PATH.Library}`;
 
   /** The desktop page: the list beside the conversation. */
@@ -73,11 +82,14 @@ export default class AskPage {
 
   constructor() {
     effect(() => {
-      // Ask was turned off meanwhile (another tab, Settings): nothing AI stays on screen.
-      if (this.settings.loaded() && !this.settings.askOn()) {
+      // Ask is off (known once the settings arrive, or turned off meanwhile in another tab or
+      // Settings), or the settings cannot be read: nothing AI stays on screen.
+      if ((this.settings.loaded() && !this.settings.askOn()) || this.settings.error()) {
         void this.router.navigateByUrl(this.libraryHref, { replaceUrl: true });
       }
     });
+    // The route does not wait for the settings (the shell and this page's skeleton draw at once).
+    void this.settings.load();
     effect(() => this.pushed.set(this.chatting() && this.viewport.compact()));
     inject(DestroyRef).onDestroy(() => this.pushed.set(false));
     listenBeforeUnload(() => this.store.unsaved());

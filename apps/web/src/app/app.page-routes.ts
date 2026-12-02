@@ -6,7 +6,6 @@ import { loadLibraryPage } from './features/library/load-library-page';
 import { loadLandingPage } from './features/landing/load-landing-page';
 import { adminOnly } from './features/admin/admin.guard';
 import { tidyAiOn } from './features/ai/pages/tidy/tidy.guard';
-import { askOnGuard } from './features/ai/pages/ask/ask.guard';
 import { askLeaveGuard } from './features/ai/pages/ask/ask-leave.guard';
 
 const libraryPage = loadLibraryPage;
@@ -47,7 +46,6 @@ export const pageRoutes: Routes = [
       { path: APP_PATH.Tags, loadComponent: tagsPage },
       {
         path: APP_PATH.Ask,
-        canActivate: [askOnGuard],
         canDeactivate: [askLeaveGuard],
         loadComponent: askPage,
       },

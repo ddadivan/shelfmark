@@ -1,4 +1,56 @@
-@if (settings.askOn()) {
+@if (!settings.loaded()) {
+<!-- The settings are still out: the page's own skeleton, the boot overlay's `ask` picture (same
+     boxes), so overlay, skeleton and page do not move. -->
+<div
+  class="ask-page ask-sk"
+  [class.ask-page--desktop]="desktop()"
+  aria-busy="true"
+  data-testid="ask-skeleton"
+>
+  @if (desktop()) {
+  <div class="ask-page__history ask-sk__side" aria-hidden="true">
+    <ui-skeleton class="ask-sk__new" [shape]="SKELETON_SHAPE.Block" />
+    @for (rows of SKELETON_GROUPS; track $index) {
+    <div class="ask-sk__sec">
+      <ui-skeleton class="ask-sk__sec-bar" [shape]="SKELETON_SHAPE.Block" />
+    </div>
+    @for (row of rows; track row) {
+    <div class="ask-sk__hrow">
+      <ui-skeleton class="ask-sk__hrow-bar" [shape]="SKELETON_SHAPE.Block" />
+    </div>
+    } }
+    <div class="ask-sk__sep"></div>
+    <div class="ask-sk__foot">
+      <ui-skeleton class="ask-sk__foot-line" [shape]="SKELETON_SHAPE.Block" />
+      <ui-skeleton class="ask-sk__foot-btn" [shape]="SKELETON_SHAPE.Block" />
+    </div>
+  </div>
+  }
+  <div class="ask-page__main" aria-hidden="true">
+    @if (!desktop()) {
+    <ui-skeleton class="ask-sk__tools" [shape]="SKELETON_SHAPE.Block" />
+    }
+    <div class="ask-sk__start">
+      <ui-skeleton class="ask-sk__tile" [shape]="SKELETON_SHAPE.Block" />
+      @if (desktop()) {
+      <ui-skeleton class="ask-sk__title" [shape]="SKELETON_SHAPE.Block" />
+      }
+      <ui-skeleton class="ask-sk__lead" [shape]="SKELETON_SHAPE.Block" />
+    </div>
+    <div class="ask-sk__cards">
+      @for (card of SKELETON_CARDS; track card) {
+      <ui-skeleton class="ask-sk__card" [shape]="SKELETON_SHAPE.Block" />
+      }
+    </div>
+    <div class="ask-page__bar ask-sk__bar">
+      <ui-skeleton class="ask-sk__composer" [shape]="SKELETON_SHAPE.Block" />
+      @if (!viewport.phone()) {
+      <div class="ask-sk__fine"></div>
+      }
+    </div>
+  </div>
+</div>
+} @else if (settings.askOn()) {
 <div class="ask-page" [class.ask-page--chat]="chatting()" [class.ask-page--desktop]="desktop()">
   @if (desktop()) {
   <app-ask-history-list
