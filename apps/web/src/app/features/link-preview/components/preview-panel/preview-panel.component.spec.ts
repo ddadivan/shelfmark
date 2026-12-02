@@ -117,6 +117,55 @@ describe('PreviewPanelComponent', () => {
     expect(stub.toggleList).toHaveBeenCalledTimes(1);
   });
 
+  describe('folding with the panel width', () => {
+    /** The head measures its panel through `ResizeObserver` and `getBoundingClientRect`. */
+    function panelWidth(rem: number): void {
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          observe = vi.fn();
+          unobserve = vi.fn();
+          disconnect = vi.fn();
+        },
+      );
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+        width: rem * 16,
+      } as DOMRect);
+    }
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    });
+
+    it('keeps Details and Wider preview out of ⋯ while the head has room', async () => {
+      panelWidth(70);
+      const { menu } = await setup();
+      const items = await (await menu()).getItems();
+      const texts = await Promise.all(items.map((item) => item.getText()));
+      expect(texts.some((text) => text.includes('Details'))).toBe(false);
+      expect(texts.some((text) => text.includes('Wider preview'))).toBe(false);
+    });
+
+    it.each([55, 40])(
+      'offers Details and Wider preview in ⋯ at %irem, keeping their state',
+      async (rem) => {
+        panelWidth(rem);
+        const { reader, stub, fixture, menu } = await setup();
+        reader.detailsOpen.set(true);
+        stub.listHidden.set(true);
+        await fixture.whenStable();
+        const opened = await menu();
+        const details = (await opened.getItems({ text: /Details/ }))[0];
+        const wider = (await opened.getItems({ text: /Wider preview/ }))[0];
+        expect(await details.getChecked()).toBe(true);
+        expect(await wider.getChecked()).toBe(true);
+        await details.click();
+        expect(reader.toggleDetails).toHaveBeenCalledTimes(1);
+      },
+    );
+  });
+
   it('moves, reminds and deletes from the ⋯ menu', async () => {
     const { actions, menu } = await setup();
     await (await menu()).clickItem({ text: 'Move to folder…' });

@@ -1,11 +1,16 @@
 import { Directive, ElementRef, computed, inject, input } from '@angular/core';
 import { UiResizeDirective } from '@shelfmark/ui';
+import { PREVIEW_HEAD_STAGE } from '../models/preview-head-stage.const';
+import type { PreviewHeadStage } from '../models/preview-head-stage.type';
+import type { PreviewHeadWidths } from '../models/preview-head-widths.interface';
+import { PREVIEW_HEAD_WIDTH } from '../models/preview-head-width.const';
 
 /**
- * Says whether its host (the preview panel) is narrower than `appPreviewNarrowBelow` rem, the same
- * line its stylesheet draws with a container query (round 11): the toolbar then hides Wider and
- * Details, and the ⋯ menu offers them instead. The width comes from `uiResize` (a
- * `ResizeObserver` that follows the window and the resize handle; nothing runs without one).
+ * Says how far the preview head has folded for the width of its host (the preview panel or the
+ * pushed page), on the same lines its stylesheet draws with container queries
+ * (`PREVIEW_HEAD_WIDTH`). The ⋯ menu offers what the head folded away. The width comes from
+ * `uiResize` (a `ResizeObserver` that follows the window and the resize handle; nothing runs
+ * without one).
  */
 @Directive({
   selector: '[appPreviewNarrow]',
@@ -13,20 +18,38 @@ import { UiResizeDirective } from '@shelfmark/ui';
   hostDirectives: [UiResizeDirective],
 })
 export class PreviewNarrowDirective {
-  /** The width, in rem of the root font size, below which the host counts as narrow. */
-  readonly below = input(35, { alias: 'appPreviewNarrowBelow' });
+  /** The stage lines, in rem; the panel's by default. */
+  readonly widths = input<PreviewHeadWidths, PreviewHeadWidths | ''>(PREVIEW_HEAD_WIDTH, {
+    alias: 'appPreviewNarrow',
+    // The bare attribute (`appPreviewNarrow`) is the empty string: the panel's lines.
+    transform: (value) => (value === '' ? PREVIEW_HEAD_WIDTH : value),
+  });
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly resize = inject(UiResizeDirective);
-  /** True while the host is narrower than `below`. */
-  readonly narrow = computed(() => {
+
+  /** The stage for the host's current width; `Full` until the first measure. */
+  readonly stage = computed<PreviewHeadStage>(() => {
     const size = this.resize.size();
     if (size === undefined) {
-      return false;
+      return PREVIEW_HEAD_STAGE.Full;
     }
     const doc = this.host.ownerDocument;
     const rem =
       parseFloat(doc.defaultView?.getComputedStyle(doc.documentElement).fontSize ?? '') || 16;
-    return size.width < this.below() * rem;
+    const width = size.width / rem;
+    const lines = this.widths();
+    if (width < lines.Rows) {
+      return PREVIEW_HEAD_STAGE.Rows;
+    }
+    if (width < lines.Folded) {
+      return PREVIEW_HEAD_STAGE.Folded;
+    }
+    return width < lines.Icons ? PREVIEW_HEAD_STAGE.Icons : PREVIEW_HEAD_STAGE.Full;
   });
+
+  /** Wider, Details, the star and Ask are in the ⋯ menu, not in the head. */
+  readonly folded = computed(
+    () => this.stage() === PREVIEW_HEAD_STAGE.Folded || this.stage() === PREVIEW_HEAD_STAGE.Rows,
+  );
 }

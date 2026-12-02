@@ -1,4 +1,5 @@
 @use 'ui' as *;
+@use '../../preview-head' as head;
 
 :host {
   display: flex;
@@ -31,14 +32,15 @@
   border-block-end: 1px solid var(--border);
 }
 
-// Shelf `lp-tools`: Related, Site | Reader, Aa, Open, star, Wider, Details and ⋯, 4px apart, on
-// the title's line while everything fits.
+// Shelf `lp-tools`: Related, Site | Reader, Aa, Ask, Notebook, Open, star, Wider, Details and ⋯,
+// 4px apart, on the title's line while everything fits. The tools never shrink (nothing in them
+// is squeezed or cut); the title is what gives way, down to its minimum, and the head folds
+// before that (see the stages below).
 .preview-panel__tools {
   display: flex;
-  flex: 0 1 auto;
+  flex: none;
   flex-wrap: nowrap;
   justify-content: flex-end;
-  min-inline-size: 0;
   align-items: center;
   gap: var(--space-1);
 }
@@ -47,8 +49,14 @@
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
-  min-inline-size: 6rem;
+  min-inline-size: 10rem;
   padding-inline: var(--space-1);
+}
+
+// Site | Reader never gives up its words: it keeps its content width.
+.preview-panel__mode {
+  flex: none;
+  min-inline-size: max-content;
 }
 
 .preview-panel__name {
@@ -137,48 +145,41 @@
   border-inline-start: 1px solid var(--border);
 }
 
-// The narrow layouts come last, so they win over the base rules above.
-// Narrower (author, round 11): previous / next and the title keep the first line; the tools, full
-// screen and × move to a second line, the tools from the start edge, full screen and × at the end.
-// The title takes all of the first line but the two 32px arrows and their gaps (5rem).
-@container preview-panel (width < 56rem) {
+// The head folds in stages as the panel narrows (author, round 13; the panel is the container,
+// `PreviewNarrowDirective` and `PREVIEW_HEAD_WIDTH` draw the same lines for the ⋯ menu):
+// 1. below `$head-icons` Notebook, Open and Related show only their icon (they hide their own
+//    labels, same container; the words stay their accessible names);
+// 2. below `$head-folded` Wider, Details, the star and Ask move into ⋯;
+// 3. below `$head-rows` the tools take a second row, spread with `space-between`; previous / next,
+//    the title, full screen and × keep the first. Never a third row.
+@container preview-panel (width < #{head.$head-icons}) {
+  .preview-panel__open-label {
+    @include visually-hidden;
+  }
+}
+
+@container preview-panel (width < #{head.$head-folded}) {
+  .preview-panel__wider,
+  .preview-panel__details-toggle,
+  .preview-panel__star,
+  .preview-panel__ask {
+    display: none;
+  }
+}
+
+@container preview-panel (width < #{head.$head-rows}) {
   .preview-panel__bar {
     flex-wrap: wrap;
     row-gap: var(--space-2);
   }
 
   .preview-panel__title {
-    flex: 1 0 calc(100% - 5rem);
+    min-inline-size: 6rem;
   }
 
-  // The tools spread over the second line (author, round 12).
   .preview-panel__tools {
-    flex: 1 1 auto;
+    flex: 1 0 100%;
     order: 1;
     justify-content: space-between;
-  }
-
-  .preview-panel__sep,
-  .preview-panel__end {
-    order: 2;
-  }
-}
-
-// Narrower still: Open shows only its icon (the label stays its accessible name); Related shows
-// its spark and count (related-links answers the same container).
-@container preview-panel (width < 42rem) {
-  .preview-panel__open-label {
-    @include visually-hidden;
-  }
-}
-
-// Narrowest (the smallest panel the resize handle allows): Wider, Details and the star move into
-// the ⋯ menu (it always has Add to / Remove from favorites)
-// (PreviewNarrowDirective, the same 35rem; room for Reader's Aa too), so × stays on the second line.
-@container preview-panel (width < 35rem) {
-  .preview-panel__wider,
-  .preview-panel__details-toggle,
-  .preview-panel__star {
-    display: none;
   }
 }

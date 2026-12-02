@@ -9,6 +9,8 @@ import {
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { MenuComponent, MenuItemComponent, MenuSeparatorComponent } from '@shelfmark/ui';
+import { AiSettingsStore } from '../../../ai/services/ai-settings.store';
+import { NotebookService } from '../../../reader/notebook/services/notebook.service';
 import { LinkActionsService } from '../../../links/services/link-actions.service';
 import { linkHost } from '../../../links/utils/link-view';
 import { LinkPreviewService } from '../../services/link-preview.service';
@@ -29,10 +31,14 @@ export class PreviewMenuComponent {
   readonly details = input(false, { transform: booleanAttribute });
   /** A narrow preview panel: offers Wider preview (its button steps aside there). */
   readonly wider = input(false, { transform: booleanAttribute });
+  /** A narrow Reader head: offers "Ask about this article" (the spark button steps aside). */
+  readonly ask = input(false, { transform: booleanAttribute });
 
   protected readonly preview = inject(LinkPreviewService);
   protected readonly actions = inject(LinkActionsService);
   protected readonly reader = inject(PreviewReaderService);
+  protected readonly ai = inject(AiSettingsStore);
+  protected readonly notebook = inject(NotebookService);
   readonly menu = viewChild.required(MenuComponent);
 
   protected readonly domain = computed(() => {

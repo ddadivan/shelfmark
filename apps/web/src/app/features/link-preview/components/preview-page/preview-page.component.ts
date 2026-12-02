@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import {
@@ -19,6 +19,8 @@ import { NotebookComponent } from '../../../reader/notebook/components/notebook/
 import type { NotebookSource } from '../../../reader/notebook/models/notebook-source.interface';
 import { NotebookService } from '../../../reader/notebook/services/notebook.service';
 import { RelatedLinksComponent } from '../../../ai/components/related-links/related-links.component';
+import { PREVIEW_PAGE_HEAD_WIDTH } from '../../models/preview-page-head-width.const';
+import { PreviewNarrowDirective } from '../../directives/preview-narrow.directive';
 import { LinkPreviewService } from '../../services/link-preview.service';
 import { PREVIEW_MODE } from '../../models/preview-mode.const';
 import type { PreviewMode } from '../../models/preview-mode.type';
@@ -59,6 +61,7 @@ import { ViewportService } from '../../../../core/layout/viewport.service';
     PreviewMenuComponent,
     PreviewReaderComponent,
     ReadingSettingsComponent,
+    PreviewNarrowDirective,
   ],
   templateUrl: './preview-page.component.html',
   styleUrl: './preview-page.component.scss',
@@ -72,6 +75,11 @@ export class PreviewPageComponent {
   private readonly i18n = toSignal(this.transloco.events$, { initialValue: undefined });
   protected readonly viewport = inject(ViewportService);
   private readonly dialogs = inject(DialogService);
+  protected readonly headWidths = PREVIEW_PAGE_HEAD_WIDTH;
+  /** The tablet head's measure (the phone head has its own two rows). */
+  private readonly head = viewChild(PreviewNarrowDirective);
+  /** Details, the star and Ask moved into ⋯ (a narrow tablet head). */
+  protected readonly folded = computed(() => this.head()?.folded() ?? false);
   /** The page the Notebook's highlights belong to (the line of a copied quote). */
   protected readonly notebookSource = computed<NotebookSource | null>(() => {
     const link = this.preview.link();

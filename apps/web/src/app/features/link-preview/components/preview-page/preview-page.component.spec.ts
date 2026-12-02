@@ -60,6 +60,32 @@ async function setup(link = PREVIEW_STUB_LINK, phone = false) {
 }
 
 describe('PreviewPageComponent', () => {
+  it('offers Details in ⋯ once the tablet head is narrower than its folded line', async () => {
+    const lines = { observe: vi.fn(), unobserve: vi.fn(), disconnect: vi.fn() };
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = lines.observe;
+        unobserve = lines.unobserve;
+        disconnect = lines.disconnect;
+      },
+    );
+    // 40rem: under the page's folded line (46rem).
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      width: 40 * 16,
+    } as DOMRect);
+    try {
+      const { overlays, button, fixture } = await setup();
+      await (await button('More actions')).click();
+      const menu = await overlays.getHarness(UiMenuHarness);
+      expect((await menu.getItems({ text: /Details/ })).length).toBe(1);
+      fixture.destroy();
+    } finally {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    }
+  });
+
   it('is a modal page named after the link, with its title and domain', async () => {
     const { element } = await setup();
     const page = element.querySelector('section');

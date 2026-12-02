@@ -1,4 +1,5 @@
 @use 'ui' as *;
+@use '../../../../link-preview/preview-head' as head;
 
 :host {
   display: inline-flex;
@@ -12,7 +13,14 @@
   }
 }
 
-@container preview-panel (width < 42rem) {
+@container preview-panel (width < #{head.$head-icons}) {
+  .notebook-button__label {
+    @include visually-hidden;
+  }
+}
+
+// The pushed page's head (a tablet) draws its own lines; it has no Related beside it.
+@container preview-page-head (width < #{head.$page-icons}) {
   .notebook-button__label {
     @include visually-hidden;
   }
