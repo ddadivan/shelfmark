@@ -404,6 +404,22 @@ describe('CardComponent', () => {
       expect(css).toMatch(/::before\s*{[^}]*inline-size: calc\(var\(--ui-card-action\) \* 2\)/);
     });
 
+    it('keeps the first body row clear of the pill when the preview is off', () => {
+      expect(css).toContain(':host-context([data-card-preview=off])');
+      // The meta line (or the title without one) reserves the pill's open width; no layout shift.
+      expect(css).toMatch(
+        /\.ui-card__meta,[^{]*\.ui-card__meta:not\(:has\([^{]*\+ \.ui-card__heading\s*\{\s*padding-inline-end: var\(--ui-card-reserve\)/,
+      );
+      expect(css).toMatch(/--ui-card-reserve-pill: calc\(var\(--ui-card-reserve-action\) \* 2\)/);
+      // The select checkbox moves before the star and the reserve covers it, only when projected.
+      expect(css).toMatch(/\.ui-card__body:has\(~ \.ui-card__select:not\(:empty\)\)\s*\{/);
+      expect(css).toMatch(
+        /inset-inline: auto calc\(var\(--space-2-5\) \+ var\(--ui-card-select-pill\)/,
+      );
+      // A read-only card has no pill: nothing reserved.
+      expect(css).toMatch(/--ui-card-reserve: 0/);
+    });
+
     it('moves the ⋯ in without animation under reduced motion', () => {
       const reduced = mediaBlocks(css, /prefers-reduced-motion:\s*reduce/).join('\n');
       expect(reduced).toContain('transition: none');

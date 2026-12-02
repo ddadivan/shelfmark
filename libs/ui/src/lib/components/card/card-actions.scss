@@ -133,15 +133,25 @@
   }
 }
 
+// Preview Off: the select checkbox sits before the star, so it follows the pill as it opens. Not
+// under `(hover: none)`: the checkbox never shows on touch.
+@mixin select-follows-pill {
+  .ui-card__actions:has(.ui-card__more:not(:empty)) ~ .ui-card__select {
+    --ui-card-select-pill: #{rem(56px)};
+  }
+}
+
 :host {
   @include hover {
     @include more-shown;
+    @include select-follows-pill;
   }
 }
 
 :host(:has(:focus-visible)),
 :host(.ui-card--pinned) {
   @include more-shown;
+  @include select-follows-pill;
 }
 
 @media (hover: none) {
@@ -229,5 +239,81 @@
   .ui-card__play {
     --ui-button-sm-size: #{rem(40px)};
     --ui-button-glass-size: #{rem(40px)};
+  }
+}
+
+// Preview image Off (`data-card-preview='off'`): there is no preview to carry the controls, so they
+// sit in the card's top right corner over the first body row: the select checkbox (same 28px
+// round, on hover, focus, in select mode and when checked, never on touch) right before the star
+// and ⋯ pill, in that order (the DOM and tab order are unchanged). That row keeps clear of them:
+// its inline end reserves the pill's open width plus the checkbox when the card is selectable, past
+// the body padding, so the text truncates with an ellipsis instead of running under them and
+// nothing shifts when the pill opens or the checkbox appears (the body's inline padding is
+// `--space-3` in every density). The first row is the meta line, or the title with no meta line.
+:host-context([data-card-preview='off']) {
+  .ui-card__select {
+    --ui-card-select-pill: #{rem(28px)};
+
+    inset-inline: auto calc(var(--space-2-5) + var(--ui-card-select-pill) + var(--space-1));
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      inset-inline-end var(--duration-fast) var(--ease-out);
+
+    @include reduced-motion {
+      transition: none;
+    }
+  }
+
+  // A card with neither star nor ⋯ has no pill: the checkbox takes the corner.
+  .ui-card__actions:has(> .ui-card__favorite:empty):has(> .ui-card__more:empty) ~ .ui-card__select {
+    --ui-card-select-pill: 0rem;
+  }
+
+  .ui-card__body {
+    --ui-card-reserve-action: #{rem(28px)};
+    --ui-card-reserve-pill: var(--ui-card-reserve-action);
+    --ui-card-reserve-select: 0rem;
+    --ui-card-reserve-edge: calc(var(--space-2-5) + var(--space-1-5) - var(--space-3));
+    --ui-card-reserve: max(
+      0rem,
+      calc(
+        var(--ui-card-reserve-pill) + var(--ui-card-reserve-select) + var(--ui-card-reserve-edge)
+      )
+    );
+
+    @include coarse {
+      --ui-card-reserve-action: #{rem(40px)};
+    }
+  }
+
+  .ui-card__body:has(~ .ui-card__actions > .ui-card__more:not(:empty)) {
+    --ui-card-reserve-pill: calc(var(--ui-card-reserve-action) * 2);
+  }
+
+  .ui-card__body:has(~ .ui-card__select:not(:empty)) {
+    --ui-card-reserve-select: #{rem(32px)};
+
+    @include coarse {
+      --ui-card-reserve-select: 0rem;
+    }
+  }
+
+  .ui-card__body:has(
+    ~ .ui-card__actions:has(> .ui-card__favorite:empty):has(> .ui-card__more:empty)
+  ) {
+    --ui-card-reserve-pill: 0rem;
+  }
+
+  // Neither a pill nor a checkbox: nothing to keep clear of.
+  .ui-card__body:not(:has(~ .ui-card__select:not(:empty))):has(
+      ~ .ui-card__actions:has(> .ui-card__favorite:empty):has(> .ui-card__more:empty)
+    ) {
+    --ui-card-reserve: 0;
+  }
+
+  .ui-card__meta,
+  .ui-card__meta:not(:has(.ui-card__site:not(:empty), .ui-card__date:not(:empty)))
+    + .ui-card__heading {
+    padding-inline-end: var(--ui-card-reserve);
   }
 }
