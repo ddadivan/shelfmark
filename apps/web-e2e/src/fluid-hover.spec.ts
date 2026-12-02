@@ -129,6 +129,8 @@ test.describe('fluid hover on lists (mock API)', () => {
     await dialog.getByRole('combobox').fill('a');
     const options = dialog.getByRole('option');
     await expect(options.nth(1)).toBeVisible();
+    // The results settle (the rows are replaced while the search is busy).
+    await expect(dialog.locator('.ui-command-list__list')).not.toHaveAttribute('aria-busy', 'true');
     await expectGlide(dialog.locator('.ui-command-list__list'), options);
   });
 });
