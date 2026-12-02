@@ -91,7 +91,13 @@ export class TreeReorderItemDirective {
         list.unregister(entry);
       });
     });
-    inject(DestroyRef).onDestroy(() => this.ref.dispose());
+    const moved = this.ref.moved.subscribe((event) =>
+      this.list().pointerMoved.emit(event.pointerPosition),
+    );
+    inject(DestroyRef).onDestroy(() => {
+      moved.unsubscribe();
+      this.ref.dispose();
+    });
   }
 
   /** A swipe on the row scrolls the list; CDK prevents the scroll once a drag has started. */

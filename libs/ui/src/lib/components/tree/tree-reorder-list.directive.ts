@@ -1,5 +1,6 @@
 import { DragDrop, type DragRef, type DropListRef } from '@angular/cdk/drag-drop';
 import { DestroyRef, Directive, ElementRef, inject, output, signal } from '@angular/core';
+import type { TreePoint } from './models/tree-point.interface';
 import type { TreeReorderDrop } from './models/tree-reorder-drop.interface';
 import {
   holdRowsStill,
@@ -56,6 +57,8 @@ export class TreeReorderListDirective {
   readonly dropped = output<TreeReorderDrop>();
   /** A drag of one of its rows started (the row's id). */
   readonly started = output<string>();
+  /** The pointer moved while one of its rows is dragged. */
+  readonly pointerMoved = output<TreePoint>();
 
   constructor() {
     this.ref.withOrientation('vertical');
@@ -79,6 +82,7 @@ export class TreeReorderListDirective {
           id: entry.id(),
           previousIndex: event.previousIndex,
           currentIndex: event.currentIndex,
+          point: event.dropPoint,
         });
       }
     });

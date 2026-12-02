@@ -372,6 +372,29 @@ describe('FolderActionsService', () => {
     });
   });
 
+  describe('moveInto (a drag in the sidebar)', () => {
+    it('moves a nested folder to the top level and into another folder', async () => {
+      const { actions, store } = await setup();
+      const other = await store.create('Other', null);
+
+      await actions.moveInto(MOCK_ID.FolderAngular, null);
+      expect(store.entityMap()[MOCK_ID.FolderAngular].parentId).toBeNull();
+
+      await actions.moveInto(MOCK_ID.FolderAngular, other?.id ?? '');
+      expect(store.entityMap()[MOCK_ID.FolderAngular].parentId).toBe(other?.id);
+      expect(document.body.textContent).not.toContain("Couldn't move the folder");
+    });
+
+    it('refuses a folder into its own descendant with a toast and leaves the tree as it was', async () => {
+      const { actions, store } = await setup();
+
+      await actions.moveInto(MOCK_ID.FolderReading, MOCK_ID.FolderAngular);
+
+      expect(store.entityMap()[MOCK_ID.FolderReading].parentId).toBeNull();
+      await until(() => expect(document.body.textContent).toContain("Couldn't move the folder"));
+    });
+  });
+
   describe('move focus', () => {
     it('asks the sidebar tree for the moved row when the opener is gone', async () => {
       const { actions, store } = await setup();

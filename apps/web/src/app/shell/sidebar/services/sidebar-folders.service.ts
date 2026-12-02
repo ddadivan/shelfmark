@@ -1,6 +1,6 @@
 import { computed, inject, Service, signal } from '@angular/core';
 import { PIN_KIND } from '@shelfmark/contracts';
-import type { UiTreeReorderEvent } from '@shelfmark/ui';
+import type { UiTreeMoveEvent, UiTreeReorderEvent } from '@shelfmark/ui';
 import { ReorderAnnouncer } from '../../../core/a11y/reorder-announcer.service';
 import { FolderActionsService } from '../../../features/folders/services/folder-actions.service';
 import { PinActionsService } from '../../../features/pins/services/pin-actions.service';
@@ -44,6 +44,11 @@ export class SidebarFoldersService {
   reorder(event: UiTreeReorderEvent): void {
     this.announcer.announce(event.fromIndex, event.toIndex, event.total);
     void this.actions.reorder(event.node.id, event.toIndex);
+  }
+
+  /** A folder row was dropped on another folder or the heading: it becomes a child of it (or top level). */
+  moveInto(event: UiTreeMoveEvent): void {
+    void this.actions.moveInto(event.node.id, event.parentId);
   }
 
   createTopLevel(): void {

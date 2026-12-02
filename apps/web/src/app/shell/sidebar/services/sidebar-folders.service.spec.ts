@@ -19,6 +19,7 @@ function setup(pinned = false) {
     share: vi.fn().mockResolvedValue(undefined),
     delete: vi.fn().mockResolvedValue(undefined),
     reorder: vi.fn().mockResolvedValue(undefined),
+    moveInto: vi.fn().mockResolvedValue(undefined),
   };
   const pinActions = {
     pinFolder: vi.fn().mockResolvedValue(undefined),
@@ -102,5 +103,13 @@ describe('SidebarFoldersService', () => {
     } as unknown as UiTreeReorderEvent);
     expect(announcer.announce).toHaveBeenCalledWith(0, 2, 3);
     expect(actions.reorder).toHaveBeenCalledWith('f1', 2);
+  });
+
+  it('moves a dropped folder into its new parent or the top level', () => {
+    const { service, actions } = setup();
+    service.moveInto({ node: { id: 'f1', name: 'x' }, parentId: 'f2' });
+    service.moveInto({ node: { id: 'f1', name: 'x' }, parentId: null });
+    expect(actions.moveInto).toHaveBeenNthCalledWith(1, 'f1', 'f2');
+    expect(actions.moveInto).toHaveBeenNthCalledWith(2, 'f1', null);
   });
 });

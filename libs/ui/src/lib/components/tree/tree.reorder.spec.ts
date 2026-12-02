@@ -7,6 +7,7 @@ import { LONG_PRESS_DURATION_MS } from '../../directives/long-press/models/long-
 import type { UiTreeContextMenuEvent } from './models/tree-context-menu-event.interface';
 import type { UiTreeNode } from './models/tree-node.interface';
 import { TREE_REORDER_TOUCH_DELAY_MS } from './models/tree-reorder-touch-delay.const';
+import type { UiTreeMoveEvent } from './models/tree-move-event.interface';
 import type { UiTreeReorderEvent } from './models/tree-reorder-event.interface';
 import { UI_TREE_REORDER_TRIGGER } from './models/tree-reorder-trigger.const';
 import { TREE_STORY_FIXED } from './stories/tree-story-fixed.const';
@@ -27,6 +28,7 @@ import { TreeReorderListDirective } from './tree-reorder-list.directive';
       [nodes]="nodes()"
       [reorderable]="reorderable()"
       (reordered)="reordered.push($event)"
+      (moved)="moves.push($event)"
       (reorderStarted)="started.push($event)"
       (contextMenu)="menus.push($event)"
     />
@@ -37,6 +39,7 @@ class ReorderHostComponent {
   readonly nodes = signal<readonly UiTreeNode[]>(TREE_STORY_NESTED);
   readonly reorderable = signal(true);
   readonly reordered: UiTreeReorderEvent[] = [];
+  readonly moves: UiTreeMoveEvent[] = [];
   readonly started: UiTreeNode[] = [];
   readonly menus: UiTreeContextMenuEvent[] = [];
 }
@@ -167,9 +170,24 @@ describe('TreeComponent reorder', () => {
         entry.element.getAttribute('role') === 'group' &&
         entry.element.querySelector(`[data-ui-tree-id="${TREE_STORY_ID.Courses}"]`),
     );
-    top?.list.dropped.emit({ id: TREE_STORY_ID.Recipes, previousIndex: 2, currentIndex: 0 });
-    work?.list.dropped.emit({ id: TREE_STORY_ID.Angular, previousIndex: 0, currentIndex: 0 });
-    work?.list.dropped.emit({ id: TREE_STORY_ID.Angular, previousIndex: 0, currentIndex: 1 });
+    top?.list.dropped.emit({
+      id: TREE_STORY_ID.Recipes,
+      previousIndex: 2,
+      currentIndex: 0,
+      point: { x: 0, y: 0 },
+    });
+    work?.list.dropped.emit({
+      id: TREE_STORY_ID.Angular,
+      previousIndex: 0,
+      currentIndex: 0,
+      point: { x: 0, y: 0 },
+    });
+    work?.list.dropped.emit({
+      id: TREE_STORY_ID.Angular,
+      previousIndex: 0,
+      currentIndex: 1,
+      point: { x: 0, y: 0 },
+    });
     expect(host.reordered).toHaveLength(2);
     expect(host.reordered[0]).toMatchObject({
       parentId: null,
@@ -210,10 +228,103 @@ describe('TreeComponent reorder', () => {
     menuAt();
     expect(host.menus).toEqual([]);
 
-    top.dropped.emit({ id: TREE_STORY_ID.Clothes, previousIndex: 1, currentIndex: 1 });
+    top.dropped.emit({
+      id: TREE_STORY_ID.Clothes,
+      previousIndex: 1,
+      currentIndex: 1,
+      point: { x: 0, y: 0 },
+    });
     menuAt();
     expect(host.menus).toHaveLength(1);
     expect(host.menus[0].node.id).toBe(TREE_STORY_ID.Clothes);
+  });
+
+  describe('moving a folder onto another folder', () => {
+    const point = { x: 5, y: 5 };
+
+    /** Starts a drag of `name` and holds the pointer over `over` (a row, or a zone element). */
+    async function dragOver(name: string, over: (r: (n: string) => HTMLElement) => Element) {
+      const ctx = await setup();
+      // The top-level list: the tree reads the dragged row from the id, whichever list reports it.
+      const list = ctx.fixture.debugElement
+        .queryAll(By.directive(TreeReorderListDirective))
+        .map((debug) => debug.injector.get(TreeReorderListDirective))[0];
+      const id = ctx.row(name).getAttribute('data-ui-tree-id') ?? '';
+      list.started.emit(id);
+      const target = over(ctx.row);
+      // jsdom has no layout: `elementFromPoint` is not defined there.
+      document.elementFromPoint = () => target;
+      list.pointerMoved.emit(point);
+      await settle(ctx.fixture);
+      return { ...ctx, list, id, target };
+    }
+
+    afterEach(() => Reflect.deleteProperty(document, 'elementFromPoint'));
+
+    it('highlights the folder under the pointer, also a collapsed one, and moves into it on drop', async () => {
+      const { host, fixture, row, list, id } = await dragOver(TREE_STORY_NAME.Clothes, (r) =>
+        r(TREE_STORY_NAME.Recipes),
+      );
+      expect(row(TREE_STORY_NAME.Recipes).classList).toContain('ui-tree__row--drop');
+
+      list.dropped.emit({ id, previousIndex: 1, currentIndex: 1, point });
+      await settle(fixture);
+      expect(host.moves.map((move) => [move.node.id, move.parentId])).toEqual([
+        [id, TREE_STORY_ID.Recipes],
+      ]);
+      expect(host.reordered).toEqual([]);
+      expect(row(TREE_STORY_NAME.Recipes).classList).not.toContain('ui-tree__row--drop');
+    });
+
+    it('lets a subfolder go to another folder, as it does a top-level one', async () => {
+      const { host, fixture, row, list, id } = await dragOver(TREE_STORY_NAME.Angular, (r) =>
+        r(TREE_STORY_NAME.Clothes),
+      );
+      list.dropped.emit({ id, previousIndex: 0, currentIndex: 0, point });
+      await settle(fixture);
+      expect(host.moves[0]).toMatchObject({ parentId: TREE_STORY_ID.Clothes });
+      expect(host.moves[0].node.id).toBe(
+        row(TREE_STORY_NAME.Angular).getAttribute('data-ui-tree-id'),
+      );
+    });
+
+    it('shows the row itself and its descendants as not allowed and refuses the drop', async () => {
+      const { host, fixture, row, list, id } = await dragOver(TREE_STORY_NAME.Work, (r) =>
+        r(TREE_STORY_NAME.Angular),
+      );
+      const angular = row(TREE_STORY_NAME.Angular);
+      expect(angular.classList).toContain('ui-tree__row--no-drop');
+      expect(angular.getAttribute('aria-disabled')).toBe('true');
+
+      list.dropped.emit({ id, previousIndex: 0, currentIndex: 0, point });
+      await settle(fixture);
+      expect(host.moves).toEqual([]);
+      expect(host.reordered).toEqual([]);
+    });
+
+    it('takes a subfolder to the top level on a marked zone and marks it while it is the target', async () => {
+      const zone = document.createElement('div');
+      zone.setAttribute('data-ui-tree-top-drop', '');
+      document.body.appendChild(zone);
+      const { host, fixture, list, id } = await dragOver(TREE_STORY_NAME.Angular, () => zone);
+      expect(zone.hasAttribute('data-ui-tree-top-drop-active')).toBe(true);
+
+      list.dropped.emit({ id, previousIndex: 0, currentIndex: 0, point });
+      await settle(fixture);
+      expect(host.moves[0]).toMatchObject({ parentId: null });
+      expect(zone.hasAttribute('data-ui-tree-top-drop-active')).toBe(false);
+    });
+
+    it('keeps a plain reorder when the pointer is on no folder', async () => {
+      const { host, fixture, list, id } = await dragOver(
+        TREE_STORY_NAME.Clothes,
+        () => document.body,
+      );
+      list.dropped.emit({ id, previousIndex: 1, currentIndex: 0, point });
+      await settle(fixture);
+      expect(host.moves).toEqual([]);
+      expect(host.reordered).toHaveLength(1);
+    });
   });
 
   it('has no axe violations', async () => {

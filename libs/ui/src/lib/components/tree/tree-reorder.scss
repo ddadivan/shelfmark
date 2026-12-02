@@ -71,3 +71,8 @@
     transform: translate(rem(-12px), -50%);
   }
 }
+
+// A folder row held over another folder (or the heading) nests into it: the reorder line steps aside.
+:host(.ui-tree--into) .ui-drop-line--shown::after {
+  display: none;
+}
