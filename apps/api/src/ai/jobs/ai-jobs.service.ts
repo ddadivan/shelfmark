@@ -159,9 +159,7 @@ export class AiJobsService {
 
     const stored = await this.settings.read(this.prisma, userId);
     const parts = requestedParts(stored.settings, { folderSet: false, tagsSet: false });
-    // Held while the notice is pending: a draft sends the page to the provider before the person has
-    // seen that AI is on.
-    if (!stored.settings.enabled || stored.noticePending || parts.length === 0) {
+    if (!stored.settings.enabled || parts.length === 0) {
       return this.skipped(request.draftId, AI_JOB_REASON.Off);
     }
     // No row without room this month, and only so many open drafts a day (a dialog opened and

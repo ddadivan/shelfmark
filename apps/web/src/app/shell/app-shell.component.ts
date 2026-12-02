@@ -35,7 +35,6 @@ import { OnboardingStore } from '../features/onboarding/services/onboarding.stor
 import { RatingStore } from '../features/rating/services/rating.store';
 import { TidyEntryCache } from '../features/ai/services/tidy-entry-cache.service';
 import { LibraryDefaultViewCache } from '../features/library/services/library-default-view-cache.service';
-import { AiAnnouncementService } from '../features/ai/services/ai-announcement.service';
 import { WhatsNewStore } from '../features/changelog/services/whats-new.store';
 import { HeaderSearchComponent } from '../features/search/components/header-search/header-search.component';
 import { SearchDialogService } from '../features/search/services/search-dialog.service';
@@ -214,8 +213,6 @@ export default class AppShellComponent {
     // AI (#389): the switches the dialogs and cards follow, and the catch-up tick while jobs wait.
     void this.ai.load();
     inject(AiTickService);
-    // The one-time AI announcement (#507) plans itself once the account's AI side is loaded.
-    inject(AiAnnouncementService);
     // The Default view for the next first paint (the boot skeleton follows the view).
     inject(LibraryDefaultViewCache);
     // Whether "Tidy with suggestions" shows in Unsorted, for the room it keeps on the next reload.

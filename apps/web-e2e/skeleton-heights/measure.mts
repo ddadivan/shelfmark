@@ -41,7 +41,6 @@ await tab.addInitScript(
     };
     localStorage.setItem('sm-mock-session', JSON.stringify(user));
     localStorage.setItem('sm-mock-whats-new-seen', '999.999.999');
-    localStorage.setItem('sm-mock-ai-announcement', '1');
     if (ai) {
       localStorage.setItem('sm-mock-ai', '{"settings":{"enabled":true},"introSeen":true}');
     }

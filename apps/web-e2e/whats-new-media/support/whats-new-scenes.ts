@@ -134,7 +134,7 @@ export async function reminders(page: Page): Promise<WhatsNewClip> {
 
 // --- 2.2.0: the AI release --------------------------------------------------------------------
 
-// Same values as MOCK_AI_STORAGE_KEY and MOCK_AI_ANNOUNCEMENT_KEY in apps/web.
+// Same values as MOCK_AI_STORAGE_KEY in apps/web.
 const MOCK_AI_KEY = 'sm-mock-ai';
 const AI_SEEDED_FLAG = 'whats-new-ai-seeded';
 const VIDEO_URL = 'https://www.youtube.com/watch?v=first';

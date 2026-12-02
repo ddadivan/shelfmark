@@ -34,7 +34,6 @@ import { normalizeLinkTags } from '../../links/mock/normalize-link-tags';
 import { nextUtcMonthStart, readMockAiAccount, writeMockAiAccount } from './mock-ai-account';
 import { mockAiOutcome } from './mock-ai-outcome';
 import { mockAskAllowance } from './mock-ask-allowance';
-import { MOCK_AI_ANNOUNCEMENT_STORAGE_KEY } from './models/mock-ai-announcement-storage-key.const';
 import type { MockAiAccount } from './models/mock-ai-account.interface';
 import type { MockAiLibrary } from './models/mock-ai-library.interface';
 import type { MockBackfillRefusal } from './models/mock-backfill-refusal.type';
@@ -93,11 +92,6 @@ export class MockAiData {
     writeMockAiAccount(mockStorage(), account);
   }
 
-  /** The one-time AI announcement was seen (the demo never gets it: AI is on there). */
-  get announcementSeen(): boolean {
-    return this.demo || mockStorage()?.getItem(MOCK_AI_ANNOUNCEMENT_STORAGE_KEY) === '1';
-  }
-
   get settings(): AiSettings {
     return this.account.settings;
   }
@@ -110,7 +104,6 @@ export class MockAiData {
     return {
       settings: account.settings,
       introSeen: account.introSeen,
-      announcementSeen: this.announcementSeen,
       entitlements: {
         plan: account.tier === AI_TIER.AiPack ? ACCOUNT_PLAN.Pro : ACCOUNT_PLAN.Free,
         aiTier: account.tier,
@@ -183,14 +176,7 @@ export class MockAiData {
 
   /** `PATCH /api/ai/settings`: the first `enabled: true` marks the intro seen, off skips pending work. */
   updateSettings(request: UpdateAiSettingsRequest): AiSettingsResponse {
-    const { announcementSeen, ...change } = request;
-    if (announcementSeen === true) {
-      try {
-        mockStorage()?.setItem(MOCK_AI_ANNOUNCEMENT_STORAGE_KEY, '1');
-      } catch {
-        // Storage unavailable: the flag lasts until the next read.
-      }
-    }
+    const change = request;
     const account = this.account;
     const settings = { ...account.settings, ...change };
     this.account = { ...account, settings, introSeen: account.introSeen || settings.enabled };

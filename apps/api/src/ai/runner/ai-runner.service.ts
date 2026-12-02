@@ -99,11 +99,6 @@ export class AiRunnerService {
         SELECT id FROM ai_jobs
         WHERE id = ${jobId}::uuid AND user_id = ${userId}::uuid
           AND attempts < ${AI_RUNNER_LIMIT.MaxAttempts}
-          AND NOT EXISTS (
-            SELECT 1 FROM ai_settings s
-            WHERE s.user_id = ${userId}::uuid AND s.enabled
-              AND s.enabled_at IS NULL AND s.announcement_seen_at IS NULL
-          )
           AND (
             (status = ${AI_JOB_STATE.Pending} AND (not_before IS NULL OR not_before <= now()))
             OR (status = ${AI_JOB_STATE.Running} AND lease_until < now())

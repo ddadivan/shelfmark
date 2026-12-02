@@ -397,7 +397,7 @@ Breakpoints used in this area (from `ViewportService` and Sass mixins): **phone*
 - Source: `core/monitoring/*`.
 
 #### SHL-24 Shell-started dialogs and checks
-- What it does: The shell starts other areas' flows once signed in: the welcome dialog on the first sign-in (onboarding), the rating dialog watch (eligible non-demo users after onboarding), the "What's new" dialog once per newer release with highlights (a new account is marked up to date), the one-time AI announcement, the due reminders notice (badge and a note when reminders became due since the last visit), the AI catch-up tick, and the admin status check.
+- What it does: The shell starts other areas' flows once signed in: the welcome dialog on the first sign-in (onboarding), the rating dialog watch (eligible non-demo users after onboarding), the "What's new" dialog once per newer release with highlights (a new account is marked up to date), the due reminders notice (badge and a note when reminders became due since the last visit), the AI catch-up tick, and the admin status check.
 - Entry points: automatic.
 - Screens / routes: other areas.
 - Platforms: all.
@@ -1713,7 +1713,7 @@ Breakpoints used below: phone below 40em; tablet 40–64em; desktop from 64em; "
 
 #### AI-01 AI main switch and Settings › AI
 - What it does: AI is off by default (opt-in, per account). "Use AI in Shelfmark" on Settings › AI turns it on or off. Off means no link data goes to a model provider and nothing AI shows anywhere (AI-21). Turning it on the first time opens the AI intro (AI-02); the intro's "Turn on AI" saves. While on, the page shows folder and tag modes, Summaries, Search by meaning, Ask your shelf, "What is sent" (notes, summary language) and "This month" (usage, Process existing links). "Your AI data" (delete, privacy link) shows once the settings are loaded, AI on or off; "Connect your assistant" (MCP) always comes last. Every choice saves at once (optimistic) and rolls back with a toast on failure. Turning AI off on the server skips queued jobs, stops a running "Process existing links" and cancels open batches; what was generated stays.
-- Entry points: desktop settings nav "AI" (between Library and Language); phone You › "AI"; the AI announcement's "Turn on AI…" (AI-03); links from the intro and Privacy and data (`/settings/ai#ai-data`).
+- Entry points: desktop settings nav "AI" (between Library and Language); phone You › "AI"; links from the intro and Privacy and data (`/settings/ai#ai-data`).
 - Screens / routes: SCR-AI-01 `/settings/ai`; SCR-AI-02 `/settings/ai/folder`, `/settings/ai/tags` (phone mode pages).
 - Platforms: desktop segmented controls for modes; phone a row per mode with the current mode that opens a full-label page. Summaries hint is hidden on phones.
 - States: loading (switch disabled until loaded); load failed: danger notice "Couldn’t load your AI settings." with "Try again"; provider down while on: AI line "AI isn’t responding right now. Your links save as usual; suggestions and summaries catch up when it’s back." at the top.
@@ -1726,7 +1726,7 @@ Breakpoints used below: phone below 40em; tablet 40–64em; desktop from 64em; "
 
 #### AI-02 First-run AI intro (consent dialog)
 - What it does: opens the first time AI is turned on (until the server marks the intro seen). Explains what AI does and what is sent; "Turn on AI" saves `enabled: true` (all features at their defaults) and marks the intro seen; "Not now", × , Esc or the scrim close and leave AI off. A failed save keeps the dialog open with a danger notice "Couldn’t turn on AI. Try again.". When the account has older links to process (AI-12), turning on does not close: the same dialog shows a second step "AI is on. Process your {{count}} saved link(s)?" (SCR-AI-04).
-- Entry points: Settings › AI main switch (first time); the AI announcement's "Turn on AI…".
+- Entry points: Settings › AI main switch (first time).
 - Screens / routes: SCR-AI-03, SCR-AI-04 (dialog; bottom sheet on phone).
 - Platforms: phone uses the short title "Turn on AI?" and full-width stacked buttons, larger close button.
 - States: saving (Turn on AI loading); failed (notice).
@@ -1737,7 +1737,7 @@ Breakpoints used below: phone below 40em; tablet 40–64em; desktop from 64em; "
 - Related: AI-01, AI-03, AI-12.
 - Source: `features/ai/components/ai-intro-dialog/*`.
 
-#### AI-03 One-time AI announcement
+#### AI-03 One-time AI announcement (removed Dec 2, 2026: author decision, single user, AI always on, no notice)
 - What it does: a dialog "Shelfmark can now help with AI" shown once per account, only while AI is available (settings loaded, provider not down) and still off, never to demo users, never in the first session of a new account (welcome tour), never together with "What's new" or the welcome dialog; it waits 2 s after the shell is up and retries every 5 s while another dialog, a focused field or a hidden tab is in the way. Marked seen on the server as it opens. "Turn on AI…" closes and opens the AI intro (AI-02); "Not now", ×, Esc and the scrim close.
 - Entry points: automatic.
 - Screens / routes: SCR-AI-05 (dialog; bottom sheet on phone).
@@ -3728,7 +3728,7 @@ Breakpoints used in this area: phone below 40em (`ViewportService.phone`), compa
 
 #### PUB-13 What's new dialog (automatic and on request)
 - What it does: Dialog "What's new in Shelfmark", lead "Here's what changed since your last visit.", then the top highlight large (screenshot for the current theme, title, text), up to three more highlights as small items (title + text), then a link "And {{count}} more improvement or fix" / "And {{count}} more improvements and fixes" to `/changelog` (left out when 0). Footer buttons "See all changes" (ghost: closes and opens `/changelog`) and "Got it" (primary: closes). Automatic: for a signed-in user, once the account's last-seen release is known, if a shipped release newer than the account's last-seen release has highlights (features with a priority), the dialog opens once per page load 1.5 s after the shell is up; while another dialog is open, a field is focused or the tab is hidden it retries every 5 s. Fix-only releases never open it. Opening the dialog (automatic or manual) marks the newest release as seen on the account. A new account (onboarding still due and nothing stored) is silently marked up to date so it sees the welcome dialog instead. An existing account that never stored a release sees the current highlights once. On request with nothing pending, it shows the newest release that has highlights (never an empty dialog).
-- Entry points: automatic; sidebar "Data & help" menu item "What's new"; phone/tablet You list row "What's new"; the AI announcement waits while it is pending or open (other area).
+- Entry points: automatic; sidebar "Data & help" menu item "What's new"; phone/tablet You list row "What's new".
 - Screens / routes: SCR-PUB-05 (dialog over any app page).
 - Platforms: desktop/tablet dialog (size md); phone: bottom sheet, footer buttons full width.
 - States: pending vs nothing new; new account (suppressed); demo user (a demo is a new account: suppressed and marked seen).
@@ -4898,7 +4898,7 @@ Merged from the area inventories. The first column names the area that described
 | Search and AI | Delete AI data (AI-14) | — | everyone | available even when off |
 | Search and AI | Include my notes / summary language (AI-15) | on/off; app/language | everyone | section hidden |
 | Search and AI | AI intro (AI-02) | once | everyone | — |
-| Search and AI | AI announcement (AI-03) | once | non-demo, AI available, AI off | not shown once AI is on |
+| Search and AI | AI announcement (AI-03) | removed | (removed Dec 2, 2026: author decision, single user, AI always on, no notice) | never shown |
 | Search and AI | Clean-up AI checks (AI-17) | Include AI checks switch | AI pack 10 runs/month; Free none (rule checks unlimited for all) | rule checks only; switch hidden |
 | Search and AI | Rule offer (AI-18) | toast | AI on | no offers |
 | Search and AI | Saved view from a phrase (AI-22) | phrase step | counts 1 Ask question | phrase step hidden |

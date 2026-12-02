@@ -86,7 +86,6 @@ export class AiImportPassService {
       const canRun =
         settings !== undefined &&
         settings.enabled &&
-        !(await this.settings.read(tx, userId)).noticePending &&
         settings.state !== AI_BACKFILL_STATE.Running &&
         limit > 0;
       if (!canRun) {
