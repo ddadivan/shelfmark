@@ -40,6 +40,7 @@
   border-radius: var(--ui-field-radius, var(--radius-sm));
 
   @include hover {
+    background: var(--ui-field-bg-hover, var(--ui-field-bg, var(--surface)));
     border-color: var(--ui-field-border-hover, var(--text-muted));
   }
 }

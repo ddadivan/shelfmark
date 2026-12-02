@@ -68,11 +68,14 @@ describe('SearchTriggerComponent', () => {
 
   it('is a 48px field with the inset hairline, 16px radius and 640px cap, from tokens', () => {
     const css = compileScss('lib/components/search-trigger/search-trigger.component.scss');
-    expect(css).toContain('border-radius: var(--radius-card)');
-    expect(css).toContain('background: var(--surface-hover)');
+    // The values come from `search-field-vars`, shared with the header field and `ui-input`.
+    expect(css).toContain('border-radius: var(--ui-search-radius)');
+    expect(css).toContain('background: var(--ui-search-bg)');
+    expect(css).toContain('--ui-search-radius: var(--radius-card)');
+    expect(css).toContain('--ui-search-bg: var(--surface-hover)');
     expect(css).toContain('box-shadow: inset 0 0 0 1px var(--ui-search-hairline)');
     expect(css).toContain('max-inline-size: var(--ui-search-trigger-max-inline-size, 40rem)');
-    expect(css).toContain('min-height: var(--ui-search-trigger-height, 3rem)');
+    expect(css).toContain('min-height: var(--ui-search-trigger-height, var(--ui-search-height))');
   });
 
   it('has no axe violations', async () => {
