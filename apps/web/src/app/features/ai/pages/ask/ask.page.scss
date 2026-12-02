@@ -18,16 +18,13 @@
 }
 
 // Shelf 11-ask `.askwrap` (from 64em): the 240px list beside the conversation, 24px apart, 16px
-// under the header; the conversation is at most 820px, centred in its column.
+// from the top (no header row on Ask); the conversation is at most 820px, centred in its column.
 .ask-page--desktop {
   display: grid;
   grid-template-columns: rem(240px) minmax(0, 1fr);
   gap: var(--space-6);
   align-items: start;
   max-width: none;
-
-  // 16px under the header (the shell column already has 24px on top).
-  margin-block-start: calc(-1 * var(--space-2));
 }
 
 .ask-page__history {
