@@ -49,8 +49,6 @@ export const AiSettingsStore = signalStore(
       isOn,
       /** Turning AI on opens the first-run intro until it was seen. */
       introSeen: computed(() => response()?.introSeen ?? false),
-      /** The one-time AI announcement was closed or answered (#507); `true` until loaded. */
-      announcementSeen: computed(() => response()?.announcementSeen ?? true),
       /** The account can use AI right now: loaded, and the provider is not down. */
       available: computed(
         () => response() !== null && response()?.providerStatus !== AI_PROVIDER_STATUS.Unavailable,
@@ -187,11 +185,10 @@ export const AiSettingsStore = signalStore(
         const started = store._epoch();
         const changeVersion = store._bumpVersion();
         const before = current.settings;
-        const { announcementSeen, ...settingsChange } = change;
+        const settingsChange = change;
         patchResponse({
           settings: { ...before, ...settingsChange },
           introSeen: current.introSeen || change.enabled === true,
-          announcementSeen: current.announcementSeen || announcementSeen === true,
         });
         try {
           const response = await firstValueFrom(api().updateSettings(change));
@@ -211,8 +208,6 @@ export const AiSettingsStore = signalStore(
             patchResponse({
               settings: reverted,
               introSeen: change.enabled === true ? current.introSeen : now.introSeen,
-              announcementSeen:
-                announcementSeen === true ? current.announcementSeen : now.announcementSeen,
             });
           }
           return false;

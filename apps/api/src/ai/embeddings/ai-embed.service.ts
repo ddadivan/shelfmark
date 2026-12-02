@@ -61,8 +61,6 @@ export class AiEmbedService {
           userId,
           enabled: true,
           meaningSearch: true,
-          // Held until the notice is seen (ADR 0063 section 7).
-          OR: [{ enabledAt: { not: null } }, { announcementSeenAt: { not: null } }],
         },
         select: { userId: true },
       });
@@ -116,7 +114,6 @@ export class AiEmbedService {
       SELECT s.user_id AS "userId"
       FROM ai_settings s JOIN users u ON u.id = s.user_id
       WHERE s.enabled AND s.meaning_search
-        AND (s.enabled_at IS NOT NULL OR s.announcement_seen_at IS NOT NULL)
         AND (s.embed_not_before IS NULL OR s.embed_not_before < now())
         AND EXISTS (
           SELECT 1 FROM links l
@@ -138,7 +135,6 @@ export class AiEmbedService {
       UPDATE ai_settings
       SET embed_lease_until = now() + make_interval(secs => ${AI_EMBED_LIMIT.LeaseSeconds})
       WHERE user_id = ${userId}::uuid AND enabled AND meaning_search
-        AND (enabled_at IS NOT NULL OR announcement_seen_at IS NOT NULL)
         AND (embed_lease_until IS NULL OR embed_lease_until < now())
         AND (embed_not_before IS NULL OR embed_not_before < now())
       RETURNING include_notes AS "includeNotes", embed_lease_until AS until`;

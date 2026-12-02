@@ -561,7 +561,7 @@ model AiSettings {
   // When AI was last turned off on purpose (ADR 0063 section 7): the default-on migration leaves such
   // rows off. Cleared when AI is turned on again.
   disabledAt         DateTime? @map("disabled_at") @db.Timestamptz(3)
-  // The one-time "Shelfmark can now help with AI" dialog (#507): set when it was closed or answered.
+  // Legacy: the one-time AI announcement dialog (#507) is gone (ADR 0063 section 7); nothing reads or writes this.
   announcementSeenAt DateTime? @map("announcement_seen_at") @db.Timestamptz(3)
   backfillState      String    @default("idle") @map("backfill_state") @db.VarChar(8)
   backfillCursor     String?   @map("backfill_cursor") @db.Uuid
