@@ -12,7 +12,6 @@
   color: var(--text);
   cursor: pointer;
   border-radius: var(--radius-md);
-  transition: background-color var(--duration-fast) var(--ease-out);
 
   @include phone {
     gap: var(--space-3);

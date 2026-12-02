@@ -70,7 +70,7 @@
 
   // The option under the arrow keys (DOM focus stays on the trigger or the search box).
   &[data-active='true'] {
-    background: var(--ui-row-hover, var(--fill));
+    background: var(--fill);
 
     @include focus-ring(-2px);
   }

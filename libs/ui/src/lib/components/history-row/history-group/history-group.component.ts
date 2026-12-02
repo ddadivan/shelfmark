@@ -1,4 +1,5 @@
 import { booleanAttribute, ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { FluidHoverDirective } from '../../../directives/fluid-hover/fluid-hover.directive';
 import { HISTORY_HEADING_LEVEL } from '../models/history-heading-level.const';
 import type { HistoryHeadingLevel } from '../models/history-heading-level.type';
 
@@ -12,6 +13,7 @@ let nextGroupId = 0;
 @Component({
   selector: 'ui-history-group',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FluidHoverDirective],
   host: {
     class: 'ui-history-group',
     '[class.ui-history-group--flat]': 'flat()',

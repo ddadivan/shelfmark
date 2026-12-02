@@ -88,6 +88,44 @@ describe('HistoryGroupComponent', () => {
     expect(await axeViolations(host)).toEqual([]);
   });
 
+  describe('hover glide', () => {
+    beforeEach(() => {
+      vi.stubGlobal('matchMedia', (query: string) => ({
+        matches: query.includes('hover: hover'),
+        media: query,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      }));
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    const hoverFirstRow = (host: HTMLElement): boolean => {
+      host
+        .querySelector('ui-history-row')
+        ?.dispatchEvent(
+          new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse', buttons: 0 }),
+        );
+      return !!host.querySelector('.ui-fluid-hover__highlight--shown');
+    };
+
+    it('a card glides one highlight between its rows', () => {
+      const { host } = setup();
+      expect(host.querySelector('.ui-history-group__list')?.classList).toContain(
+        'ui-fluid-hover--on',
+      );
+      expect(hoverFirstRow(host)).toBe(true);
+    });
+
+    it('flat rows leave the highlight to the list that holds the groups', () => {
+      const { host, update } = setup();
+      update((c) => c.flat.set(true));
+      expect(hoverFirstRow(host)).toBe(false);
+    });
+  });
+
   it('uses an h3 inside a sheet', () => {
     const { host, update } = setup();
     update((c) => c.level.set(HISTORY_HEADING_LEVEL.Three));

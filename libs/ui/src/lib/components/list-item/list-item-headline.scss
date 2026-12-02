@@ -69,9 +69,7 @@
 :host(.ui-list-item--headline) {
   @include hover {
     .ui-list-item__trailing {
-      background:
-        linear-gradient(var(--ui-row-hover, var(--fill)), var(--ui-row-hover, var(--fill))),
-        var(--ui-row-ground, var(--surface));
+      background: linear-gradient(var(--fill), var(--fill)), var(--ui-row-ground, var(--surface));
       opacity: 1;
     }
   }
@@ -90,8 +88,7 @@
       color-mix(in srgb, currentcolor 8%, transparent),
       color-mix(in srgb, currentcolor 8%, transparent)
     ),
-    linear-gradient(var(--ui-row-hover, var(--fill)), var(--ui-row-hover, var(--fill))),
-    var(--ui-row-ground, var(--surface));
+    linear-gradient(var(--fill), var(--fill)), var(--ui-row-ground, var(--surface));
 }
 
 // The box stays clear of the inner ring of a keyboard-focused or checked row (2px top and bottom).
@@ -101,9 +98,7 @@
 }
 
 :host(.ui-list-item--headline.ui-list-item--pinned) .ui-list-item__trailing {
-  background:
-    linear-gradient(var(--ui-row-hover, var(--fill)), var(--ui-row-hover, var(--fill))),
-    var(--ui-row-ground, var(--surface));
+  background: linear-gradient(var(--fill), var(--fill)), var(--ui-row-ground, var(--surface));
   opacity: 1;
 }
 

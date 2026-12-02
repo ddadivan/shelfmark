@@ -189,8 +189,9 @@ button.ui-chip__body {
     height: rem(44px);
   }
 
+  // The sidebar's tag list glides one highlight (`uiFluidHover`), which replaces this tint.
   @include hover {
-    background: var(--fill);
+    background: var(--ui-row-hover, var(--fill));
   }
 
   .ui-chip__body {

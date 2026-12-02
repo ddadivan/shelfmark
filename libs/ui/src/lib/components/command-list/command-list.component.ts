@@ -20,6 +20,7 @@ import {
   viewChild,
   ViewEncapsulation,
 } from '@angular/core';
+import { FluidHoverDirective } from '../../directives/fluid-hover/fluid-hover.directive';
 import { IconComponent } from '../icon/icon.component';
 import { FieldPopup } from '../../services/overlay/field-popup';
 import { KEYBOARD_KEY } from '../../models/keyboard';
@@ -66,6 +67,7 @@ import { ICON_SIZE } from '../icon/models/icon-size.const';
 @Component({
   selector: 'ui-command-list',
   imports: [
+    FluidHoverDirective,
     NgTemplateOutlet,
     IconComponent,
     Combobox,
