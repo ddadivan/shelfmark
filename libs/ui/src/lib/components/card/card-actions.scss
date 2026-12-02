@@ -231,3 +231,37 @@
     --ui-button-glass-size: #{rem(40px)};
   }
 }
+
+// Preview image Off (`data-card-preview='off'`): there is no preview to carry the pill, so it sits
+// in the card's top right corner over the first body row. That row keeps clear of it: its inline
+// end reserves the pill's open width (star, plus the ⋯ when projected) past the body padding, so
+// the text truncates with an ellipsis instead of running under the pill and nothing shifts when the
+// pill opens. The first row is the meta line, or the title when there is no meta line.
+:host-context([data-card-preview='off']) {
+  .ui-card__body {
+    --ui-card-reserve-action: #{rem(28px)};
+    --ui-card-reserve-pill: var(--ui-card-reserve-action);
+    --ui-card-reserve-edge: calc(var(--space-2-5) + var(--space-1-5) - var(--density-card-padding));
+    --ui-card-reserve: max(0rem, calc(var(--ui-card-reserve-pill) + var(--ui-card-reserve-edge)));
+
+    @include coarse {
+      --ui-card-reserve-action: #{rem(40px)};
+    }
+  }
+
+  .ui-card__body:has(~ .ui-card__actions > .ui-card__more:not(:empty)) {
+    --ui-card-reserve-pill: calc(var(--ui-card-reserve-action) * 2);
+  }
+
+  .ui-card__body:has(
+    ~ .ui-card__actions:has(> .ui-card__favorite:empty):has(> .ui-card__more:empty)
+  ) {
+    --ui-card-reserve: 0;
+  }
+
+  .ui-card__meta,
+  .ui-card__meta:not(:has(.ui-card__site:not(:empty), .ui-card__date:not(:empty)))
+    + .ui-card__heading {
+    padding-inline-end: var(--ui-card-reserve);
+  }
+}

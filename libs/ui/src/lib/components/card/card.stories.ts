@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
+import { BadgeComponent } from '../badge/badge.component';
 import { ButtonComponent } from '../button/button.component';
 import { CheckboxComponent } from '../checkbox/checkbox.component';
 import { FaviconComponent } from '../favicon/favicon.component';
@@ -24,6 +25,7 @@ const meta: Meta<CardComponent> = {
   decorators: [
     moduleMetadata({
       imports: [
+        BadgeComponent,
         ButtonComponent,
         CheckboxComponent,
         FaviconComponent,
@@ -356,6 +358,58 @@ export const AllVariants: Story = {
                 'A very long article title that goes on and on, repeating itself until it must be cut after two lines',
               )}</ui-card>
             </div>
+          </div>
+        }
+      </div>`,
+  }),
+};
+
+const PREVIEW_MODES = ['off', 'small'] as const;
+
+/**
+ * Settings › Cards › Preview image Off and Small, with a reminder chip and a long folder name, in
+ * both themes. Off has no preview to carry the star and ⋯, so the meta row keeps clear of the pill
+ * and the folder truncates with an ellipsis; hover a card to open the pill, nothing shifts.
+ */
+export const PreviewOffAndSmall: Story = {
+  render: (args) => ({
+    props: {
+      ...withProps(args),
+      themes: Object.values(THEME),
+      modes: PREVIEW_MODES,
+      images: CARD_STORY_IMAGE,
+    },
+    template: `
+      <div class="cs-themes">
+        @for (theme of themes; track theme) {
+          <div [attr.${THEME_ATTRIBUTE}]="theme" class="cs-pane">
+            @for (mode of modes; track mode) {
+              <div [attr.data-card-preview]="mode" class="cs-grid">
+                <ui-card [image]="image" href="https://example.com/" [newTab]="true">
+                  <ui-icon slot="meta" name="folder-filled" [size]="16" />
+                  <span slot="meta">Reading list</span>
+                  <span slot="date">2 days</span>
+                  <ui-button slot="favorite" variant="${BUTTON_VARIANT.Glass}" size="${BUTTON_SIZE.Sm}" iconOnly iconLeft="star" ariaLabel="Add to favorites" />
+                  <ui-button slot="actions" variant="${BUTTON_VARIANT.Glass}" size="${BUTTON_SIZE.Sm}" iconOnly iconLeft="more" ariaLabel="More actions" />
+                  <span slot="title">With a date</span>
+                  <span slot="source">example.com</span>
+                </ui-card>
+                <ui-card [image]="image" href="https://example.com/" [newTab]="true" [actionsPinned]="true">
+                  <ui-icon slot="meta" name="folder-filled" [size]="16" />
+                  <span slot="meta">A very long folder name that has to be cut with an ellipsis</span>
+                  <ui-badge slot="date" tone="warning" icon="bell">Due 3 hours</ui-badge>
+                  <ui-button slot="favorite" variant="${BUTTON_VARIANT.Glass}" size="${BUTTON_SIZE.Sm}" iconOnly iconLeft="star-filled" [ariaPressed]="true" ariaLabel="Remove from favorites" />
+                  <ui-button slot="actions" variant="${BUTTON_VARIANT.Glass}" size="${BUTTON_SIZE.Sm}" iconOnly iconLeft="more" ariaLabel="More actions" />
+                  <span slot="title">A reminder and a long folder, pill open</span>
+                  <span slot="source">example.com</span>
+                </ui-card>
+                <ui-card [image]="image" href="https://example.com/" [newTab]="true">
+                  <ui-button slot="favorite" variant="${BUTTON_VARIANT.Glass}" size="${BUTTON_SIZE.Sm}" iconOnly iconLeft="star" ariaLabel="Add to favorites" />
+                  <span slot="title">No folder and no date: the title keeps clear of the star</span>
+                  <span slot="source">example.com</span>
+                </ui-card>
+              </div>
+            }
           </div>
         }
       </div>`,
