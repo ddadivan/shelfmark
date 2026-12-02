@@ -683,6 +683,17 @@ $leave-presets: (
   }
 }
 
+// The hover fade of every interactive row, menu item and list item (author, Dec 2): the hover
+// background eases in and out over `--duration-fast` (120 ms, `ease-out`), `background-color`
+// only. Include it on the element that paints the hover background, next to `@include hover`;
+// when the element already has other transitions, list `background-color var(--duration-fast)
+// var(--ease-out)` among them (a plain `transition` would replace this one). Reduced motion
+// keeps it: a colour fade is no movement (the presets' own reduced fallback is a plain fade, and
+// the tree, menu and list rows never dropped theirs), so every list behaves the same under it.
+@mixin hover-fade {
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
 // The sage ring of a landed card is the one moment longer than 320 ms (Motion principle 2).
 $land-ring-duration: 1.8s;
 

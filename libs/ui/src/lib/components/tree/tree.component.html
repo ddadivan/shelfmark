@@ -27,9 +27,11 @@
         [class.ui-tree__row--folder]="folder"
         [attr.data-ui-folder-highlight]="folder && node.highlighted ? '' : null"
         [uiFolderColour]="folder ? (node.colour ?? FOLDER_COLOUR.Graphite) : FOLDER_COLOUR.Graphite"
-        [class.ui-tree__row--drop]="dropTargetId() === node.id"
-        [class.ui-tree__row--no-drop]="noDropIds().includes(node.id)"
-        [attr.aria-disabled]="noDropIds().includes(node.id) ? 'true' : null"
+        [class.ui-tree__row--drop]="dropId() === node.id"
+        [class.ui-tree__row--no-drop]="noDropIds().includes(node.id) || refusedId() === node.id"
+        [attr.aria-disabled]="
+          noDropIds().includes(node.id) || refusedId() === node.id ? 'true' : null
+        "
         [attr.data-ui-tree-id]="node.id"
         [style.--ui-tree-level]="level"
         [uiRipple]="true"
@@ -80,7 +82,7 @@
             ><span class="ui-tree__dot-label">&ngsp;{{ node.dot }}</span></span
           >
         }
-        @if (dropTargetId() === node.id && dropLabel()) {
+        @if (dropId() === node.id && dropLabel()) {
           <span class="ui-tree__drop-badge" [id]="item.id() + '-drop'"
             >&ngsp;{{ dropLabel() }}</span
           >
@@ -125,6 +127,7 @@
             [id]="item.id() + '-group'"
             (dropped)="onDropped($event, node.id)"
             (started)="onReorderStarted($event)"
+            (pointerMoved)="onPointerMoved($event)"
           >
             <ng-template ngTreeItemGroup [ownedBy]="item" #group="ngTreeItemGroup">
               <ng-container
@@ -160,6 +163,7 @@
   (valueChange)="onValueChange($event)"
   (dropped)="onDropped($event, null)"
   (started)="onReorderStarted($event)"
+  (pointerMoved)="onPointerMoved($event)"
 >
   <ng-container
     *ngTemplateOutlet="
@@ -174,7 +178,13 @@
     "
   />
   @if (heading()) {
-    <li #section class="ui-tree__section" role="presentation" aria-hidden="true">
+    <li
+      #section
+      class="ui-tree__section"
+      data-ui-tree-top-drop
+      role="presentation"
+      aria-hidden="true"
+    >
       {{ heading() }}
     </li>
   }

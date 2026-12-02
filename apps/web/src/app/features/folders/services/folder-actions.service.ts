@@ -134,6 +134,21 @@ export class FolderActionsService {
   }
 
   /**
+   * Moves the folder into `parentId` (`null` = the top level) after a drag in the sidebar; the new
+   * place shows at once, a refused or failed move puts it back with a toast.
+   */
+  async moveInto(folderId: string, parentId: string | null): Promise<void> {
+    if (await this.folders.move(folderId, parentId)) {
+      return;
+    }
+    this.toasts.show({
+      kind: TOAST_KIND.Danger,
+      title: this.translate.t('folders.move.failed'),
+      detail: this.translate.t('folders.move.failedDetail'),
+    });
+  }
+
+  /**
    * Moves the folder to `toIndex` among its siblings (a drag or Alt+Up / Alt+Down in the sidebar);
    * the new place shows at once, a failure puts the old order back with a toast.
    */

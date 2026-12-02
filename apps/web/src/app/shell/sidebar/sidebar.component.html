@@ -24,7 +24,7 @@
     }
     @if (foldersReady()) {
       <section class="sidebar__folders" aria-labelledby="sidebar-folders-heading">
-        <div class="sidebar__section-header">
+        <div class="sidebar__section-header" data-ui-tree-top-drop>
           <h2 id="sidebar-folders-heading" class="sidebar__section-heading">
             {{ 'shell.sidebar.folders' | transloco }}
           </h2>
@@ -77,6 +77,7 @@
               (selected)="select($event)"
               (contextMenu)="openMenu($event)"
               (reordered)="folderMenu.reorder($event)"
+              (moved)="folderMenu.moveInto($event)"
               (reorderStarted)="reorderStarted()"
             />
           </div>

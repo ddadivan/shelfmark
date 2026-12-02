@@ -148,6 +148,8 @@
   cursor: pointer;
   border-radius: var(--radius-tile);
 
+  @include hover-fade;
+
   @include hover {
     background: var(--fill);
   }
