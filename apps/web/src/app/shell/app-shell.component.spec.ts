@@ -242,7 +242,7 @@ describe('AppShellComponent', () => {
     expect(element.querySelector('app-header-search')).toBeNull();
   });
 
-  it('leaves the header search and Ask out on Ask, keeps Cmd+K, and brings them back elsewhere', async () => {
+  it('leaves the header search and Ask out on Ask and Highlights, keeps Cmd+K, and brings them back elsewhere', async () => {
     const api: AuthApi = {
       getSession: () => Promise.resolve(USER),
       signIn: vi.fn(),
@@ -259,6 +259,7 @@ describe('AppShellComponent', () => {
             component: AppShellComponent,
             children: [
               { path: 'ask', children: [{ path: ':id', children: [] }] },
+              { path: 'highlights', children: [] },
               { path: 'links', children: [] },
             ],
           },
@@ -278,7 +279,7 @@ describe('AppShellComponent', () => {
     expect(element.querySelector('.shell__header app-header-search')).not.toBeNull();
     expect(element.querySelector('.shell__header app-ask-header-button')).not.toBeNull();
 
-    for (const url of ['/ask', '/ask?c=c1']) {
+    for (const url of ['/ask', '/ask?c=c1', '/highlights', '/highlights?q=slow&sort=newest']) {
       await TestBed.inject(Router).navigateByUrl(url);
       await harness.fixture.whenStable();
       expect(element.querySelector('.shell__header')).toBeNull();

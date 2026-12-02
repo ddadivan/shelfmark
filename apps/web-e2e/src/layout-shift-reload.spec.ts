@@ -197,6 +197,18 @@ const ROUTES: RouteCase[] = [
       { boot: '.boot__rv-group', app: '.revisit__group', nth: 2 },
     ],
   },
+  {
+    // No header row (the page has its own search): the title block, the tools row, then the first group
+    // (the groups' heights are data, so the ones below it are left out).
+    name: 'highlights',
+    path: '/highlights',
+    ready: 'app-highlights-group',
+    anchors: [
+      { boot: '.boot__g-title', app: '.highlights__title' },
+      { boot: '.boot__hls-tools', app: '.highlights__tools' },
+      { boot: '.boot__hls-group', app: '.highlights__sk, app-highlights-group' },
+    ],
+  },
   settingsPage('account', 4),
   settingsPage('appearance', 3),
   // The Rules section holds the account's rules: its height is data, so the anchors stop above it.

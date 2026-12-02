@@ -24,18 +24,17 @@
 // One tile: the 72 x 56 preview, the title (it opens the link; its hit area covers the tile) and
 // the reason, the Done and Snooze buttons above the hit area at the end.
 .today-back__item {
+  @include panel;
+
   position: relative;
   display: flex;
   gap: var(--space-3);
   align-items: flex-start;
   padding: var(--space-3);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
   transition: background-color var(--duration-fast) var(--ease-out);
 
   @include hover {
-    background: var(--surface-hover);
+    background: var(--panel-hover);
   }
 
   &:has(.today-back__title:focus-visible) {

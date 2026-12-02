@@ -56,7 +56,7 @@ export const Default: Story = {
   render: () => ({ template: `<div class="hst-pane">${group('Today', true)}</div>` }),
 };
 
-/** Shelf flat rows (15-tools "Recently opened"): no card, no lines, 56 x 40 previews. */
+/** Shelf rows of the "Recently opened" page: the same quiet panel, 56 x 40 previews. */
 export const Flat: Story = {
   render: () => ({
     template: `<div class="hst-pane">${group('Today', true, true)}${group('Yesterday', true, true)}</div>`,

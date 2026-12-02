@@ -133,6 +133,76 @@ test.describe('Highlights page (mock API)', () => {
     },
   );
 
+  test('"+N more" opens the rest by height and a fade, and at once under reduced motion', async ({
+    page,
+  }) => {
+    await seedSession(page);
+    // The animation is on the wrapper that is added with the rows: read its name when it appears.
+    const opened = async (): Promise<string> => {
+      await page.goto('/highlights');
+      await expect(page.locator('app-highlights-group').first()).toBeVisible();
+      // A string, like the other specs: the e2e project has no DOM types.
+      await page.evaluate(`(() => {
+        const seen = [];
+        window.__reveal = seen;
+        new MutationObserver((records) => {
+          for (const record of records) {
+            record.addedNodes.forEach((node) => {
+              if (node instanceof HTMLElement && node.classList.contains('hl-group__reveal')) {
+                seen.push(getComputedStyle(node).animationName);
+              }
+            });
+          }
+        }).observe(document.body, { childList: true, subtree: true });
+      })()`);
+      await page
+        .getByRole('button', { name: /^\+\d+ more$/ })
+        .first()
+        .click();
+      await expect(page.locator('.hl-group__reveal').first()).toBeAttached();
+      return page.evaluate<string>(`String((window.__reveal || [])[0] || '')`);
+    };
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    expect(await opened()).toContain('ui-disclose-in');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect(await opened()).toBe('none');
+  });
+
+  test('the page has no header search row and its field is the header search field', async ({
+    page,
+  }) => {
+    test.skip(isCompact(page), 'the header row is from 64em');
+    await openHighlights(page);
+    await expect(page.locator('.shell__header')).toHaveCount(0);
+    const field = page.locator('ui-input.highlights__search .ui-field__control');
+    const look = await field.evaluate((element) => {
+      const style = element.ownerDocument.defaultView?.getComputedStyle(element);
+      return { height: style?.minHeight, radius: style?.borderTopLeftRadius };
+    });
+    expect(look.height).toBe('48px');
+    expect(look.radius).toBe('16px');
+    // The same box as the header's field on another page.
+    await page.goto('/links');
+    const header = page.locator('app-header-search .ui-command-list__field');
+    const reference = await header.evaluate((element) => {
+      const style = element.ownerDocument.defaultView?.getComputedStyle(element);
+      return {
+        height: style?.minHeight,
+        radius: style?.borderTopLeftRadius,
+        background: style?.backgroundColor,
+      };
+    });
+    expect(reference.height).toBe(look.height);
+    expect(reference.radius).toBe(look.radius);
+    await page.goto('/highlights');
+    const fill = await page
+      .locator('ui-input.highlights__search .ui-field__control')
+      .evaluate(
+        (element) => element.ownerDocument.defaultView?.getComputedStyle(element).backgroundColor,
+      );
+    expect(fill).toBe(reference.background);
+  });
+
   test(
     'the search field is named by its label and narrows the passages and notes',
     { tag: E2E_TAG.Mobile },

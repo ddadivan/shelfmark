@@ -81,9 +81,10 @@ describe('SettingsSectionComponent and SettingsRowComponent', () => {
     expect(row?.classList).toContain('ui-settings-row--top');
   });
 
-  it('separates rows with a border line, none on the first, and wraps the control', () => {
+  it('keeps the rows apart without a visible line (a transparent 1px), none on the first, and wraps the control', () => {
     const css = compileScss('lib/components/settings-row/settings-row.component.scss');
-    expect(css).toContain('border-top: 1px solid var(--border)');
+    expect(css).toContain('border-top: 1px solid transparent');
+    expect(css).not.toContain('var(--border)');
     expect(css).toMatch(/:host\(:first-of-type\)\s*{[^}]*border-top: 0/);
     expect(css).toContain('flex-wrap: wrap');
     expect(css).toContain('max-inline-size: 35rem');

@@ -7,7 +7,8 @@ let nextGroupId = 0;
 
 /**
  * One day of "Recently opened" or Trash: a title ("Today", "Yesterday", ...) above a card that
- * holds `ui-history-row`s separated by lines. The title is already translated. The group is named
+ * holds `ui-history-row`s, a quiet panel
+ * (the `panel` mixin): rows are told apart by room and the gliding hover, not by lines. The title is already translated. The group is named
  * by it and its rows form a list. `headingLevel` is 2 on a page and 3 inside a sheet.
  */
 @Component({
@@ -34,8 +35,8 @@ export class HistoryGroupComponent {
   /** Level of the title heading. Default 2. */
   readonly headingLevel = input<HistoryHeadingLevel>(HISTORY_HEADING_LEVEL.Two);
   /**
-   * Shelf flat rows (15-tools "Recently opened"): no card and no lines between the rows, the
-   * title a 12px muted caption, 56 x 40 previews.
+   * Shelf rows of the "Recently opened" page: the same panel, the title a 12px muted caption,
+   * 56 x 40 previews.
    */
   readonly flat = input(false, { transform: booleanAttribute });
 }

@@ -124,9 +124,8 @@ $ask-bar-offset: rem(16px) - $shell-tab-bar-room;
   align-self: start;
   box-sizing: border-box;
   padding: var(--space-3) var(--space-2);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+
+  @include panel;
 }
 
 .ask-sk__new {
@@ -165,7 +164,6 @@ $ask-bar-offset: rem(16px) - $shell-tab-bar-room;
 
 .ask-sk__sep {
   margin-block-start: var(--space-3);
-  border-block-start: 1px solid var(--sep);
 }
 
 .ask-sk__foot {

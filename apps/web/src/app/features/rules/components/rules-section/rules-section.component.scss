@@ -25,7 +25,7 @@
 
 .rules__empty {
   padding-block: var(--space-3);
-  border-top: 1px solid var(--border);
+  border-top: 1px solid transparent;
 }
 
 .rules__list,
@@ -36,14 +36,14 @@
 }
 
 // Shelf rules (04-organise): the favicon, the site over "→ Learning · #shoes" (12px muted), then
-// Edit and the "…" button; 70px rows split by lines.
+// Edit and the "…" button; 70px rows, no lines between them.
 .rules__row {
   display: flex;
   gap: var(--space-3);
   align-items: center;
   min-block-size: rem(64px);
   padding-block: var(--space-2);
-  border-top: 1px solid var(--border);
+  border-top: 1px solid transparent;
 }
 
 .rules__favicon {

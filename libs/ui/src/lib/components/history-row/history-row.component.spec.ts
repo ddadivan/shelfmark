@@ -119,10 +119,10 @@ describe('HistoryGroupComponent', () => {
       expect(hoverFirstRow(host)).toBe(true);
     });
 
-    it('flat rows leave the highlight to the list that holds the groups', () => {
+    it('flat rows sit on the same panel and glide their own highlight too', () => {
       const { host, update } = setup();
       update((c) => c.flat.set(true));
-      expect(hoverFirstRow(host)).toBe(false);
+      expect(hoverFirstRow(host)).toBe(true);
     });
   });
 
@@ -262,7 +262,7 @@ describe('HistoryRowComponent', () => {
 
     it('hovers only under (hover: hover)', () => {
       const hover = mediaBlocks(css, /hover:\s*hover/).join('\n');
-      expect(hover).toContain('var(--fill)');
+      expect(hover).toContain('var(--ui-row-hover, var(--surface-hover))');
     });
 
     it('shows the pressed colour under reduced motion', () => {

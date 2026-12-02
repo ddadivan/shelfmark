@@ -1,0 +1,25 @@
+@use 'functions' as *;
+
+// The quiet panel (author, Dec 2, 2026; Shelf design system, "Quiet panels"): the one look of a
+// list box (a group of rows: Highlights, Today, Revisit, Recently opened, Trash, Reminders,
+// Headlines, the Ask history, settings sections). The card fill (`panel`: light grey in light,
+// `surface` in dark), `radius-card`, no edge, no shadow; rows are told apart by spacing and by the
+// gliding hover (`uiFluidHover`), never by lines. Inside a panel `surface-hover` is the panel's
+// own hover step (`panel-hover`), so rows, the glide highlight and ghost buttons stay visible on
+// the fill. Panels do not nest. `$rows: true` is a column of rows: 6px in from the edge, 2px
+// between rows (the row's own hover radius shows inside the panel's corners).
+@mixin panel($rows: false) {
+  --surface-hover: var(--panel-hover);
+
+  background: var(--panel);
+  border: 0;
+  border-radius: var(--radius-card);
+  box-shadow: none;
+
+  @if $rows {
+    display: flex;
+    flex-direction: column;
+    gap: rem(2px);
+    padding: var(--space-1-5);
+  }
+}

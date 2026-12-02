@@ -104,9 +104,12 @@ test.describe('fluid hover on lists (mock API)', () => {
     await expectGlide(page.locator('ul.library__rows--headlines'), page.locator('ui-list-item'));
   });
 
-  test('Recently opened rows glide across the day groups', async ({ page }) => {
+  test('Recently opened rows glide on their day panel', async ({ page }) => {
     await page.goto('/recent');
-    await expectGlide(page.locator('.recent-history__groups'), page.locator('ui-history-row'));
+    await expectGlide(
+      page.locator('.ui-history-group__list'),
+      page.locator('.ui-history-group__list').first().locator('ui-history-row'),
+    );
   });
 
   test('the View menu switch rows glide', async ({ page }) => {
@@ -120,6 +123,17 @@ test.describe('fluid hover on lists (mock API)', () => {
     test.skip(isCompact(page), 'phones have no hover');
     await page.goto('/highlights?sort=newest');
     await expectGlide(page.locator('.highlights__panel'), page.locator('.highlights__panel > li'));
+  });
+
+  test('the Highlights groups glide on their panel, over the rows that opened last', async ({
+    page,
+  }) => {
+    test.skip(isCompact(page), 'phones have no hover');
+    await page.goto('/highlights');
+    await expectGlide(
+      page.locator('.hl-group__rows').first(),
+      page.locator('.hl-group__rows').first().locator('.hl-group__item'),
+    );
   });
 
   test('search results glide', async ({ page }) => {

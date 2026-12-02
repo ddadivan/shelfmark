@@ -70,15 +70,14 @@
   inline-size: 100%;
 }
 
-// Headlines (`ui-list-item` headline in the `library__rows--headlines` panel): one surface panel,
-// 40px rows (48px on a phone) with a 1px divider, 16px side padding, the favicon, the title and
+// Headlines (`ui-list-item` headline in the `library__rows--headlines` panel): one quiet panel,
+// 40px rows (48px on a phone), 16px side padding, the favicon, the title and
 // the columns of 184 / 128 / 64px (the date alone, 56px, on a phone).
 :host(.rows-sk--headlines) {
+  @include panel;
+
   flex-shrink: 0;
   gap: 0;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
 }
 
 .rows-sk__headline {
@@ -88,10 +87,6 @@
   box-sizing: border-box;
   min-block-size: rem(40px);
   padding: 0 var(--space-4);
-
-  & + & {
-    border-block-start: 1px solid var(--line);
-  }
 
   @include phone {
     min-block-size: rem(48px);

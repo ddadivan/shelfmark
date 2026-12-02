@@ -82,6 +82,24 @@ describe('HighlightsGroupComponent', () => {
     expect(element.querySelector('.hl-group__more')).toBeNull();
   });
 
+  it('opens the rest in a reveal wrapper under the first two, which stay put', async () => {
+    const { fixture, element } = await setup();
+    expect(element.querySelector('.hl-group__reveal')).toBeNull();
+    // The full list is in reading order: the first rows are not duplicated.
+    fixture.componentRef.setInput('highlights', [
+      highlight('c'),
+      highlight('a'),
+      highlight('b'),
+      highlight('d'),
+      highlight('e'),
+    ]);
+    await fixture.whenStable();
+    const first = element.querySelectorAll('.hl-group__rows > .hl-group__list > li');
+    expect(first).toHaveLength(2);
+    expect(element.querySelectorAll('.hl-group__reveal li')).toHaveLength(3);
+    expect(element.querySelectorAll('ui-highlight-card')).toHaveLength(5);
+  });
+
   it('emits the id of the passage that was used', async () => {
     const { fixture, element } = await setup();
     const opened = vi.fn();

@@ -78,8 +78,8 @@
       }}</ui-button>
     </ui-empty-state>
   }
-  <!-- Flat rows (the page) glide one highlight across the day groups; in a sheet each card does. -->
-  <div class="recent-history__groups" [uiFluidHover]="page() ? 'ui-history-row' : ''">
+  <!-- Each day's panel glides its own highlight across its rows. -->
+  <div class="recent-history__groups">
     @for (day of days(); track day.key) {
       <ui-history-group [title]="dayTitle(day)" [headingLevel]="headingLevel()" [flat]="page()">
         @for (link of day.links; track link.id) {

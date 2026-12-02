@@ -54,5 +54,8 @@ export const CODE_ONLY_TOKENS: Readonly<Record<string, string>> = {
   'toast-tile-hover': 'Hovered toast button tile: bg at 26%.',
   'tooltip-kbd': 'Key cap text in the tooltip: 70% on-primary over primary.',
   'card-overlay': 'Translucent bar over a card preview: surface at 88%.',
+  panel: 'Fill of a quiet list panel (the `panel` mixin): the card fill, no edge, in both themes.',
+  'panel-hover':
+    'Row hover inside a quiet panel: surface-pressed in light (keeps 4.5:1 for muted text), surface-hover in dark.',
   'shadow-thumb': 'Soft lift under the range slider thumb.',
 };
