@@ -369,7 +369,8 @@ const PREVIEW_MODES = ['off', 'small'] as const;
 /**
  * Settings › Cards › Preview image Off and Small, with a reminder chip and a long folder name, in
  * both themes. Off has no preview to carry the star and ⋯, so the meta row keeps clear of the pill
- * and the folder truncates with an ellipsis; hover a card to open the pill, nothing shifts.
+ * and the folder truncates with an ellipsis; the select checkbox sits right before the star. Hover a
+ * card to open the pill, nothing shifts.
  */
 export const PreviewOffAndSmall: Story = {
   render: (args) => ({
