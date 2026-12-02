@@ -3706,9 +3706,6 @@
       "bulkBarFits": {
         "text": "A barra de seleção mostra todos os botões em janelas mais estreitas."
       },
-      "aiDialogIcon": {
-        "text": "O anúncio da IA mostra o ícone na hora, sem barra de rolagem."
-      },
       "searchChoice": {
         "text": "Escolher um resultado da busca não trava mais o app."
       },

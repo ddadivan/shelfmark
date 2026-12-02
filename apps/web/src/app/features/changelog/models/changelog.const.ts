@@ -232,11 +232,6 @@ export const CHANGELOG: readonly ChangelogRelease[] = [
       },
       {
         kind: CHANGELOG_ITEM_KIND.Fix,
-        id: 'aiDialogIcon',
-        textKey: 'changelog.items.aiDialogIcon.text',
-      },
-      {
-        kind: CHANGELOG_ITEM_KIND.Fix,
         id: 'searchChoice',
         textKey: 'changelog.items.searchChoice.text',
       },

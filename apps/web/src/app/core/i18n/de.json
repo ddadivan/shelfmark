@@ -3619,9 +3619,6 @@
       "bulkBarFits": {
         "text": "Die Auswahlleiste zeigt auch in schmaleren Fenstern alle Schaltflächen."
       },
-      "aiDialogIcon": {
-        "text": "Die KI-Ankündigung zeigt ihr Symbol sofort und ohne Bildlaufleiste."
-      },
       "searchChoice": {
         "text": "Ein Suchergebnis auszuwählen lässt die App nicht mehr hängen."
       },

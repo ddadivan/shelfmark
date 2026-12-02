@@ -3619,9 +3619,6 @@
       "bulkBarFits": {
         "text": "The selection bar shows every button on narrower windows."
       },
-      "aiDialogIcon": {
-        "text": "The AI announcement shows its icon at once, without a scrollbar."
-      },
       "searchChoice": {
         "text": "Choosing a search result no longer freezes the app."
       },

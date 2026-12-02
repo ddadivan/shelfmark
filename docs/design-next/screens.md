@@ -941,7 +941,7 @@ Section 4 of the feature inventory ([`features.md`](features.md)): every page, d
 - Source: `features/settings/pages/ai-mode/*`.
 
 ### SCR-AI-03 AI intro dialog (step 1, consent)
-- Route / how it opens: turning on "Use AI in Shelfmark" the first time; "Turn on AI…" in the announcement.
+- Route / how it opens: turning on "Use AI in Shelfmark" the first time.
 - Platforms: desktop dialog (medium); phone bottom sheet with title "Turn on AI?" and full-width buttons.
 - Regions: head (spark tile, visible title "Turn on AI in Shelfmark?", × "Close"); six points with icons; details line with policy link; failure notice; footer buttons.
 - Shown information (points in order):
@@ -971,7 +971,7 @@ Section 4 of the feature inventory ([`features.md`](features.md)): every page, d
 - Features: AI-02, AI-12.
 - Source: `components/ai-intro-dialog/*`, `models/ai-backfill-offer-points.const.ts`.
 
-### SCR-AI-05 AI announcement dialog
+### SCR-AI-05 AI announcement dialog (removed Dec 2, 2026: author decision, single user, AI always on, no notice)
 - Route / how it opens: automatically once (AI-03).
 - Platforms: desktop dialog; phone bottom sheet.
 - Regions: × close (top), animated spark tile with glow, heading and lead, four feature cards, actions, note.
