@@ -7,6 +7,9 @@ import {
   FLUID_HOVER_QUERY,
 } from './models/fluid-hover.const';
 
+/** Containers that glide, so a list nested in another one can leave its rows to the outer one. */
+const containers = new WeakMap<HTMLElement, FluidHoverDirective>();
+
 /**
  * One highlight glides between the rows of a list under the mouse (docs/design/components/Motion,
  * "Fluid hover"), instead of each row blinking its own hover background. Put it on the list
@@ -20,6 +23,9 @@ import {
  * the rows; layout changes (resize, a group that opens) re-measure the current row. Keyboard
  * active and focus styles stay the rows' own.
  *
+ * Lists nest: when an outer container names the row under the pointer too (the sidebar over its
+ * trees), the outer one owns the highlight and the inner one stays out of the way.
+ *
  * Mouse only: nothing is attached without `(hover: hover)`, and touch or pen pointers are ignored.
  * The first entry fades in place (no travel from a stale position); leaving fades out. Under
  * reduced motion (`ReducedMotion`) the highlight is placed at once and only fades.
@@ -29,7 +35,7 @@ import {
   exportAs: 'uiFluidHover',
 })
 export class FluidHoverDirective {
-  /** Selector of the rows the highlight may rest on. */
+  /** Selector of the rows the highlight may rest on; empty = no highlight. */
   readonly rowSelector = input.required<string>({ alias: 'uiFluidHover' });
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -54,6 +60,7 @@ export class FluidHoverDirective {
     this.renderer.setAttribute(highlight, 'aria-hidden', 'true');
     this.renderer.appendChild(this.host, highlight);
     this.highlight = highlight;
+    containers.set(this.host, this);
 
     const unlisten = [
       this.renderer.listen(this.host, 'pointerover', (event: PointerEvent) => {
@@ -78,6 +85,7 @@ export class FluidHoverDirective {
         fn();
       });
       highlight.remove();
+      containers.delete(this.host);
       this.renderer.removeClass(this.host, FLUID_HOVER_CLASS.On);
     });
   }
@@ -89,11 +97,20 @@ export class FluidHoverDirective {
       return;
     }
     const target = event.target;
-    const row = target instanceof Element ? target.closest<HTMLElement>(this.rowSelector()) : null;
+    const selector = this.rowSelector();
+    // An empty selector switches the glide off (a list that is a chip cloud on some layouts).
+    const row =
+      target instanceof Element && selector ? target.closest<HTMLElement>(selector) : null;
     // The gap between rows (padding, a list item, a section heading): the highlight stays on the
     // row it is on, so moving on to the next row glides instead of going out and fading in again
     // (#564). It goes out only when the pointer leaves the list.
     if (!row || !this.host.contains(row)) {
+      return;
+    }
+    // An outer container that names this row too (the sidebar over its trees) owns the highlight,
+    // so one highlight glides across all of its lists and this one stays out of the way.
+    if (this.ownedByOuter(row)) {
+      this.hide();
       return;
     }
     if (row.getAttribute('aria-disabled') === 'true') {
@@ -103,6 +120,23 @@ export class FluidHoverDirective {
     if (row !== this.current || !this.shown) {
       this.moveTo(row);
     }
+  }
+
+  /** Whether this container's rows include `row` (a row of a list inside this one). */
+  private owns(row: HTMLElement): boolean {
+    const selector = this.rowSelector();
+    return !!selector && row.matches(selector) && this.host.contains(row);
+  }
+
+  private ownedByOuter(row: HTMLElement): boolean {
+    let outer = this.host.parentElement?.closest<HTMLElement>(`.${FLUID_HOVER_CLASS.On}`) ?? null;
+    while (outer) {
+      if (containers.get(outer)?.owns(row)) {
+        return true;
+      }
+      outer = outer.parentElement?.closest<HTMLElement>(`.${FLUID_HOVER_CLASS.On}`) ?? null;
+    }
+    return false;
   }
 
   private moveTo(row: HTMLElement): void {
