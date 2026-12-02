@@ -2,7 +2,7 @@ import { type BrowserContext, type Locator, type Page } from '@playwright/test';
 import { E2E_TAG } from './models/e2e-tag.const';
 import { openCardMenu } from './support/card-menu';
 import { seedSession } from './support/mock-session';
-import { isPhone } from './support/sidebar';
+import { isCompact, isPhone } from './support/sidebar';
 import { expect, test } from './support/test';
 
 // The first readable link of the mock library: its mock highlights start with one orphaned
@@ -184,6 +184,63 @@ test.describe('Reader highlights and the Notebook (mock API)', () => {
     await panel.getByRole('button', { name: 'Close Notebook' }).click();
     await expect(panel).toHaveCount(0);
   });
+
+  test('Details and the Notebook share the right side, each reachable from the other', async ({
+    page,
+  }) => {
+    test.skip(isPhone(page), 'the phone has its own check below');
+    if (!isCompact(page)) {
+      // Wide enough for the split toolbar to keep Details as its own button.
+      await page.setViewportSize({ width: 1440, height: 900 });
+    }
+    const preview = await openReader(page);
+    const details = preview.getByRole('button', { name: 'Details', exact: true });
+    const notebookToggle = notebookButton(page, /^Notebook/);
+    const detailsPanel = preview.locator('app-preview-details');
+
+    await notebookToggle.click();
+    await expect(notebook(page)).toBeVisible();
+    await expect(notebookToggle).toHaveAttribute('aria-pressed', 'true');
+    await expect(details).toHaveAttribute('aria-pressed', 'false');
+
+    // Details while the Notebook is open: the Notebook steps aside.
+    await details.click();
+    await expect(detailsPanel).toBeVisible();
+    await expect(notebook(page)).toHaveCount(0);
+    await expect(details).toHaveAttribute('aria-pressed', 'true');
+    await expect(notebookToggle).toHaveAttribute('aria-pressed', 'false');
+
+    // And the Notebook takes the place back.
+    await notebookToggle.click();
+    await expect(notebook(page)).toBeVisible();
+    await expect(detailsPanel).toHaveCount(0);
+    await expect(details).toHaveAttribute('aria-pressed', 'false');
+
+    await notebook(page).getByRole('button', { name: 'Close Notebook' }).click();
+    await details.click();
+    await expect(detailsPanel).toBeVisible();
+  });
+
+  test(
+    'on the phone Details (in ⋯) work after the Notebook sheet and close it when it opens',
+    { tag: E2E_TAG.Phone },
+    async ({ page }) => {
+      test.skip(!isPhone(page), 'the sheet is the phone layout');
+      const preview = await openReader(page);
+      await notebookButton(page, /^Notebook/).click();
+      await expect(notebook(page)).toBeVisible();
+      await notebook(page).getByRole('button', { name: 'Close Notebook' }).click();
+      await expect(notebook(page)).toHaveCount(0);
+
+      await preview.getByRole('button', { name: 'More actions' }).click();
+      await page.getByRole('menuitemcheckbox', { name: 'Details' }).click();
+      await expect(preview.locator('app-preview-details')).toBeVisible();
+
+      await notebookButton(page, /^Notebook/).click();
+      await expect(notebook(page)).toBeVisible();
+      await expect(preview.locator('app-preview-details')).toHaveCount(0);
+    },
+  );
 
   test('a sage mark is clickable and opens the Notebook on it', async ({ page }) => {
     test.skip(isPhone(page), 'checked on the wider layouts');
