@@ -47,8 +47,9 @@
   border-radius: var(--radius-md);
   box-shadow: none;
 
+  // The feed's glide (`uiFluidHover`) replaces this hover tint.
   @include hover {
-    background: var(--surface-hover);
+    background: var(--ui-row-hover, var(--surface-hover));
   }
 
   &:active {

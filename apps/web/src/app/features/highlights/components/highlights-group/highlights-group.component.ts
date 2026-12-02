@@ -2,7 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import type { Highlight, HighlightArticleGroup } from '@shelfmark/contracts';
-import { ButtonComponent, FaviconComponent, HighlightCardComponent } from '@shelfmark/ui';
+import {
+  ButtonComponent,
+  FaviconComponent,
+  HighlightCardComponent,
+  FluidHoverDirective,
+} from '@shelfmark/ui';
 import { LocaleService } from '../../../../core/i18n/locale.service';
 import { Translate } from '../../../../core/i18n/translate.service';
 import { APP_PATH } from '../../../../models/app-path.const';
@@ -17,7 +22,14 @@ import { ownImageUrl } from '../../../links/utils/link-view';
  */
 @Component({
   selector: 'app-highlights-group',
-  imports: [TranslocoPipe, RouterLink, ButtonComponent, FaviconComponent, HighlightCardComponent],
+  imports: [
+    FluidHoverDirective,
+    TranslocoPipe,
+    RouterLink,
+    ButtonComponent,
+    FaviconComponent,
+    HighlightCardComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './highlights-group.component.html',
   styleUrl: './highlights-group.component.scss',

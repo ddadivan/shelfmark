@@ -58,14 +58,12 @@
   min-width: 0;
   padding: var(--space-2) var(--space-3);
 
-  @include hover-fade;
-
   & + & {
     border-block-start: 1px solid var(--sep);
   }
 
   @include hover {
-    background: var(--surface-hover);
+    background: var(--ui-row-hover, var(--surface-hover));
   }
 
   &--skipped {

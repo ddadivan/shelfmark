@@ -63,6 +63,10 @@
   // Board `.hq`: 16px beside the passage, note and date (the card brings the 12px above and below).
   > li {
     padding-inline: var(--space-4);
+
+    @include hover {
+      background: var(--ui-row-hover, var(--surface-hover));
+    }
   }
 }
 

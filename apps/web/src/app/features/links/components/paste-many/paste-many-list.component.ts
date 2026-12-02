@@ -40,6 +40,7 @@ import {
   TagInputComponent,
   UiDialogRef,
   type TagSuggestion,
+  FluidHoverDirective,
 } from '@shelfmark/ui';
 import { firstValueFrom, switchMap } from 'rxjs';
 import { pluralKey } from '../../../../core/i18n/plural-key';
@@ -80,6 +81,7 @@ import { FocusWhenDirective } from '../../../../core/layout/directives/focus-whe
 @Component({
   selector: 'app-paste-many-list',
   imports: [
+    FluidHoverDirective,
     FocusWhenDirective,
     BadgeComponent,
     ButtonComponent,

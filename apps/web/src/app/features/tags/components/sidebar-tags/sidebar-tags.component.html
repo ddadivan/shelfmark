@@ -57,7 +57,7 @@
     [class.tags__body--foldable]="collapsible()"
     [class.is-collapsed]="folded()"
   >
-    <div class="tags__clip">
+    <div class="tags__clip" [uiFluidHover]="'.ui-chip--nav'">
       @if (tags.error()) {
         <p class="tags__note">
           {{ 'tags.sidebar.loadFailed' | transloco }}

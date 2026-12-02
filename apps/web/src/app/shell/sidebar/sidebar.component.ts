@@ -35,6 +35,7 @@ import {
   type UiTreeContextMenuEvent,
   type UiTreeNode,
   ScrollFadeDirective,
+  FluidHoverDirective,
 } from '@shelfmark/ui';
 import { ViewportService } from '../../core/layout/viewport.service';
 import { pluralKey } from '../../core/i18n/plural-key';
@@ -81,6 +82,7 @@ import { CurrentUrl } from '../../core/routing/current-url.service';
 @Component({
   selector: 'app-sidebar',
   imports: [
+    FluidHoverDirective,
     ScrollFadeDirective,
     BadgeComponent,
     HowItWorksCardComponent,

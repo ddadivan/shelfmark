@@ -6,7 +6,12 @@
   @if (showLogo()) {
     <a class="sidebar__logo" routerLink="/links"><ui-logo /></a>
   }
-  <div class="sidebar__scroll" uiScrollFade>
+  <!-- One highlight glides over the trees, Pinned and Tags (they leave their rows to it). -->
+  <div
+    class="sidebar__scroll"
+    uiScrollFade
+    [uiFluidHover]="'.ui-tree__row, .pinned__item, .ui-chip--nav'"
+  >
     @if (!foldersOnly()) {
       <ui-tree
         [fixedNodes]="fixedNodes()"
@@ -116,7 +121,7 @@
   @if (!foldersOnly()) {
     <!-- The footer stays put (#335): the "Data & help" row (desktop only; the phone has the same
       entries in the You list) that opens a menu upwards (#387), then Trash under its divider. -->
-    <div class="sidebar__footer">
+    <div class="sidebar__footer" [uiFluidHover]="'.ui-tree__row'">
       @if (howItWorks.cardVisible()) {
         <app-how-it-works-card class="sidebar__how-it-works" />
       }

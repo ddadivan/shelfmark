@@ -68,10 +68,8 @@
   color: var(--text);
   text-decoration: none;
 
-  @include hover-fade;
-
   &:hover {
-    background: var(--surface-hover);
+    background: var(--ui-row-hover, var(--surface-hover));
   }
 }
 

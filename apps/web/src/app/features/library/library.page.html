@@ -513,6 +513,7 @@
         appRevealPreviewed
         appToastArea
         class="library__scroll"
+        [uiFluidHover]="feedGlide()"
         uiScrollFade
         tabindex="-1"
       >
@@ -629,6 +630,7 @@
         (rowsView()) {
         <ul
           class="library__rows library__list"
+          [uiFluidHover]="panelGlide()"
           [class.library__rows--headlines]="view() === UI_VIEW.Headlines"
           cdkDropList
           cdkDropListSortingDisabled

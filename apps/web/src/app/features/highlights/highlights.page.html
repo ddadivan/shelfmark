@@ -76,7 +76,7 @@
     }
   </div>
   } @else {
-  <ul class="highlights__panel">
+  <ul class="highlights__panel" [uiFluidHover]="'.highlights__panel > li'">
     @for (item of page.items(); track item.id) {
     <li>
       <ui-highlight-card

@@ -1,4 +1,4 @@
-<div class="notebook-highlights__scroll">
+<div class="notebook-highlights__scroll" [uiFluidHover]="'.notebook-highlights__list > li'">
   @if (store.loading() && store.count() === 0) {
     <ui-progress-bar active variant="inline" [label]="'notebook.highlights.loading' | transloco" />
   } @else if (store.failed()) {

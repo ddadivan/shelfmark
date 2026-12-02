@@ -19,6 +19,7 @@ import {
   MenuTriggerDirective,
   ProgressBarComponent,
   BUTTON_SIZE,
+  FluidHoverDirective,
 } from '@shelfmark/ui';
 import { HIGHLIGHT_ORIGIN } from '@shelfmark/contracts';
 import { FocusWhenDirective } from '../../../../../core/layout/directives/focus-when.directive';
@@ -43,6 +44,7 @@ import { NoteEditorComponent } from '../note-editor/note-editor.component';
 @Component({
   selector: 'app-notebook-highlights',
   imports: [
+    FluidHoverDirective,
     TranslocoPipe,
     ButtonComponent,
     EmptyStateComponent,

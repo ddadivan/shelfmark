@@ -7,6 +7,7 @@ import {
   HIGHLIGHT_VARIANT,
   HighlightComponent,
   IconComponent,
+  FluidHoverDirective,
 } from '@shelfmark/ui';
 import { LocaleService } from '../../../../core/i18n/locale.service';
 import { APP_PATH } from '../../../../models/app-path.const';
@@ -22,7 +23,14 @@ import { highlightOpenParams } from '../../../highlights/utils/highlight-open-pa
  */
 @Component({
   selector: 'app-search-highlights',
-  imports: [TranslocoPipe, RouterLink, FaviconComponent, HighlightComponent, IconComponent],
+  imports: [
+    FluidHoverDirective,
+    TranslocoPipe,
+    RouterLink,
+    FaviconComponent,
+    HighlightComponent,
+    IconComponent,
+  ],
   providers: [HighlightsSearchService],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './search-highlights.component.html',

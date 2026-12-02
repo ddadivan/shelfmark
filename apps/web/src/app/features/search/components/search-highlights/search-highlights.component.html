@@ -12,7 +12,7 @@
         >{{ 'search.highlights.showAll' | transloco }}</a
       >
     </div>
-    <ul class="search-highlights__panel">
+    <ul class="search-highlights__panel" [uiFluidHover]="'.search-highlights__row'">
       @for (item of search.items(); track item.id) {
         <li class="search-highlights__item">
           <a

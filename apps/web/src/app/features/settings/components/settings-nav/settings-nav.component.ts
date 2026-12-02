@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { ICON_SIZE, IconComponent, RippleDirective } from '@shelfmark/ui';
+import { ICON_SIZE, IconComponent, RippleDirective, FluidHoverDirective } from '@shelfmark/ui';
 import { APP_PATH } from '../../../../models/app-path.const';
 import { APP_VERSION } from '../../../../models/app-version.const';
 import { SETTINGS_NAV_ENTRIES } from '../../models/settings-nav-entries.const';
@@ -14,7 +14,14 @@ import { isPlainLeftClick } from '../../../../core/layout/utils/is-plain-left-cl
  */
 @Component({
   selector: 'app-settings-nav',
-  imports: [TranslocoPipe, IconComponent, RippleDirective, RouterLink, RouterLinkActive],
+  imports: [
+    FluidHoverDirective,
+    TranslocoPipe,
+    IconComponent,
+    RippleDirective,
+    RouterLink,
+    RouterLinkActive,
+  ],
   templateUrl: './settings-nav.component.html',
   styleUrl: './settings-nav.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

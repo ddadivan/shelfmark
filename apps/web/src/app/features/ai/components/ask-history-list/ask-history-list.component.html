@@ -1,4 +1,8 @@
-<aside class="ask-history" [attr.aria-label]="'ai.ask.history.title' | transloco">
+<aside
+  class="ask-history"
+  [uiFluidHover]="'ui-conversation-row'"
+  [attr.aria-label]="'ai.ask.history.title' | transloco"
+>
   @if (!sheet()) {
     <ui-button
       class="ask-history__new"
