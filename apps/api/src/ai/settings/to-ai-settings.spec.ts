@@ -13,7 +13,6 @@ const ROW = {
   askHistory: false,
   enabledAt: new Date('2026-11-01T00:00:00Z'),
   introSeenAt: new Date('2026-11-01T00:00:00Z'),
-  announcementSeenAt: new Date('2026-11-02T00:00:00Z'),
   backfillState: 'running',
   backfillTotal: 10,
   backfillDone: 4,
@@ -27,8 +26,6 @@ describe('toStoredAiSettings', () => {
       settings: AI_SETTINGS_DEFAULT,
       enabledAt: null,
       introSeenAt: null,
-      announcementSeenAt: null,
-      noticePending: true,
       backfillState: 'idle',
       backfillTotal: 0,
       backfillDone: 0,
@@ -53,24 +50,12 @@ describe('toStoredAiSettings', () => {
       },
       enabledAt: ROW.enabledAt,
       introSeenAt: ROW.introSeenAt,
-      announcementSeenAt: ROW.announcementSeenAt,
-      noticePending: false,
       backfillState: 'running',
       backfillTotal: 10,
       backfillDone: 4,
       backfillUsed: 4,
       embedFailedAt: null,
     });
-  });
-
-  it('holds the background work only while AI is on, never decided and the notice is unseen', () => {
-    const base = { ...ROW, enabled: true, enabledAt: null, announcementSeenAt: null };
-    expect(toStoredAiSettings(base).noticePending).toBe(true);
-    expect(toStoredAiSettings({ ...base, announcementSeenAt: new Date() }).noticePending).toBe(
-      false,
-    );
-    expect(toStoredAiSettings({ ...base, enabledAt: new Date() }).noticePending).toBe(false);
-    expect(toStoredAiSettings({ ...base, enabled: false }).noticePending).toBe(false);
   });
 
   it('falls back to the defaults for values past the CHECKs', () => {

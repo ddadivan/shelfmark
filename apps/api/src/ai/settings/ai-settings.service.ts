@@ -44,7 +44,6 @@ const SETTINGS_SELECT = {
   askHistory: true,
   enabledAt: true,
   introSeenAt: true,
-  announcementSeenAt: true,
   backfillState: true,
   backfillTotal: true,
   backfillDone: true,
@@ -119,7 +118,6 @@ export class AiSettingsService {
     return {
       settings: stored.settings,
       introSeen: stored.introSeenAt !== null,
-      announcementSeen: stored.announcementSeenAt !== null,
       entitlements,
       usage,
       providerStatus,
@@ -165,10 +163,6 @@ export class AiSettingsService {
         ...(request.meaningSearch === undefined ? {} : { meaningSearch: request.meaningSearch }),
         ...(request.ask === undefined ? {} : { ask: request.ask }),
         ...(request.askHistory === undefined ? {} : { askHistory: request.askHistory }),
-        // Once seen, always seen: the first time is kept.
-        ...(request.announcementSeen === true && current.announcementSeenAt === null
-          ? { announcementSeenAt: now }
-          : {}),
         ...(searchOn ? {} : { embedLeaseUntil: null }),
         // An explicit off is remembered (the default-on migration leaves it off); turning on clears it.
         ...(request.enabled === false ? { disabledAt: now } : {}),
