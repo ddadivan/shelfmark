@@ -1,8 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonComponent } from '@shelfmark/ui';
 import { AiSettingsStore } from '../../../../ai/services/ai-settings.store';
-import { NOTEBOOK_TAB } from '../../models/notebook-tab.const';
 import { NotebookService } from '../../services/notebook.service';
 
 /**
@@ -20,9 +19,9 @@ import { NotebookService } from '../../services/notebook.service';
         size="sm"
         iconOnly
         iconLeft="spark"
-        [ariaPressed]="active()"
+        [ariaPressed]="notebook.askActive()"
         [ariaLabel]="'articleAsk.open' | transloco"
-        (click)="toggle()"
+        (click)="notebook.toggleAsk()"
       />
     }
   `,
@@ -30,17 +29,5 @@ import { NotebookService } from '../../services/notebook.service';
 })
 export class AskArticleButtonComponent {
   protected readonly ai = inject(AiSettingsStore);
-  private readonly notebook = inject(NotebookService);
-  /** The Notebook shows its Ask tab. */
-  protected readonly active = computed(
-    () => this.notebook.open() && this.notebook.tab() === NOTEBOOK_TAB.Ask,
-  );
-
-  protected toggle(): void {
-    if (this.active()) {
-      this.notebook.close(true);
-    } else {
-      this.notebook.show(NOTEBOOK_TAB.Ask, 'composer');
-    }
-  }
+  protected readonly notebook = inject(NotebookService);
 }

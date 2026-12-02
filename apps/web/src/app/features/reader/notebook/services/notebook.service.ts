@@ -1,4 +1,4 @@
-import { Service, signal } from '@angular/core';
+import { Service, computed, signal } from '@angular/core';
 import { NOTEBOOK_TAB } from '../models/notebook-tab.const';
 import type { NotebookTab } from '../models/notebook-tab.type';
 import type { FlashRequest } from '../models/flash-request.interface';
@@ -24,6 +24,8 @@ export class NotebookService {
    * highlight), or into the Ask composer.
    */
   readonly focusTarget = signal<'button' | 'panel' | 'composer' | null>(null);
+  /** The Notebook shows its Ask tab. */
+  readonly askActive = computed(() => this.open() && this.tab() === NOTEBOOK_TAB.Ask);
   private serial = 0;
 
   /**
@@ -52,6 +54,15 @@ export class NotebookService {
       this.close();
     } else {
       this.show();
+    }
+  }
+
+  /** The head's Ask button and its ⋯ item: opens the Ask tab with the question field, or closes. */
+  toggleAsk(): void {
+    if (this.askActive()) {
+      this.close(true);
+    } else {
+      this.show(NOTEBOOK_TAB.Ask, 'composer');
     }
   }
 
