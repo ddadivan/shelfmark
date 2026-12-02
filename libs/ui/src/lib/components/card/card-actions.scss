@@ -131,8 +131,11 @@
   .ui-card__actions:has(.ui-card__more:not(:empty))::before {
     inline-size: calc(var(--ui-card-action) * 2);
   }
+}
 
-  // Preview Off: the select checkbox sits before the star, so it follows the pill as it opens.
+// Preview Off: the select checkbox sits before the star, so it follows the pill as it opens. Not
+// under `(hover: none)`: the checkbox never shows on touch.
+@mixin select-follows-pill {
   .ui-card__actions:has(.ui-card__more:not(:empty)) ~ .ui-card__select {
     --ui-card-select-pill: #{rem(56px)};
   }
@@ -141,12 +144,14 @@
 :host {
   @include hover {
     @include more-shown;
+    @include select-follows-pill;
   }
 }
 
 :host(:has(:focus-visible)),
 :host(.ui-card--pinned) {
   @include more-shown;
+  @include select-follows-pill;
 }
 
 @media (hover: none) {
