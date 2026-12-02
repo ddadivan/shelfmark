@@ -5297,6 +5297,10 @@
       "remove": "Markierung entfernen",
       "actions": "Aktionen für die Markierung"
     },
+    "hint": {
+      "text": "Wähle beliebigen Text aus, um ihn zu markieren oder eine Notiz hinzuzufügen",
+      "dismiss": "Hinweis schließen"
+    },
     "page": {
       "title": "Markierungen",
       "lead": "{{passages}}, die du in {{articles}} markiert hast.",

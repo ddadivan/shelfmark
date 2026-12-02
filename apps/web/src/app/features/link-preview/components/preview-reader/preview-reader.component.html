@@ -48,6 +48,9 @@
         </p>
       }
       @if (article) {
+        <app-highlight-hint slot="summary" />
+      }
+      @if (article) {
         <div class="preview-reader__end">
           <span class="preview-reader__end-text">
             {{ 'preview.reader.end' | transloco: { minutes: article.minutes } }}

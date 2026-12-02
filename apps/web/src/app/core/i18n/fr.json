@@ -5418,6 +5418,10 @@
       "remove": "Supprimer le surlignage",
       "actions": "Actions du surlignage"
     },
+    "hint": {
+      "text": "Sélectionnez du texte pour le surligner ou y ajouter une note",
+      "dismiss": "Fermer l’astuce"
+    },
     "page": {
       "title": "Surlignages",
       "lead": "{{passages}} que vous avez marqués dans {{articles}}.",

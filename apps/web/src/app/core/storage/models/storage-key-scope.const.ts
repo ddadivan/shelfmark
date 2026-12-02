@@ -38,5 +38,6 @@ export const STORAGE_KEY_SCOPE: Readonly<Record<StorageKeyName, StorageScope>> =
   Language: STORAGE_SCOPE.Device,
   PreviewWidth: STORAGE_SCOPE.Device,
   PendingSharedSave: STORAGE_SCOPE.Device,
+  HighlightHintDismissed: STORAGE_SCOPE.Device,
   HowItWorksPrefix: STORAGE_SCOPE.Device,
 };

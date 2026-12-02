@@ -1,0 +1,19 @@
+@if (shown()) {
+  <div class="hl-hint" animate.leave="hl-hint--leave">
+    <div class="hl-hint__clip">
+      <p class="hl-hint__box">
+        <ui-icon class="hl-hint__icon" name="marker" [size]="ICON_SIZE.Sm" />
+        <span class="hl-hint__text">{{ 'highlights.hint.text' | transloco }}</span>
+        <ui-button
+          class="hl-hint__close"
+          iconOnly
+          iconLeft="close"
+          [variant]="BUTTON_VARIANT.Ghost"
+          [size]="BUTTON_SIZE.Sm"
+          [ariaLabel]="'highlights.hint.dismiss' | transloco"
+          (click)="hint.dismiss()"
+        />
+      </p>
+    </div>
+  </div>
+}

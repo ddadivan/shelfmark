@@ -18,6 +18,7 @@ import {
   ProgressBarComponent,
   ReaderComponent,
 } from '@shelfmark/ui';
+import { HighlightHintComponent } from '../../../reader/highlights/components/highlight-hint/highlight-hint.component';
 import { HighlightToolbarComponent } from '../../../reader/highlights/components/highlight-toolbar/highlight-toolbar.component';
 import { ArticleAskStore } from '../../../reader/ask/services/article-ask.store';
 import { DigestActionsService } from '../../../reader/digest/services/digest-actions.service';
@@ -43,6 +44,7 @@ const SCROLL_MARK_FRAMES = 30;
   imports: [
     TranslocoPipe,
     ButtonComponent,
+    HighlightHintComponent,
     HighlightToolbarComponent,
     IconComponent,
     ProgressBarComponent,
