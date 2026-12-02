@@ -423,6 +423,10 @@ test.describe('folder style and pins (mock API)', () => {
       await expect(pinnedItems(page)).toHaveCount(2);
       await expect(pinnedItems(page).first()).toContainText(READING);
       await settled(page);
+      // The menu clicks above leave the page scrolled wherever they needed (by how long each one
+      // took): a finger put down above the top edge scrolls instead of dragging.
+      await pinnedList(page).scrollIntoViewIfNeeded();
+      await settled(page);
 
       const from = await centre(pinnedItems(page).first());
       const to = await pinnedItems(page).nth(1).boundingBox();
