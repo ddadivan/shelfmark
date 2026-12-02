@@ -230,8 +230,8 @@ test.describe('Reader highlights and the Notebook (mock API)', () => {
   }) => {
     test.skip(isPhone(page), 'the phone has its own check below');
     if (!isCompact(page)) {
-      // Wide enough for the split toolbar to keep Details as its own button.
-      await page.setViewportSize({ width: 1440, height: 900 });
+      // Wide enough for the split toolbar to keep Details as its own button (a 57rem panel).
+      await page.setViewportSize({ width: 1920, height: 900 });
     }
     const preview = await openReader(page);
     const details = preview.getByRole('button', { name: 'Details', exact: true });

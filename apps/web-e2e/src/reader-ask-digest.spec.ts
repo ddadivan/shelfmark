@@ -3,7 +3,7 @@ import { E2E_TAG } from './models/e2e-tag.const';
 import { seedAi } from './support/ai';
 import { openCardMenu } from './support/card-menu';
 import { seedSession } from './support/mock-session';
-import { isPhone } from './support/sidebar';
+import { isCompact, isPhone } from './support/sidebar';
 import { expect, test } from './support/test';
 
 // The first readable link of the mock library (MockHighlightsApi gives it two highlights that are
@@ -172,6 +172,11 @@ test.describe('Ask about this article and the Digest (mock API)', () => {
     'a failed question can be tried again for free and the limit says when to come back',
     { tag: [E2E_TAG.Mobile] },
     async ({ page }) => {
+      if (!isCompact(page)) {
+        // Wide enough for the split head to keep the Ask spark as its own button (it moves into
+        // ⋯ below a 57rem panel).
+        await page.setViewportSize({ width: 1920, height: 900 });
+      }
       await openReader(page);
       await askButton(page).click();
       await expect(composer(page)).toBeFocused();
