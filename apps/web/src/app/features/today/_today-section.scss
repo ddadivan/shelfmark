@@ -52,11 +52,9 @@
     }
   }
 
-  // The boxes of the parts (Shelf v3: `surface` with a `line` hairline, 16px corners).
+  // The boxes of the parts: the quiet panel (card fill, 16px corners, no edge).
   .today-box {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-card);
+    @include panel;
   }
 
   // "All caught up" and the like (Shelf `.t-clear`): a short title and a muted line, centred.

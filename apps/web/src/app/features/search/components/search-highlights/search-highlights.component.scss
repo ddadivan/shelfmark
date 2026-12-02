@@ -5,7 +5,7 @@
 }
 
 // Reader next `Search` board: 16/24 600 heading with the count muted, "Show all" at the end, a
-// hairline panel of rows (passage on the sage, note, article line).
+// quiet panel of rows (passage on the sage, note, article line).
 .search-highlights {
   margin-block-end: var(--space-6);
 }
@@ -47,17 +47,10 @@
 }
 
 .search-highlights__panel {
-  padding: 0;
-  margin: 0;
-  overflow: hidden;
-  list-style: none;
-  background: var(--surface);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-}
+  @include panel($rows: true);
 
-.search-highlights__item + .search-highlights__item {
-  border-block-start: 1px solid var(--sep);
+  margin: 0;
+  list-style: none;
 }
 
 .search-highlights__row {
@@ -67,6 +60,7 @@
   padding: var(--space-3) var(--space-4);
   color: var(--text);
   text-decoration: none;
+  border-radius: var(--radius-md);
 
   &:hover {
     background: var(--ui-row-hover, var(--surface-hover));

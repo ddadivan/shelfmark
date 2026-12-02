@@ -99,24 +99,12 @@
 }
 
 .recent-history__sk-list {
-  display: flex;
-  flex-direction: column;
-  padding: var(--space-1-5);
-  background: var(--surface);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
+  @include panel($rows: true);
 }
 
 .recent-history__skeleton--page {
   .recent-history__sk-title {
     padding-inline-start: 0;
-  }
-
-  .recent-history__sk-list {
-    padding: 0;
-    background: none;
-    border-radius: 0;
-    box-shadow: none;
   }
 }
 

@@ -4,19 +4,10 @@
   display: contents;
 }
 
-// Phone: the row sits in a swipe frame, so the library's line between rows (it looks for a next
-// sibling) cannot see its neighbours: the line is drawn here, as in Trash.
+// Phone: the row sits in a swipe frame.
 :host(.link-history-row--phone) {
   position: relative;
   display: block;
-}
-
-:host(.link-history-row--phone:not(:last-child))::after {
-  position: absolute;
-  inset-block-end: 0;
-  inset-inline: var(--space-3);
-  content: '';
-  border-block-start: 1px solid var(--border);
 }
 
 // Phone: "Remove" waits behind the row; a swipe (or focus) slides the row aside.

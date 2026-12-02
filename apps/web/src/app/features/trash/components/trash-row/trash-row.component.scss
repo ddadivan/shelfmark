@@ -1,18 +1,9 @@
 @use 'ui' as *;
 
-// The row sits between the list and `ui-history-row`, so the library's own line between rows
-// (it looks for a next sibling) cannot see its neighbours: the line is drawn here.
+// The row sits between the list and `ui-history-row`; the panel tells rows apart by room only.
 :host {
   position: relative;
   display: block;
-}
-
-:host(:not(:last-child))::after {
-  position: absolute;
-  inset-block-end: 0;
-  inset-inline: var(--space-3);
-  content: '';
-  border-block-start: 1px solid var(--border);
 }
 
 .trash-row__row--selected {

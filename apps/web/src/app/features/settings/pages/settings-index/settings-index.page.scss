@@ -14,13 +14,12 @@
   margin: 0;
 }
 
-// The account card and the lists: Shelf panels (`surface`, the card hairline, 16px corners).
+// The account card and the lists: quiet panels (card fill, 16px corners, no edge).
 .settings-index__card,
 .settings-index__list {
+  @include panel;
+
   overflow: hidden;
-  background: var(--surface);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
 }
 
 .settings-index__card {
@@ -74,6 +73,11 @@
   flex-direction: column;
 }
 
+.settings-index__row + .settings-index__row {
+  // No divider: the 1px stays (transparent), as the boot overlay's row (`.boot__g-row`) has it.
+  border-top: 1px solid transparent;
+}
+
 .settings-index__row {
   @include type(body);
 
@@ -93,10 +97,6 @@
   &:focus-visible {
     @include focus-ring(-2px);
   }
-}
-
-.settings-index__row + .settings-index__row {
-  border-top: 1px solid var(--sep);
 }
 
 .settings-index__icon {
