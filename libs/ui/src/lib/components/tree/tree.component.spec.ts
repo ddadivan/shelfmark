@@ -312,7 +312,8 @@ describe('TreeComponent', () => {
       const css = compileScss('lib/components/tree/tree.component.scss');
       const REDUCED = /prefers-reduced-motion: reduce/;
       const base = withoutMedia(css, REDUCED);
-      const dropRow = /\.ui-tree__row--drop\s*\{([^}]*)\}/.exec(base)?.[1] ?? '';
+      const dropRow =
+        /\.ui-tree__row\.ui-tree__row--drop:hover\s*\{([^}]*)\}/.exec(base)?.[1] ?? '';
       const badge = [...base.matchAll(/(?:^|\})\s*\.ui-tree__drop-badge\s*\{([^}]*)\}/g)]
         .map((match) => match[1])
         .join('\n');
@@ -327,7 +328,7 @@ describe('TreeComponent', () => {
 
     it('draws the drop target as a quiet fill without a ring, also on the heading zone (Dec 3)', () => {
       const css = compileScss('lib/components/tree/tree.component.scss');
-      const dropRow = /\.ui-tree__row--drop\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+      const dropRow = /\.ui-tree__row\.ui-tree__row--drop:hover\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
       const zone =
         /\.ui-tree__section\[data-ui-tree-top-drop-active\]\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
 
