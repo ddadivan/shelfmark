@@ -44,7 +44,14 @@ describe('SignInDriftComponent', () => {
     expect(root.querySelectorAll('.sd-lane--start .sd-card')).toHaveLength(7);
     expect(root.querySelectorAll('.sd-lane--end .sd-card')).toHaveLength(7);
     expect(root.querySelectorAll('.sd-ring')).toHaveLength(14);
-    expect(root.querySelectorAll('ui-card .ui-card__placeholder')).toHaveLength(14);
+    // Each card shows its own muted preview drawing, shipped with the app (`/media/sign-in/<id>.webp`).
+    const images = [...root.querySelectorAll<HTMLImageElement>('ui-card img.ui-card__image')];
+    expect(images).toHaveLength(14);
+    for (const image of images) {
+      expect(image.getAttribute('src')).toMatch(/^\/media\/sign-in\/[a-zA-Z]+\.webp$/);
+    }
+    expect(new Set(images.map((image) => image.getAttribute('src'))).size).toBe(14);
+    expect(root.querySelectorAll('ui-card .ui-card__placeholder')).toHaveLength(0);
     expect(root.querySelectorAll('ui-card .ui-card__date').length).toBe(14);
     expect(root.querySelectorAll('ui-chip').length).toBeGreaterThanOrEqual(14);
     for (const layer of ['far', 'mid', 'near']) {

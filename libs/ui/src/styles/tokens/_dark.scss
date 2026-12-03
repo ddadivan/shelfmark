@@ -109,6 +109,9 @@
   --drop-bg: color-mix(in srgb, var(--surface), var(--text) 12%);
   --drop-ring: color-mix(in srgb, var(--text) 45%, transparent);
 
+  // Filter on the app's own decorative preview drawings (sign-in cards): dimmed in dark.
+  --preview-art-filter: brightness(0.62) saturate(0.85);
+
   // Code-only (token-sync.spec.ts): the neutral hairline of the search fields (prototypes draw
   // `inset 0 0 0 1px rgba(127,127,127,.25)` in both themes) and the soft lift under the slider
   // thumb.

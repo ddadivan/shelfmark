@@ -63,5 +63,7 @@ export const CODE_ONLY_TOKENS: Readonly<Record<string, string>> = {
     'Drop target fill (sidebar rows, the heading zone, folder tiles, split halves): surface mixed 12% towards the text colour (author, Dec 3).',
   'drop-ring':
     'Drop target ring, drawn inset 2px with --drop-bg (the `drop-target` mixin): the text colour at 45%, a quiet edge instead of the 2px black ring (author, Dec 3, option B).',
+  'preview-art-filter':
+    'Filter on the decorative preview drawings of the sign-in cards: none in light, dimmed (brightness 0.62, saturate 0.85) in dark so the light drawings stay behind the sign-in card (author, Dec 3).',
   'shadow-thumb': 'Soft lift under the range slider thumb.',
 };

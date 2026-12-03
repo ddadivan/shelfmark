@@ -6,6 +6,9 @@
 :host {
   --sd-pad: var(--space-6);
 
+  // The preview drawings are light: the dark theme dims them so they stay behind the sign-in card.
+  --ui-card-image-filter: var(--preview-art-filter);
+
   // Half of the sign-in card (420px); the lane's inner edge keeps `--sd-pad` from it.
   // On very large screens the card grows with the root font size (rem), and so does this.
   --sd-clear: #{rem(210px)};

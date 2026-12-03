@@ -4,6 +4,9 @@
 // shares of it, from the seeded scatter of a 360 x 240 reference frame. It is 60px shorter than the
 // band, so the cards stay above the band's line.
 :host {
+  // The preview drawings are light: the dark theme dims them (as on the desktop drift).
+  --ui-card-image-filter: var(--preview-art-filter);
+
   display: block;
   width: 100%;
   height: 100%;
