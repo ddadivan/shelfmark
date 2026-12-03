@@ -57,5 +57,7 @@ export const CODE_ONLY_TOKENS: Readonly<Record<string, string>> = {
   panel: 'Fill of a quiet list panel (the `panel` mixin): the card fill, no edge, in both themes.',
   'panel-hover':
     'Row hover inside a quiet panel: the card fill mixed 2.5% towards the text colour, so it follows --card-bg (keeps 4.5:1 for muted text).',
+  'drop-bg':
+    'Sidebar drop target fill (tree row, heading zone, pinned row): surface mixed 12% towards the text colour, no ring (author, Dec 3).',
   'shadow-thumb': 'Soft lift under the range slider thumb.',
 };

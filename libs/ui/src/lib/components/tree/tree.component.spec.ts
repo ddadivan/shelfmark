@@ -325,6 +325,18 @@ describe('TreeComponent', () => {
       );
     });
 
+    it('draws the drop target as a quiet fill without a ring, also on the heading zone (Dec 3)', () => {
+      const css = compileScss('lib/components/tree/tree.component.scss');
+      const dropRow = /\.ui-tree__row--drop\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+      const zone =
+        /\.ui-tree__section\[data-ui-tree-top-drop-active\]\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+
+      for (const rule of [dropRow, zone]) {
+        expect(rule).toContain('background: var(--drop-bg)');
+        expect(rule).not.toMatch(/box-shadow|outline|border(?!-radius)/);
+      }
+    });
+
     it('reorders with a line: 2px accent, rounded, no dot, takes no room; rows hold still (#315)', () => {
       const css = compileScss('lib/components/tree/tree.component.scss');
       const REDUCED = /prefers-reduced-motion: reduce/;

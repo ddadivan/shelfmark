@@ -122,6 +122,10 @@
   --panel: var(--card-bg);
   --panel-hover: color-mix(in srgb, var(--card-bg), var(--text) 2.5%);
 
+  // Drop target in the sidebar (author, Dec 3: no ring): a quiet neutral step well above the hover
+  // (4-6%) and the open row, so it reads while a drag passes; the text stays `accent-text`.
+  --drop-bg: color-mix(in srgb, var(--surface), var(--text) 12%);
+
   // Code-only (token-sync.spec.ts): the neutral hairline of the search fields (prototypes draw
   // `inset 0 0 0 1px rgba(127,127,127,.25)` in both themes) and the soft lift under the slider
   // thumb.

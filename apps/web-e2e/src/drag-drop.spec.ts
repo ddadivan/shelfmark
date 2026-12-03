@@ -56,6 +56,18 @@ test.describe('drag a link to a folder (mock API)', () => {
     await dragOver(page, card, reading);
     await expect(reading).toHaveClass(/ui-tree__row--drop/);
     await expect(reading).toContainText('Move here');
+    // A quiet drop target: a filled row, no ring (author, Dec 3).
+    const look = await reading.evaluate((el) => {
+      const style = el.ownerDocument.defaultView?.getComputedStyle(el);
+      return {
+        shadow: style?.boxShadow,
+        outline: style?.outlineStyle,
+        fill: style?.backgroundColor,
+      };
+    });
+    expect(look.shadow).toBe('none');
+    expect(look.outline).toBe('none');
+    expect(look.fill).not.toBe('rgba(0, 0, 0, 0)');
     // The "Move here" hint fits in the row: neither the row nor the Tags section below moves.
     expect(Math.abs(((await tags.boundingBox())?.y ?? 0) - tagsTop)).toBeLessThanOrEqual(0.5);
     expect(
