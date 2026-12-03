@@ -49,6 +49,9 @@ describe('extractSharedLink', () => {
     );
     expect(extractSharedLink({ text: 'xhttps://example.com/a' }).url).toBeNull();
     expect(extractSharedLink({ text: 'view-source:https://example.com/a' }).url).toBeNull();
+    expect(extractSharedLink({ text: 'web+https://x.com/a' }).url).toBeNull();
+    expect(extractSharedLink({ text: 'git+https://x.com/a' }).url).toBeNull();
+    expect(extractSharedLink({ text: 'a-https://x.com/a' }).url).toBeNull();
   });
 
   it('accepts http and a mixed-case scheme', () => {

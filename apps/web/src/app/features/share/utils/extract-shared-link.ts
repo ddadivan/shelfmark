@@ -10,9 +10,10 @@ const INVISIBLE =
   /[\u{0}-\u{1f}\u{7f}-\u{9f}\u{ad}\u{200b}-\u{200f}\u{2028}-\u{202e}\u{2060}-\u{206f}\u{feff}]/gu;
 // A candidate runs from `http(s)://` to the next whitespace or character that cannot be part of
 // a URL when it is pasted into a sentence. It must not hang off another scheme (`blob:https://`,
-// `view-source:https://`) or a word (`xhttps://`), but it may follow the end of a sentence with
-// no space (`React Native.https://libraries.dev`, as social posts copy).
-const URL_CANDIDATE = /(?<![A-Za-z0-9+.-]:)(?<![A-Za-z0-9])https?:\/\/[^\s<>"'`]+/gi;
+// `view-source:https://`), a compound scheme (`git+https://`, `web+https://`) or a word
+// (`xhttps://`), but it may follow the end of a sentence with no space
+// (`React Native.https://libraries.dev`, as social posts copy).
+const URL_CANDIDATE = /(?<![A-Za-z0-9+.-]:)(?<![A-Za-z0-9+-])https?:\/\/[^\s<>"'`]+/gi;
 const TRAILING_PUNCTUATION = /[.,;:!?'"»”’\]}]$/;
 const HTTP_PROTOCOLS: readonly string[] = ['http:', 'https:'];
 
