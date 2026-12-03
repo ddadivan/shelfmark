@@ -8,7 +8,9 @@
 // or a plain row stays as it is. Tints are the tile colours, so the text keeps 4.5:1 on both bases.
 // - at rest: a soft tint of the folder colour, also when the folder is not open;
 // - hover and keyboard focus (`$focus`): a slightly stronger tint of the same colour, never the grey hover;
-// - open (`$current`, the selector suffix of the open row): the full tint, plain text colour, bolder text;
+// - open (`$current`, the selector suffix of the open row): the tint deepened with 18% of the folder ink
+//   (author, Dec 3: the plain tint was too close to the rest tint), 26% on hover and focus; plain text
+//   colour (text keeps at least 5.6:1 on it in both themes), bolder text;
 //   the bar of `open-row-bar` marks it (no outline: author, Dec 3).
 // `$except` (a `:not(...)` selector) keeps all of it off a row in another state, e.g. a drop target
 // (`drop-target` must win over the tint, hover and open rows).
@@ -28,14 +30,14 @@
   &#{$current}[data-ui-folder-colour][data-ui-folder-highlight]#{$except} {
     font-weight: 600;
     color: var(--text);
-    background: var(--ui-folder-tint);
+    background: color-mix(in srgb, var(--ui-folder-tint), var(--ui-folder-ink) 18%);
 
     @include hover {
-      background: color-mix(in srgb, var(--ui-folder-tint) 85%, var(--ui-folder-ink));
+      background: color-mix(in srgb, var(--ui-folder-tint), var(--ui-folder-ink) 26%);
     }
 
     &#{$focus} {
-      background: color-mix(in srgb, var(--ui-folder-tint) 85%, var(--ui-folder-ink));
+      background: color-mix(in srgb, var(--ui-folder-tint), var(--ui-folder-ink) 26%);
     }
   }
 }
