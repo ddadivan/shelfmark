@@ -57,5 +57,7 @@ export const CODE_ONLY_TOKENS: Readonly<Record<string, string>> = {
   panel: 'Fill of a quiet list panel (the `panel` mixin): the card fill, no edge, in both themes.',
   'panel-hover':
     'Row hover inside a quiet panel: the card fill mixed 2.5% towards the text colour, so it follows --card-bg (keeps 4.5:1 for muted text).',
+  'shadow-bar':
+    'Soft lift under the action bars that float at the bottom of a page (selection bars): quieter than shadow-l2.',
   'shadow-thumb': 'Soft lift under the range slider thumb.',
 };
