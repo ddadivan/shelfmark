@@ -331,6 +331,38 @@ test.describe('folder style and pins (mock API)', () => {
     expect(await dropLine(pinnedList(page))).toBeNull();
   });
 
+  test('a pinned item dragged with a sideways offset still reorders (no axis lock)', async ({
+    page,
+  }) => {
+    test.skip(isCompact(page), 'the touch drag has its own test below');
+    await createNotes(page);
+    await pickFolderMenuItem(page, READING, 'Pin to sidebar');
+    await pickFolderMenuItem(page, NOTES, 'Pin to sidebar');
+    await expect(pinnedItems(page)).toHaveCount(2);
+    await settled(page);
+
+    const from = (await pinnedItems(page).first().boundingBox())!;
+    const to = (await pinnedItems(page).nth(1).boundingBox())!;
+    const startX = from.x + 20;
+    await page.mouse.move(startX, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(startX, from.y + from.height / 2 + 8, { steps: 4 });
+    // Down to the second row and 120px to the right at the same time.
+    await page.mouse.move(startX + 120, to.y + to.height - 2, { steps: 10 });
+    const preview = page.locator('.cdk-drag-preview');
+    await expect(preview).toBeVisible();
+    expect((await preview.boundingBox())!.x).toBeGreaterThan(startX + 60);
+    // The rows hold still and the line shows where it lands.
+    expect((await pinnedItems(page).filter({ hasText: NOTES }).boundingBox())?.y).toBeCloseTo(
+      to.y,
+      0,
+    );
+    await page.mouse.up();
+
+    await expect(pinnedItems(page).first()).toContainText(NOTES);
+    await expect(pinnedItems(page).nth(1)).toContainText(READING);
+  });
+
   /** Centre of a locator's box. */
   const centre = async (locator: Locator): Promise<{ x: number; y: number }> => {
     const box = await locator.boundingBox();

@@ -142,7 +142,7 @@
                 } @else if (row.link; as link) {
                   <a
                     class="pinned__link"
-                    [attr.aria-disabled]="linkDragging() ? 'true' : null"
+                    [attr.aria-disabled]="linkDragging() || folderDragOver() ? 'true' : null"
                     [attr.href]="href(link) ?? null"
                     [attr.target]="href(link) && newTab() ? '_blank' : null"
                     [attr.rel]="
@@ -163,7 +163,7 @@
                   <!-- A pinned saved view (Shelf 13-views) opens its filter like its chip. -->
                   <a
                     class="pinned__link"
-                    [attr.aria-disabled]="linkDragging() ? 'true' : null"
+                    [attr.aria-disabled]="linkDragging() || folderDragOver() ? 'true' : null"
                     [routerLink]="viewNavigation(view).commands"
                     [queryParams]="viewNavigation(view).queryParams"
                     (keydown)="onKeydown($event, index, row.key)"

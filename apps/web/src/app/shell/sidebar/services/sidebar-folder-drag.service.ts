@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
-import { computed, inject, Service, signal } from '@angular/core';
+import { computed, DestroyRef, inject, Service, signal } from '@angular/core';
+import { NavigationStart, Router } from '@angular/router';
 import type { UiTreeReorderHover } from '@shelfmark/ui';
 import type { NoDropHover } from '../../../features/links/models/no-drop-hover.interface';
 import { NoDropToastService } from '../../../features/links/services/no-drop-toast.service';
@@ -27,10 +28,37 @@ const EMPTY_IDS: readonly string[] = [];
 export class SidebarFolderDragService {
   private readonly doc = inject(DOCUMENT);
   private readonly reasons = inject(NoDropToastService);
+  private readonly router = inject(Router);
 
   private readonly active = signal(false);
-  /** The place under the pointer that takes no folder, with the reason it shows. */
-  private readonly hover = signal<NoDropHover | null>(null);
+  /**
+   * The place under the pointer that takes no folder, with the reason it shows. Equal by id, so a
+   * pointer that stays on the same place changes nothing (no new arrays for the trees).
+   */
+  private readonly hover = signal<NoDropHover | null>(null, {
+    equal: (a, b) => a?.id === b?.id,
+  });
+  /** The last pointer report, to test again when the list scrolls under a still pointer. */
+  private last: UiTreeReorderHover | null = null;
+
+  private readonly onScroll = (): void => {
+    if (this.last) {
+      this.move(this.last);
+    }
+  };
+
+  constructor() {
+    // A drag cut short by a navigation (the pointer is still down) leaves no mark behind.
+    const navigation = this.router.events.subscribe((event) => {
+      if (event instanceof NavigationStart) {
+        this.end();
+      }
+    });
+    inject(DestroyRef).onDestroy(() => {
+      navigation.unsubscribe();
+      this.end();
+    });
+  }
 
   /** Id of the fixed row under the pointer that takes no folder (`ui-tree` `noDropIds`). */
   readonly treeNoDropIds = computed<readonly string[]>(() => {
@@ -45,6 +73,8 @@ export class SidebarFolderDragService {
     this.reasons.clear();
     this.hover.set(null);
     this.active.set(true);
+    // The autoscroll moves rows under a still pointer: the hit test runs again (capture: scroll does not bubble).
+    this.doc.addEventListener('scroll', this.onScroll, true);
   }
 
   /** The pointer moved while the folder row is dragged. */
@@ -52,6 +82,7 @@ export class SidebarFolderDragService {
     if (!this.active()) {
       return;
     }
+    this.last = event;
     const hover = this.noDropAt(event);
     this.hover.set(hover);
     if (hover) {
@@ -61,6 +92,8 @@ export class SidebarFolderDragService {
 
   /** The drag ended (released): the looks and the toast go. */
   end(): void {
+    this.doc.removeEventListener('scroll', this.onScroll, true);
+    this.last = null;
     this.active.set(false);
     this.hover.set(null);
     this.reasons.clear();

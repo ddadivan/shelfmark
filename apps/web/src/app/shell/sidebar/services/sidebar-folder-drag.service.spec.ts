@@ -1,5 +1,9 @@
 import { DOCUMENT } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
+import { NavigationStart, Router } from '@angular/router';
+import { TranslocoService } from '@jsverse/transloco';
+import { ToastService, type ToastOptions } from '@shelfmark/ui';
+import { Subject } from 'rxjs';
 import { LINKS_SCOPE } from '../../../features/links/models/links-scope.const';
 import { NoDropToastService } from '../../../features/links/services/no-drop-toast.service';
 import { FOLDER_NO_DROP_INSIDE_KEY } from '../models/folder-no-drop-inside-key.const';
@@ -10,11 +14,29 @@ import { SIDEBAR_REMINDERS_ID } from '../models/sidebar-reminders-id.const';
 import { SIDEBAR_TODAY_ID } from '../models/sidebar-today-id.const';
 import { SidebarFolderDragService } from './sidebar-folder-drag.service';
 
-function setup() {
+function setup(realToast = false) {
   const explain = vi.fn();
   const clear = vi.fn();
+  const events = new Subject<unknown>();
+  const shown: ToastOptions[] = [];
   TestBed.configureTestingModule({
-    providers: [{ provide: NoDropToastService, useValue: { explain, clear } }],
+    providers: [
+      { provide: Router, useValue: { events } },
+      ...(realToast
+        ? [
+            { provide: TranslocoService, useValue: { translate: (key: string) => key } },
+            {
+              provide: ToastService,
+              useValue: {
+                show: (options: ToastOptions) => {
+                  shown.push(options);
+                  return { dismiss: () => undefined };
+                },
+              },
+            },
+          ]
+        : [{ provide: NoDropToastService, useValue: { explain, clear } }]),
+    ],
   });
   const doc = TestBed.inject(DOCUMENT);
   const under = vi.fn<(x: number, y: number) => Element | null>(() => null);
@@ -40,6 +62,8 @@ function setup() {
     treeRow,
     pinned,
     at,
+    events,
+    shown,
   };
 }
 
@@ -118,5 +142,78 @@ describe('SidebarFolderDragService', () => {
     drag.move(at());
     expect(explain).not.toHaveBeenCalled();
     expect(drag.treeNoDropIds()).toEqual([]);
+  });
+
+  it('ends the drag when a navigation starts', () => {
+    const { drag, clear, under, treeRow, at, events } = setup();
+    under.mockReturnValue(treeRow(LINKS_SCOPE.All));
+    drag.start();
+    drag.move(at());
+    expect(drag.treeNoDropIds()).toEqual([LINKS_SCOPE.All]);
+    events.next(new NavigationStart(1, '/links'));
+    expect(drag.treeNoDropIds()).toEqual([]);
+    expect(clear).toHaveBeenCalledTimes(2);
+    // Later moves are ignored until a new drag starts.
+    drag.move(at());
+    expect(drag.treeNoDropIds()).toEqual([]);
+  });
+
+  it('ends the drag when the service goes away mid-drag', () => {
+    const { drag, clear, under, treeRow, at } = setup();
+    under.mockReturnValue(treeRow(LINKS_SCOPE.All));
+    drag.start();
+    drag.move(at());
+    TestBed.resetTestingModule();
+    expect(clear).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the same array while the pointer stays on the same place', () => {
+    const { drag, under, treeRow, at } = setup();
+    under.mockReturnValue(treeRow(LINKS_SCOPE.All));
+    drag.start();
+    drag.move(at());
+    const ids = drag.treeNoDropIds();
+    drag.move({ point: { x: 9, y: 9 }, refusedId: null });
+    expect(drag.treeNoDropIds()).toBe(ids);
+    under.mockReturnValue(null);
+    drag.move(at());
+    drag.move(at());
+    expect(drag.treeNoDropIds()).toBe(drag.treeNoDropIds());
+    expect(drag.treeNoDropIds()).toHaveLength(0);
+  });
+
+  it('tests again when a list scrolls under a still pointer', () => {
+    const { drag, under, treeRow, at } = setup();
+    under.mockReturnValue(null);
+    drag.start();
+    drag.move(at());
+    expect(drag.treeNoDropIds()).toEqual([]);
+    under.mockReturnValue(treeRow(LINKS_SCOPE.Favorites));
+    document.body.dispatchEvent(new Event('scroll'));
+    expect(drag.treeNoDropIds()).toEqual([LINKS_SCOPE.Favorites]);
+    drag.end();
+    under.mockReturnValue(treeRow(LINKS_SCOPE.All));
+    document.body.dispatchEvent(new Event('scroll'));
+    expect(drag.treeNoDropIds()).toEqual([]);
+  });
+
+  it('shows the toast once per place and drag, and again after a new drag starts', () => {
+    const { drag, under, treeRow, at, shown } = setup(true);
+    drag.start();
+    under.mockReturnValue(treeRow(LINKS_SCOPE.All));
+    drag.move(at());
+    drag.move(at());
+    under.mockReturnValue(treeRow(LINKS_SCOPE.Favorites));
+    drag.move(at());
+    under.mockReturnValue(treeRow(LINKS_SCOPE.All));
+    drag.move(at());
+    expect(shown.map((toast) => toast.title)).toEqual([
+      FOLDER_NO_DROP_REASON_KEYS[LINKS_SCOPE.All],
+      FOLDER_NO_DROP_REASON_KEYS[LINKS_SCOPE.Favorites],
+    ]);
+    drag.end();
+    drag.start();
+    drag.move(at());
+    expect(shown).toHaveLength(3);
   });
 });

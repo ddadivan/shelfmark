@@ -134,6 +134,16 @@ function sameMoveTarget(a: TreeMoveTarget | null, b: TreeMoveTarget | null): boo
   ],
 })
 export class TreeComponent {
+  /**
+   * A tree destroyed mid-drag says the drag ended (the feature clears its marks). Registered before
+   * the outputs exist: a destroyed output cannot emit, and destroy callbacks run in order.
+   */
+  private readonly endOnDestroy = inject(DestroyRef).onDestroy(() => {
+    if (this.draggedId() !== null) {
+      this.reorderEnded.emit();
+    }
+  });
+
   /** Folder tree, shown after the heading. Rows nest by `children`. */
   readonly nodes = input<readonly UiTreeNode[]>([]);
   /** Fixed entries before the folders (All links, Unsorted, Favorites); flat, no menu button. */

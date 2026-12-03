@@ -178,16 +178,21 @@ export class SidebarComponent {
   /** The "..." button name with its `{name}` placeholder; `ui-tree` fills in the folder. */
   protected readonly menuLabel = computed(() => this.labels()?.actions);
 
-  /** Counts show once the list has loaded; before that the rows have none. */
   /**
    * Fixed rows that take nothing now: all the rows that take no link while one is dragged, or the
-   * one row a dragged folder is over (the two drags never run together).
+   * one row a dragged folder is over (the two drags never run together). The same array while
+   * nothing changes, so the trees' inputs stay quiet on every pointer move.
    */
-  protected readonly noDropIds = computed(() => [
-    ...this.drag.treeNoDropIds(),
-    ...this.folderDrag.treeNoDropIds(),
-  ]);
+  protected readonly noDropIds = computed<readonly string[]>(
+    () => {
+      const links = this.drag.treeNoDropIds();
+      const folders = this.folderDrag.treeNoDropIds();
+      return folders.length === 0 ? links : links.length === 0 ? folders : [...links, ...folders];
+    },
+    { equal: (a, b) => a.length === b.length && a.every((id, index) => id === b[index]) },
+  );
 
+  /** Counts show once the list has loaded; before that the rows have none. */
   protected readonly fixedNodes = computed<UiTreeNode[]>(() => {
     const labels = this.labels();
     if (!labels || this.foldersOnly()) {
@@ -257,6 +262,8 @@ export class SidebarComponent {
     this.host.addEventListener('keydown', this.dataKeydown, true);
     inject(DestroyRef).onDestroy(() => {
       this.host.removeEventListener('keydown', this.dataKeydown, true);
+      // Gone mid-drag (a breakpoint swap, the drawer closing): no mark or toast stays behind.
+      this.folderDrag.end();
     });
     void this.folders.load();
     void this.trash.load();
