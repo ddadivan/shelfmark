@@ -14,7 +14,8 @@ function glyphStart(row: HTMLElement): number {
 /**
  * Where the reorder line of the tree is drawn (relative to `list`, the element that carries the
  * line): in the gap before or after the row of `anchor`, from the start of the folder glyph of
- * that row's level (see `glyphStart`) to the row's end, and kept inside the list's own box. `null` when the row is not on screen.
+ * that row's level (see `glyphStart`) to the row's end, and kept inside the list's own box.
+ * `null` when the row is not on screen.
  */
 export function treeDropLine(list: HTMLElement, anchor: TreeMoveAnchor): ReorderDropLine | null {
   const row = [...list.querySelectorAll<HTMLElement>('[data-ui-tree-id]')].find(

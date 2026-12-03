@@ -55,15 +55,20 @@ function place(
   }
   const before = fraction < TREE_MOVE_BAND.Start;
   if (!before && hit.rowOpen) {
-    const first = siblingsOf(id).find((child) => child.id !== draggedId);
-    if (first) {
-      return {
-        kind: TREE_MOVE_KIND.Between,
-        parentId: id,
-        rowId: first.id,
-        index: 0,
-        anchor: { rowId: first.id, edge: TREE_MOVE_EDGE.Before },
-      };
+    const children = siblingsOf(id);
+    if (children.length > 0) {
+      // The line is under the row, before its first child that is not the dragged one. When the
+      // dragged row is the only child there is no such place: the bottom of the row does nothing.
+      const first = children.find((child) => child.id !== draggedId);
+      return first
+        ? {
+            kind: TREE_MOVE_KIND.Between,
+            parentId: id,
+            rowId: first.id,
+            index: 0,
+            anchor: { rowId: first.id, edge: TREE_MOVE_EDGE.Before },
+          }
+        : null;
     }
   }
   const parentId = places.get(id)?.parent ?? null;

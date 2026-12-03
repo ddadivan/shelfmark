@@ -210,15 +210,15 @@ describe('TreeComponent reorder', () => {
       const visible = Array.from(
         root.querySelectorAll<HTMLElement>('.ui-tree__row--folder'),
       ).filter((row) => !row.closest('.ui-tree__children:not(.is-open)'));
-      const rect = (top: number, height: number, width = WIDTH) =>
+      const rect = (top: number, height: number, width = WIDTH, left = 0) =>
         ({
           top,
           bottom: top + height,
-          left: 0,
-          right: width,
+          left,
+          right: left + width,
           width,
           height,
-          x: 0,
+          x: left,
           y: top,
           toJSON: () => ({}),
         }) as DOMRect;
@@ -226,6 +226,11 @@ describe('TreeComponent reorder', () => {
         const found = rects.get(this);
         if (found) {
           return found;
+        }
+        if (this.matches('.ui-tree__folder')) {
+          // The glyph starts 20px in, a further 16px for every level.
+          const level = Number(this.closest('.ui-tree__row')?.getAttribute('aria-level') ?? '1');
+          return rect(0, 20, 20, 20 + (level - 1) * 16);
         }
         const index = visible.indexOf(this as HTMLElement);
         if (index >= 0) {
@@ -296,15 +301,15 @@ describe('TreeComponent reorder', () => {
       expect(line(root).shown).toBe(false);
     });
 
-    it('moves a child out to the top level, next to a folder, with the line at full width', async () => {
+    it('moves a child out to the top level, next to a folder, with the line under the top-level glyph', async () => {
       const { host, root, rowTop, drop } = await dragOver(
         TREE_STORY_NAME.Angular,
         TREE_STORY_NAME.Clothes,
         0.9,
       );
       const shown = line(root);
-      expect(shown.left).toBe(0);
-      expect(shown.width).toBe(WIDTH);
+      expect(shown.left).toBe(20);
+      expect(shown.width).toBe(WIDTH - 20);
       expect(shown.top).toBeCloseTo(rowTop(TREE_STORY_NAME.Clothes) + ROW + 0.5);
       await drop();
       expect(host.moves[0]).toMatchObject({ parentId: null, index: 2 });
@@ -456,6 +461,22 @@ describe('TreeComponent reorder', () => {
       await drop();
       expect(host.moves[0]).toMatchObject({ parentId: null });
       expect(host.moves[0].index).toBeUndefined();
+      expect(zone.hasAttribute('data-ui-tree-top-drop-active')).toBe(false);
+    });
+
+    it('leaves no mark on the top-level zone when the tree is destroyed mid-drag', async () => {
+      const zone = document.createElement('div');
+      zone.setAttribute('data-ui-tree-top-drop', '');
+      document.body.appendChild(zone);
+      const { fixture, move, y } = await dragOver(
+        TREE_STORY_NAME.Angular,
+        TREE_STORY_NAME.Recipes,
+        0.5,
+      );
+      document.elementFromPoint = () => zone;
+      await move(y);
+      expect(zone.hasAttribute('data-ui-tree-top-drop-active')).toBe(true);
+      fixture.destroy();
       expect(zone.hasAttribute('data-ui-tree-top-drop-active')).toBe(false);
     });
 

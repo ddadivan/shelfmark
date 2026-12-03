@@ -94,11 +94,13 @@ describe('resolveMoveTarget', () => {
       });
     });
 
-    it('skips the dragged row when it is the first child, and falls back to after the row without children', () => {
+    it('skips the dragged row when it is the first child, and does nothing when it is the only child', () => {
       // A1 dragged over open A: the first visible child is A2, index 0 is A1's own place.
       expect(resolve('a1', over('a', 0.9, true))).toBeNull();
-      // B1 is the only child and is dragged: B shows no children, so after B.
-      expect(resolve('b1', over('b', 0.9, true))).toMatchObject({
+      // B1 is the only child and is dragged: no place under B, the bottom of its row does nothing.
+      expect(resolve('b1', over('b', 0.9, true))).toBeNull();
+      // A closed row (or an open one without children) is still "after the row".
+      expect(resolve('b1', over('b', 0.9, false))).toMatchObject({
         parentId: null,
         index: 2,
         anchor: { rowId: 'b', edge: TREE_MOVE_EDGE.After },

@@ -8,6 +8,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   afterRenderEffect,
   ElementRef,
   signal,
@@ -54,6 +55,21 @@ import { treeDropLine } from './tree-drop-line';
 import { setReorderDropLine } from '../../utils/reorder-drop-line/reorder-drop-line';
 import type { TreePoint } from './models/tree-point.interface';
 import type { UiTreeMoveEvent } from './models/tree-move-event.interface';
+
+/** The two targets are the same place and show the same indicator. */
+function sameMoveTarget(a: TreeMoveTarget | null, b: TreeMoveTarget | null): boolean {
+  return (
+    a === b ||
+    (a !== null &&
+      b !== null &&
+      a.kind === b.kind &&
+      a.parentId === b.parentId &&
+      a.rowId === b.rowId &&
+      a.index === b.index &&
+      a.anchor?.rowId === b.anchor?.rowId &&
+      a.anchor?.edge === b.anchor?.edge)
+  );
+}
 
 /**
  * Sidebar navigation: fixed entries, then a heading and the nested folder tree with counts, on
@@ -220,18 +236,7 @@ export class TreeComponent {
   /** The folder row being dragged, `null` otherwise. */
   private readonly draggedId = signal<string | null>(null);
   /** Where a release would move the dragged row, `null` for a plain reorder or no move. */
-  protected readonly moveTarget = signal<TreeMoveTarget | null>(null, {
-    equal: (a, b) =>
-      a === b ||
-      (a !== null &&
-        b !== null &&
-        a.kind === b.kind &&
-        a.parentId === b.parentId &&
-        a.rowId === b.rowId &&
-        a.index === b.index &&
-        a.anchor?.rowId === b.anchor?.rowId &&
-        a.anchor?.edge === b.anchor?.edge),
-  });
+  protected readonly moveTarget = signal<TreeMoveTarget | null>(null, { equal: sameMoveTarget });
   /** Row that shows the drop state: the feature's `dropTargetId`, or the folder a row is dragged into. */
   protected readonly dropId = computed(() => {
     const target = this.moveTarget();
@@ -246,6 +251,8 @@ export class TreeComponent {
   });
 
   constructor() {
+    // A tree destroyed mid-drag leaves no mark on the top-level zone it does not own.
+    inject(DestroyRef).onDestroy(() => this.setMoveTarget(null, null));
     afterRenderEffect(() => {
       this.heading();
       this.fixedNodes();
@@ -417,8 +424,12 @@ export class TreeComponent {
 
   /** Sets the target, marks the top-level zone (it lives outside the tree) and draws or clears the line. */
   private setMoveTarget(target: TreeMoveTarget | null, zone: Element | null): void {
-    this.moveTarget.set(target);
     const shown = target?.kind === TREE_MOVE_KIND.Into && target.rowId === null ? zone : null;
+    // The same place again (most pointer moves): the indicator is already right, no DOM writes.
+    if (sameMoveTarget(this.moveTarget(), target) && shown === this.activeZone) {
+      return;
+    }
+    this.moveTarget.set(target);
     if (shown !== this.activeZone) {
       this.activeZone?.removeAttribute(TREE_TOP_DROP_ACTIVE);
       shown?.setAttribute(TREE_TOP_DROP_ACTIVE, '');
