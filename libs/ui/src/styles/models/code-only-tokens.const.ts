@@ -62,6 +62,6 @@ export const CODE_ONLY_TOKENS: Readonly<Record<string, string>> = {
   'drop-bg':
     'Drop target fill (sidebar rows, the heading zone, folder tiles, split halves): surface mixed 12% towards the text colour (author, Dec 3).',
   'drop-ring':
-    'Drop target ring, drawn inset 1.5px with --drop-bg (the `drop-target` mixin): the text colour at 45%, a quiet edge instead of the 2px black ring (author, Dec 3, option B).',
+    'Drop target ring, drawn inset 2px with --drop-bg (the `drop-target` mixin): the text colour at 45%, a quiet edge instead of the 2px black ring (author, Dec 3, option B).',
   'shadow-thumb': 'Soft lift under the range slider thumb.',
 };

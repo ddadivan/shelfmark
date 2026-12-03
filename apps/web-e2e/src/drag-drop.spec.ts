@@ -56,7 +56,7 @@ test.describe('drag a link to a folder (mock API)', () => {
     await dragOver(page, card, reading);
     await expect(reading).toHaveClass(/ui-tree__row--drop/);
     await expect(reading).toContainText('Move here');
-    // A clear but quiet drop target: a filled row with a soft 1.5px inset ring (author, Dec 3,
+    // A clear but quiet drop target: a filled row with a soft 2px inset ring (author, Dec 3,
     // option B), never an outline.
     const look = await reading.evaluate((el) => {
       const style = el.ownerDocument.defaultView?.getComputedStyle(el);
@@ -67,7 +67,7 @@ test.describe('drag a link to a folder (mock API)', () => {
       };
     });
     expect(look.shadow).toContain('inset');
-    expect(look.shadow).toContain('1.5px');
+    expect(look.shadow).toContain('0px 0px 0px 2px');
     expect(look.outline).toBe('none');
     expect(look.fill).not.toBe('rgba(0, 0, 0, 0)');
     // The "Move here" hint fits in the row: neither the row nor the Tags section below moves.

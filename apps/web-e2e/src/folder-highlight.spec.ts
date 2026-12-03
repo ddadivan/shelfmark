@@ -169,7 +169,7 @@ test.describe('per-folder highlight (mock API)', () => {
     expect(drop.background).not.toBe(tint);
     expect(drop.background).not.toBe(TRANSPARENT);
     expect(drop.shadow).toContain('inset');
-    expect(drop.shadow).toContain('1.5px');
+    expect(drop.shadow).toContain('0px 0px 0px 2px');
     await page.mouse.up();
   });
 });

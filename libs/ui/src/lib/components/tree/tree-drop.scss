@@ -1,7 +1,7 @@
 @use '../../../styles/ui' as *;
 
 // Drop target while something is dragged over the row (DragDrop spec): the `drop-target` look (the
-// quiet `--drop-bg` fill and a soft 1.5px inset `--drop-ring`, author Dec 3, option B) and a "Move
+// quiet `--drop-bg` fill and a soft 2px inset `--drop-ring`, author Dec 3, option B) and a "Move
 // here" badge in place of the count. The row keeps its height (the badge fits in it), so nothing
 // below moves while a link passes over the folders; the name truncates to make room. A tinted or
 // open row gives way to it (`tree-highlight.scss` skips rows that are drop targets); the open row's
