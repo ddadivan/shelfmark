@@ -35,12 +35,6 @@
   place-items: center;
 }
 
-// The inline state sits in a card or panel: the small 160px scene. The page state leaves the
-// illustration's own size (240px, 160px on a phone).
-:host(:not(.ui-empty-state--page)) .ui-empty-state__illustration {
-  --ui-illustration-size: #{rem(160px)};
-}
-
 .ui-empty-state__art {
   display: grid;
   place-items: center;
