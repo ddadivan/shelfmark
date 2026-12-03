@@ -316,4 +316,53 @@ test.describe('drag a folder into another folder (mock API)', () => {
     await expect.poll(() => folderRows(page)).toEqual(before);
     await expect(page.getByRole('status').filter({ hasText: 'Couldn' })).toHaveCount(0);
   });
+
+  test('a folder dragged over All links shows the no-drop cursor, look and toast, and drops nothing', async ({
+    page,
+  }) => {
+    const before = await folderRows(page);
+    const allLinks = treeRow(page, 'All links');
+
+    await dragTo(page, treeRow(page, ANGULAR), allLinks);
+    await expect(allLinks).toHaveClass(/ui-tree__row--no-drop/);
+    await expect(allLinks).toHaveAttribute('aria-disabled', 'true');
+    await expect(allLinks).not.toHaveClass(/ui-tree__row--drop(\s|$)/);
+    const cursor = await allLinks.evaluate(
+      (row) => row.ownerDocument.defaultView?.getComputedStyle(row).cursor,
+    );
+    expect(cursor).toBe('no-drop');
+    // The pointer crossed Unsorted on the way: that row had its own toast, now replaced.
+    await expect(
+      page.locator('ui-toast').filter({ hasText: "a folder can't go into All links" }),
+    ).toHaveCount(1);
+    // Only the row under the pointer shows it.
+    await expect(page.locator('.ui-tree__row--no-drop')).toHaveCount(1);
+
+    await page.mouse.up();
+    await expect(page.locator('.ui-tree__row--no-drop')).toHaveCount(0);
+    await expect(treeRow(page, ANGULAR)).toHaveAttribute('aria-level', '2');
+    await expect.poll(() => folderRows(page)).toEqual(before);
+  });
+
+  test('the drag preview follows the pointer sideways as well as up and down', async ({ page }) => {
+    const angular = (await treeRow(page, ANGULAR).boundingBox())!;
+    const startX = angular.x + angular.width / 2;
+    const startY = angular.y + angular.height / 2;
+    await page.mouse.move(startX, startY);
+    await page.mouse.down();
+    for (let step = 1; step <= 6; step++) {
+      await page.mouse.move(startX, startY + step * 2);
+    }
+    const preview = page.locator('.cdk-drag-preview');
+    await expect(preview).toBeVisible();
+    const first = (await preview.boundingBox())!;
+    for (let step = 1; step <= 10; step++) {
+      await page.mouse.move(startX + step * 20, startY + 12);
+    }
+    await expect
+      .poll(async () => ((await preview.boundingBox())?.x ?? 0) - first.x)
+      .toBeGreaterThan(150);
+    await page.mouse.up();
+    await expect(treeRow(page, ANGULAR)).toHaveAttribute('aria-level', '2');
+  });
 });
