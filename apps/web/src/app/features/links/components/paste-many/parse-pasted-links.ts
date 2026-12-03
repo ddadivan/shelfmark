@@ -7,10 +7,12 @@ import { PASTE_LIMIT } from './models/paste-limits.const';
  * A link inside any text: an explicit `http(s)://` URL, or a bare domain with a path or a `www.`
  * host (`dev.to/ngrx/signalstore-testing`, `www.example.com`). A bare domain needs a dotted host
  * that ends in a letter-only top-level label of two or more letters, so "e.g.", "v1.2" or file
- * names are not links. Whitespace, quotes and angle brackets end a link.
+ * names are not links. Whitespace, quotes and angle brackets end a link. A bare domain never runs
+ * into a scheme: in `React Native.https://libraries.dev` (a URL glued to the end of a sentence,
+ * as social posts copy) `Native.https` is not taken for a domain, so the URL after it is found.
  */
 const LINK_PATTERN =
-  /\bhttps?:\/\/(?:(?!,https?:\/\/)[^\s<>"'`])+|(?<![@\w.\-/:])(?:www\.)?(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(?::\d{2,5})?(?:\/[^\s<>"'`]*)?/giu;
+  /\bhttps?:\/\/(?:(?!,https?:\/\/)[^\s<>"'`])+|(?<![@\w.\-/:])(?:www\.)?(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(?![\w-]*:\/\/)(?::\d{2,5})?(?:\/[^\s<>"'`]*)?/giu;
 
 /** Punctuation that ends a sentence rather than the link. */
 const TRAILING = new Set([

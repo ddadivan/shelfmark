@@ -230,4 +230,44 @@ describe('parsePastedLinks', () => {
       'https://dev.to/x/y',
     ]);
   });
+
+  it('finds a link glued to the end of a sentence (`word.https://…`)', () => {
+    expect(parsePastedLinks('React Native.https://libraries.dev').links).toEqual([
+      'https://libraries.dev',
+    ]);
+    expect(
+      parsePastedLinks('own.https://ui.shadcn.com and Tailwind.http://a.test/x').links,
+    ).toEqual(['https://ui.shadcn.com', 'http://a.test/x']);
+  });
+
+  it('reads every link of a social post list where links are glued to the sentences', () => {
+    const post = [
+      '10 UI libraries that kill sloppy UI:',
+      '',
+      '1. Libraries.dev Animated bot avatars, thinking indicators, voice visualizers and on-device ML models for React, SwiftUI and React Native.https://libraries.dev',
+      '2. shadcn/ui Accessible components you copy into your repo and own.https://ui.shadcn.com',
+      '3. 21st.dev 12,000+ React and Tailwind components. One command installs them, for you or your AI agent.https://21st.dev',
+      '4. Animate UI Animated primitives for Radix, Base UI and React Aria. Swap the import and your shadcn components animate.https://animate-ui.com',
+      '5. Magic UI Animated components and landing page templates.https://magicui.design',
+      '6. Aceternity UI 200+ copy-paste components, blocks and landing templates built on Tailwind and Motion.https://ui.aceternity.com',
+      '7. React Bits Free, open source animated text, backgrounds and interactive cards.https://reactbits.dev',
+      '8. Motion Primitives Open source kit for animated interfaces in React, Next.js and Tailwind.https://lnkd.in/dU7JqNW8',
+      '9. Cult UI Open source shadcn components, animated blocks and full templates.https://cult-ui.com',
+      '10. affectUI React components and screens for AI products. One file each, no dependencies. Claude, Cursor or v0 can add them for you. https://affectui.com',
+    ].join('\n');
+    const parsed = parsePastedLinks(post);
+    expect(parsed.links).toEqual([
+      'https://libraries.dev',
+      'https://ui.shadcn.com',
+      'https://21st.dev',
+      'https://animate-ui.com',
+      'https://magicui.design',
+      'https://ui.aceternity.com',
+      'https://reactbits.dev',
+      'https://lnkd.in/dU7JqNW8',
+      'https://cult-ui.com',
+      'https://affectui.com',
+    ]);
+    expect(parsed.skipped).toEqual(['10 UI libraries that kill sloppy UI:']);
+  });
 });
