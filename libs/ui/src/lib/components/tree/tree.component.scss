@@ -200,9 +200,18 @@
   align-items: center;
 }
 
-// Active row: `surface-pressed`, weight 500, the name in `text`.
+// Active row: `surface-pressed`, weight 500, the name and the count in `text` (the muted count was
+// 4.33:1 on a tint), marked by the bar at its start (`open-row-bar`).
+.ui-tree__row {
+  @include open-row-bar;
+}
+
 .ui-tree__row[aria-current] {
   font-weight: 500;
   color: var(--text);
   background: var(--surface-pressed);
+
+  .ui-tree__count {
+    color: var(--text);
+  }
 }

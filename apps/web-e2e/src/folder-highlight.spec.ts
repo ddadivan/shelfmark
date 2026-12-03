@@ -91,6 +91,29 @@ test.describe('per-folder highlight (mock API)', () => {
     expect(open.background).not.toBe(rest.background);
     expect(open.background).not.toBe(TRANSPARENT);
     expect(Number(open.weight)).toBeGreaterThan(Number(rest.weight));
+
+    // The open row is marked by a 3px bar in the folder ink, no outline (author, Dec 3).
+    const mark = await row(page).evaluate((element) => {
+      const view = element.ownerDocument.defaultView;
+      const bar = view?.getComputedStyle(element, '::before');
+      const own = view?.getComputedStyle(element);
+      const folder = element.querySelector('.ui-tree__folder');
+      return {
+        width: bar?.width,
+        left: bar?.insetInlineStart,
+        colour: bar?.backgroundColor,
+        ink: folder ? view?.getComputedStyle(folder).color : undefined,
+        outline: own?.outlineStyle,
+        count: own
+          ? view?.getComputedStyle(element.querySelector('.ui-tree__count') ?? element).color
+          : '',
+        text: own?.color,
+      };
+    });
+    expect(mark.width).toBe('3px');
+    expect(mark.colour).toBe(mark.ink);
+    expect(mark.outline).toBe('none');
+    expect(mark.count).toBe(mark.text);
   });
 
   test(

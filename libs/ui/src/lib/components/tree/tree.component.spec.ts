@@ -1052,6 +1052,28 @@ describe('TreeComponent', () => {
       );
       expect(open).toContain('font-weight: 600');
       expect(open).toMatch(/background: var\(--ui-folder-tint\)/);
+      expect(open).not.toContain('outline');
+      expect(
+        rule(
+          /\.ui-tree__row--folder\[data-ui-folder-colour\]\[data-ui-folder-highlight\]\s*\{[^}]*\}/,
+        ),
+      ).not.toContain('outline');
+    });
+
+    it('marks the open row with a 3px rounded bar at its start, the folder ink on a highlighted one (Dec 3)', () => {
+      const css = compileScss('lib/components/tree/tree.component.scss');
+      const bar = /\.ui-tree__row\[aria-current\]::before\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+      expect(bar).toMatch(/inline-size:\s*0\.1875rem/);
+      expect(bar).toContain('inset-inline-start: 0.25rem');
+      expect(bar).toContain('background: var(--text)');
+      expect(bar).toContain('border-radius: var(--radius-full)');
+      expect(bar).not.toMatch(/transition|animation/);
+      expect(css).toMatch(
+        /\.ui-tree__row\[aria-current\]\[data-ui-folder-colour\]\[data-ui-folder-highlight\]::before\s*\{\s*background: var\(--ui-folder-ink\)/,
+      );
+      expect(css).toMatch(
+        /\.ui-tree__row\[aria-current\] \.ui-tree__count\s*\{\s*color: var\(--text\)/,
+      );
     });
 
     it('has no colour bar or setting-dependent rule any more (#440)', () => {
