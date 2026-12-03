@@ -56,6 +56,6 @@ export const CODE_ONLY_TOKENS: Readonly<Record<string, string>> = {
   'card-overlay': 'Translucent bar over a card preview: surface at 88%.',
   panel: 'Fill of a quiet list panel (the `panel` mixin): the card fill, no edge, in both themes.',
   'panel-hover':
-    'Row hover inside a quiet panel: surface-pressed in light (keeps 4.5:1 for muted text), surface-hover in dark.',
+    'Row hover inside a quiet panel: the card fill mixed 2.5% towards the text colour, so it follows --card-bg (keeps 4.5:1 for muted text).',
   'shadow-thumb': 'Soft lift under the range slider thumb.',
 };
