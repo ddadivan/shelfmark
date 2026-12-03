@@ -1,8 +1,8 @@
 @use 'ui' as *;
 
 // The lane is the strip's box, at most as wide as the sign-in panel (30rem); the cards' spots are
-// shares of it, from the seeded scatter of a 360 x 240 reference frame. It is 60px shorter than the
-// band, so the cards stay above the band's line.
+// shares of it, from the seeded scatter of a 360 x 300 reference frame: the whole band less its
+// bottom padding, so the cards fill it to the top and stay above the band's line.
 :host {
   // The preview drawings are light: the dark theme dims them (as on the desktop drift).
   --ui-card-image-filter: var(--preview-art-filter);
@@ -16,7 +16,7 @@
 .pc {
   position: relative;
   max-width: rem(480px);
-  height: rem(240px);
+  height: rem(300px);
   margin-inline: auto;
 }
 

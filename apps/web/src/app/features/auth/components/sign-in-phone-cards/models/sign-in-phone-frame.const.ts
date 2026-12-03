@@ -2,12 +2,13 @@ import type { SignInDriftFrame } from '../../sign-in-drift/models/sign-in-drift-
 
 /**
  * The strip on top of the phone and tablet sign-in as a reference frame (CSS pixels at a card
- * scale of 1): 360px, the narrowest phone, by 240px: the 300px band less 60px, so the cards that hang a little
- * over the lane's bottom edge (and float) stay above the band's line. A wider band only spreads the
- * cards further apart. One seed: changing it reshuffles the scatter; the unit test checks it.
+ * scale of 1): 360px, the narrowest phone, by 300px, the whole 320px band less its bottom padding,
+ * so the cards fill it up to the top (they may hang over it). The seed was picked for a loose,
+ * irregular fill with no rows; changing it reshuffles the scatter, the unit test checks it. A wider
+ * band only spreads the cards further apart.
  */
 export const SIGN_IN_PHONE_FRAME = {
   width: 360,
-  height: 240,
-  seeds: [20_261_114, 20_261_114],
+  height: 300,
+  seeds: [11_014, 11_014],
 } as const satisfies SignInDriftFrame;
