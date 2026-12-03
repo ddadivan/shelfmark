@@ -210,13 +210,13 @@ test.describe('side by side (mock API)', () => {
     await dragOver(page, page.locator('li.library__item').first(), rightHalf);
     await expect(rightHalf).toContainText('Move here');
     await expect(page.locator('.ui-tree__row--drop')).toHaveCount(0);
-    // The half has the drop look: a quiet fill and a soft 1.5px inset ring (author, Dec 3).
+    // The half has the drop look: a quiet fill and a soft 2px inset ring (author, Dec 3).
     const half = await rightHalf.evaluate((element) => {
       const style = element.ownerDocument.defaultView?.getComputedStyle(element);
       return { shadow: style?.boxShadow, fill: style?.backgroundColor };
     });
     expect(half.shadow).toContain('inset');
-    expect(half.shadow).toContain('1.5px');
+    expect(half.shadow).toContain('0px 0px 0px 2px');
     expect(half.fill).not.toBe('rgba(0, 0, 0, 0)');
 
     // The same folder through its sidebar row: that row is the target and the half stays quiet.

@@ -334,7 +334,7 @@ describe('TreeComponent', () => {
 
       for (const rule of [dropRow, zone]) {
         expect(rule).toContain('background: var(--drop-bg)');
-        expect(rule).toContain('box-shadow: inset 0 0 0 1.5px var(--drop-ring)');
+        expect(rule).toContain('box-shadow: inset 0 0 0 2px var(--drop-ring)');
         expect(rule).not.toMatch(/outline|border(?!-radius)/);
       }
     });

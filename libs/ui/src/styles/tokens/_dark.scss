@@ -104,7 +104,7 @@
   --panel-hover: color-mix(in srgb, var(--card-bg), var(--text) 2.5%);
 
   // Drop target (author, Dec 3, option B): a quiet neutral step well above the hover (4-6%) and
-  // the open row, plus a soft 1.5px inset ring (`drop-target` mixin), so the target reads while a
+  // the open row, plus a soft 2px inset ring (`drop-target` mixin), so the target reads while a
   // drag passes; the text stays `accent-text`.
   --drop-bg: color-mix(in srgb, var(--surface), var(--text) 12%);
   --drop-ring: color-mix(in srgb, var(--text) 45%, transparent);
