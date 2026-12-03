@@ -10,6 +10,7 @@
   --surface-hover: #26262b;
   --surface-pressed: #2f2f35;
   --pick: #3a3a42;
+  --row-current: var(--pick);
   --fill: rgb(255 255 255 / 6%);
   --fill-hover: rgb(255 255 255 / 8%);
   --line: rgb(255 255 255 / 0%);
@@ -60,22 +61,32 @@
   --glass: rgb(255 255 255 / 72%);
   --on-glass: #1c1c1f;
   --glass-line: var(--line-strong);
+
+  // Folder "open" tones (author, Dec 3): the fill of the open sidebar row of a coloured folder, a cleaner pastel of the folder hue than the tile (dark: the tile deepened with 6% of the ink).
   --folder-graphite: #d4d4d8;
   --folder-graphite-bg: #2a2a2e;
+  --folder-graphite-open: color-mix(in srgb, var(--folder-graphite-bg), var(--folder-graphite) 6%);
   --folder-sage: #a9cfa3;
   --folder-sage-bg: #22301f;
+  --folder-sage-open: color-mix(in srgb, var(--folder-sage-bg), var(--folder-sage) 6%);
   --folder-ocean: #9cc4e6;
   --folder-ocean-bg: #1b2b3a;
+  --folder-ocean-open: color-mix(in srgb, var(--folder-ocean-bg), var(--folder-ocean) 6%);
   --folder-plum: #d2b2de;
   --folder-plum-bg: #2e2135;
+  --folder-plum-open: color-mix(in srgb, var(--folder-plum-bg), var(--folder-plum) 6%);
   --folder-clay: #edb49a;
   --folder-clay-bg: #3a231a;
+  --folder-clay-open: color-mix(in srgb, var(--folder-clay-bg), var(--folder-clay) 6%);
   --folder-amber: #e6c27a;
   --folder-amber-bg: #332a12;
+  --folder-amber-open: color-mix(in srgb, var(--folder-amber-bg), var(--folder-amber) 6%);
   --folder-rose: #eda6bc;
   --folder-rose-bg: #3a1e27;
+  --folder-rose-open: color-mix(in srgb, var(--folder-rose-bg), var(--folder-rose) 6%);
   --folder-teal: #93d3cc;
   --folder-teal-bg: #16302e;
+  --folder-teal-open: color-mix(in srgb, var(--folder-teal-bg), var(--folder-teal) 6%);
 
   // Dark cards have no hairline and no shadow: a lighter fill sets them off, a hovered card lightens by 4%.
   --shadow-l1: none;

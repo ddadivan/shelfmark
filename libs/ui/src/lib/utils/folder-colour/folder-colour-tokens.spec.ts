@@ -6,6 +6,7 @@ describe('folderColourTokens', () => {
     expect(folderColourTokens('ocean')).toEqual({
       ink: 'var(--folder-ocean)',
       tint: 'var(--folder-ocean-bg)',
+      open: 'var(--folder-ocean-open)',
     });
   });
 
@@ -14,6 +15,7 @@ describe('folderColourTokens', () => {
     expect(folderColourTokens('#3a7bd5')).toEqual({
       ink: `light-dark(${shades?.light.glyph}, ${shades?.dark.glyph})`,
       tint: `light-dark(${shades?.light.tile}, ${shades?.dark.tile})`,
+      open: `light-dark(${shades?.light.open}, ${shades?.dark.open})`,
     });
   });
 

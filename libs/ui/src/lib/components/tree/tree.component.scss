@@ -1,7 +1,7 @@
 @use '../../../styles/ui' as *;
 
 // Sidebar navigation (Tree spec). Rows are 14 / 22 text (`secondary`), icons 16px in `text-muted`; folder rows have a 22px `ui-folder-icon` tile. Rows are `--row-nav` 36px (44px on a phone or touch), 14px sides, each level indents 16px
-// through `--ui-tree-level`, the active row is `surface-pressed` at weight 500, children open by `grid-template-rows`.
+// through `--ui-tree-level`, the active row is `row-current` at weight 500, children open by `grid-template-rows`.
 
 :host {
   position: relative;
@@ -200,16 +200,17 @@
   align-items: center;
 }
 
-// Active row: `surface-pressed`, weight 500, the name and the count in `text` (the muted count was
-// 4.33:1 on a tint), marked by the bar at its start (`open-row-bar`).
+// Active row: `row-current` (author, Dec 3: `surface-pressed` hardly differed from the hover), weight 500, the name and the count in `text` (the muted count was
+// 4.33:1 on a tint), marked on a folder row by the bar at its start (`open-row-bar`).
 .ui-tree__row {
-  @include open-row-bar;
+  // Only a folder row gets the bar; nav rows (All links, Favorites, Tags ...) keep the fill (author, Dec 3).
+  @include open-row-bar('.ui-tree__row--folder[aria-current]');
 }
 
 .ui-tree__row[aria-current] {
   font-weight: 500;
   color: var(--text);
-  background: var(--surface-pressed);
+  background: var(--row-current);
 
   .ui-tree__count {
     color: var(--text);

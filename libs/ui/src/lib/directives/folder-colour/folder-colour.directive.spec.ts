@@ -34,14 +34,17 @@ describe('FolderColourDirective', () => {
     expect(div.hasAttribute('data-ui-folder-colour')).toBe(true);
     expect(div.style.getPropertyValue('--ui-folder-ink')).toBe('var(--folder-rose)');
     expect(div.style.getPropertyValue('--ui-folder-tint')).toBe('var(--folder-rose-bg)');
+    expect(div.style.getPropertyValue('--ui-folder-open')).toBe('var(--folder-rose-open)');
   });
 
   it('sets readable shades of an own colour and clears them again', () => {
     const { div, set } = setup();
     set('#3a7bd5');
     expect(div.style.getPropertyValue('--ui-folder-tint')).toContain('light-dark(');
+    expect(div.style.getPropertyValue('--ui-folder-open')).toContain('light-dark(');
     set('graphite');
     expect(div.hasAttribute('data-ui-folder-colour')).toBe(false);
     expect(div.style.getPropertyValue('--ui-folder-ink')).toBe('');
+    expect(div.style.getPropertyValue('--ui-folder-open')).toBe('');
   });
 });
