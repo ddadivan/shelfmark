@@ -40,9 +40,8 @@
   color: var(--text-muted);
 }
 
-// The done state: the scene straight on the dialog, centred (160px square).
+// The done state: the scene straight on the dialog, centred, at the illustration's own size
+// (240px, 160px on a phone).
 .backfill__scene {
-  --ui-illustration-size: #{rem(160px)};
-
   align-self: center;
 }

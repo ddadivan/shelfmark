@@ -102,6 +102,17 @@ describe('IllustrationComponent', () => {
     );
   });
 
+  it('clips the thrown trash card above the rim, with an id of its own per instance', () => {
+    const a = render({ name: 'empty-trash' }).host;
+    const b = render({ name: 'empty-trash' }).host;
+    const clipId = (h: HTMLElement) => h.querySelector('clipPath')?.getAttribute('id');
+    expect(clipId(a)).toBeTruthy();
+    expect(clipId(a)).not.toBe(clipId(b));
+    const group = a.querySelector('.ui-illustration__toss')?.parentElement;
+    expect(group?.getAttribute('clip-path')).toBe(`url(#${clipId(a)})`);
+    expect(group?.classList.contains('ui-illustration__toss')).toBe(false);
+  });
+
   it('uses the sage tokens on every scene but error, which takes danger', () => {
     for (const name of ILLUSTRATION_NAMES) {
       const { host } = render({ name });
@@ -227,17 +238,20 @@ describe('IllustrationComponent', () => {
       expect(css).toMatch(/container-type:\s*inline-size/);
       expect(css).toMatch(/--ill-w-line:\s*clamp\(0\.125rem,\s*1\.04cqi,\s*0\.15625rem\)/);
       expect(css).toMatch(/--ill-w-handle:\s*clamp\(0\.28125rem,\s*2\.5cqi,\s*0\.375rem\)/);
-      expect(css).toMatch(/--ill-w-edge:\s*1;/);
-      expect(css).toMatch(/--ill-w-dash:\s*1\.5;/);
+      expect(css).not.toContain('--ill-w-edge');
+      expect(css).not.toContain('--ill-w-dash');
       expect(css).toMatch(/\.ui-illustration__card[^{]*\{[^}]*vector-effect:\s*non-scaling-stroke/);
       expect(css).toMatch(/stroke-linecap:\s*round/);
     });
 
     it('colours objects neutral and the focus detail sage, from tokens', () => {
       expect(css).toMatch(
-        /\.ui-illustration__card\s*\{[^}]*fill:\s*var\(--surface\)[^}]*stroke:\s*var\(--line-strong\)/,
+        /\.ui-illustration__card,\s*\.ui-illustration__ink\s*\{[^}]*fill:\s*var\(--surface\)[^}]*stroke:\s*var\(--text-muted\)[^}]*stroke-width:\s*var\(--ill-w-line\)/,
       );
-      expect(css).toMatch(/\.ui-illustration__line\s*\{[^}]*fill:\s*var\(--surface-pressed\)/);
+      expect(css).not.toContain('--line-strong');
+      expect(css).toMatch(
+        /\.ui-illustration__line\s*\{[^}]*fill:\s*color-mix\([^}]*var\(--text-muted\)/,
+      );
       expect(css).toMatch(/\.ui-illustration__ink\s*\{[^}]*stroke:\s*var\(--text-muted\)/);
       expect(css).toMatch(/\.ui-illustration__accent\s*\{[^}]*fill:\s*var\(--ai\)/);
       expect(css).toMatch(/\.ui-illustration__accent-tint\s*\{[^}]*fill:\s*var\(--ai-bg\)/);
@@ -262,8 +276,14 @@ describe('IllustrationComponent', () => {
 
     it('loops every moving part forever with ui-ill keyframes', () => {
       const active = loopRules.filter((r) => !r.includes('animation: none'));
-      expect(active).toHaveLength(17);
+      expect(active).toHaveLength(18);
       for (const rule of active) {
+        // The trash throw (lid and card) is a one-shot even in loop mode.
+        if (/ui-ill-(lid|toss) /.test(rule)) {
+          expect(rule).toMatch(/ 1 \w+ both;/);
+          expect(rule).not.toContain('infinite');
+          continue;
+        }
         expect(rule).toContain('infinite');
         expect(rule).toMatch(/animation:\s*ui-ill-[a-z-]+ /);
         const seconds = Number(/ (\d+(?:\.\d+)?)s /.exec(rule)?.[1]);
@@ -290,10 +310,14 @@ describe('IllustrationComponent', () => {
 
     it('pauses the clock of both modes, without touching the drawing', () => {
       const paused = css.split('}').filter((r) => r.includes('ui-illustration--paused'));
-      expect(paused.length).toBe(25);
+      expect(paused.length).toBe(27);
       for (const rule of paused) {
         expect(rule).toContain('animation-play-state: paused');
       }
+    });
+
+    it('hides the thrown card at rest, so none and reduced motion show the empty closed bin', () => {
+      expect(css).toMatch(/\.ui-illustration__toss\s*\{[^}]*opacity:\s*0/);
     });
 
     it('has no rule for the none mode', () => {
@@ -302,7 +326,7 @@ describe('IllustrationComponent', () => {
 
     it('removes every animation under reduced motion (OS and the app setting)', () => {
       const reduced = mediaBlocks(css, /prefers-reduced-motion:\s*reduce/);
-      expect(reduced).toHaveLength(25);
+      expect(reduced).toHaveLength(27);
       for (const block of reduced) {
         expect(block).toMatch(/animation: none;/);
       }

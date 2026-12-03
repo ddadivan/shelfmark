@@ -66,10 +66,6 @@
   place-items: center;
 }
 
-.ui-drop-zone__illustration {
-  --ui-illustration-size: #{rem(160px)};
-}
-
 .ui-drop-zone__copy {
   display: flex;
   flex-direction: column;

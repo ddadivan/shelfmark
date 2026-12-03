@@ -50,15 +50,30 @@ $illustration-parts: (
     'direction': normal,
     'box': fill-box,
   ),
+  // The trash "throw away" moment: a card flies in, the lid lifts and closes. It is a one-shot in
+  // every mode (`oneshot`): it plays once when the scene appears and rests on the still frame
+  // (closed bin, no card).
   'lid': (
-    'duration': 1.6s,
-    'timing': $illustration-ease,
-    'direction': alternate,
+    'duration': 1.4s,
+    'timing': var(--ease-in-out),
+    'direction': normal,
     'origin': (
       34,
       36,
     ),
     'once': true,
+    'oneshot': true,
+  ),
+  'toss': (
+    'duration': 1.4s,
+    'timing': var(--ease-out),
+    'direction': normal,
+    'origin': (
+      60,
+      20,
+    ),
+    'once': true,
+    'oneshot': true,
   ),
   'hand': (
     'duration': 5s,
@@ -202,13 +217,55 @@ $illustration-parts: (
     }
   }
 
+  // The lid lifts before the card arrives, holds while it drops in, then closes.
   @keyframes ui-ill-lid {
-    from {
+    0%,
+    14% {
       transform: rotate(0);
     }
 
-    to {
-      transform: rotate(-12deg);
+    34%,
+    62% {
+      transform: rotate(-18deg);
+    }
+
+    82%,
+    100% {
+      transform: rotate(0);
+    }
+  }
+
+  // A link card flies in from the upper right in an arc, drops into the bin and is gone. The
+  // clip above the bin's rim hides it once it is inside; it rests invisible.
+  @keyframes ui-ill-toss {
+    0% {
+      opacity: 0;
+      transform: translate(illustration-unit(36), illustration-unit(-6)) rotate(22deg);
+    }
+
+    12% {
+      opacity: 1;
+    }
+
+    28% {
+      transform: translate(illustration-unit(20), illustration-unit(-14)) rotate(14deg);
+    }
+
+    50% {
+      opacity: 1;
+      transform: translate(0, illustration-unit(-4)) rotate(2deg);
+      animation-timing-function: var(--ease-in);
+    }
+
+    74% {
+      opacity: 1;
+      transform: translate(0, illustration-unit(46)) rotate(0);
+    }
+
+    75%,
+    100% {
+      opacity: 0;
+      transform: translate(0, illustration-unit(46)) rotate(0);
     }
   }
 
