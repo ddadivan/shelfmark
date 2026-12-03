@@ -94,9 +94,8 @@
   color: var(--text-muted);
 }
 
-// Drop target while a link is dragged over the tile (DragDrop spec): sage fill and a 2px sage ring.
+// Drop target while a link is dragged over the tile (DragDrop spec): quiet neutral fill (`--drop-bg`), no ring.
 :host(.folder-tile--drop) .folder-tile__link {
   color: var(--accent-text);
-  background: var(--accent-bg);
-  box-shadow: inset 0 0 0 2px var(--accent);
+  background: var(--drop-bg);
 }

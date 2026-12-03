@@ -6,8 +6,12 @@
 }
 
 .ui-tree__row--folder[aria-current][data-ui-folder-colour][data-ui-folder-highlight] {
-  .ui-tree__twist,
-  .ui-tree__count {
+  .ui-tree__twist {
     color: var(--text-muted);
+  }
+
+  // The open row's count is `text`, never muted (4.5:1 on the full tint).
+  .ui-tree__count {
+    color: var(--text);
   }
 }

@@ -312,7 +312,8 @@ describe('TreeComponent', () => {
       const css = compileScss('lib/components/tree/tree.component.scss');
       const REDUCED = /prefers-reduced-motion: reduce/;
       const base = withoutMedia(css, REDUCED);
-      const dropRow = /\.ui-tree__row--drop\s*\{([^}]*)\}/.exec(base)?.[1] ?? '';
+      const dropRow =
+        /\.ui-tree__row\.ui-tree__row--drop:hover\s*\{([^}]*)\}/.exec(base)?.[1] ?? '';
       const badge = [...base.matchAll(/(?:^|\})\s*\.ui-tree__drop-badge\s*\{([^}]*)\}/g)]
         .map((match) => match[1])
         .join('\n');
@@ -323,6 +324,18 @@ describe('TreeComponent', () => {
       expect(mediaBlocks(css, REDUCED).join('\n')).toMatch(
         /\.ui-tree__drop-badge\s*\{\s*animation:\s*none/,
       );
+    });
+
+    it('draws the drop target as a quiet fill without a ring, also on the heading zone (Dec 3)', () => {
+      const css = compileScss('lib/components/tree/tree.component.scss');
+      const dropRow = /\.ui-tree__row\.ui-tree__row--drop:hover\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+      const zone =
+        /\.ui-tree__section\[data-ui-tree-top-drop-active\]\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+
+      for (const rule of [dropRow, zone]) {
+        expect(rule).toContain('background: var(--drop-bg)');
+        expect(rule).not.toMatch(/box-shadow|outline|border(?!-radius)/);
+      }
     });
 
     it('reorders with a line: 2px accent, rounded, no dot, takes no room; rows hold still (#315)', () => {
@@ -1039,6 +1052,28 @@ describe('TreeComponent', () => {
       );
       expect(open).toContain('font-weight: 600');
       expect(open).toMatch(/background: var\(--ui-folder-tint\)/);
+      expect(open).not.toContain('outline');
+      expect(
+        rule(
+          /\.ui-tree__row--folder\[data-ui-folder-colour\]\[data-ui-folder-highlight\]\s*\{[^}]*\}/,
+        ),
+      ).not.toContain('outline');
+    });
+
+    it('marks the open row with a 3px rounded bar at its start, the folder ink on a highlighted one (Dec 3)', () => {
+      const css = compileScss('lib/components/tree/tree.component.scss');
+      const bar = /\.ui-tree__row\[aria-current\]::before\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+      expect(bar).toMatch(/inline-size:\s*0\.1875rem/);
+      expect(bar).toContain('inset-inline-start: 0.25rem');
+      expect(bar).toContain('background: var(--text)');
+      expect(bar).toContain('border-radius: var(--radius-full)');
+      expect(bar).not.toMatch(/transition|animation/);
+      expect(css).toMatch(
+        /\.ui-tree__row\[aria-current\]\[data-ui-folder-colour\]\[data-ui-folder-highlight\]::before\s*\{\s*background: var\(--ui-folder-ink\)/,
+      );
+      expect(css).toMatch(
+        /\.ui-tree__row\[aria-current\] \.ui-tree__count\s*\{\s*color: var\(--text\)/,
+      );
     });
 
     it('has no colour bar or setting-dependent rule any more (#440)', () => {

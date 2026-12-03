@@ -59,5 +59,7 @@ export const CODE_ONLY_TOKENS: Readonly<Record<string, string>> = {
     'Row hover inside a quiet panel: the card fill mixed 2.5% towards the text colour, so it follows --card-bg (keeps 4.5:1 for muted text).',
   'shadow-bar':
     'Soft lift under the action bars that float at the bottom of a page (selection bars): quieter than shadow-l2.',
+  'drop-bg':
+    'Drop target fill (sidebar rows, the heading zone, folder tiles, split halves): surface mixed 12% towards the text colour, no ring (author, Dec 3).',
   'shadow-thumb': 'Soft lift under the range slider thumb.',
 };

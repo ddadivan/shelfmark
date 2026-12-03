@@ -187,7 +187,7 @@ describe('SplitRightHalfComponent', () => {
     expect(feed.loadMore).toHaveBeenCalled();
   });
 
-  it('shows the accent ring and "Move here" only while a drag is over the half', async () => {
+  it('shows the drop state and "Move here" only while a drag is over the half', async () => {
     const { element, fixture, treeTarget } = await setup();
     expect(element.querySelector('.split-right--target')).toBeNull();
     expect(element.querySelector('ui-badge')).toBeNull();
