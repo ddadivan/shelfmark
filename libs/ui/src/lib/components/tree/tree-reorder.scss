@@ -7,7 +7,7 @@
 // pointer; it never shows together with the "into" highlight. CDK still sorts in its model and
 // would slide the siblings and its placeholder with inline transforms; `uiTreeReorderList`
 // removes them after each sort step (`holdRowsStill`), so the placeholder stays where the row
-// was as a faint ghost of it (one row tall: the list keeps its height and nothing below moves).
+// was as a ghost of it (the row's own look at 0.7 opacity on a quiet fill) (one row tall: the list keeps its height and nothing below moves).
 // The dragged row follows the pointer as a small floating card.
 .ui-tree__list {
   @include reorder-drop-line;
@@ -23,26 +23,17 @@
 }
 
 .ui-tree__drop-slot {
-  display: flex;
-  gap: var(--space-2);
-  align-items: center;
-  box-sizing: border-box;
-  min-height: rem(36px);
-  padding-block: 0;
-  padding-inline: calc(#{rem(10px)} + (var(--ui-tree-level, 1) - 1) * #{rem(16px)}) rem(10px);
-  font-size: var(--font-size-secondary);
-  line-height: rem(20px);
-  color: var(--text-muted);
   list-style: none;
-  opacity: 0.45;
+}
 
-  @include phone {
-    min-height: rem(44px);
-  }
-
-  @include coarse {
-    min-height: rem(44px);
-  }
+// The slot holds a real row's classes (`.ui-tree__row--ghost`), so its height, padding with the
+// level indent, gap, twisty space, glyph and type are the row's own. It reads as the row's old
+// place: content at 0.7 opacity on a quiet fill, and it takes no pointer.
+.ui-tree__row--ghost {
+  pointer-events: none;
+  cursor: default;
+  background: var(--fill);
+  opacity: 0.7;
 }
 
 // The preview's top-left corner is at the pointer: the card is offset so the pointer sits at its
@@ -51,21 +42,12 @@
   pointer-events: none;
 }
 
+// The same row (type, glyph, `--row-nav` height), lifted: surface, shadow and a small tilt.
 .ui-tree__reorder-card {
-  @include type(body);
-
-  display: flex;
-  gap: var(--space-2);
-  align-items: center;
-  max-width: rem(240px);
-  min-height: rem(36px);
-  padding-inline: var(--space-2-5) rem(14px);
-  font-size: var(--font-size-label);
+  max-inline-size: rem(280px);
   font-weight: 500;
-  line-height: rem(20px);
   color: var(--text);
   background: var(--surface);
-  border-radius: var(--radius-sm);
   box-shadow: var(--shadow-float);
   transform: translate(rem(-12px), -50%) rotate(-1.5deg);
 
