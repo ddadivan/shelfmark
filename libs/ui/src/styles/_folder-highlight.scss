@@ -8,9 +8,11 @@
 // or a plain row stays as it is. Tints are the tile colours, so the text keeps 4.5:1 on both bases.
 // - at rest: a soft tint of the folder colour, also when the folder is not open;
 // - hover and keyboard focus (`$focus`): a slightly stronger tint of the same colour, never the grey hover;
-// - open (`$current`, the selector suffix of the open row): the tint deepened with 18% of the folder ink
-//   (author, Dec 3: the plain tint was too close to the rest tint), 26% on hover and focus; plain text
-//   colour (text keeps at least 5.6:1 on it in both themes), bolder text;
+// - open (`$current`, the selector suffix of the open row): the folder's own "open" tone
+//   `--ui-folder-open` (`--folder-<name>-open`: a cleaner, more saturated pastel of the same hue in
+//   light, the tile deepened with 6% of the ink in dark; author, Dec 3), 8% of the ink deeper on hover
+//   and focus (in oklch); plain text colour, bolder text. A coloured open row that is NOT highlighted
+//   wears the same open tone (its text weight stays the row's own);
 //   the bar of `open-row-bar` marks it (no outline: author, Dec 3).
 // `$except` (a `:not(...)` selector) keeps all of it off a row in another state, e.g. a drop target
 // (`drop-target` must win over the tint, hover and open rows).
@@ -27,18 +29,29 @@
     }
   }
 
-  &#{$current}[data-ui-folder-colour][data-ui-folder-highlight]#{$except} {
-    font-weight: 600;
-    color: var(--text);
-    background: color-mix(in srgb, var(--ui-folder-tint), var(--ui-folder-ink) 18%);
+  // Highlighted or not, an open coloured row wears its open tone. With no `$current` (the style
+  // dialog's preview row, always "open") only the highlighted row does.
+  $open-selector: if(
+    $current == '',
+    '&[data-ui-folder-colour][data-ui-folder-highlight]#{$except}',
+    '&#{$current}[data-ui-folder-colour]#{$except}'
+  );
+
+  #{$open-selector} {
+    background: var(--ui-folder-open);
 
     @include hover {
-      background: color-mix(in srgb, var(--ui-folder-tint), var(--ui-folder-ink) 26%);
+      background: color-mix(in oklch, var(--ui-folder-open), var(--ui-folder-ink) 8%);
     }
 
     &#{$focus} {
-      background: color-mix(in srgb, var(--ui-folder-tint), var(--ui-folder-ink) 26%);
+      background: color-mix(in oklch, var(--ui-folder-open), var(--ui-folder-ink) 8%);
     }
+  }
+
+  &#{$current}[data-ui-folder-colour][data-ui-folder-highlight]#{$except} {
+    font-weight: 600;
+    color: var(--text);
   }
 }
 

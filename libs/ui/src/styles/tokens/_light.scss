@@ -11,6 +11,7 @@
   --surface-hover: #f5f5f5;
   --surface-pressed: #f0f0f0;
   --pick: #eaeaee;
+  --row-current: #e3e3e6;
   --fill: rgb(0 0 0 / 4%);
   --fill-hover: rgb(0 0 0 / 6%);
   --line: rgb(0 0 0 / 8%);
@@ -76,22 +77,31 @@
   --glass-line: var(--line-strong);
 
   // Folder colours: glyph on tile; graphite is the default.
+  // Folder "open" tones (author, Dec 3): the fill of the open sidebar row of a coloured folder, a cleaner pastel of the folder hue than the tile (dark: the tile deepened with 6% of the ink).
   --folder-graphite: #3a3a3f;
   --folder-graphite-bg: #ececea;
+  --folder-graphite-open: #e4e4e2;
   --folder-sage: #3f6b3b;
   --folder-sage-bg: #e3eedf;
+  --folder-sage-open: #d3e8cb;
   --folder-ocean: #24577f;
   --folder-ocean-bg: #ddeaf4;
+  --folder-ocean-open: #cce2f4;
   --folder-plum: #6a3d7a;
   --folder-plum-bg: #efe3f3;
+  --folder-plum-open: #e6d6f1;
   --folder-clay: #8f4423;
   --folder-clay-bg: #f6e4da;
+  --folder-clay-open: #f6d8c8;
   --folder-amber: #7a5605;
   --folder-amber-bg: #f6ebcf;
+  --folder-amber-open: #f8e4ab;
   --folder-rose: #96304f;
   --folder-rose-bg: #f7e0e7;
+  --folder-rose-open: #f6d3de;
   --folder-teal: #1f6460;
   --folder-teal-bg: #daefec;
+  --folder-teal-open: #c8e9e4;
 
   // Elevation: flat at rest. A resting card is set off by its hairline (`line` as a 1px ring).
   // Shelf `shadow-l1` and `highlight`: resting cards have no shadow (the hairline below sets them

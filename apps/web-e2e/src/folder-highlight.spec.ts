@@ -114,6 +114,15 @@ test.describe('per-folder highlight (mock API)', () => {
     expect(mark.colour).toBe(mark.ink);
     expect(mark.outline).toBe('none');
     expect(mark.count).toBe(mark.text);
+
+    // A nav row (Unsorted) fills when open but has no bar (author, Dec 3).
+    const nav = page.getByRole('treeitem', { name: /^Unsorted\b/ });
+    await nav.click();
+    await expect(nav).toHaveAttribute('aria-current', /.+/);
+    const navBar = await nav.evaluate(
+      (element) => element.ownerDocument.defaultView?.getComputedStyle(element, '::before').content,
+    );
+    expect(navBar === 'none' || navBar === 'normal').toBe(true);
   });
 
   test(

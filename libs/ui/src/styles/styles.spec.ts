@@ -523,6 +523,28 @@ describe('folder colour contrast (WCAG AA 4.5:1)', () => {
   });
 });
 
+describe('folder open tones (author, Dec 3)', () => {
+  it('keeps text 4.5:1 on every light open tone and on the plain open row', () => {
+    for (const colour of FOLDER_COLOURS) {
+      const ratio = contrast(tokenHex('light', 'text'), tokenHex('light', `folder-${colour}-open`));
+      expect(ratio, colour).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(tokenHex('light', 'row-current')).toBe('#e3e3e6');
+    expect(contrast(tokenHex('light', 'text'), '#e3e3e6')).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(FOLDER_COLOURS)('dark %s open tone is the tile deepened with 6%% of the ink', (name) => {
+    const out = css(':root { @include dark; }');
+    expect(out).toContain(
+      `--folder-${name}-open: color-mix(in srgb, var(--folder-${name}-bg), var(--folder-${name}) 6%)`,
+    );
+  });
+
+  it('dark plain open row is pick', () => {
+    expect(css(':root { @include dark; }')).toContain('--row-current: var(--pick)');
+  });
+});
+
 describe('empty-state scenes (no disc)', () => {
   it('draws the scene edges and key shapes at 3:1 on the page and the surface (WCAG 1.4.11)', () => {
     for (const theme of ['light', 'dark'] as const) {

@@ -1,6 +1,6 @@
 @use '../../../styles/ui' as *;
 
-// Highlighted folders (#440): a soft background in the folder colour, stronger when open.
+// Highlighted folders (#440): a soft background in the folder colour; open, the folder's own open tone (`--ui-folder-open`).
 .ui-tree__row--folder {
   @include folder-highlight('[aria-current]', ':focus-visible', ':not(.ui-tree__row--drop)');
 }
@@ -10,7 +10,7 @@
     color: var(--text-muted);
   }
 
-  // The open row's count is `text`, never muted (at least 5.6:1 on the deepened tint).
+  // The open row's count is `text`, never muted (at least 5.6:1 on the open tone).
   .ui-tree__count {
     color: var(--text);
   }

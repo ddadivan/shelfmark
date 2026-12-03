@@ -52,8 +52,9 @@
     background: var(--ui-row-hover, var(--surface-hover));
   }
 
+  // The open row: like an open tree row (`row-current`).
   &:has(.is-active) {
-    background: var(--accent-bg);
+    background: var(--row-current);
   }
 
   &:has(.pinned__link:focus-visible) {
@@ -61,7 +62,7 @@
   }
 
   &:has(.is-active):has(.pinned__link:focus-visible) {
-    background: var(--accent-bg);
+    background: var(--row-current);
   }
 }
 
