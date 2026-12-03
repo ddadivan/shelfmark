@@ -905,7 +905,8 @@
           "reminders": "Non puoi rilasciarlo qui — Oggi e Promemoria elencano link, non cartelle",
           "trash": "Non puoi rilasciarlo qui — usa Elimina per spostare una cartella nel cestino",
           "pinned": "Non puoi rilasciarlo qui — fissa una cartella dal suo menu",
-          "inside": "Non puoi rilasciarlo qui — una cartella non può andare nella sua stessa sottocartella"
+          "inside": "Non puoi rilasciarlo qui — una cartella non può andare nella sua stessa sottocartella",
+          "outside": "Non puoi rilasciarlo qui — rilascia la cartella su un’altra cartella, o su «Cartelle» per portarla al livello più alto"
         }
       }
     },

@@ -365,4 +365,56 @@ test.describe('drag a folder into another folder (mock API)', () => {
     await page.mouse.up();
     await expect(treeRow(page, ANGULAR)).toHaveAttribute('aria-level', '2');
   });
+
+  /** The cursor of the element under the viewport point. */
+  const cursorAt = (page: Page, x: number, y: number) =>
+    page.evaluate(
+      ([px, py]) => {
+        const element = document.elementFromPoint(px, py);
+        return element ? element.ownerDocument.defaultView?.getComputedStyle(element).cursor : null;
+      },
+      [x, y],
+    );
+
+  test('a folder dragged into the main area shows the no-drop cursor and toast, drops nothing, and a folder row is valid again', async ({
+    page,
+  }) => {
+    const before = await folderRows(page);
+    // Straight out to the right, so no fixed row (with its own toast) is crossed on the way.
+    const angular = (await treeRow(page, ANGULAR).boundingBox())!;
+    const startX = angular.x + angular.width / 2;
+    const y = angular.y + angular.height / 2;
+    const x = 700;
+    await page.mouse.move(startX, y);
+    await page.mouse.down();
+    await page.mouse.move(startX, y + 8, { steps: 4 });
+    await page.mouse.move(x, y, { steps: 12 });
+    await expect(
+      page.locator('ui-toast').filter({ hasText: 'drop a folder on another folder' }),
+    ).toHaveCount(1);
+    await expect.poll(() => cursorAt(page, x, y)).toBe('no-drop');
+    // Elsewhere on the page, the toast is not shown again and the cursor stays.
+    await page.mouse.move(x + 200, y + 150, { steps: 4 });
+    expect(await cursorAt(page, x + 200, y + 150)).toBe('no-drop');
+    await expect(page.locator('ui-toast').filter({ hasText: 'another folder' })).toHaveCount(1);
+
+    // Back onto a valid place: the normal cursor and the drop line.
+    const reading = (await treeRow(page, READING).boundingBox())!;
+    const rx = reading.x + reading.width / 2;
+    // The top edge of Reading: Angular would land before it, at the top level (the drop line).
+    const ry = reading.y + reading.height * 0.1;
+    await page.mouse.move(rx, ry, { steps: 8 });
+    await lineWhen(page, true);
+    await expect(page.locator('.ui-tree__row--no-drop')).toHaveCount(0);
+    expect(await cursorAt(page, rx, ry)).not.toBe('no-drop');
+    await expect(page.locator('html')).not.toHaveClass(/folder-drag-no-drop/);
+
+    // Out again and release: nothing changes.
+    await page.mouse.move(x, y, { steps: 8 });
+    await expect.poll(() => cursorAt(page, x, y)).toBe('no-drop');
+    await page.mouse.up();
+    await expect(page.locator('html')).not.toHaveClass(/folder-drag-no-drop/);
+    await expect(treeRow(page, ANGULAR)).toHaveAttribute('aria-level', '2');
+    await expect.poll(() => folderRows(page)).toEqual(before);
+  });
 });

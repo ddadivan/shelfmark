@@ -404,7 +404,7 @@ export class TreeComponent {
   /** A drag ended: the row lands where the pointer is (`resolveMoveTarget`), CDK's index is not used. */
   protected onDropped(drop: TreeReorderDrop): void {
     this.menu.dragging = false;
-    const target = this.targetAt(drop.point).target;
+    const { target } = this.targetAt(drop.point);
     this.draggedId.set(null);
     this.setMoveTarget(null, null);
     this.reorderEnded.emit();
@@ -434,10 +434,11 @@ export class TreeComponent {
 
   /** The pointer moved while a folder row is dragged: where it would land, and the one indicator for it. */
   protected onPointerMoved(point: TreePoint): void {
-    const { target, zone } = this.targetAt(point);
+    const { target, zone, onPlace } = this.targetAt(point);
     this.setMoveTarget(target, zone);
     this.reorderMoved.emit({
       point,
+      onPlace,
       refusedId: target?.kind === TREE_MOVE_KIND.Refused ? target.rowId : null,
     });
   }
@@ -461,16 +462,20 @@ export class TreeComponent {
     }
   }
 
-  private targetAt(point: TreePoint): { target: TreeMoveTarget | null; zone: Element | null } {
+  private targetAt(point: TreePoint): {
+    target: TreeMoveTarget | null;
+    zone: Element | null;
+    onPlace: boolean;
+  } {
     const dragged = this.draggedId();
     if (dragged === null || !this.reorderable()) {
-      return { target: null, zone: null };
+      return { target: null, zone: null, onPlace: false };
     }
     const { hit, zone } = this.hitAt(point);
     const target = resolveMoveTarget(dragged, hit, this.places(), (parentId) =>
       this.siblingsOf(parentId),
     );
-    return { target, zone };
+    return { target, zone, onPlace: hit.heading || hit.rowId !== null };
   }
 
   /**

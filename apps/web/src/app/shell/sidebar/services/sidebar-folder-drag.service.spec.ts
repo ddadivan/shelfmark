@@ -6,6 +6,9 @@ import { ToastService, type ToastOptions } from '@shelfmark/ui';
 import { Subject } from 'rxjs';
 import { LINKS_SCOPE } from '../../../features/links/models/links-scope.const';
 import { NoDropToastService } from '../../../features/links/services/no-drop-toast.service';
+import { FOLDER_NO_DROP_CURSOR_CLASS } from '../models/folder-no-drop-cursor-class.const';
+import { FOLDER_NO_DROP_OUTSIDE_ID } from '../models/folder-no-drop-outside-id.const';
+import { FOLDER_NO_DROP_OUTSIDE_KEY } from '../models/folder-no-drop-outside-key.const';
 import { FOLDER_NO_DROP_INSIDE_KEY } from '../models/folder-no-drop-inside-key.const';
 import { FOLDER_NO_DROP_PINNED_ID } from '../models/folder-no-drop-pinned-id.const';
 import { FOLDER_NO_DROP_PINNED_KEY } from '../models/folder-no-drop-pinned-key.const';
@@ -53,7 +56,18 @@ function setup(realToast = false) {
     return inside(row);
   };
   const pinned = () => inside(doc.createElement('app-sidebar-pinned'));
-  const at = (refusedId: string | null = null) => ({ point: { x: 5, y: 5 }, refusedId });
+  // `onPlace`: the tree found a folder row or the top-level zone under the pointer.
+  const at = (refusedId: string | null = null, onPlace = true) => ({
+    point: { x: 5, y: 5 },
+    refusedId,
+    onPlace,
+  });
+  const page = (selector: string): Element => {
+    const outer = doc.createElement('div');
+    outer.className = selector;
+    doc.body.appendChild(outer);
+    return outer;
+  };
   return {
     drag: TestBed.inject(SidebarFolderDragService),
     explain,
@@ -62,6 +76,7 @@ function setup(realToast = false) {
     treeRow,
     pinned,
     at,
+    page,
     events,
     shown,
   };
@@ -109,13 +124,13 @@ describe('SidebarFolderDragService', () => {
     expect(drag.treeNoDropIds()).toEqual([]);
   });
 
-  it('names nothing over a folder row, the heading or empty space', () => {
+  it('names nothing over a folder row or the heading, or with no element under the pointer', () => {
     const { drag, explain, under, treeRow, at } = setup();
     drag.start();
     under.mockReturnValue(treeRow('some-folder-uuid'));
     drag.move(at());
     under.mockReturnValue(null);
-    drag.move(at());
+    drag.move(at(null, false));
     expect(explain).not.toHaveBeenCalled();
     expect(drag.treeNoDropIds()).toEqual([]);
     expect(drag.pinnedNoDrop()).toBe(false);
@@ -173,7 +188,7 @@ describe('SidebarFolderDragService', () => {
     drag.start();
     drag.move(at());
     const ids = drag.treeNoDropIds();
-    drag.move({ point: { x: 9, y: 9 }, refusedId: null });
+    drag.move({ point: { x: 9, y: 9 }, refusedId: null, onPlace: true });
     expect(drag.treeNoDropIds()).toBe(ids);
     under.mockReturnValue(null);
     drag.move(at());
@@ -215,5 +230,77 @@ describe('SidebarFolderDragService', () => {
     drag.start();
     drag.move(at());
     expect(shown).toHaveLength(3);
+  });
+
+  describe('places outside the folder tree', () => {
+    const rootClass = () =>
+      document.documentElement.classList.contains(FOLDER_NO_DROP_CURSOR_CLASS);
+
+    afterEach(() => {
+      document.documentElement.classList.remove(FOLDER_NO_DROP_CURSOR_CLASS);
+    });
+
+    it('is one place for the page, the top bar and the rest of the sidebar, with the cursor class', () => {
+      const { drag, explain, under, page, at } = setup();
+      drag.start();
+      for (const name of ['card', 'toolbar', 'sidebar__logo']) {
+        under.mockReturnValue(page(name));
+        drag.move(at(null, false));
+        expect(rootClass()).toBe(true);
+      }
+      expect(explain).toHaveBeenCalledTimes(3);
+      expect(explain).toHaveBeenCalledWith(FOLDER_NO_DROP_OUTSIDE_ID, FOLDER_NO_DROP_OUTSIDE_KEY);
+      expect(explain.mock.calls.every(([id]) => id === FOLDER_NO_DROP_OUTSIDE_ID)).toBe(true);
+      // No fixed row, no Pinned look for it.
+      expect(drag.treeNoDropIds()).toEqual([]);
+      expect(drag.pinnedNoDrop()).toBe(false);
+    });
+
+    it('says why once for all of them in a drag, and the real toast shows once', () => {
+      const { drag, under, page, at, shown } = setup(true);
+      drag.start();
+      for (const name of ['card', 'toolbar', 'card']) {
+        under.mockReturnValue(page(name));
+        drag.move(at(null, false));
+      }
+      expect(shown.map((toast) => toast.title)).toEqual([FOLDER_NO_DROP_OUTSIDE_KEY]);
+    });
+
+    it('drops the cursor class on a valid place, a folder row or the heading', () => {
+      const { drag, under, page, treeRow, at } = setup();
+      drag.start();
+      under.mockReturnValue(page('card'));
+      drag.move(at(null, false));
+      expect(rootClass()).toBe(true);
+      under.mockReturnValue(treeRow('some-folder-uuid'));
+      drag.move(at());
+      expect(rootClass()).toBe(false);
+    });
+
+    it('also sets the cursor class on a fixed row and a descendant, and clears it on end', () => {
+      const { drag, under, treeRow, at } = setup();
+      drag.start();
+      under.mockReturnValue(treeRow(LINKS_SCOPE.All));
+      drag.move(at());
+      expect(rootClass()).toBe(true);
+      drag.move(at('child'));
+      expect(rootClass()).toBe(true);
+      drag.end();
+      expect(rootClass()).toBe(false);
+    });
+
+    it('clears the cursor class on navigation and when the service goes away', () => {
+      const { drag, under, page, at, events } = setup();
+      under.mockReturnValue(page('card'));
+      drag.start();
+      drag.move(at(null, false));
+      events.next(new NavigationStart(1, '/links'));
+      expect(rootClass()).toBe(false);
+      drag.start();
+      drag.move(at(null, false));
+      expect(rootClass()).toBe(true);
+      TestBed.resetTestingModule();
+      expect(rootClass()).toBe(false);
+    });
   });
 });

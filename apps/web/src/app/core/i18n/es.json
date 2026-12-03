@@ -905,7 +905,8 @@
           "reminders": "No se puede soltar aquí — Hoy y Recordatorios listan enlaces, no carpetas",
           "trash": "No se puede soltar aquí — usa Eliminar para mover una carpeta a la papelera",
           "pinned": "No se puede soltar aquí — fija una carpeta desde su menú",
-          "inside": "No se puede soltar aquí — una carpeta no puede ir dentro de su propia subcarpeta"
+          "inside": "No se puede soltar aquí — una carpeta no puede ir dentro de su propia subcarpeta",
+          "outside": "No se puede soltar aquí — suelta la carpeta sobre otra carpeta, o sobre «Carpetas» para llevarla al nivel superior"
         }
       }
     },
