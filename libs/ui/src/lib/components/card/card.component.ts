@@ -51,6 +51,7 @@ let nextId = 0;
  * Images: the app CSP is `img-src 'self' data:`, so external preview images and favicons
  * are blocked and the fallbacks show until stage 3 decides on an image proxy or a CSP change
  * (see the image-sources issue #57 in milestone 3).
+ * A host can tone the preview image down with `--ui-card-image-filter` (default `none`).
  *
  * Hover (pointer devices only, Shelf reference): only a slight colour change of the card, the soft
  * hover shadow in light and a 4% white overlay in dark (`--card-hover-bg`). No lift, no zoom, no
