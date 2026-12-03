@@ -86,6 +86,9 @@
   --shadow-l3: 0 12px 40px rgb(0 0 0 / 55%);
   --shadow-float: var(--shadow-l2);
   --shadow-popover: var(--shadow-l2);
+
+  // Bottom action bars: a short lift; the `line-strong` edge does most of the work in dark.
+  --shadow-bar: 0 2px 8px rgb(0 0 0 / 30%);
   --shadow-card-hover: none;
   --shadow-card-press: 0 5px 14px -6px rgb(0 0 0 / 50%);
   --card-bg: var(--surface);

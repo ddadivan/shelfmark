@@ -104,6 +104,10 @@
   --shadow-l3: 0 12px 40px rgb(0 0 0 / 20%);
   --shadow-float: var(--shadow-l2);
   --shadow-popover: var(--shadow-l2);
+
+  // Action bars that float at the bottom of a page (the selection bars): a short, soft lift, far
+  // quieter than a menu's `shadow-l2` (author, Dec 3: the big shadow was noise).
+  --shadow-bar: 0 2px 8px rgb(0 0 0 / 6%);
   --shadow-card-hover: 0 0 0 1px var(--line), var(--shadow-hover);
   --shadow-card-press: 0 0 0 1px var(--line), 0 4px 10px -6px rgb(0 0 0 / 20%);
 

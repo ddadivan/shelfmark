@@ -488,6 +488,14 @@ describe('float-surface and glass-button mixins (Shelf)', () => {
     expect(out).not.toContain('backdrop-filter');
   });
 
+  it('float-bar is the same surface and edge with the short shadow-bar', () => {
+    const out = css('.g { @include float-bar; }');
+    expect(out).toContain('background: var(--surface)');
+    expect(out).toContain('border: 1px solid var(--glass-line)');
+    expect(out).toContain('box-shadow: var(--shadow-bar)');
+    expect(out).not.toContain('shadow-l2');
+  });
+
   it('glass-button blurs 10px only where supported, none under reduced motion', () => {
     const out = css('.g { @include glass-button; }');
     expect(out).toContain('background: var(--glass)');

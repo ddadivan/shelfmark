@@ -34,7 +34,7 @@ Hanken Grotesk 400 / 500 / 600; the family name is 'Hanken Grotesk' (self-hosted
 Every list box (a group of rows: Highlights groups and the Newest list, Today's boxes, Revisit, Recently opened, Trash, Reminders, Headlines, the search highlights, the Ask history, settings sections) wears one look, the card's: `panel` (the `card-bg` fill: light grey `surface-hover` in light, `surface` in dark), `radius-card`, **no border, no shadow, no dividers**. Rows sit 6px in from the edge with 2px between them (Headlines touch, edge to edge) and are told apart by room and by the gliding hover (`uiFluidHover`). Inside a panel `surface-hover` is the panel's own hover step (`panel-hover`: `surface-pressed` in light, `surface-hover` in dark, 4.5:1 for muted text on it), so the glide stays visible on the fill. Panels do not nest. In code: the `panel` Sass mixin (`@include panel($rows: true)`), `ui-panel`, `ui-history-group`; selected and focus states keep their own tokens.
 
 ### Elevation
-Flat at rest: a card is set off by its lighter fill (light grey in light, `surface` in dark), never a hairline or a shadow. A hovered card gets `shadow-hover`. Menus and the View menu float on `shadow-l2`; dialogs on `shadow-l3` over `scrim`.
+Flat at rest: a card is set off by its lighter fill (light grey in light, `surface` in dark), never a hairline or a shadow. A hovered card gets `shadow-hover`. Menus and the View menu float on `shadow-l2`; the action bars at the bottom of a page (the selection bars) on the short, soft `shadow-bar`; dialogs on `shadow-l3` over `scrim`.
 
 ### Glass
 Over a preview the star and ⋯ form one 28px pill at the top right: `surface` with a 1.5px `line-strong` edge and a `sep` divider.
