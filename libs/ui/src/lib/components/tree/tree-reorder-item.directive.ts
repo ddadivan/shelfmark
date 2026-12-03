@@ -48,7 +48,6 @@ export class TreeReorderItemDirective {
   });
 
   constructor() {
-    this.ref.lockAxis = 'y';
     this.ref.dragStartDelay = { touch: TREE_REORDER_TOUCH_DELAY_MS, mouse: 0 };
     effect(() => {
       this.ref.disabled = this.disabled();

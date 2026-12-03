@@ -88,6 +88,18 @@
   border-radius: var(--radius-full);
 }
 
+// A folder row of the tree over the section: no-drop cursor on the list and its rows (the rows dim
+// with `pinned__item--no-drop`); the heading and its toggle keep their own cursor.
+.pinned--folder-drag .pinned__list,
+.pinned--folder-drag .pinned__list * {
+  cursor: no-drop;
+}
+
+.pinned--folder-drag .pinned__actions {
+  pointer-events: none;
+  opacity: 0;
+}
+
 // A pinned link cannot take a link: muted, no-drop cursor, never the highlight.
 .pinned__item--no-drop,
 .pinned__item--no-drop .pinned__link {

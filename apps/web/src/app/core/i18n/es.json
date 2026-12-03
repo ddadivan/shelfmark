@@ -894,6 +894,19 @@
         "pinned": "Mostrar u ocultar fijados",
         "folders": "Mostrar u ocultar carpetas",
         "tags": "Mostrar u ocultar etiquetas"
+      },
+      "folderDrag": {
+        "noDrop": {
+          "all": "No se puede soltar aquí — una carpeta no puede ir en «Todos los enlaces»",
+          "unsorted": "No se puede soltar aquí — «Sin carpeta» guarda enlaces sin carpeta, no carpetas",
+          "favorites": "No se puede soltar aquí — Favoritos guarda enlaces con estrella, no carpetas",
+          "highlights": "No se puede soltar aquí — Resaltados reúne pasajes, no carpetas",
+          "recent": "No se puede soltar aquí — «Abiertos recientemente» lista enlaces, no carpetas",
+          "reminders": "No se puede soltar aquí — Hoy y Recordatorios listan enlaces, no carpetas",
+          "trash": "No se puede soltar aquí — usa Eliminar para mover una carpeta a la papelera",
+          "pinned": "No se puede soltar aquí — fija una carpeta desde su menú",
+          "inside": "No se puede soltar aquí — una carpeta no puede ir dentro de su propia subcarpeta"
+        }
       }
     },
     "searchHint": "Busca en tus enlaces",

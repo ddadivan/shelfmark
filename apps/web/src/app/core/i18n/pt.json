@@ -894,6 +894,19 @@
         "pinned": "Mostrar ou ocultar fixados",
         "folders": "Mostrar ou ocultar pastas",
         "tags": "Mostrar ou ocultar tags"
+      },
+      "folderDrag": {
+        "noDrop": {
+          "all": "Não dá para soltar aqui — uma pasta não pode ir em «Todos os links»",
+          "unsorted": "Não dá para soltar aqui — «Sem pasta» guarda links sem pasta, não pastas",
+          "favorites": "Não dá para soltar aqui — Favoritos guarda links com estrela, não pastas",
+          "highlights": "Não dá para soltar aqui — Destaques reúne trechos, não pastas",
+          "recent": "Não dá para soltar aqui — «Abertos recentemente» lista links, não pastas",
+          "reminders": "Não dá para soltar aqui — Hoje e Lembretes listam links, não pastas",
+          "trash": "Não dá para soltar aqui — use Excluir para mover uma pasta para a lixeira",
+          "pinned": "Não dá para soltar aqui — fixe uma pasta pelo menu dela",
+          "inside": "Não dá para soltar aqui — uma pasta não pode ir dentro da própria subpasta"
+        }
       }
     },
     "searchHint": "Pesquise seus links",

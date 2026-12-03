@@ -60,7 +60,6 @@ export class TreeReorderListDirective {
 
   constructor() {
     this.ref.withOrientation('vertical');
-    this.ref.lockAxis = 'y';
     const started = this.ref.beforeStarted.subscribe(() => {
       this.sync();
       this.ref.withScrollableParents(scrollableParents(this.element));

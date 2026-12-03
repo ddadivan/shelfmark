@@ -2,16 +2,14 @@ import { inject, Service } from '@angular/core';
 import type { CdkDragMove, CdkDragRelease } from '@angular/cdk/drag-drop';
 import { TranslocoService } from '@jsverse/transloco';
 import type { LinkResponse } from '@shelfmark/contracts';
-import { type DragWobbleDirective, TOAST_KIND, ToastService, type ToastRef } from '@shelfmark/ui';
+import type { DragWobbleDirective } from '@shelfmark/ui';
 import { pluralKey } from '../../../core/i18n/plural-key';
 import { LinkDragService } from '../../links/services/link-drag.service';
+import { NoDropToastService } from '../../links/services/no-drop-toast.service';
 import { LINK_DROP_HALF_ATTRIBUTE } from '../../links/models/link-drop-half-attribute.const';
 import { DROP_MOTION_CLASS } from '../models/drop-motion-class.const';
 import { isDropTarget } from '../utils/split-param';
 import { LibrarySelectionService } from './library-selection.service';
-
-/** How long the "can't drop here" toast stays (ms). */
-const REASON_TOAST_MS = 2500;
 
 /** The preview plus this many silhouettes behind it: a deck of three cards. */
 const MAX_DECK_DEPTH = 2;
@@ -26,7 +24,7 @@ export class LibraryDragService {
   private readonly links = inject(LinkDragService);
   private readonly selection = inject(LibrarySelectionService);
   private readonly transloco = inject(TranslocoService);
-  private readonly toasts = inject(ToastService);
+  private readonly reasons = inject(NoDropToastService);
 
   /** Touch holds 150 ms before a drag starts (DragDrop spec), so a swipe still scrolls. */
   readonly DRAG_START_DELAY = { touch: 150, mouse: 0 };
@@ -134,10 +132,6 @@ export class LibraryDragService {
     return pluralKey('links.drag.move', this.dragCount(link));
   }
 
-  /** The no-drop rows already explained during this drag, and the toast that is up. */
-  private readonly explained = new Set<string>();
-  private reasonToast: ToastRef | null = null;
-
   /**
    * Hit-tests the folders under the pointer while a link is dragged. When the pointer first
    * reaches a sidebar row that cannot take links, an info toast says why (once per row and drag;
@@ -148,22 +142,13 @@ export class LibraryDragService {
     this.links.move(event.pointerPosition.x, event.pointerPosition.y);
     const id = this.links.noDropHoverId();
     const key = this.links.noDropReasonKey();
-    if (id === null || key === null || this.explained.has(id)) {
-      return;
+    if (id !== null && key !== null) {
+      this.reasons.explain(id, key);
     }
-    this.explained.add(id);
-    this.reasonToast?.dismiss();
-    this.reasonToast = this.toasts.show({
-      kind: TOAST_KIND.Info,
-      title: this.transloco.translate(key),
-      duration: REASON_TOAST_MS,
-    });
   }
 
   private clearReason(): void {
-    this.explained.clear();
-    this.reasonToast?.dismiss();
-    this.reasonToast = null;
+    this.reasons.clear();
   }
 }
 

@@ -36,6 +36,7 @@ import type { IconName } from '../icon/models/icon-name.type';
 import { TREE_TOP_DROP, TREE_TOP_DROP_ACTIVE } from './models/tree-top-drop.const';
 import { TREE_DROP_OPEN_DELAY_MS } from './models/tree-drop-open-delay.const';
 import type { TreeReorderDrop } from './models/tree-reorder-drop.interface';
+import type { UiTreeReorderHover } from './models/tree-reorder-hover.interface';
 import type { UiTreeReorderEvent } from './models/tree-reorder-event.interface';
 import { UI_TREE_REORDER_TRIGGER } from './models/tree-reorder-trigger.const';
 import type { UiTreeReorderTrigger } from './models/tree-reorder-trigger.type';
@@ -92,7 +93,8 @@ function sameMoveTarget(a: TreeMoveTarget | null, b: TreeMoveTarget | null): boo
  * after show one reorder line at the target level, into shows the highlight, never both; a drop
  * in the row's own place shows nothing and does nothing. The row itself and its descendants take
  * nothing (the no-drop state). The same parent emits `reordered`, another parent emits `moved`
- * (with `index` for a place between rows, none for into and the heading, which append).
+ * (with `index` for a place between rows, none for into and the heading, which append). The card
+ * follows the pointer freely in both axes (`reorderMoved` reports the pointer, `reorderEnded` the release).
  *
  * Presentational: it emits `selected`, `toggled`, `contextMenu`, `reordered` and `moved`; the feature routes and opens
  * its `ui-menu` (`openAt(position)` for a right click, `openFrom(anchor)` for the "..." button
@@ -132,6 +134,16 @@ function sameMoveTarget(a: TreeMoveTarget | null, b: TreeMoveTarget | null): boo
   ],
 })
 export class TreeComponent {
+  /**
+   * A tree destroyed mid-drag says the drag ended (the feature clears its marks). Registered before
+   * the outputs exist: a destroyed output cannot emit, and destroy callbacks run in order.
+   */
+  private readonly endOnDestroy = inject(DestroyRef).onDestroy(() => {
+    if (this.draggedId() !== null) {
+      this.reorderEnded.emit();
+    }
+  });
+
   /** Folder tree, shown after the heading. Rows nest by `children`. */
   readonly nodes = input<readonly UiTreeNode[]>([]);
   /** Fixed entries before the folders (All links, Unsorted, Favorites); flat, no menu button. */
@@ -179,6 +191,13 @@ export class TreeComponent {
    * just before (press, hold, then move, as on iOS): the feature closes it here.
    */
   readonly reorderStarted = output<UiTreeNode>();
+  /**
+   * The pointer moved while a folder row is dragged, with the row under it that refuses the
+   * dragged row (a descendant). The feature names the places outside the tree that take no folder.
+   */
+  readonly reorderMoved = output<UiTreeReorderHover>();
+  /** The drag of a folder row ended (released, wherever it landed). */
+  readonly reorderEnded = output<void>();
   /** A row was chosen (click, Enter). */
   readonly selected = output<UiTreeNode>();
   /** A folder opened or closed. */
@@ -388,6 +407,7 @@ export class TreeComponent {
     const target = this.targetAt(drop.point).target;
     this.draggedId.set(null);
     this.setMoveTarget(null, null);
+    this.reorderEnded.emit();
     const node = this.nodesById().get(drop.id);
     if (!node || !target || target.kind === TREE_MOVE_KIND.Refused) {
       return;
@@ -416,6 +436,10 @@ export class TreeComponent {
   protected onPointerMoved(point: TreePoint): void {
     const { target, zone } = this.targetAt(point);
     this.setMoveTarget(target, zone);
+    this.reorderMoved.emit({
+      point,
+      refusedId: target?.kind === TREE_MOVE_KIND.Refused ? target.rowId : null,
+    });
   }
 
   /** Sets the target, marks the top-level zone (it lives outside the tree) and draws or clears the line. */

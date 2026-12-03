@@ -894,6 +894,19 @@
         "pinned": "Mostra o nascondi i fissati",
         "folders": "Mostra o nascondi le cartelle",
         "tags": "Mostra o nascondi i tag"
+      },
+      "folderDrag": {
+        "noDrop": {
+          "all": "Non puoi rilasciarlo qui — una cartella non può andare in «Tutti i link»",
+          "unsorted": "Non puoi rilasciarlo qui — «Senza cartella» contiene link senza cartella, non cartelle",
+          "favorites": "Non puoi rilasciarlo qui — Preferiti contiene link con la stella, non cartelle",
+          "highlights": "Non puoi rilasciarlo qui — Evidenziazioni raccoglie passaggi, non cartelle",
+          "recent": "Non puoi rilasciarlo qui — «Aperti di recente» elenca link, non cartelle",
+          "reminders": "Non puoi rilasciarlo qui — Oggi e Promemoria elencano link, non cartelle",
+          "trash": "Non puoi rilasciarlo qui — usa Elimina per spostare una cartella nel cestino",
+          "pinned": "Non puoi rilasciarlo qui — fissa una cartella dal suo menu",
+          "inside": "Non puoi rilasciarlo qui — una cartella non può andare nella sua stessa sottocartella"
+        }
       }
     },
     "searchHint": "Cerca nei tuoi link",
