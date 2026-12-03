@@ -61,6 +61,9 @@ export class IllustrationComponent {
   private readonly uid = inject(_IdGenerator).getId('ui-illustration-');
   protected readonly lensId = `${this.uid}-lens`;
   protected readonly lensClip = `url(#${this.lensId})`;
+  /** Clip of the card thrown into the bin: it shows above the bin's rim only, so it never draws over the front wall. */
+  protected readonly tossId = `${this.uid}-toss`;
+  protected readonly tossClip = `url(#${this.tossId})`;
 
   /** Off screen or in a hidden tab: the animation clock stops (a browser without an observer never pauses). */
   protected readonly paused = computed(

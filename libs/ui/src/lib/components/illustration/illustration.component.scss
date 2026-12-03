@@ -20,10 +20,9 @@
 }
 
 .ui-illustration__svg {
-  // Screen line widths: card edge 1, dash 1.5, line art 2 at 160px and 2.5 at 240px (the
-  // container width in between), the lens handle 4.5 / 6.
-  --ill-w-edge: 1;
-  --ill-w-dash: 1.5;
+  // Screen line widths: ONE line-art width for every object outline (cards, chips, folders, bins,
+  // clouds, lens ring, sage edges, dashes): 2px at 160px and 2.5px at 240px (the container width in
+  // between); the lens handle is 4.5 / 6.
   --ill-w-line: clamp(#{rem(2px)}, 1.04cqi, #{rem(2.5px)});
   --ill-w-handle: clamp(#{rem(4.5px)}, 2.5cqi, #{rem(6px)});
 
@@ -33,8 +32,8 @@
   overflow: visible;
 }
 
-// Parts. Colour 70 / 20 / 10: the objects are neutral (`surface` body, `line-strong` edge,
-// `surface-pressed` skeleton lines), the line art is `text-muted`, and ONE small detail per scene
+// Parts. Colour 70 / 20 / 10: every object is one family (`surface` body, `text-muted` outline at
+// the line-art width, a muted-tint skeleton line), and ONE small detail per scene
 // is sage (`ai`, `ai-bg` only inside it, `ai-line` for its edge); `error` takes `danger`. A new
 // scene is built from these classes only, so it cannot invent a colour or a width.
 .ui-illustration__card,
@@ -48,27 +47,24 @@
   vector-effect: non-scaling-stroke;
 }
 
-// A card or chip: the white object of the scene.
-.ui-illustration__card {
-  fill: var(--surface);
-  stroke: var(--line-strong);
-  stroke-width: var(--ill-w-edge);
-}
-
-// A skeleton line or block on a card, or the ground shadow.
+// A skeleton line or block on a card, or the ground shadow: a low tint of the outline colour, so it
+// stays visible next to the heavier outline.
 .ui-illustration__line {
-  fill: var(--surface-pressed);
+  fill: color-mix(in srgb, var(--text-muted) 22%, transparent);
 }
 
-// A dashed placeholder outline ("nothing here"): the muted text colour at 40%.
+// A dashed placeholder outline ("nothing here"): the line-art width, the muted text colour at 50%.
 .ui-illustration__dash {
   fill: none;
-  stroke: color-mix(in srgb, var(--text-muted) 40%, transparent);
-  stroke-width: var(--ill-w-dash);
-  stroke-dasharray: 5 5;
+  stroke: color-mix(in srgb, var(--text-muted) 50%, transparent);
+  stroke-width: var(--ill-w-line);
+  stroke-dasharray: 6 6;
 }
 
-// Line art: a folder, a bin, a cloud, a lens ring. `--open` is the outline only (a stroke).
+// An object of the scene: a card, a chip, a folder, a bin, a cloud, a lens ring, a lock. One look
+// for all: `surface` fill, `text-muted` outline at the line-art width, round caps and joins
+// (`__card` and `__ink` are the same look; `--open` is the outline only).
+.ui-illustration__card,
 .ui-illustration__ink {
   fill: var(--surface);
   stroke: var(--text-muted);
@@ -110,14 +106,16 @@
 .ui-illustration__accent-edge {
   fill: var(--ai-bg);
   stroke: var(--ai-line);
-  stroke-width: var(--ill-w-dash);
+  stroke-width: var(--ill-w-line);
+  stroke-linejoin: round;
 }
 
 // A white card with a sage edge (the card that arrives, the card that is found).
 .ui-illustration__accent-frame {
   fill: var(--surface);
   stroke: var(--ai-line);
-  stroke-width: var(--ill-w-dash);
+  stroke-width: var(--ill-w-line);
+  stroke-linejoin: round;
 }
 
 // The lens handle.
@@ -163,6 +161,11 @@
       transform-origin: center;
     }
   }
+}
+
+// The thrown card is invisible at rest (its animation flies it into the bin).
+.ui-illustration__toss {
+  opacity: 0;
 }
 
 // The ring is invisible at rest (its animation draws it leaving the badge).
