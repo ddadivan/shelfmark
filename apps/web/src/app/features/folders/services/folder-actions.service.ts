@@ -8,6 +8,7 @@ import { DIALOG_FIRST_FIELD } from '../../../models/dialog-first-field.const';
 import { sidebarActiveId } from '../../../shell/sidebar/utils/sidebar-active-id';
 import { SidebarTreeFocusService } from '../../../shell/sidebar/services/sidebar-tree-focus.service';
 import { FoldersStore } from '../../../stores/folders.store';
+import { FOLDER_MOVE_OUTCOME } from '../../../stores/models/folder-move-outcome.const';
 import { changedStyle } from '../../../stores/folder-style';
 import { TrashStore } from '../../../stores/trash.store';
 import { LinkActionsService } from '../../links/services/link-actions.service';
@@ -139,13 +140,18 @@ export class FolderActionsService {
    * refused or failed move puts it back with a toast.
    */
   async moveInto(folderId: string, parentId: string | null, index?: number): Promise<void> {
-    if (await this.folders.move(folderId, parentId, index)) {
+    const outcome = await this.folders.moveTo(folderId, parentId, index);
+    if (outcome === FOLDER_MOVE_OUTCOME.Placed) {
       return;
     }
+    // Moved, but the place was not saved: the folder is in the new parent, at its end.
+    const unplaced = outcome === FOLDER_MOVE_OUTCOME.Unplaced;
     this.toasts.show({
       kind: TOAST_KIND.Danger,
-      title: this.translate.t('folders.move.failed'),
-      detail: this.translate.t('folders.move.failedDetail'),
+      title: this.translate.t(unplaced ? 'folders.move.placeFailed' : 'folders.move.failed'),
+      detail: this.translate.t(
+        unplaced ? 'folders.move.placeFailedDetail' : 'folders.move.failedDetail',
+      ),
     });
   }
 

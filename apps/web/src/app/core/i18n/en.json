@@ -934,7 +934,9 @@
       "noResults": "No folders found",
       "action": "Move",
       "failed": "Couldn't move the folder",
-      "failedDetail": "It is back where it was"
+      "failedDetail": "It is back where it was",
+      "placeFailed": "Folder moved, but its place wasn’t saved",
+      "placeFailedDetail": "It is at the end of the folder"
     },
     "delete": {
       "title": "Delete folder “{{name}}”?",

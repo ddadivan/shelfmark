@@ -949,7 +949,9 @@
       "noResults": "Nenhuma pasta encontrada",
       "action": "Mover",
       "failed": "Não foi possível mover a pasta",
-      "failedDetail": "Ela voltou para onde estava"
+      "failedDetail": "Ela voltou para onde estava",
+      "placeFailed": "Pasta movida, mas a posição não foi salva",
+      "placeFailedDetail": "Ela está no fim da pasta"
     },
     "delete": {
       "title": "Excluir a pasta “{{name}}”?",

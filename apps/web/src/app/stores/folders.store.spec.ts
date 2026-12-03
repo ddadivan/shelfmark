@@ -13,6 +13,7 @@ import { LINKS_API } from '../features/links/models/links-api.const';
 import type { LinksApi } from '../features/links/models/links-api.interface';
 import { LINKS_SCOPE } from '../features/links/models/links-scope.const';
 import { FoldersStore } from './folders.store';
+import { FOLDER_MOVE_OUTCOME } from './models/folder-move-outcome.const';
 import { LinksStore } from './links.store';
 
 function folder(id: string, parentId: string | null, linkCount = 0): FolderResponse {
@@ -317,7 +318,7 @@ describe('FoldersStore', () => {
       const { store } = setup({ list: () => of(list), update, reorder });
       await store.load();
 
-      const done = store.move('t', 'p', 1);
+      const done = store.moveTo('t', 'p', 1);
       // Before any answer: already between q and r.
       expect(ids(store, 'q')).toEqual(['q', 't', 'r', 's']);
       saved.next({ ...folder('t', 'p'), position: 3 });
@@ -328,7 +329,7 @@ describe('FoldersStore', () => {
       ordered.next(list);
       ordered.complete();
 
-      expect(await done).toBe(true);
+      expect(await done).toBe(FOLDER_MOVE_OUTCOME.Placed);
       expect(update).toHaveBeenCalledWith('t', { parentId: 'p' });
       expect(reorder).toHaveBeenCalledWith({ parentId: 'p', ids: ['q', 't', 'r', 's'] });
       expect(ids(store, 'q')).toEqual(['q', 't', 'r', 's']);
@@ -338,9 +339,9 @@ describe('FoldersStore', () => {
       const { api, store } = setup({ list: () => of(list) });
       await store.load();
 
-      expect(await store.move('t', 'p', 0)).toBe(true);
+      expect(await store.moveTo('t', 'p', 0)).toBe(FOLDER_MOVE_OUTCOME.Placed);
       expect(ids(store, 'q')).toEqual(['t', 'q', 'r', 's']);
-      expect(await store.move('t', null, 9)).toBe(true);
+      expect(await store.moveTo('t', null, 9)).toBe(FOLDER_MOVE_OUTCOME.Placed);
       expect(store.tree().map((node) => node.folder.id)).toEqual(['p', 't']);
       // At the end of the top level nothing needs ordering: one request less.
       expect(api.reorder).toHaveBeenCalledTimes(1);
@@ -353,7 +354,7 @@ describe('FoldersStore', () => {
       });
       await store.load();
 
-      expect(await store.move('t', 'p', 3)).toBe(true);
+      expect(await store.moveTo('t', 'p', 3)).toBe(FOLDER_MOVE_OUTCOME.Placed);
       expect(api.reorder).not.toHaveBeenCalled();
       expect(ids(store, 'q')).toEqual(['q', 'r', 's', 't']);
     });
@@ -365,7 +366,7 @@ describe('FoldersStore', () => {
       });
       await store.load();
 
-      expect(await store.move('t', 'p', 1)).toBe(false);
+      expect(await store.moveTo('t', 'p', 1)).toBe(FOLDER_MOVE_OUTCOME.Failed);
 
       expect(store.entityMap()['t']).toMatchObject({ parentId: null, position: 1 });
       expect(ids(store, 'q')).toEqual(['q', 'r', 's']);
@@ -373,17 +374,47 @@ describe('FoldersStore', () => {
       expect(api.reorder).not.toHaveBeenCalled();
     });
 
-    it('keeps the folder in the new parent, at the end, when only the order fails', async () => {
+    it('keeps the folder in the new parent at the end the API gave it, siblings with gaps untouched, when only the order fails', async () => {
+      const gapped: ListFoldersResponse = {
+        items: [
+          { ...folder('p', null), position: 0 },
+          { ...folder('q', 'p'), position: 0 },
+          { ...folder('r', 'p'), position: 2 },
+          { ...folder('s', 'p'), position: 5 },
+          { ...folder('t', null), position: 1 },
+        ],
+        counts: MOCK_LIBRARY_COUNTS,
+      };
       const { store } = setup({
-        list: () => of(list),
+        list: () => of(gapped),
+        update: () => of({ ...folder('t', 'p'), position: 6 }),
         reorder: () => throwError(() => new Error('no')),
       });
       await store.load();
 
-      expect(await store.move('t', 'p', 1)).toBe(true);
+      expect(await store.moveTo('t', 'p', 1)).toBe(FOLDER_MOVE_OUTCOME.Unplaced);
 
       expect(store.entityMap()['t'].parentId).toBe('p');
       expect(ids(store, 'q')).toEqual(['q', 'r', 's', 't']);
+      expect(store.entityMap()['r'].position).toBe(2);
+      expect(store.entityMap()['s'].position).toBe(5);
+      expect(store.entityMap()['t'].position).toBe(6);
+    });
+
+    it('sends no order when a later change superseded the move', async () => {
+      const saved = new Subject<FolderResponse>();
+      const reorder = vi.fn<FoldersApi['reorder']>(() => of(list));
+      const { store } = setup({ list: () => of(list), update: () => saved, reorder });
+      await store.load();
+
+      const done = store.moveTo('t', 'p', 1);
+      expect(await store.reorder('q', 1)).toBe(true);
+      reorder.mockClear();
+      saved.next({ ...folder('t', 'p'), position: 3 });
+      saved.complete();
+
+      expect(await done).toBe(FOLDER_MOVE_OUTCOME.Placed);
+      expect(reorder).not.toHaveBeenCalled();
     });
   });
 

@@ -949,7 +949,9 @@
       "noResults": "Aucun dossier trouvé",
       "action": "Déplacer",
       "failed": "Impossible de déplacer le dossier",
-      "failedDetail": "Il est de retour à sa place"
+      "failedDetail": "Il est de retour à sa place",
+      "placeFailed": "Dossier déplacé, mais sa position n’a pas été enregistrée",
+      "placeFailedDetail": "Il est à la fin du dossier"
     },
     "delete": {
       "title": "Supprimer le dossier « {{name}} » ?",

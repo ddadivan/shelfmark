@@ -32,6 +32,8 @@ import { withRemoteLoad } from './features/with-remote-load';
 import { FOLDER_STYLE_KEYS } from './models/folder-style-keys.const';
 import type { FolderStyleChange } from './models/folder-style-change.type';
 import { pickStyle } from './folder-style';
+import { FOLDER_MOVE_OUTCOME } from './models/folder-move-outcome.const';
+import type { FolderMoveOutcome } from './models/folder-move-outcome.type';
 
 const initialState: FoldersState = {
   counts: { all: 0, unsorted: 0, favorites: 0 },
@@ -121,6 +123,91 @@ export const FoldersStore = signalStore(
           ),
         ),
       );
+    }
+
+    /** The move behind `move` and `moveTo`. */
+    async function moveTo(
+      id: string,
+      parentId: string | null,
+      index?: number,
+    ): Promise<FolderMoveOutcome> {
+      const previous = store.entityMap()[id];
+      if (
+        !previous ||
+        parentId === id ||
+        (parentId !== null && descendantIds(store.entities(), id).includes(parentId))
+      ) {
+        return FOLDER_MOVE_OUTCOME.Failed;
+      }
+      const token = store._begin();
+      const siblings = byName(
+        store.entities().filter((other) => other.parentId === parentId && other.id !== id),
+      );
+      const at =
+        index === undefined || parentId === previous.parentId
+          ? siblings.length
+          : Math.max(0, Math.min(index, siblings.length));
+      const placed = at < siblings.length;
+      const order = [...siblings.slice(0, at), previous, ...siblings.slice(at)];
+      const before = new Map(siblings.map((other) => [other.id, other.position]));
+      if (placed) {
+        setPlace(id, parentId, new Map(order.map((other, position) => [other.id, position])));
+      } else {
+        replace(id, {
+          parentId,
+          position:
+            parentId === previous.parentId
+              ? previous.position
+              : endPosition(store.entities(), parentId, id),
+        });
+      }
+      // Where the API put the folder: the end of the new parent.
+      let savedPosition = previous.position;
+      try {
+        const saved = await firstValueFrom(api().update(id, { parentId }));
+        savedPosition = saved.position;
+        if (store._isCurrent(token)) {
+          // With a place wanted the order request settles the positions: the folder must not
+          // flash at the end between the two requests.
+          replace(
+            id,
+            placed
+              ? { updatedAt: saved.updatedAt }
+              : { updatedAt: saved.updatedAt, position: saved.position },
+          );
+        }
+      } catch {
+        // Only while the parent is still the optimistic one: a later move must not be undone.
+        if (store._isCurrent(token) && store.entityMap()[id]?.parentId === parentId) {
+          setPlace(id, previous.parentId, new Map([...before, [id, previous.position]]));
+        }
+        store._finish(token);
+        return FOLDER_MOVE_OUTCOME.Failed;
+      }
+      try {
+        // The order is sent only while it is still the optimistic one (and the session is the
+        // same): a later move or reorder in this parent has its own request.
+        const ids = order.map((other) => other.id);
+        const now = byName(store.entities().filter((other) => other.parentId === parentId));
+        if (
+          placed &&
+          store._isCurrent(token) &&
+          now.length === ids.length &&
+          now.every((other, position) => other.id === ids[position])
+        ) {
+          await firstValueFrom(api().reorder({ parentId, ids }));
+        }
+        return FOLDER_MOVE_OUTCOME.Placed;
+      } catch {
+        // In the new parent, at the end where the API put it: the siblings keep their own
+        // positions (they may have gaps), the folder takes the one the API answered.
+        if (store._isCurrent(token) && store.entityMap()[id]?.parentId === parentId) {
+          setPlace(id, parentId, new Map([...before, [id, savedPosition]]));
+        }
+        return FOLDER_MOVE_OUTCOME.Unplaced;
+      } finally {
+        store._finish(token);
+      }
     }
 
     return {
@@ -251,84 +338,20 @@ export const FoldersStore = signalStore(
       },
 
       /**
-       * Moves at once (`null` = top level); resolves false (and moves it back) when the request
-       * fails. Moving into itself or a descendant is refused without a request. A move goes to
-       * the end of the new parent (the API does the same) unless `index` names a place among that
-       * parent's other children: then one optimistic update shows the folder there, the move is
-       * saved and the sibling order follows in a second request. Should only that order request
-       * fail, the folder stays in the new parent at the end (what the API holds) and this still
-       * resolves true: the move itself happened.
+       * Moves at once (`null` = top level) to the end of the new parent (the API does the same);
+       * resolves false (and moves it back) when the request fails. Moving into itself or a
+       * descendant is refused without a request.
        */
-      async move(id: string, parentId: string | null, index?: number): Promise<boolean> {
-        const previous = store.entityMap()[id];
-        if (
-          !previous ||
-          parentId === id ||
-          (parentId !== null && descendantIds(store.entities(), id).includes(parentId))
-        ) {
-          return false;
-        }
-        const token = store._begin();
-        const siblings = byName(
-          store.entities().filter((other) => other.parentId === parentId && other.id !== id),
-        );
-        const at =
-          index === undefined || parentId === previous.parentId
-            ? siblings.length
-            : Math.max(0, Math.min(index, siblings.length));
-        const placed = at < siblings.length;
-        const order = [...siblings.slice(0, at), previous, ...siblings.slice(at)];
-        const wanted = new Map(order.map((other, position) => [other.id, position]));
-        const before = new Map(siblings.map((other) => [other.id, other.position]));
-        const position =
-          parentId === previous.parentId
-            ? previous.position
-            : placed
-              ? at
-              : endPosition(store.entities(), parentId, id);
-        if (placed) {
-          setPlace(id, parentId, wanted);
-        } else {
-          replace(id, { parentId, position });
-        }
-        try {
-          const saved = await firstValueFrom(api().update(id, { parentId }));
-          if (store._isCurrent(token)) {
-            // The API answers with the end of the new parent: with a place wanted the order
-            // request settles the positions, and the folder must not flash at the end meanwhile.
-            replace(
-              id,
-              placed
-                ? { updatedAt: saved.updatedAt }
-                : { updatedAt: saved.updatedAt, position: saved.position },
-            );
-          }
-        } catch {
-          // Only while the parent is still the optimistic one: a later move must not be undone.
-          if (store._isCurrent(token) && store.entityMap()[id]?.parentId === parentId) {
-            setPlace(id, previous.parentId, new Map([...before, [id, previous.position]]));
-          }
-          store._finish(token);
-          return false;
-        }
-        try {
-          if (placed) {
-            await firstValueFrom(api().reorder({ parentId, ids: order.map((other) => other.id) }));
-          }
-        } catch {
-          // The folder is in the new parent, at the end: the optimistic place was not saved.
-          if (store._isCurrent(token) && store.entityMap()[id]?.parentId === parentId) {
-            setPlace(
-              id,
-              parentId,
-              new Map([...before, [id, endPosition(store.entities(), parentId, id)]]),
-            );
-          }
-        } finally {
-          store._finish(token);
-        }
-        return true;
+      async move(id: string, parentId: string | null): Promise<boolean> {
+        return (await moveTo(id, parentId)) !== FOLDER_MOVE_OUTCOME.Failed;
       },
+
+      /**
+       * `move` to a place among the other children of the new parent (`index`, counted without the
+       * folder; none = the end): one optimistic update shows the folder there, the move is saved,
+       * then the sibling order. See `FOLDER_MOVE_OUTCOME` for the three ways it ends.
+       */
+      moveTo,
 
       /** The folders that share the parent of `id` (itself included), in order. */
       siblingsOf(id: string): FolderResponse[] {
