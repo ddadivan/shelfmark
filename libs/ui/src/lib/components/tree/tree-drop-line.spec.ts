@@ -5,7 +5,10 @@ import { treeDropLine } from './tree-drop-line';
 const rect = (top: number, height: number, left = 0, width = 200) =>
   ({ top, bottom: top + height, left, right: left + width, width, height }) as DOMRect;
 
-/** A list (top 100, 74 high) with two rows: level 1 at 100..136, level 2 at 137..173. */
+/**
+ * A list (top 100, 74 high) with two rows: level 1 at 100..136 (folder glyph from x = 30), level 2
+ * at 137..173 (glyph from x = 46).
+ */
 function setup() {
   const list = document.createElement('ul');
   const first = document.createElement('div');
@@ -14,12 +17,20 @@ function setup() {
   const second = document.createElement('div');
   second.dataset['uiTreeId'] = 'b';
   second.style.setProperty('--ui-tree-level', '2');
+  const glyphs = [first, second].map((row) => {
+    const glyph = document.createElement('span');
+    glyph.className = 'ui-tree__folder';
+    row.append(glyph);
+    return glyph;
+  });
   list.append(first, second);
   document.body.append(list);
   const rects = new Map<Element, DOMRect>([
     [list, rect(100, 74)],
     [first, rect(100, 36)],
     [second, rect(137, 36)],
+    [glyphs[0], rect(108, 20, 30, 20)],
+    [glyphs[1], rect(145, 20, 46, 20)],
   ]);
   const real = Element.prototype.getBoundingClientRect;
   Element.prototype.getBoundingClientRect = function (this: Element) {
@@ -35,23 +46,24 @@ describe('treeDropLine', () => {
     document.body.replaceChildren();
   });
 
-  it('sits in the gap after a row, at the full width of a first-level row', () => {
+  it('sits in the gap after a row, from its folder glyph to the row end', () => {
     const ctx = setup();
     restore = ctx.restore;
     expect(treeDropLine(ctx.list, { rowId: 'a', edge: TREE_MOVE_EDGE.After })).toEqual({
       top: 36.5,
-      left: 0,
-      width: 200,
+      left: 30,
+      width: 170,
     });
   });
 
-  it('steps in by one rem per level and sits before a row', () => {
+  it('starts further in under the glyph of a deeper row, and sits before a row', () => {
     const ctx = setup();
     restore = ctx.restore;
-    const line = treeDropLine(ctx.list, { rowId: 'b', edge: TREE_MOVE_EDGE.Before });
-    expect(line?.top).toBe(36.5);
-    expect(line?.left).toBeGreaterThan(0);
-    expect(line?.left).toBe(200 - (line?.width ?? 0));
+    expect(treeDropLine(ctx.list, { rowId: 'b', edge: TREE_MOVE_EDGE.Before })).toEqual({
+      top: 36.5,
+      left: 46,
+      width: 154,
+    });
   });
 
   it('keeps the whole line inside the list after the last row and before the first', () => {

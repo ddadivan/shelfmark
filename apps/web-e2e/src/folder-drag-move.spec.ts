@@ -200,7 +200,9 @@ test.describe('drag a folder into another folder (mock API)', () => {
     const line = await lineWhen(page, true);
     // In the gap under Angular, one level in (the level-2 start), and no "into" highlight.
     expect(Math.abs(line.top - (angular.y + angular.height))).toBeLessThan(4);
-    expect(line.left).toBeGreaterThan(line.treeLeft + 8);
+    // Under the glyph of Angular (level 2), not just a few pixels right of the top level.
+    const angularGlyph = (await treeRow(page, ANGULAR).locator('.ui-tree__folder').boundingBox())!;
+    expect(Math.abs(line.left - angularGlyph.x)).toBeLessThan(2);
     await expect(page.locator('.ui-tree__row--drop')).toHaveCount(0);
     await page.mouse.up();
 
@@ -223,7 +225,11 @@ test.describe('drag a folder into another folder (mock API)', () => {
 
     await dragTo(page, treeRow(page, ANGULAR), treeRow(page, 'Archive'), 0.9);
     const line = await lineWhen(page, true);
-    expect(Math.abs(line.left - line.treeLeft)).toBeLessThan(2);
+    // The line starts under the folder glyph of the row it sits next to (Archive, top level).
+    const archiveGlyph = (await treeRow(page, 'Archive')
+      .locator('.ui-tree__folder')
+      .boundingBox())!;
+    expect(Math.abs(line.left - archiveGlyph.x)).toBeLessThan(2);
     await expect(page.locator('.ui-tree__row--drop')).toHaveCount(0);
     await page.mouse.up();
 
@@ -245,7 +251,8 @@ test.describe('drag a folder into another folder (mock API)', () => {
 
     await dragTo(page, treeRow(page, 'Archive'), treeRow(page, READING), 0.9);
     const line = await lineWhen(page, true);
-    expect(line.left).toBeGreaterThan(line.treeLeft + 8);
+    const glyph = (await treeRow(page, ANGULAR).locator('.ui-tree__folder').boundingBox())!;
+    expect(Math.abs(line.left - glyph.x)).toBeLessThan(2);
     await page.mouse.up();
 
     await expect
