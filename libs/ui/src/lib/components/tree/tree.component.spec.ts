@@ -1073,7 +1073,9 @@ describe('TreeComponent', () => {
         /\.ui-tree__row--folder\[aria-current\]\[data-ui-folder-colour\]\[data-ui-folder-highlight\]:not\(\.ui-tree__row--drop\)\s*\{[^}]*\}/,
       );
       expect(open).toContain('font-weight: 600');
-      expect(open).toMatch(/background: var\(--ui-folder-tint\)/);
+      expect(open).toMatch(
+        /background: color-mix\(in srgb, var\(--ui-folder-tint\), var\(--ui-folder-ink\) 18%\)/,
+      );
       expect(open).not.toContain('outline');
       expect(
         rule(

@@ -10,7 +10,7 @@
     color: var(--text-muted);
   }
 
-  // The open row's count is `text`, never muted (4.5:1 on the full tint).
+  // The open row's count is `text`, never muted (at least 5.6:1 on the deepened tint).
   .ui-tree__count {
     color: var(--text);
   }
