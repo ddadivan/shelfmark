@@ -162,7 +162,7 @@ export const FoldersStore = signalStore(
         });
       }
       // Where the API put the folder: the end of the new parent.
-      let savedPosition = previous.position;
+      let savedPosition: number;
       try {
         const saved = await firstValueFrom(api().update(id, { parentId }));
         savedPosition = saved.position;
