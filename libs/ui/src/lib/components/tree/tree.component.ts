@@ -22,9 +22,7 @@ import {
 import { ButtonComponent } from '../button/button.component';
 import { FluidHoverDirective } from '../../directives/fluid-hover/fluid-hover.directive';
 import { FolderColourDirective } from '../../directives/folder-colour/folder-colour.directive';
-import { FolderIconComponent } from '../folder-icon/folder-icon.component';
 import { FOLDER_COLOUR } from '../folder-icon/models/folder-colour.const';
-import { FOLDER_ICON_SIZE } from '../folder-icon/models/folder-icon-size.const';
 import { IconComponent } from '../icon/icon.component';
 import { NumberFlowComponent } from '../number-flow/number-flow.component';
 import { LongPressDirective } from '../../directives/long-press/long-press.directive';
@@ -106,7 +104,6 @@ function sameMoveTarget(a: TreeMoveTarget | null, b: TreeMoveTarget | null): boo
     ButtonComponent,
     FluidHoverDirective,
     FolderColourDirective,
-    FolderIconComponent,
     IconComponent,
     LongPressDirective,
     NgTemplateOutlet,
@@ -199,7 +196,6 @@ export class TreeComponent {
     const name = !icon || icon === 'folder' ? 'folder-filled' : icon;
     return ICON_NAMES.find((candidate) => candidate === name) ?? null;
   }
-  protected readonly FOLDER_ICON_SIZE = FOLDER_ICON_SIZE;
   protected readonly FOLDER_COLOUR = FOLDER_COLOUR;
   /**
    * The row's "…" tooltip opens to the right, towards the content: below the row it would cover
@@ -470,7 +466,7 @@ export class TreeComponent {
       return { hit: none, zone: null };
     }
     const rows = this.host.querySelectorAll<HTMLElement>(
-      '.ui-tree__row--folder, .ui-tree__drop-slot',
+      '.ui-tree__row--folder:not(.ui-tree__row--ghost), .ui-tree__drop-slot',
     );
     let nearest: { row: HTMLElement; rect: DOMRect; distance: number } | null = null;
     for (const row of rows) {

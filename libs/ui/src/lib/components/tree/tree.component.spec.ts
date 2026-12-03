@@ -347,7 +347,7 @@ describe('TreeComponent', () => {
       ]
         .map((match) => match[1])
         .join('\n');
-      const slot = [...base.matchAll(/(?:^|\})\s*\.ui-tree__drop-slot\s*\{([^}]*)\}/g)]
+      const slot = [...base.matchAll(/(?:^|\})\s*\.ui-tree__row--ghost\s*\{([^}]*)\}/g)]
         .map((match) => match[1])
         .join('\n');
 
@@ -364,9 +364,12 @@ describe('TreeComponent', () => {
       // No glide: the siblings never animate a transform (CDK's offsets are removed in code).
       expect(base).not.toMatch(/\.ui-tree__item[^{]*\{[^}]*transition:\s*transform/);
       expect(css).not.toContain('!important');
-      // The placeholder is a faint ghost where the row was: no tint, no outline.
-      expect(slot).not.toMatch(/background|border:/);
-      expect(slot).toMatch(/opacity:\s*0\.45/);
+      // The placeholder is the row's own look where it was: content at 0.7 on a quiet fill, no outline.
+      expect(slot).toMatch(/background:\s*var\(--fill\)/);
+      expect(slot).toMatch(/opacity:\s*0\.7/);
+      expect(slot).not.toMatch(/border:|outline/);
+      // Its size, padding and gap are the row's (no own values on the slot or the card).
+      expect(base).not.toMatch(/\.ui-tree__drop-slot\s*\{[^}]*(padding|min-height|gap)/);
       expect(mediaBlocks(css, REDUCED).join('\n')).toMatch(
         /\.ui-tree__list\.ui-drop-line--shown::after\s*\{\s*animation:\s*none/,
       );
