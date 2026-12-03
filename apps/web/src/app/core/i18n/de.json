@@ -890,7 +890,8 @@
           "reminders": "Hier nicht ablegbar — Heute und Erinnerungen listen Links, keine Ordner",
           "trash": "Hier nicht ablegbar — nutze „Löschen“, um einen Ordner in den Papierkorb zu legen",
           "pinned": "Hier nicht ablegbar — hefte einen Ordner über sein Menü an",
-          "inside": "Hier nicht ablegbar — ein Ordner kann nicht in seinem eigenen Unterordner liegen"
+          "inside": "Hier nicht ablegbar — ein Ordner kann nicht in seinem eigenen Unterordner liegen",
+          "outside": "Hier nicht ablegbar — leg den Ordner auf einen anderen Ordner oder auf „Ordner“, um ihn nach ganz oben zu legen"
         }
       }
     },

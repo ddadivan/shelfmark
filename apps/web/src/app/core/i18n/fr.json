@@ -905,7 +905,8 @@
           "reminders": "Impossible de déposer ici — Aujourd’hui et Rappels listent des liens, pas des dossiers",
           "trash": "Impossible de déposer ici — utilisez Supprimer pour mettre un dossier à la corbeille",
           "pinned": "Impossible de déposer ici — épinglez un dossier depuis son menu",
-          "inside": "Impossible de déposer ici — un dossier ne peut pas aller dans son propre sous-dossier"
+          "inside": "Impossible de déposer ici — un dossier ne peut pas aller dans son propre sous-dossier",
+          "outside": "Impossible de déposer ici — déposez le dossier sur un autre dossier, ou sur « Dossiers » pour le placer tout en haut"
         }
       }
     },

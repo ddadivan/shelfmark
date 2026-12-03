@@ -890,7 +890,8 @@
           "reminders": "Can't drop here — Today and Reminders list links, not folders",
           "trash": "Can't drop here — use Delete to move a folder to Trash",
           "pinned": "Can't drop here — pin a folder from its menu",
-          "inside": "Can't drop here — a folder can't go into its own subfolder"
+          "inside": "Can't drop here — a folder can't go into its own subfolder",
+          "outside": "Can't drop here — drop a folder on another folder, or on Folders to move it to the top"
         }
       }
     },

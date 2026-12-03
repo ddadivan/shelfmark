@@ -4,7 +4,10 @@ import { NavigationStart, Router } from '@angular/router';
 import type { UiTreeReorderHover } from '@shelfmark/ui';
 import type { NoDropHover } from '../../../features/links/models/no-drop-hover.interface';
 import { NoDropToastService } from '../../../features/links/services/no-drop-toast.service';
+import { FOLDER_NO_DROP_CURSOR_CLASS } from '../models/folder-no-drop-cursor-class.const';
 import { FOLDER_NO_DROP_INSIDE_KEY } from '../models/folder-no-drop-inside-key.const';
+import { FOLDER_NO_DROP_OUTSIDE_ID } from '../models/folder-no-drop-outside-id.const';
+import { FOLDER_NO_DROP_OUTSIDE_KEY } from '../models/folder-no-drop-outside-key.const';
 import { FOLDER_NO_DROP_PINNED_ID } from '../models/folder-no-drop-pinned-id.const';
 import { FOLDER_NO_DROP_PINNED_KEY } from '../models/folder-no-drop-pinned-key.const';
 import { FOLDER_NO_DROP_REASON_KEYS } from '../models/folder-no-drop-reason-keys.const';
@@ -22,7 +25,9 @@ const EMPTY_IDS: readonly string[] = [];
  * tree decides itself where the row lands among the folders; this service names the places outside
  * the folder tree that take no folder (the fixed rows above it, the Pinned section) and the
  * folder's own subfolders, so the row under the pointer shows the no-drop look and cursor and a
- * toast says why, once per place and drag (`NoDropToastService`, the link drag's toast).
+ * toast says why, once per place and drag (`NoDropToastService`, the link drag's toast). Every
+ * other place that is no folder row or heading is one shared "outside" place; while the pointer is
+ * on any no-drop place the root carries `FOLDER_NO_DROP_CURSOR_CLASS` (the no-drop cursor).
  */
 @Service()
 export class SidebarFolderDragService {
@@ -85,6 +90,7 @@ export class SidebarFolderDragService {
     this.last = event;
     const hover = this.noDropAt(event);
     this.hover.set(hover);
+    this.doc.documentElement.classList.toggle(FOLDER_NO_DROP_CURSOR_CLASS, hover !== null);
     if (hover) {
       this.reasons.explain(hover.id, hover.reasonKey);
     }
@@ -94,12 +100,13 @@ export class SidebarFolderDragService {
   end(): void {
     this.doc.removeEventListener('scroll', this.onScroll, true);
     this.last = null;
+    this.doc.documentElement.classList.remove(FOLDER_NO_DROP_CURSOR_CLASS);
     this.active.set(false);
     this.hover.set(null);
     this.reasons.clear();
   }
 
-  private noDropAt({ point, refusedId }: UiTreeReorderHover): NoDropHover | null {
+  private noDropAt({ point, refusedId, onPlace }: UiTreeReorderHover): NoDropHover | null {
     if (refusedId !== null) {
       return { id: refusedId, reasonKey: FOLDER_NO_DROP_INSIDE_KEY };
     }
@@ -111,6 +118,11 @@ export class SidebarFolderDragService {
     if (element?.closest(PINNED_SELECTOR)) {
       return { id: FOLDER_NO_DROP_PINNED_ID, reasonKey: FOLDER_NO_DROP_PINNED_KEY };
     }
-    return null;
+    // Anything else that is no place of the folder tree (the page, the top bar, the rest of the
+    // sidebar, scrollbars and gaps; a folder tile takes links, not folders) is one "outside" place.
+    // No element under the pointer (it left the window): nothing to say.
+    return element && !onPlace
+      ? { id: FOLDER_NO_DROP_OUTSIDE_ID, reasonKey: FOLDER_NO_DROP_OUTSIDE_KEY }
+      : null;
   }
 }

@@ -905,7 +905,8 @@
           "reminders": "Não dá para soltar aqui — Hoje e Lembretes listam links, não pastas",
           "trash": "Não dá para soltar aqui — use Excluir para mover uma pasta para a lixeira",
           "pinned": "Não dá para soltar aqui — fixe uma pasta pelo menu dela",
-          "inside": "Não dá para soltar aqui — uma pasta não pode ir dentro da própria subpasta"
+          "inside": "Não dá para soltar aqui — uma pasta não pode ir dentro da própria subpasta",
+          "outside": "Não dá para soltar aqui — solte a pasta sobre outra pasta, ou sobre «Pastas» para movê-la ao topo"
         }
       }
     },

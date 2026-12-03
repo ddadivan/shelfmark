@@ -431,9 +431,13 @@ describe('TreeComponent reorder', () => {
       expect(host.hovers.at(-1)).toMatchObject({
         point: { x: 10 },
         refusedId: TREE_STORY_ID.Angular,
+        onPlace: true,
       });
       await move(rowTop(TREE_STORY_NAME.Clothes) + 18);
-      expect(host.hovers.at(-1)?.refusedId).toBeNull();
+      expect(host.hovers.at(-1)).toMatchObject({ refusedId: null, onPlace: true });
+      // Far from every row, and beside the tree: no place.
+      await move(rowTop(TREE_STORY_NAME.Clothes) + 600);
+      expect(host.hovers.at(-1)?.onPlace).toBe(false);
       expect(id).toBe(TREE_STORY_ID.Work);
     });
 

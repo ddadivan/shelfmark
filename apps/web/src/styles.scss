@@ -116,6 +116,14 @@ app-link-card ui-card {
   animation-timing-function: var(--ease-out);
 }
 
+// A sidebar folder row dragged over a place that takes none (`SidebarFolderDragService`): the
+// no-drop cursor everywhere, since the drag preview has no pointer events and the cursor comes from
+// the element under the pointer (buttons and links set their own, hence `!important`).
+html.folder-drag-no-drop,
+html.folder-drag-no-drop * {
+  cursor: no-drop !important;
+}
+
 // Drag a link to a folder (DragDrop spec). The CDK appends the preview to <body>, outside the
 // library page's styles. It is the real card (or row), tilted and shrunk to about 0.65, and sits
 // down-right of the pointer (`--drag-grab-x|y` from `LinkDragService.grab`, the grab point in the
