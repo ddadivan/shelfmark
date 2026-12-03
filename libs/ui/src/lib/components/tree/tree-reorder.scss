@@ -1,12 +1,14 @@
 @use '../../../styles/ui' as *;
 
-// Reorder (folder rows, a mouse or a finger after a rest, #315): the rows hold still and a line
-// marks where the row lands (`reorder-drop-line` on every list: a 2px accent divider, rounded
-// ends, no dot, centred in the gap, as wide as the rows' own background; fades in, appears under
-// reduced motion). CDK still sorts in its model and would slide the siblings and its placeholder
-// with inline transforms; `uiTreeReorderList` removes them after each sort step (`holdRowsStill`),
-// so the placeholder stays where the row was as a faint ghost of it (one row tall: the list keeps
-// its height and nothing below moves). The dragged row follows the pointer as a small floating card.
+// Reorder (folder rows, a mouse or a finger after a rest, #315): the rows hold still and one line
+// marks where the row lands (`reorder-drop-line` on the root list: a 2px accent divider, rounded
+// ends, no dot, centred in the gap, as wide as the rows' own background but indented to the
+// level it lands at; fades in, appears under reduced motion). The tree places it from the
+// pointer; it never shows together with the "into" highlight. CDK still sorts in its model and
+// would slide the siblings and its placeholder with inline transforms; `uiTreeReorderList`
+// removes them after each sort step (`holdRowsStill`), so the placeholder stays where the row
+// was as a faint ghost of it (one row tall: the list keeps its height and nothing below moves).
+// The dragged row follows the pointer as a small floating card.
 .ui-tree__list {
   @include reorder-drop-line;
 }
@@ -70,9 +72,4 @@
   @include reduced-motion {
     transform: translate(rem(-12px), -50%);
   }
-}
-
-// A folder row held over another folder (or the heading) nests into it: the reorder line steps aside.
-:host(.ui-tree--into) .ui-drop-line--shown::after {
-  display: none;
 }
