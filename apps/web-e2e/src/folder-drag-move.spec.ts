@@ -147,10 +147,11 @@ test.describe('drag a folder into another folder (mock API)', () => {
       .locator(':scope > ul.ui-tree__list')
       .evaluate((list) => {
         const box = list.getBoundingClientRect();
-        const style = (list as HTMLElement).style;
-        const top = Number.parseFloat(style.getPropertyValue('--ui-drop-line-top'));
-        const left = Number.parseFloat(style.getPropertyValue('--ui-drop-line-left'));
-        const after = list.ownerDocument.defaultView?.getComputedStyle(list, '::after');
+        const view = list.ownerDocument.defaultView;
+        const style = view?.getComputedStyle(list);
+        const top = Number.parseFloat(style?.getPropertyValue('--ui-drop-line-top') ?? '');
+        const left = Number.parseFloat(style?.getPropertyValue('--ui-drop-line-left') ?? '');
+        const after = view?.getComputedStyle(list, '::after');
         return {
           shown: list.classList.contains('ui-drop-line--shown') && after?.content !== 'none',
           top: box.top + top,

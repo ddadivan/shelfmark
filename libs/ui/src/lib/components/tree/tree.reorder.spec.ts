@@ -204,6 +204,7 @@ describe('TreeComponent reorder', () => {
      * jsdom has no layout: folder rows are stacked ROW px tall (the rows in closed folders have
      * no height), the tree is WIDTH px wide at x = 0.
      */
+    const realRect = Element.prototype.getBoundingClientRect;
     function stubLayout(root: HTMLElement) {
       const rects = new Map<Element, DOMRect>();
       const visible = Array.from(
@@ -270,7 +271,7 @@ describe('TreeComponent reorder', () => {
 
     afterEach(() => {
       Reflect.deleteProperty(document, 'elementFromPoint');
-      Reflect.deleteProperty(Element.prototype, 'getBoundingClientRect');
+      Element.prototype.getBoundingClientRect = realRect;
     });
 
     it('moves a top-level folder between two children of an open folder, with the line indented', async () => {
