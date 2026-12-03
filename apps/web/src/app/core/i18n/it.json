@@ -949,7 +949,9 @@
       "noResults": "Nessuna cartella trovata",
       "action": "Sposta",
       "failed": "Impossibile spostare la cartella",
-      "failedDetail": "È tornata al suo posto"
+      "failedDetail": "È tornata al suo posto",
+      "placeFailed": "Cartella spostata, ma la posizione non è stata salvata",
+      "placeFailedDetail": "Si trova in fondo alla cartella"
     },
     "delete": {
       "title": "Eliminare la cartella “{{name}}”?",

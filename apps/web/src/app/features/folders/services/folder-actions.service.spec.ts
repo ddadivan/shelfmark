@@ -13,6 +13,7 @@ import { FoldersStore } from '../../../stores/folders.store';
 import { loadEnglish, provideTranslocoForTest } from '../../../testing/transloco-testing';
 import { FOLDERS_API } from '../../links/models/folders-api.const';
 import { LINKS_API } from '../../links/models/links-api.const';
+import { FOLDER_MOVE_OUTCOME } from '../../../stores/models/folder-move-outcome.const';
 import { MOCK_FOLDER_NAME } from '../../links/models/mock-folder-name.const';
 import { TAGS_API } from '../../links/models/tags-api.const';
 import { MockFoldersApi } from '../../links/mock/mock-folders.api';
@@ -382,6 +383,33 @@ describe('FolderActionsService', () => {
 
       await actions.moveInto(MOCK_ID.FolderAngular, other?.id ?? '');
       expect(store.entityMap()[MOCK_ID.FolderAngular].parentId).toBe(other?.id);
+      expect(document.body.textContent).not.toContain("Couldn't move the folder");
+    });
+
+    it('puts a folder between two folders of another parent in one drop', async () => {
+      const { actions, store } = await setup();
+      const other = await store.create('Other', null);
+      const first = await store.create('First', other?.id ?? null);
+      const second = await store.create('Second', other?.id ?? null);
+
+      await actions.moveInto(MOCK_ID.FolderAngular, other?.id ?? '', 1);
+
+      expect(store.entityMap()[MOCK_ID.FolderAngular].parentId).toBe(other?.id);
+      expect(store.siblingsOf(MOCK_ID.FolderAngular).map((item) => item.id)).toEqual([
+        first?.id,
+        MOCK_ID.FolderAngular,
+        second?.id,
+      ]);
+      expect(document.body.textContent).not.toContain("Couldn't move the folder");
+    });
+
+    it('says so when the folder moved but its place could not be saved', async () => {
+      const { actions, store } = await setup();
+      vi.spyOn(store, 'moveTo').mockResolvedValue(FOLDER_MOVE_OUTCOME.Unplaced);
+
+      await actions.moveInto(MOCK_ID.FolderAngular, null, 0);
+
+      await until(() => expect(document.body.textContent).toContain('place wasn’t saved'));
       expect(document.body.textContent).not.toContain("Couldn't move the folder");
     });
 

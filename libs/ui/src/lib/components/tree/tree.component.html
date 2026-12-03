@@ -125,7 +125,7 @@
             role="group"
             uiTreeReorderList
             [id]="item.id() + '-group'"
-            (dropped)="onDropped($event, node.id)"
+            (dropped)="onDropped($event)"
             (started)="onReorderStarted($event)"
             (pointerMoved)="onPointerMoved($event)"
           >
@@ -161,7 +161,7 @@
   [value]="selectedValue()"
   [attr.aria-label]="ariaLabel() || null"
   (valueChange)="onValueChange($event)"
-  (dropped)="onDropped($event, null)"
+  (dropped)="onDropped($event)"
   (started)="onReorderStarted($event)"
   (pointerMoved)="onPointerMoved($event)"
 >

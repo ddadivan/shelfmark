@@ -46,9 +46,12 @@ export class SidebarFoldersService {
     void this.actions.reorder(event.node.id, event.toIndex);
   }
 
-  /** A folder row was dropped on another folder or the heading: it becomes a child of it (or top level). */
+  /**
+   * A folder row was dropped into another folder, on the heading or between rows of another
+   * parent: it becomes a child of that parent (or top level), at the index when there is one.
+   */
   moveInto(event: UiTreeMoveEvent): void {
-    void this.actions.moveInto(event.node.id, event.parentId);
+    void this.actions.moveInto(event.node.id, event.parentId, event.index);
   }
 
   createTopLevel(): void {

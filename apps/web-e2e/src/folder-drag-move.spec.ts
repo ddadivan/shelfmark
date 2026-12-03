@@ -21,8 +21,11 @@ async function createFolder(page: Page, name: string): Promise<void> {
   await expect(page.locator('ui-toast')).toHaveCount(0);
 }
 
-/** Presses on `source`, moves in small steps (the CDK needs a few moves to start) and ends on `target`. */
-async function dragTo(page: Page, source: Locator, target: Locator): Promise<void> {
+/**
+ * Presses on `source`, moves in small steps (the CDK needs a few moves to start) and ends on
+ * `target`, at `fraction` of its height (0 top, 0.5 the middle, 1 the bottom).
+ */
+async function dragTo(page: Page, source: Locator, target: Locator, fraction = 0.5): Promise<void> {
   const from = await source.boundingBox();
   const to = await target.boundingBox();
   if (!from || !to) {
@@ -31,7 +34,7 @@ async function dragTo(page: Page, source: Locator, target: Locator): Promise<voi
   const startX = from.x + from.width / 2;
   const startY = from.y + from.height / 2;
   const endX = to.x + to.width / 2;
-  const endY = to.y + to.height / 2;
+  const endY = to.y + to.height * fraction;
   await page.mouse.move(startX, startY);
   await page.mouse.down();
   for (let step = 1; step <= 12; step++) {
@@ -114,5 +117,203 @@ test.describe('drag a folder into another folder (mock API)', () => {
     await expect(treeRow(page, READING)).toHaveAttribute('aria-expanded', 'true');
     await expect(treeRow(page, ANGULAR)).toBeVisible();
     await page.mouse.up();
+  });
+
+  const centreX = async (locator: Locator) => {
+    const box = await locator.boundingBox();
+    return box ? box.x + box.width / 2 : 0;
+  };
+
+  /** The folder tree (the one with folder rows; the dragged row itself is hidden while it drags). */
+  const folderTree = (page: Page) =>
+    page.locator('ui-tree').filter({ has: page.locator('.ui-tree__row--folder') });
+
+  /** The folder rows that are on screen, in order: name and level. */
+  const folderRows = (page: Page) =>
+    folderTree(page)
+      .locator('.ui-tree__row--folder')
+      .evaluateAll((rows) =>
+        rows
+          .filter((row) => !row.closest('.ui-tree__children:not(.is-open)'))
+          .map((row) => ({
+            name: row.querySelector('.ui-tree__name')?.textContent?.trim() ?? '',
+            level: row.getAttribute('aria-level') ?? '',
+          })),
+      );
+
+  /** The reorder line while a row is dragged: shown or not, its top (viewport) and indent from the tree. */
+  const dropLine = (page: Page) =>
+    folderTree(page)
+      .locator(':scope > ul.ui-tree__list')
+      .evaluate((list) => {
+        const box = list.getBoundingClientRect();
+        const view = list.ownerDocument.defaultView;
+        const style = view?.getComputedStyle(list);
+        const top = Number.parseFloat(style?.getPropertyValue('--ui-drop-line-top') ?? '');
+        const left = Number.parseFloat(style?.getPropertyValue('--ui-drop-line-left') ?? '');
+        const after = view?.getComputedStyle(list, '::after');
+        return {
+          shown: list.classList.contains('ui-drop-line--shown') && after?.content !== 'none',
+          top: box.top + top,
+          left: box.left + left,
+          treeLeft: box.left,
+        };
+      });
+
+  /** Waits until the line is shown (or gone) after the last pointer move, then reads it. */
+  async function lineWhen(page: Page, shown: boolean) {
+    await expect.poll(async () => (await dropLine(page)).shown).toBe(shown);
+    return dropLine(page);
+  }
+
+  /** Reading > Angular, Archive and Notes at the top; Notes moved into Reading (after Angular). */
+  async function seedNested(page: Page): Promise<void> {
+    await createFolder(page, 'Archive');
+    await createFolder(page, 'Notes');
+    await dragTo(page, treeRow(page, 'Notes'), treeRow(page, READING));
+    await page.mouse.up();
+    await expect(treeRow(page, 'Notes')).toHaveAttribute('aria-level', '2');
+    await page.mouse.move(0, 0);
+    await expect
+      .poll(() => folderRows(page))
+      .toEqual([
+        { name: READING, level: '1' },
+        { name: ANGULAR, level: '2' },
+        { name: 'Notes', level: '2' },
+        { name: 'Archive', level: '1' },
+      ]);
+  }
+
+  test('a top-level folder dropped between two children of an open folder lands there, with the line indented', async ({
+    page,
+  }) => {
+    await seedNested(page);
+    await createFolder(page, 'Extra');
+    await page.mouse.move(0, 0);
+    // Creating a folder re-draws the tree with "Reading" closed: open it again.
+    if ((await treeRow(page, READING).getAttribute('aria-expanded')) === 'false') {
+      await treeRow(page, READING).locator('.ui-tree__twist').first().click();
+    }
+    const angular = (await treeRow(page, ANGULAR).boundingBox())!;
+
+    await dragTo(page, treeRow(page, 'Extra'), treeRow(page, ANGULAR), 0.9);
+    const line = await lineWhen(page, true);
+    // In the gap under Angular, one level in (the level-2 start), and no "into" highlight.
+    expect(Math.abs(line.top - (angular.y + angular.height))).toBeLessThan(4);
+    // Under the glyph of Angular (level 2), not just a few pixels right of the top level.
+    const angularGlyph = (await treeRow(page, ANGULAR).locator('.ui-tree__folder').boundingBox())!;
+    expect(Math.abs(line.left - angularGlyph.x)).toBeLessThan(2);
+    await expect(page.locator('.ui-tree__row--drop')).toHaveCount(0);
+    await page.mouse.up();
+
+    await expect(treeRow(page, 'Extra')).toHaveAttribute('aria-level', '2');
+    await expect
+      .poll(async () => (await folderRows(page)).slice(0, 4))
+      .toEqual([
+        { name: READING, level: '1' },
+        { name: ANGULAR, level: '2' },
+        { name: 'Extra', level: '2' },
+        { name: 'Notes', level: '2' },
+      ]);
+    await expect(page.getByRole('status').filter({ hasText: 'Couldn' })).toHaveCount(0);
+  });
+
+  test('a child dragged out lands next to a top-level folder, with the line at the top level', async ({
+    page,
+  }) => {
+    await seedNested(page);
+
+    await dragTo(page, treeRow(page, ANGULAR), treeRow(page, 'Archive'), 0.9);
+    const line = await lineWhen(page, true);
+    // The line starts under the folder glyph of the row it sits next to (Archive, top level).
+    const archiveGlyph = (await treeRow(page, 'Archive')
+      .locator('.ui-tree__folder')
+      .boundingBox())!;
+    expect(Math.abs(line.left - archiveGlyph.x)).toBeLessThan(2);
+    await expect(page.locator('.ui-tree__row--drop')).toHaveCount(0);
+    await page.mouse.up();
+
+    await expect(treeRow(page, ANGULAR)).toHaveAttribute('aria-level', '1');
+    await expect
+      .poll(() => folderRows(page))
+      .toEqual([
+        { name: READING, level: '1' },
+        { name: 'Notes', level: '2' },
+        { name: 'Archive', level: '1' },
+        { name: ANGULAR, level: '1' },
+      ]);
+  });
+
+  test('the bottom of an open folder puts the dragged folder first among its children', async ({
+    page,
+  }) => {
+    await seedNested(page);
+
+    await dragTo(page, treeRow(page, 'Archive'), treeRow(page, READING), 0.9);
+    const line = await lineWhen(page, true);
+    const glyph = (await treeRow(page, ANGULAR).locator('.ui-tree__folder').boundingBox())!;
+    expect(Math.abs(line.left - glyph.x)).toBeLessThan(2);
+    await page.mouse.up();
+
+    await expect
+      .poll(() => folderRows(page))
+      .toEqual([
+        { name: READING, level: '1' },
+        { name: 'Archive', level: '2' },
+        { name: ANGULAR, level: '2' },
+        { name: 'Notes', level: '2' },
+      ]);
+  });
+
+  test('a folder reorders among its siblings up and down, the line and the highlight never together', async ({
+    page,
+  }) => {
+    await createFolder(page, 'Archive');
+    await createFolder(page, 'Notes');
+    await page.mouse.move(0, 0);
+
+    // Up: to the top edge of the first row.
+    await dragTo(page, treeRow(page, 'Notes'), treeRow(page, READING), 0.1);
+    await lineWhen(page, true);
+    await expect(page.locator('.ui-tree__row--drop')).toHaveCount(0);
+    await page.mouse.up();
+    await expect
+      .poll(async () => (await folderRows(page)).map((row) => row.name))
+      .toEqual(['Notes', READING, ANGULAR, 'Archive']);
+
+    // Down: past the last row's lower edge.
+    await dragTo(page, treeRow(page, 'Notes'), treeRow(page, 'Archive'), 0.9);
+    await lineWhen(page, true);
+    await page.mouse.up();
+    await expect
+      .poll(async () => (await folderRows(page)).map((row) => row.name))
+      .toEqual([READING, ANGULAR, 'Archive', 'Notes']);
+
+    // The middle of a row nests: the highlight shows and the line does not.
+    await dragTo(page, treeRow(page, 'Notes'), treeRow(page, 'Archive'), 0.5);
+    await expect(treeRow(page, 'Archive')).toHaveClass(/ui-tree__row--drop/);
+    await lineWhen(page, false);
+    await page.mouse.up();
+  });
+
+  test("a drop in the row's own place changes nothing and shows no line", async ({ page }) => {
+    await createFolder(page, 'Archive');
+    await page.mouse.move(0, 0);
+    const before = await folderRows(page);
+
+    // Reading sits right before Archive: the top of Archive is Reading's own place.
+    await dragTo(page, treeRow(page, READING), treeRow(page, 'Archive'), 0.1);
+    // The drag runs (its ghost is in the tree) and nothing is marked.
+    await expect(page.locator('.cdk-drag-placeholder')).toBeVisible();
+    await page.mouse.move(
+      await centreX(treeRow(page, 'Archive')),
+      (await treeRow(page, 'Archive').boundingBox())!.y + 4,
+    );
+    await lineWhen(page, false);
+    await expect(page.locator('.ui-tree__row--drop')).toHaveCount(0);
+    await page.mouse.up();
+
+    await expect.poll(() => folderRows(page)).toEqual(before);
+    await expect(page.getByRole('status').filter({ hasText: 'Couldn' })).toHaveCount(0);
   });
 });

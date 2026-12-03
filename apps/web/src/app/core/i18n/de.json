@@ -934,7 +934,9 @@
       "noResults": "Keine Ordner gefunden",
       "action": "Verschieben",
       "failed": "Ordner konnte nicht verschoben werden",
-      "failedDetail": "Er ist wieder an seinem Platz"
+      "failedDetail": "Er ist wieder an seinem Platz",
+      "placeFailed": "Ordner verschoben, aber die Position wurde nicht gespeichert",
+      "placeFailedDetail": "Er steht am Ende des Ordners"
     },
     "delete": {
       "title": "Ordner „{{name}}“ löschen?",

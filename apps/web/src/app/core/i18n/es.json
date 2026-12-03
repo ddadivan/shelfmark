@@ -949,7 +949,9 @@
       "noResults": "No se encontraron carpetas",
       "action": "Mover",
       "failed": "No se pudo mover la carpeta",
-      "failedDetail": "Ha vuelto a donde estaba"
+      "failedDetail": "Ha vuelto a donde estaba",
+      "placeFailed": "Carpeta movida, pero no se guardó su posición",
+      "placeFailedDetail": "Está al final de la carpeta"
     },
     "delete": {
       "title": "¿Eliminar la carpeta «{{name}}»?",
