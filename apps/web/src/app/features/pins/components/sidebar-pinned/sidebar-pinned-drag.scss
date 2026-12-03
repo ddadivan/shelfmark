@@ -63,11 +63,11 @@
   }
 }
 
-// A dragged link over a pinned folder: the tree's drop look (quiet neutral fill, no ring, "Move here"
-// instead of the count). The row keeps its height.
+// A dragged link over a pinned folder: the tree's drop look (`drop-target`: quiet fill and soft ring,
+// "Move here" instead of the count). The row keeps its height.
 .pinned__item--drop,
 .pinned__item--drop:hover {
-  background: var(--drop-bg);
+  @include drop-target;
 
   .pinned__link {
     font-weight: 500;

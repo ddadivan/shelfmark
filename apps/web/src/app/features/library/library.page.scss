@@ -357,9 +357,9 @@
   border-radius: var(--radius-xl);
 }
 
-// A dragged link over the half: the quiet `--drop-bg` fill of the sidebar's drop target, no ring.
+// A dragged link over the half: the sidebar's drop target look (`drop-target`: quiet fill, soft ring).
 .library__half--target {
-  background: var(--drop-bg);
+  @include drop-target;
 }
 
 .library__here {

@@ -1,0 +1,10 @@
+// The drop target look (author, Dec 3, option B): the quiet neutral fill (`--drop-bg`) plus a soft
+// 1.5px ring (`--drop-ring`) drawn inset, so the box keeps its size and the panel edge never cuts it.
+// Every place that takes a dragged link or folder includes it: the tree rows and heading zone, the
+// Pinned rows, folder tiles and the library halves. Text colour, badge and layout stay the host's.
+// On a tinted row the highlight steps aside while the row is the target (`folder-highlight`'s
+// `$except`), so the fill and the ring always show.
+@mixin drop-target {
+  background: var(--drop-bg);
+  box-shadow: inset 0 0 0 1.5px var(--drop-ring);
+}
