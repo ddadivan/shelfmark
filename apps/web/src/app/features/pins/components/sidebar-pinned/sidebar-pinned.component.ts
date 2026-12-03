@@ -122,6 +122,11 @@ export class SidebarPinnedComponent {
   readonly card = input(false, { transform: booleanAttribute });
   /** The heading has a chevron that folds the rows away (the desktop sidebar, #556). */
   readonly collapsible = input(false, { transform: booleanAttribute });
+  /**
+   * A folder row of the sidebar tree is over this section, which takes no folder (pins are made
+   * from the folder's menu): the rows show the no-drop look and cursor.
+   */
+  readonly folderDragOver = input(false, { transform: booleanAttribute });
   /** The rows are folded under the heading (only with `collapsible`). */
   readonly collapsed = model(false);
   protected readonly ICON_SIZE = ICON_SIZE;

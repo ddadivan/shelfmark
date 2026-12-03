@@ -3,7 +3,11 @@
        it do not jump down when it arrives. -->
   <app-sidebar-skeleton class="pinned__loading" [rows]="2" [heading]="36" />
 } @else if (shown()) {
-  <section class="pinned" aria-labelledby="sidebar-pinned-heading">
+  <section
+    class="pinned"
+    [class.pinned--folder-drag]="folderDragOver()"
+    aria-labelledby="sidebar-pinned-heading"
+  >
     <div class="pinned__header">
       <h2 id="sidebar-pinned-heading" class="pinned__heading">
         {{ 'shell.sidebar.pinned.heading' | transloco }}
@@ -49,7 +53,6 @@
             class="pinned__list"
             [class.pinned__list--link-drag]="linkDragging()"
             cdkDropList
-            cdkDropListLockAxis="y"
             (cdkDropListSorted)="sorted($event)"
             (cdkDropListDropped)="dropped($event)"
           >
@@ -63,7 +66,7 @@
                 [attr.data-pin]="row.key"
                 [attr.data-link-drop-folder]="row.folder?.id ?? null"
                 [class.pinned__item--drop]="!!row.folder && drag.folderTargetId() === row.folder.id"
-                [class.pinned__item--no-drop]="!row.folder && linkDragging()"
+                [class.pinned__item--no-drop]="(!row.folder && linkDragging()) || folderDragOver()"
                 (cdkDragStarted)="dragStarted()"
                 (cdkDragEnded)="dragEnded()"
                 (contextmenu)="onContextMenu($event)"

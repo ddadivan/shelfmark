@@ -879,6 +879,19 @@
         "pinned": "Show or hide pinned",
         "folders": "Show or hide folders",
         "tags": "Show or hide tags"
+      },
+      "folderDrag": {
+        "noDrop": {
+          "all": "Can't drop here — a folder can't go into All links",
+          "unsorted": "Can't drop here — Unsorted holds links without a folder, not folders",
+          "favorites": "Can't drop here — Favorites holds starred links, not folders",
+          "highlights": "Can't drop here — Highlights collects passages, not folders",
+          "recent": "Can't drop here — Recently opened lists links, not folders",
+          "reminders": "Can't drop here — Today and Reminders list links, not folders",
+          "trash": "Can't drop here — use Delete to move a folder to Trash",
+          "pinned": "Can't drop here — pin a folder from its menu",
+          "inside": "Can't drop here — a folder can't go into its own subfolder"
+        }
       }
     },
     "searchHint": "Search your links",

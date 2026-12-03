@@ -894,6 +894,19 @@
         "pinned": "Afficher ou masquer les épinglés",
         "folders": "Afficher ou masquer les dossiers",
         "tags": "Afficher ou masquer les tags"
+      },
+      "folderDrag": {
+        "noDrop": {
+          "all": "Impossible de déposer ici — un dossier ne peut pas aller dans « Tous les liens »",
+          "unsorted": "Impossible de déposer ici — « Sans dossier » contient des liens sans dossier, pas des dossiers",
+          "favorites": "Impossible de déposer ici — Favoris contient des liens en favori, pas des dossiers",
+          "highlights": "Impossible de déposer ici — Surlignages rassemble des passages, pas des dossiers",
+          "recent": "Impossible de déposer ici — « Ouverts récemment » liste des liens, pas des dossiers",
+          "reminders": "Impossible de déposer ici — Aujourd’hui et Rappels listent des liens, pas des dossiers",
+          "trash": "Impossible de déposer ici — utilisez Supprimer pour mettre un dossier à la corbeille",
+          "pinned": "Impossible de déposer ici — épinglez un dossier depuis son menu",
+          "inside": "Impossible de déposer ici — un dossier ne peut pas aller dans son propre sous-dossier"
+        }
       }
     },
     "searchHint": "Rechercher dans vos liens",

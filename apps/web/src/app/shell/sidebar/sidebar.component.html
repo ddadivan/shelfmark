@@ -11,13 +11,14 @@
       <ui-tree
         [fixedNodes]="fixedNodes()"
         [activeId]="activeId()"
-        [noDropIds]="drag.treeNoDropIds()"
+        [noDropIds]="noDropIds()"
         [ariaLabel]="'shell.sidebar.views' | transloco"
         (selected)="select($event)"
       />
       <app-sidebar-pinned
         [activeId]="activeId()"
         [collapsible]="collapsible()"
+        [folderDragOver]="folderDrag.pinnedNoDrop()"
         [collapsed]="sections.collapsed(SIDEBAR_SECTION.Pinned)"
         (collapsedChange)="sections.setCollapsed(SIDEBAR_SECTION.Pinned, $event)"
       />
@@ -79,6 +80,8 @@
               (reordered)="folderMenu.reorder($event)"
               (moved)="folderMenu.moveInto($event)"
               (reorderStarted)="reorderStarted()"
+              (reorderMoved)="folderDrag.move($event)"
+              (reorderEnded)="folderDrag.end()"
             />
           </div>
         </div>
@@ -127,7 +130,7 @@
         <ui-tree
           [fixedNodes]="extensionRows()"
           [activeId]="activeId()"
-          [noDropIds]="drag.treeNoDropIds()"
+          [noDropIds]="noDropIds()"
           [ariaLabel]="'shell.sidebar.footer' | transloco"
           (selected)="footerSelected($event)"
         />
@@ -138,7 +141,7 @@
           <ui-tree
             [fixedNodes]="dataRows()"
             [activeId]="activeId()"
-            [noDropIds]="drag.treeNoDropIds()"
+            [noDropIds]="noDropIds()"
             [ariaLabel]="'shell.sidebar.dataMenu' | transloco"
             (selected)="footerSelected($event)"
           />
@@ -148,7 +151,7 @@
         class="sidebar__trash"
         [fixedNodes]="trashNodes()"
         [activeId]="activeId()"
-        [noDropIds]="drag.treeNoDropIds()"
+        [noDropIds]="noDropIds()"
         [ariaLabel]="'trash.title' | transloco"
         (selected)="footerSelected($event)"
       />

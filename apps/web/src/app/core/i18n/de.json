@@ -879,6 +879,19 @@
         "pinned": "Angeheftete ein- oder ausblenden",
         "folders": "Ordner ein- oder ausblenden",
         "tags": "Tags ein- oder ausblenden"
+      },
+      "folderDrag": {
+        "noDrop": {
+          "all": "Hier nicht ablegbar — ein Ordner kann nicht in „Alle Links“ liegen",
+          "unsorted": "Hier nicht ablegbar — „Ohne Ordner“ enthält Links ohne Ordner, keine Ordner",
+          "favorites": "Hier nicht ablegbar — Favoriten enthält Links mit Stern, keine Ordner",
+          "highlights": "Hier nicht ablegbar — Markierungen sammelt Textstellen, keine Ordner",
+          "recent": "Hier nicht ablegbar — „Zuletzt geöffnet“ listet Links, keine Ordner",
+          "reminders": "Hier nicht ablegbar — Heute und Erinnerungen listen Links, keine Ordner",
+          "trash": "Hier nicht ablegbar — nutze „Löschen“, um einen Ordner in den Papierkorb zu legen",
+          "pinned": "Hier nicht ablegbar — hefte einen Ordner über sein Menü an",
+          "inside": "Hier nicht ablegbar — ein Ordner kann nicht in seinem eigenen Unterordner liegen"
+        }
       }
     },
     "searchHint": "Deine Links durchsuchen",
