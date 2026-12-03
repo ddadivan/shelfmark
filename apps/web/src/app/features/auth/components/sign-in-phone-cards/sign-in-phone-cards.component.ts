@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { activeLang } from '../../../../core/i18n/active-lang';
 import { LinkPreviewCardComponent } from '../../../links/components/link-preview-card/link-preview-card.component';
+import { signInPreviewImage } from '../sign-in-drift/sign-in-preview-image';
 import type { SignInPhoneItem } from './models/sign-in-phone-item.interface';
 import { layoutPhoneCards } from './phone-layout';
 
@@ -33,6 +34,7 @@ export class SignInPhoneCardsComponent {
     activeLang();
     return ITEMS.map((item) => ({
       ...item,
+      image: signInPreviewImage(item.card.id),
       tags: item.card.tags.map((tag) => this.transloco.translate(`auth.signIn.tags.${tag}`)),
     }));
   });

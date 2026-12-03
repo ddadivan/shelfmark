@@ -8,6 +8,8 @@ export interface SignInDriftItem {
   readonly place: SignInDriftPlacement;
   /** When its landing ring first pulses, in seconds: the cards take turns over one loop. */
   readonly ringDelay: number;
+  /** The preview picture (`signInPreviewImage`). */
+  readonly image: string;
   /** Already translated tag names. */
   readonly tags: readonly string[];
 }

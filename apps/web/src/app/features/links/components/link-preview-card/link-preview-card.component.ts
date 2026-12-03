@@ -30,6 +30,8 @@ export class LinkPreviewCardComponent {
   readonly tags = input<readonly string[]>([]);
   /** Which of the three soft preview backgrounds (0 to 2) the drawing sits on. */
   readonly tone = input(0);
+  /** Preview picture (a file under `public/media`); without it the soft drawing shows. */
+  readonly image = input<string>();
 
   protected readonly letter = computed(() => this.host().charAt(0).toUpperCase());
   protected readonly saved = computed(() =>

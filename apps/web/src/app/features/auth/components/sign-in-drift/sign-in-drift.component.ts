@@ -23,6 +23,7 @@ import type { SignInDriftLane } from './models/sign-in-drift-lane.interface';
 import { SIGN_IN_DRIFT_SIDE } from './models/sign-in-drift-side.const';
 import { SIGN_IN_DRIFT_TIER } from './models/sign-in-drift-tier.const';
 import type { SignInDriftTier } from './models/sign-in-drift-tier.type';
+import { signInPreviewImage } from './sign-in-preview-image';
 import { tiltVector } from './tilt-vector';
 
 /** Tilt only where a precise hovering pointer exists, and never for people who want less motion. */
@@ -63,6 +64,7 @@ function laneLayout(tier: SignInDriftTier): SignInDriftLane[] {
       card,
       place: places[i],
       ringDelay: Math.round(((i * lanes.length + sideIndex) * step + RING_START_S) * 100) / 100,
+      image: signInPreviewImage(card.id),
       tags: card.tags,
     })),
   }));

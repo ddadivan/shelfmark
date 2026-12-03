@@ -121,6 +121,30 @@ test.describe('sign-in flow (mock auth)', () => {
     expect(farBox?.width ?? 0).toBeLessThan(nearBox?.width ?? 0);
   });
 
+  test('every card shows its own preview drawing, dimmed only in the dark theme', async ({
+    page,
+  }) => {
+    // 2560px is the huge layout: all twenty-two cards, so every shipped picture is checked.
+    await page.setViewportSize({ width: 2560, height: 1300 });
+    await page.goto('/sign-in');
+    const images = page.locator('app-sign-in-drift img.ui-card__image');
+    await expect(images).toHaveCount(22);
+    await expect
+      .poll(() =>
+        // No DOM lib in the e2e project: read naturalWidth through a narrow structural type.
+        images.evaluateAll(
+          (list) =>
+            list.filter((img) => (img as unknown as { naturalWidth: number }).naturalWidth === 480)
+              .length,
+        ),
+      )
+      .toBe(22);
+    await expect(images.first()).toHaveCSS('filter', 'none');
+
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect(images.first()).toHaveCSS('filter', 'brightness(0.62) saturate(0.85)');
+  });
+
   test('the cards fly in on every visit while the sign-in card is there at once', async ({
     page,
   }) => {

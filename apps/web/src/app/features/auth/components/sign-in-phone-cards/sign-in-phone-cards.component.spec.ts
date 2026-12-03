@@ -32,7 +32,11 @@ describe('SignInPhoneCardsComponent', () => {
     const root = await setup();
 
     expect(root.querySelectorAll('.pc-card')).toHaveLength(6);
-    expect(root.querySelectorAll('ui-card .ui-card__placeholder')).toHaveLength(6);
+    const images = [...root.querySelectorAll<HTMLImageElement>('ui-card img.ui-card__image')];
+    expect(images).toHaveLength(6);
+    for (const image of images) {
+      expect(image.getAttribute('src')).toMatch(/^\/media\/sign-in\/[a-zA-Z]+\.webp$/);
+    }
     expect(root.querySelectorAll('.pc-float')).toHaveLength(6);
     for (const layer of ['far', 'mid', 'near']) {
       expect(root.querySelectorAll(`.pc-card--${layer}`).length).toBeGreaterThan(0);
