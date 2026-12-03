@@ -20,8 +20,10 @@
   @include panel($rows: true);
 }
 
-// Shelf flat rows: the same panel with smaller previews and a caption title.
+// Shelf flat rows ("Recently opened" page): the rows sit on the page, told apart by their hover
+// only; no panel (author, Dec 3: the page stays as it was).
 :host(.ui-history-group--flat) {
+  --ui-history-row-line: transparent;
   --ui-history-row-preview-width: #{rem(56px)};
   --ui-history-row-preview-height: #{rem(40px)};
   --ui-history-row-title-size: #{rem(14px)};
@@ -32,5 +34,13 @@
 
     padding-inline-start: 0;
     font-weight: 500;
+  }
+
+  .ui-history-group__list {
+    gap: 0;
+    padding: 0;
+    background: none;
+    border-radius: 0;
+    box-shadow: none;
   }
 }

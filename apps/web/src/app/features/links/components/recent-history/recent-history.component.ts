@@ -37,6 +37,7 @@ import {
   SkeletonComponent,
   TOAST_KIND,
   ToastService,
+  FluidHoverDirective,
 } from '@shelfmark/ui';
 import { APP_PATH } from '../../../../models/app-path.const';
 import { copyText } from '../../../../core/browser/copy-text';
@@ -71,6 +72,7 @@ const SKELETON_GROUPS: readonly number[] = [1, 2, 4];
 @Component({
   selector: 'app-recent-history',
   imports: [
+    FluidHoverDirective,
     TranslocoPipe,
     EmptyStateComponent,
     HistoryGroupComponent,

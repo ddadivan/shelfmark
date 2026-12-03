@@ -106,6 +106,14 @@
   .recent-history__sk-title {
     padding-inline-start: 0;
   }
+
+  // The page's flat rows have no panel (as the loaded page).
+  .recent-history__sk-list {
+    padding: 0;
+    background: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
 }
 
 // In the sheet the state is inline; on the page it is the page card, which fills the free height.
