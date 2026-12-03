@@ -45,7 +45,7 @@
 }
 
 .library__split--open > .library__half--target {
-  background: var(--drop-bg);
+  @include drop-target;
 }
 
 // The divider keeps the swap button between the cards, without a line.

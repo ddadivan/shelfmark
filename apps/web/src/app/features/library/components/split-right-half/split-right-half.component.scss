@@ -2,7 +2,7 @@
 
 // The right half of the side-by-side view (SideBySide.dc.html): a column that fills its grid cell,
 // a header like the left toolbar, and its own scroll area under it. A dragged link over it shows the
-// quiet `--drop-bg` fill (no ring) and the "Move here" badge on its top edge.
+// `drop-target` look (quiet fill and soft ring) and the "Move here" badge on its top edge.
 :host {
   display: flex;
   min-inline-size: 0;
@@ -21,7 +21,7 @@
   border-radius: var(--radius-lg);
 
   &--target {
-    background: var(--drop-bg);
+    @include drop-target;
   }
 }
 

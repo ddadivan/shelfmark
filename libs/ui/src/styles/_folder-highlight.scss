@@ -10,8 +10,10 @@
 // - hover and keyboard focus (`$focus`): a slightly stronger tint of the same colour, never the grey hover;
 // - open (`$current`, the selector suffix of the open row): the full tint, plain text colour, bolder text;
 //   the bar of `open-row-bar` marks it (no outline: author, Dec 3).
-@mixin folder-highlight($current: '[aria-current]', $focus: ':focus-visible') {
-  &[data-ui-folder-colour][data-ui-folder-highlight] {
+// `$except` (a `:not(...)` selector) keeps all of it off a row in another state, e.g. a drop target
+// (`drop-target` must win over the tint, hover and open rows).
+@mixin folder-highlight($current: '[aria-current]', $focus: ':focus-visible', $except: '') {
+  &[data-ui-folder-colour][data-ui-folder-highlight]#{$except} {
     background: color-mix(in srgb, var(--ui-folder-tint) 55%, transparent);
 
     @include hover {
@@ -23,7 +25,7 @@
     }
   }
 
-  &#{$current}[data-ui-folder-colour][data-ui-folder-highlight] {
+  &#{$current}[data-ui-folder-colour][data-ui-folder-highlight]#{$except} {
     font-weight: 600;
     color: var(--text);
     background: var(--ui-folder-tint);

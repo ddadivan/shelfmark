@@ -1,15 +1,19 @@
 @use '../../../styles/ui' as *;
 
-// Drop target while something is dragged over the row (DragDrop spec): a quiet neutral fill
-// (`--drop-bg`, no ring: author, Dec 3) and a "Move here" badge in place of the count. The row keeps its height (the badge fits in
-// it), so nothing below moves while a link passes over the folders; the name truncates to make room.
+// Drop target while something is dragged over the row (DragDrop spec): the `drop-target` look (the
+// quiet `--drop-bg` fill and a soft 1.5px inset `--drop-ring`, author Dec 3, option B) and a "Move
+// here" badge in place of the count. The row keeps its height (the badge fits in it), so nothing
+// below moves while a link passes over the folders; the name truncates to make room. A tinted or
+// open row gives way to it (`tree-highlight.scss` skips rows that are drop targets); the open row's
+// 3px bar stays.
 // `:hover` is listed too: under the fluid hover the row's own hover background is transparent and
 // out-ranks a lone class, which left the fill invisible while the pointer is over the row.
 .ui-tree__row.ui-tree__row--drop,
 .ui-tree__row.ui-tree__row--drop:hover {
+  @include drop-target;
+
   font-weight: 500;
   color: var(--accent-text);
-  background: var(--drop-bg);
 
   .ui-tree__icon,
   .ui-tree__twist {
@@ -124,7 +128,8 @@
 
 // The heading as a drop target: the dragged folder goes to the top level.
 .ui-tree__section[data-ui-tree-top-drop-active] {
+  @include drop-target;
+
   color: var(--accent-text);
-  background: var(--drop-bg);
   border-radius: var(--radius-sm);
 }
