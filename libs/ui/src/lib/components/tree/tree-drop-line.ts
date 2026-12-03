@@ -9,7 +9,7 @@ const INDENT_REM = 1;
  * Where the reorder line of the tree is drawn (relative to `list`, the element that carries the
  * line): in the gap before or after the row of `anchor`, from the start of that row's level (the
  * rows' own background starts at the same edge on every level, the line steps in by the level) to
- * the row's end. `null` when the row is not on screen.
+ * the row's end, and kept inside the list's own box. `null` when the row is not on screen.
  */
 export function treeDropLine(list: HTMLElement, anchor: TreeMoveAnchor): ReorderDropLine | null {
   const row = [...list.querySelectorAll<HTMLElement>('[data-ui-tree-id]')].find(
@@ -29,8 +29,11 @@ export function treeDropLine(list: HTMLElement, anchor: TreeMoveAnchor): Reorder
         '16',
     ) || 16;
   const indent = (level - 1) * INDENT_REM * rem;
+  // Before the first row or after the last one the line would sit half outside the list, where
+  // the sidebar clips it: keep the whole 2px line inside.
+  const top = Math.min(Math.max(edge - box.top, 1), Math.max(box.height - 1, 1));
   return {
-    top: edge - box.top,
+    top,
     left: rect.left - box.left + indent,
     width: rect.width - indent,
   };
