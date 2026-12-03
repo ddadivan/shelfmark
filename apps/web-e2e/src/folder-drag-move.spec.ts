@@ -368,9 +368,9 @@ test.describe('drag a folder into another folder (mock API)', () => {
 
   /** The cursor of the element under the viewport point. */
   const cursorAt = (page: Page, x: number, y: number) =>
-    page.evaluate(
-      ([px, py]) => {
-        const element = document.elementFromPoint(px, py);
+    page.locator('html').evaluate(
+      (root, [px, py]) => {
+        const element = root.ownerDocument.elementFromPoint(px, py);
         return element ? element.ownerDocument.defaultView?.getComputedStyle(element).cursor : null;
       },
       [x, y],
