@@ -35,8 +35,8 @@ export class HistoryGroupComponent {
   /** Level of the title heading. Default 2. */
   readonly headingLevel = input<HistoryHeadingLevel>(HISTORY_HEADING_LEVEL.Two);
   /**
-   * Shelf rows of the "Recently opened" page: the same panel, the title a 12px muted caption,
-   * 56 x 40 previews.
+   * Shelf flat rows ("Recently opened" page): no panel and no lines between the rows, the title a
+   * 12px muted caption, 56 x 40 previews.
    */
   readonly flat = input(false, { transform: booleanAttribute });
 }

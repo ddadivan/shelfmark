@@ -119,10 +119,10 @@ describe('HistoryGroupComponent', () => {
       expect(hoverFirstRow(host)).toBe(true);
     });
 
-    it('flat rows sit on the same panel and glide their own highlight too', () => {
+    it('flat rows leave the highlight to the list that holds the groups', () => {
       const { host, update } = setup();
       update((c) => c.flat.set(true));
-      expect(hoverFirstRow(host)).toBe(true);
+      expect(hoverFirstRow(host)).toBe(false);
     });
   });
 

@@ -104,12 +104,9 @@ test.describe('fluid hover on lists (mock API)', () => {
     await expectGlide(page.locator('ul.library__rows--headlines'), page.locator('ui-list-item'));
   });
 
-  test('Recently opened rows glide on their day panel', async ({ page }) => {
+  test('Recently opened rows glide across the day groups', async ({ page }) => {
     await page.goto('/recent');
-    await expectGlide(
-      page.locator('.ui-history-group__list'),
-      page.locator('.ui-history-group__list').first().locator('ui-history-row'),
-    );
+    await expectGlide(page.locator('.recent-history__groups'), page.locator('ui-history-row'));
   });
 
   test('the View menu switch rows glide', async ({ page }) => {
