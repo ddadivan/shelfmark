@@ -238,6 +238,19 @@ describe('parsePastedLinks', () => {
     expect(
       parsePastedLinks('own.https://ui.shadcn.com and Tailwind.http://a.test/x').links,
     ).toEqual(['https://ui.shadcn.com', 'http://a.test/x']);
+    expect(parsePastedLinks('Hi.HTTPS://X.ORG/a').links).toEqual(['HTTPS://X.ORG/a']);
+    expect(parsePastedLinks('end.https://a.dev,https://b.dev').links).toEqual([
+      'https://a.dev',
+      'https://b.dev',
+    ]);
+    expect(parsePastedLinks('see example.com.https://x.org').links).toEqual(['https://x.org']);
+  });
+
+  it('stays fast on a long word glued to a scheme', () => {
+    const started = Date.now();
+    const parsed = parsePastedLinks(`a.${'a'.repeat(200_000)}://x`);
+    expect(Date.now() - started).toBeLessThan(500);
+    expect(parsed.links).toEqual([]);
   });
 
   it('reads every link of a social post list where links are glued to the sentences', () => {
