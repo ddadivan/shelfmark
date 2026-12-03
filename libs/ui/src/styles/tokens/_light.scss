@@ -116,10 +116,11 @@
   --card-checked-ring: color-mix(in srgb, var(--accent) 50%, transparent);
   --card-checked-ring-hover: color-mix(in srgb, var(--accent) 75%, transparent);
 
-  // Quiet panels (the `panel` mixin): a list box wears the card fill, no edge. Its rows hover one
-  // step darker (`surface-pressed`), which keeps 4.5:1 for muted text where the card's 4% would not.
+  // Quiet panels (the `panel` mixin): a list box wears the card fill, no edge. Its rows hover a
+  // touch towards the text colour, derived from `--card-bg` so changing the card fill moves the
+  // hover with it (author, Dec 3). 2.5% keeps 4.5:1 for muted text (4.65:1 on today's fill).
   --panel: var(--card-bg);
-  --panel-hover: var(--surface-pressed);
+  --panel-hover: color-mix(in srgb, var(--card-bg), var(--text) 2.5%);
 
   // Code-only (token-sync.spec.ts): the neutral hairline of the search fields (prototypes draw
   // `inset 0 0 0 1px rgba(127,127,127,.25)` in both themes) and the soft lift under the slider
