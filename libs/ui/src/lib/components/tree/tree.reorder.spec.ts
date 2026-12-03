@@ -8,6 +8,7 @@ import type { UiTreeContextMenuEvent } from './models/tree-context-menu-event.in
 import type { UiTreeNode } from './models/tree-node.interface';
 import { TREE_REORDER_TOUCH_DELAY_MS } from './models/tree-reorder-touch-delay.const';
 import type { UiTreeMoveEvent } from './models/tree-move-event.interface';
+import type { UiTreeReorderHover } from './models/tree-reorder-hover.interface';
 import type { UiTreeReorderEvent } from './models/tree-reorder-event.interface';
 import { UI_TREE_REORDER_TRIGGER } from './models/tree-reorder-trigger.const';
 import { TREE_STORY_FIXED } from './stories/tree-story-fixed.const';
@@ -30,6 +31,8 @@ import { TreeReorderListDirective } from './tree-reorder-list.directive';
       (reordered)="reordered.push($event)"
       (moved)="moves.push($event)"
       (reorderStarted)="started.push($event)"
+      (reorderMoved)="hovers.push($event)"
+      (reorderEnded)="ends = ends + 1"
       (contextMenu)="menus.push($event)"
     />
   `,
@@ -41,6 +44,8 @@ class ReorderHostComponent {
   readonly reordered: UiTreeReorderEvent[] = [];
   readonly moves: UiTreeMoveEvent[] = [];
   readonly started: UiTreeNode[] = [];
+  readonly hovers: UiTreeReorderHover[] = [];
+  ends = 0;
   readonly menus: UiTreeContextMenuEvent[] = [];
 }
 
@@ -415,6 +420,28 @@ describe('TreeComponent reorder', () => {
       await drop();
       expect(host.moves).toEqual([]);
       expect(host.reordered).toEqual([]);
+    });
+
+    it('reports the pointer, and the refusing row only over a descendant of the dragged row', async () => {
+      const { host, id, move, rowTop } = await dragOver(
+        TREE_STORY_NAME.Work,
+        TREE_STORY_NAME.Angular,
+        0.5,
+      );
+      expect(host.hovers.at(-1)).toMatchObject({
+        point: { x: 10 },
+        refusedId: TREE_STORY_ID.Angular,
+      });
+      await move(rowTop(TREE_STORY_NAME.Clothes) + 18);
+      expect(host.hovers.at(-1)?.refusedId).toBeNull();
+      expect(id).toBe(TREE_STORY_ID.Work);
+    });
+
+    it('says when the drag ends, wherever the row was released', async () => {
+      const { host, drop } = await dragOver(TREE_STORY_NAME.Work, TREE_STORY_NAME.Angular, 0.5);
+      expect(host.ends).toBe(0);
+      await drop();
+      expect(host.ends).toBe(1);
     });
 
     it('shows nothing and does nothing for the place the row already has', async () => {
