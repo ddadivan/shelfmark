@@ -134,11 +134,12 @@ export class FolderActionsService {
   }
 
   /**
-   * Moves the folder into `parentId` (`null` = the top level) after a drag in the sidebar; the new
-   * place shows at once, a refused or failed move puts it back with a toast.
+   * Moves the folder into `parentId` (`null` = the top level) after a drag in the sidebar, at
+   * `index` among that parent's other folders (none: the end); the new place shows at once, a
+   * refused or failed move puts it back with a toast.
    */
-  async moveInto(folderId: string, parentId: string | null): Promise<void> {
-    if (await this.folders.move(folderId, parentId)) {
+  async moveInto(folderId: string, parentId: string | null, index?: number): Promise<void> {
+    if (await this.folders.move(folderId, parentId, index)) {
       return;
     }
     this.toasts.show({

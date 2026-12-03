@@ -385,6 +385,23 @@ describe('FolderActionsService', () => {
       expect(document.body.textContent).not.toContain("Couldn't move the folder");
     });
 
+    it('puts a folder between two folders of another parent in one drop', async () => {
+      const { actions, store } = await setup();
+      const other = await store.create('Other', null);
+      const first = await store.create('First', other?.id ?? null);
+      const second = await store.create('Second', other?.id ?? null);
+
+      await actions.moveInto(MOCK_ID.FolderAngular, other?.id ?? '', 1);
+
+      expect(store.entityMap()[MOCK_ID.FolderAngular].parentId).toBe(other?.id);
+      expect(store.siblingsOf(MOCK_ID.FolderAngular).map((item) => item.id)).toEqual([
+        first?.id,
+        MOCK_ID.FolderAngular,
+        second?.id,
+      ]);
+      expect(document.body.textContent).not.toContain("Couldn't move the folder");
+    });
+
     it('refuses a folder into its own descendant with a toast and leaves the tree as it was', async () => {
       const { actions, store } = await setup();
 

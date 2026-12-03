@@ -294,6 +294,99 @@ describe('FoldersStore', () => {
     });
   });
 
+  describe('move to a place among the new siblings', () => {
+    // p -> q, r, s (in this order); t at the top.
+    const list: ListFoldersResponse = {
+      items: [
+        { ...folder('p', null), position: 0 },
+        { ...folder('q', 'p'), position: 0 },
+        { ...folder('r', 'p'), position: 1 },
+        { ...folder('s', 'p'), position: 2 },
+        { ...folder('t', null), position: 1 },
+      ],
+      counts: MOCK_LIBRARY_COUNTS,
+    };
+    const ids = (store: { siblingsOf(id: string): FolderResponse[] }, id: string) =>
+      store.siblingsOf(id).map((item) => item.id);
+
+    it('shows the place at once (never at the end) and saves the parent, then the order', async () => {
+      const saved = new Subject<FolderResponse>();
+      const update = vi.fn<FoldersApi['update']>(() => saved);
+      const ordered = new Subject<ListFoldersResponse>();
+      const reorder = vi.fn<FoldersApi['reorder']>(() => ordered);
+      const { store } = setup({ list: () => of(list), update, reorder });
+      await store.load();
+
+      const done = store.move('t', 'p', 1);
+      // Before any answer: already between q and r.
+      expect(ids(store, 'q')).toEqual(['q', 't', 'r', 's']);
+      saved.next({ ...folder('t', 'p'), position: 3 });
+      saved.complete();
+      // The move is saved, the order is not yet: still no flash at the end.
+      await Promise.resolve();
+      expect(ids(store, 'q')).toEqual(['q', 't', 'r', 's']);
+      ordered.next(list);
+      ordered.complete();
+
+      expect(await done).toBe(true);
+      expect(update).toHaveBeenCalledWith('t', { parentId: 'p' });
+      expect(reorder).toHaveBeenCalledWith({ parentId: 'p', ids: ['q', 't', 'r', 's'] });
+      expect(ids(store, 'q')).toEqual(['q', 't', 'r', 's']);
+    });
+
+    it('moves to the first place and clamps an index past the end', async () => {
+      const { api, store } = setup({ list: () => of(list) });
+      await store.load();
+
+      expect(await store.move('t', 'p', 0)).toBe(true);
+      expect(ids(store, 'q')).toEqual(['t', 'q', 'r', 's']);
+      expect(await store.move('t', null, 9)).toBe(true);
+      expect(store.tree().map((node) => node.folder.id)).toEqual(['p', 't']);
+      // At the end of the top level nothing needs ordering: one request less.
+      expect(api.reorder).toHaveBeenCalledTimes(1);
+    });
+
+    it('sends no order for the end of the new parent', async () => {
+      const { api, store } = setup({
+        list: () => of(list),
+        update: () => of({ ...folder('t', 'p'), position: 3 }),
+      });
+      await store.load();
+
+      expect(await store.move('t', 'p', 3)).toBe(true);
+      expect(api.reorder).not.toHaveBeenCalled();
+      expect(ids(store, 'q')).toEqual(['q', 'r', 's', 't']);
+    });
+
+    it('puts the parent and the old positions back when the move fails', async () => {
+      const { api, store } = setup({
+        list: () => of(list),
+        update: () => throwError(() => new Error('no')),
+      });
+      await store.load();
+
+      expect(await store.move('t', 'p', 1)).toBe(false);
+
+      expect(store.entityMap()['t']).toMatchObject({ parentId: null, position: 1 });
+      expect(ids(store, 'q')).toEqual(['q', 'r', 's']);
+      expect(store.entityMap()['r'].position).toBe(1);
+      expect(api.reorder).not.toHaveBeenCalled();
+    });
+
+    it('keeps the folder in the new parent, at the end, when only the order fails', async () => {
+      const { store } = setup({
+        list: () => of(list),
+        reorder: () => throwError(() => new Error('no')),
+      });
+      await store.load();
+
+      expect(await store.move('t', 'p', 1)).toBe(true);
+
+      expect(store.entityMap()['t'].parentId).toBe('p');
+      expect(ids(store, 'q')).toEqual(['q', 'r', 's', 't']);
+    });
+  });
+
   describe('reorder', () => {
     // Top level: a, d (both position 0, so by name) — moving d first swaps them.
     it('moves at once among the siblings and sends the whole sibling order', async () => {

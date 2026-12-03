@@ -103,6 +103,26 @@ export const FoldersStore = signalStore(
       );
     }
 
+    /** Sets the parent of `id` and the positions in `positions` (the new parent's children) at once. */
+    function setPlace(
+      id: string,
+      parentId: string | null,
+      positions: ReadonlyMap<string, number>,
+    ): void {
+      patchState(
+        store,
+        setAllEntities(
+          byName(
+            store.entities().map((folder) => {
+              const position = positions.get(folder.id);
+              const moved = folder.id === id ? { ...folder, parentId } : folder;
+              return position === undefined ? moved : { ...moved, position };
+            }),
+          ),
+        ),
+      );
+    }
+
     return {
       /** Loads the list once; later calls reuse the first request. A failure can be retried. */
       load(): Promise<void> {
@@ -232,9 +252,14 @@ export const FoldersStore = signalStore(
 
       /**
        * Moves at once (`null` = top level); resolves false (and moves it back) when the request
-       * fails. Moving into itself or a descendant is refused without a request.
+       * fails. Moving into itself or a descendant is refused without a request. A move goes to
+       * the end of the new parent (the API does the same) unless `index` names a place among that
+       * parent's other children: then one optimistic update shows the folder there, the move is
+       * saved and the sibling order follows in a second request. Should only that order request
+       * fail, the folder stays in the new parent at the end (what the API holds) and this still
+       * resolves true: the move itself happened.
        */
-      async move(id: string, parentId: string | null): Promise<boolean> {
+      async move(id: string, parentId: string | null, index?: number): Promise<boolean> {
         const previous = store.entityMap()[id];
         if (
           !previous ||
@@ -244,27 +269,65 @@ export const FoldersStore = signalStore(
           return false;
         }
         const token = store._begin();
-        // A move goes to the end of the new parent (the API does the same).
+        const siblings = byName(
+          store.entities().filter((other) => other.parentId === parentId && other.id !== id),
+        );
+        const at =
+          index === undefined || parentId === previous.parentId
+            ? siblings.length
+            : Math.max(0, Math.min(index, siblings.length));
+        const placed = at < siblings.length;
+        const order = [...siblings.slice(0, at), previous, ...siblings.slice(at)];
+        const wanted = new Map(order.map((other, position) => [other.id, position]));
+        const before = new Map(siblings.map((other) => [other.id, other.position]));
         const position =
           parentId === previous.parentId
             ? previous.position
-            : endPosition(store.entities(), parentId, id);
-        replace(id, { parentId, position });
+            : placed
+              ? at
+              : endPosition(store.entities(), parentId, id);
+        if (placed) {
+          setPlace(id, parentId, wanted);
+        } else {
+          replace(id, { parentId, position });
+        }
         try {
           const saved = await firstValueFrom(api().update(id, { parentId }));
           if (store._isCurrent(token)) {
-            replace(id, { updatedAt: saved.updatedAt, position: saved.position });
+            // The API answers with the end of the new parent: with a place wanted the order
+            // request settles the positions, and the folder must not flash at the end meanwhile.
+            replace(
+              id,
+              placed
+                ? { updatedAt: saved.updatedAt }
+                : { updatedAt: saved.updatedAt, position: saved.position },
+            );
           }
-          return true;
         } catch {
           // Only while the parent is still the optimistic one: a later move must not be undone.
           if (store._isCurrent(token) && store.entityMap()[id]?.parentId === parentId) {
-            replace(id, { parentId: previous.parentId, position: previous.position });
+            setPlace(id, previous.parentId, new Map([...before, [id, previous.position]]));
           }
+          store._finish(token);
           return false;
+        }
+        try {
+          if (placed) {
+            await firstValueFrom(api().reorder({ parentId, ids: order.map((other) => other.id) }));
+          }
+        } catch {
+          // The folder is in the new parent, at the end: the optimistic place was not saved.
+          if (store._isCurrent(token) && store.entityMap()[id]?.parentId === parentId) {
+            setPlace(
+              id,
+              parentId,
+              new Map([...before, [id, endPosition(store.entities(), parentId, id)]]),
+            );
+          }
         } finally {
           store._finish(token);
         }
+        return true;
       },
 
       /** The folders that share the parent of `id` (itself included), in order. */
