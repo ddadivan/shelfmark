@@ -326,7 +326,7 @@ describe('TreeComponent', () => {
       );
     });
 
-    it('draws the drop target as a quiet fill without a ring, also on the heading zone (Dec 3)', () => {
+    it('draws the drop target as a quiet fill with a soft inset ring, also on the heading zone (Dec 3)', () => {
       const css = compileScss('lib/components/tree/tree.component.scss');
       const dropRow = /\.ui-tree__row\.ui-tree__row--drop:hover\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
       const zone =
@@ -334,7 +334,26 @@ describe('TreeComponent', () => {
 
       for (const rule of [dropRow, zone]) {
         expect(rule).toContain('background: var(--drop-bg)');
-        expect(rule).not.toMatch(/box-shadow|outline|border(?!-radius)/);
+        expect(rule).toContain('box-shadow: inset 0 0 0 1.5px var(--drop-ring)');
+        expect(rule).not.toMatch(/outline|border(?!-radius)/);
+      }
+    });
+
+    it('lets the drop state win over the folder tint, hover and open rows (Dec 3)', () => {
+      const css = compileScss('lib/components/tree/tree.component.scss');
+      const tinted = css
+        .split('}')
+        .filter(
+          (rule) =>
+            rule.includes('data-ui-folder-highlight') &&
+            /background/.test(rule) &&
+            !rule.includes('::before'),
+        )
+        .map((rule) => rule.split('{').at(-2) ?? '');
+
+      expect(tinted.length).toBeGreaterThan(0);
+      for (const selector of tinted) {
+        expect(selector).toContain(':not(.ui-tree__row--drop)');
       }
     });
 
@@ -1039,26 +1058,26 @@ describe('TreeComponent', () => {
       const css = compileScss('lib/components/tree/tree-highlight.scss');
       const rule = (selector: RegExp): string => selector.exec(css)?.[0] ?? '';
       const rest = rule(
-        /\.ui-tree__row--folder\[data-ui-folder-colour\]\[data-ui-folder-highlight\]\s*\{[^}]*\}/,
+        /\.ui-tree__row--folder\[data-ui-folder-colour\]\[data-ui-folder-highlight\]:not\(\.ui-tree__row--drop\)\s*\{[^}]*\}/,
       );
       expect(rest).toMatch(/color-mix\(in srgb, var\(--ui-folder-tint\) 55%, transparent\)/);
       const hover = rule(
-        /\.ui-tree__row--folder\[data-ui-folder-colour\]\[data-ui-folder-highlight\]:hover\s*\{[^}]*\}/,
+        /\.ui-tree__row--folder\[data-ui-folder-colour\]\[data-ui-folder-highlight\]:not\(\.ui-tree__row--drop\):hover\s*\{[^}]*\}/,
       );
       expect(hover).toMatch(/var\(--ui-folder-tint\) 80%/);
       expect(hover).not.toContain('--surface-hover');
       expect(css).toMatch(
-        /\[data-ui-folder-highlight\]:focus-visible\s*\{[^}]*var\(--ui-folder-tint\) 80%/,
+        /\[data-ui-folder-highlight\]:not\(\.ui-tree__row--drop\):focus-visible\s*\{[^}]*var\(--ui-folder-tint\) 80%/,
       );
       const open = rule(
-        /\.ui-tree__row--folder\[aria-current\]\[data-ui-folder-colour\]\[data-ui-folder-highlight\]\s*\{[^}]*\}/,
+        /\.ui-tree__row--folder\[aria-current\]\[data-ui-folder-colour\]\[data-ui-folder-highlight\]:not\(\.ui-tree__row--drop\)\s*\{[^}]*\}/,
       );
       expect(open).toContain('font-weight: 600');
       expect(open).toMatch(/background: var\(--ui-folder-tint\)/);
       expect(open).not.toContain('outline');
       expect(
         rule(
-          /\.ui-tree__row--folder\[data-ui-folder-colour\]\[data-ui-folder-highlight\]\s*\{[^}]*\}/,
+          /\.ui-tree__row--folder\[data-ui-folder-colour\]\[data-ui-folder-highlight\]:not\(\.ui-tree__row--drop\)\s*\{[^}]*\}/,
         ),
       ).not.toContain('outline');
     });
