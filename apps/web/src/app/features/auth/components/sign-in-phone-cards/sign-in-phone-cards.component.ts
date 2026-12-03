@@ -10,7 +10,7 @@ const ITEMS: readonly SignInPhoneItem[] = layoutPhoneCards();
 
 /**
  * The strip on top of the phone and tablet sign-in (docs/design/screens/MobileSignIn.dc.html,
- * #411): six of the desktop's saved-link cards, drawn small by `LinkPreviewCardComponent`, in the
+ * #411): ten of the desktop's saved-link cards, drawn small by `LinkPreviewCardComponent`, in the
  * desktop's seeded scatter (`layoutDriftLane`). Every visit they fly up from the bottom of the
  * screen in a short wave and settle, then each floats on its own loop; the sign-in panel rises
  * after them (see the page styles) and never waits for any of it. Reduced motion (the device or

@@ -126,7 +126,7 @@ describe('SignInPage', () => {
     expect(root.querySelector('.sign-in__art')?.getAttribute('aria-hidden')).toBe('true');
     const strip = root.querySelector('app-sign-in-phone-cards');
     expect(strip?.hasAttribute('inert')).toBe(true);
-    expect(strip?.querySelectorAll('.pc-card')).toHaveLength(6);
+    expect(strip?.querySelectorAll('.pc-card')).toHaveLength(10);
     // Decorative and first in the DOM: the panel (and its buttons) is the first thing to focus.
     expect(strip?.compareDocumentPosition(root.querySelector('.sign-in__panel') as Node)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,

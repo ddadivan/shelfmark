@@ -28,16 +28,16 @@ describe('SignInPhoneCardsComponent', () => {
     }
   });
 
-  it('draws six library cards in three depth layers, each with its own float', async () => {
+  it('draws ten library cards in three depth layers, each with its own float', async () => {
     const root = await setup();
 
-    expect(root.querySelectorAll('.pc-card')).toHaveLength(6);
+    expect(root.querySelectorAll('.pc-card')).toHaveLength(10);
     const images = [...root.querySelectorAll<HTMLImageElement>('ui-card img.ui-card__image')];
-    expect(images).toHaveLength(6);
+    expect(images).toHaveLength(10);
     for (const image of images) {
       expect(image.getAttribute('src')).toMatch(/^\/media\/sign-in\/[a-zA-Z]+\.webp$/);
     }
-    expect(root.querySelectorAll('.pc-float')).toHaveLength(6);
+    expect(root.querySelectorAll('.pc-float')).toHaveLength(10);
     for (const layer of ['far', 'mid', 'near']) {
       expect(root.querySelectorAll(`.pc-card--${layer}`).length).toBeGreaterThan(0);
     }
