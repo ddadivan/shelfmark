@@ -17,6 +17,8 @@ export interface ModalOverlayOptions<R, C, D> {
   readonly scrimClose: boolean;
   /** Fallback focus target, see `UiDialogConfig.restoreFocus`. */
   readonly restoreFocus?: () => HTMLElement | null;
+  /** See `UiDialogConfig.closeOnNavigation`. Default `true`. */
+  readonly closeOnNavigation?: boolean;
   readonly positionStrategy: PositionStrategy;
   /** Extra classes on the scrim (the panel variant's clear scrim from 40em). */
   readonly scrimClasses?: readonly string[];

@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { UiDialogRef } from '@shelfmark/ui';
 import { guardUnsavedDialog } from './guard-unsaved-dialog';
 import { UnsavedChanges } from './unsaved-changes.service';
+import { UnsavedDialogs } from './unsaved-dialogs.service';
 
 const unsaved = signal(false);
 
@@ -19,6 +20,8 @@ function setup(answer: boolean) {
     setCloseGuard: vi.fn((next: (() => boolean | Promise<boolean>) | null) => {
       guard = next;
     }),
+    close: vi.fn(),
+    isClosing: false,
   };
   const changes = { canDiscard: vi.fn(async (dirty: boolean) => !dirty || answer) };
   TestBed.configureTestingModule({
@@ -28,7 +31,7 @@ function setup(answer: boolean) {
     ],
   });
   const fixture = TestBed.createComponent(FormDialogComponent);
-  return { fixture, changes, guard: () => guard?.() };
+  return { fixture, changes, ref, guard: () => guard?.() };
 }
 
 function beforeUnload(): BeforeUnloadEvent {
@@ -62,5 +65,14 @@ describe('guardUnsavedDialog', () => {
     expect(beforeUnload().defaultPrevented).toBe(true);
     fixture.destroy();
     expect(beforeUnload().defaultPrevented).toBe(false);
+  });
+
+  it('joins the open form dialogs a navigation asks about, until it is destroyed', async () => {
+    const { fixture, ref } = setup(true);
+    unsaved.set(true);
+    const dialogs = TestBed.inject(UnsavedDialogs);
+    expect(await dialogs.canNavigate()).toBe(true);
+    expect(ref.close).toHaveBeenCalled();
+    fixture.destroy();
   });
 });
