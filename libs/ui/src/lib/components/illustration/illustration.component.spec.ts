@@ -278,12 +278,6 @@ describe('IllustrationComponent', () => {
       const active = loopRules.filter((r) => !r.includes('animation: none'));
       expect(active).toHaveLength(18);
       for (const rule of active) {
-        // The trash throw (lid and card) is a one-shot even in loop mode.
-        if (/ui-ill-(lid|toss) /.test(rule)) {
-          expect(rule).toMatch(/ 1 \w+ both;/);
-          expect(rule).not.toContain('infinite');
-          continue;
-        }
         expect(rule).toContain('infinite');
         expect(rule).toMatch(/animation:\s*ui-ill-[a-z-]+ /);
         const seconds = Number(/ (\d+(?:\.\d+)?)s /.exec(rule)?.[1]);

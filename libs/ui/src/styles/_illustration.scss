@@ -50,11 +50,10 @@ $illustration-parts: (
     'direction': normal,
     'box': fill-box,
   ),
-  // The trash "throw away" moment: a card flies in, the lid lifts and closes. It is a one-shot in
-  // every mode (`oneshot`): it plays once when the scene appears and rests on the still frame
-  // (closed bin, no card).
+  // The trash "throw away" moment: a card flies in, the lid lifts and closes. The throw takes the
+  // first 1.4s of a 5s cycle, then the bin rests (closed, no card) until the next throw.
   'lid': (
-    'duration': 1.4s,
+    'duration': 5s,
     'timing': var(--ease-in-out),
     'direction': normal,
     'origin': (
@@ -62,10 +61,9 @@ $illustration-parts: (
       36,
     ),
     'once': true,
-    'oneshot': true,
   ),
   'toss': (
-    'duration': 1.4s,
+    'duration': 5s,
     'timing': var(--ease-out),
     'direction': normal,
     'origin': (
@@ -73,7 +71,6 @@ $illustration-parts: (
       20,
     ),
     'once': true,
-    'oneshot': true,
   ),
   'hand': (
     'duration': 5s,
@@ -217,52 +214,53 @@ $illustration-parts: (
     }
   }
 
-  // The lid lifts before the card arrives, holds while it drops in, then closes.
+  // The lid lifts before the card arrives, holds while it drops in, then closes (the first 1.4s
+  // of the 5s cycle; the rest is the closed bin).
   @keyframes ui-ill-lid {
     0%,
-    14% {
+    4% {
       transform: rotate(0);
     }
 
-    34%,
-    62% {
+    9.5%,
+    17.4% {
       transform: rotate(-18deg);
     }
 
-    82%,
+    23%,
     100% {
       transform: rotate(0);
     }
   }
 
   // A link card flies in from the upper right in an arc, drops into the bin and is gone. The
-  // clip above the bin's rim hides it once it is inside; it rests invisible.
+  // clip above the bin's rim hides it once it is inside; it rests invisible until the next throw.
   @keyframes ui-ill-toss {
     0% {
       opacity: 0;
       transform: translate(illustration-unit(36), illustration-unit(-6)) rotate(22deg);
     }
 
-    12% {
+    3.4% {
       opacity: 1;
     }
 
-    28% {
+    7.8% {
       transform: translate(illustration-unit(20), illustration-unit(-14)) rotate(14deg);
     }
 
-    50% {
+    14% {
       opacity: 1;
       transform: translate(0, illustration-unit(-4)) rotate(2deg);
       animation-timing-function: var(--ease-in);
     }
 
-    74% {
+    20.7% {
       opacity: 1;
       transform: translate(0, illustration-unit(46)) rotate(0);
     }
 
-    75%,
+    21%,
     100% {
       opacity: 0;
       transform: translate(0, illustration-unit(46)) rotate(0);
