@@ -30,7 +30,14 @@ async function setup(link = PREVIEW_STUB_LINK) {
       { provide: LinkActionsService, useValue: actions },
       {
         provide: LinkInlineEditService,
-        useValue: { saveTitle: vi.fn(), saveNote: vi.fn() },
+        useValue: {
+          saveTitle: vi.fn(),
+          saveNote: vi.fn(),
+          trackTitle: vi.fn(),
+          trackNote: vi.fn(),
+          flush: vi.fn(async () => undefined),
+          unsaved: () => false,
+        },
       },
     ],
   });

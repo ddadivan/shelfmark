@@ -19,6 +19,10 @@ async function setup(link: Partial<LinkResponse> = {}) {
   const edits = {
     saveTitle: vi.fn(() => Promise.resolve(false)),
     saveNote: vi.fn(() => Promise.resolve(true)),
+    trackTitle: vi.fn(),
+    trackNote: vi.fn(),
+    flush: vi.fn(() => Promise.resolve()),
+    unsaved: signal(false),
   };
   TestBed.configureTestingModule({
     providers: [
@@ -85,6 +89,32 @@ describe('PreviewDetailsComponent', () => {
     note.dispatchEvent(new Event('input'));
     note.dispatchEvent(new Event('blur'));
     expect(edits.saveNote).toHaveBeenCalledWith(current, 'New note');
+  });
+
+  it('tracks typing, flushes on another link and on destroy, asks before a tab close', async () => {
+    const { element, edits, current, fixture } = await setup();
+    const [, note] = Array.from(element.querySelectorAll('textarea'));
+    if (!note) {
+      throw new Error('note field missing');
+    }
+    note.value = 'Typed';
+    note.dispatchEvent(new Event('input'));
+    expect(edits.trackNote).toHaveBeenCalledWith(current, 'Typed');
+    const flushes = edits.flush.mock.calls.length;
+    fixture.componentRef.setInput('link', { ...current, id: 'id-2' });
+    await fixture.whenStable();
+    expect(edits.flush).toHaveBeenCalledTimes(flushes + 1);
+    const tabClose = (): boolean => {
+      const event = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    expect(tabClose()).toBe(false);
+    edits.unsaved.set(true);
+    expect(tabClose()).toBe(true);
+    fixture.destroy();
+    expect(edits.flush).toHaveBeenCalledTimes(flushes + 2);
+    expect(tabClose()).toBe(false);
   });
 
   it('moves, adds tags and reminds through the link actions', async () => {

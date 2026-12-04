@@ -2,9 +2,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
+  effect,
   inject,
   input,
   linkedSignal,
+  untracked,
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { SUMMARY_SOURCE, type LinkResponse } from '@shelfmark/contracts';
@@ -16,6 +19,7 @@ import {
   IconComponent,
   TextareaComponent,
 } from '@shelfmark/ui';
+import { listenBeforeUnload } from '../../../../core/browser/listen-before-unload';
 import { LocaleService } from '../../../../core/i18n/locale.service';
 import { FoldersStore } from '../../../../stores/folders.store';
 import { LinkActionsService } from '../../../links/services/link-actions.service';
@@ -24,7 +28,8 @@ import { LinkInlineEditService } from '../../services/link-inline-edit.service';
 
 /**
  * The details panel of the Link page (Shelf `01-library.html`, Details): title and note edited in
- * place (saved on blur), the folder (Move), the tags (Add tag opens Edit link), the reminder, the
+ * place (saved on blur; text typed without a blur is sent when the panel shows another link or
+ * goes, and a tab close asks first), the folder (Move), the tags (Add tag opens Edit link), the reminder, the
  * summary, the address and when it was saved and last opened. Beside the page from 64em, under it
  * on a phone.
  */
@@ -46,7 +51,7 @@ export class PreviewDetailsComponent {
   readonly link = input.required<LinkResponse>();
 
   protected readonly actions = inject(LinkActionsService);
-  private readonly edits = inject(LinkInlineEditService);
+  protected readonly edits = inject(LinkInlineEditService);
   private readonly folders = inject(FoldersStore);
   private readonly reminders = inject(ReminderFormatService);
   private readonly locale = inject(LocaleService);
@@ -75,6 +80,18 @@ export class PreviewDetailsComponent {
     const at = this.link().lastOpenedAt;
     return at === null ? null : this.locale.formatRelative(at, Date.now());
   });
+
+  private readonly linkId = computed(() => this.link().id);
+
+  constructor() {
+    // Another link on the panel: what was typed on the last one and not blurred goes out.
+    effect(() => {
+      this.linkId();
+      untracked(() => void this.edits.flush());
+    });
+    inject(DestroyRef).onDestroy(() => void this.edits.flush());
+    listenBeforeUnload(() => this.edits.unsaved());
+  }
 
   protected async saveTitle(): Promise<void> {
     if (!(await this.edits.saveTitle(this.link(), this.title()))) {
