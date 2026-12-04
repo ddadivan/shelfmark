@@ -1018,7 +1018,9 @@
         "other": "Excluir pasta e {{count}} links"
       },
       "failed": "Não foi possível excluir a pasta. Nada foi alterado.",
-      "done": "Pasta movida para a lixeira"
+      "done": "Pasta movida para a lixeira",
+      "openTrash": "Abrir lixeira",
+      "undoFailed": "Não foi possível restaurar a pasta. Ela ainda está na lixeira."
     },
     "style": {
       "colour": "Cor",

@@ -1018,7 +1018,9 @@
         "other": "Elimina cartella e {{count}} link"
       },
       "failed": "Impossibile eliminare la cartella. Non è cambiato nulla.",
-      "done": "Cartella spostata nel cestino"
+      "done": "Cartella spostata nel cestino",
+      "openTrash": "Apri il cestino",
+      "undoFailed": "Impossibile ripristinare la cartella. È ancora nel cestino."
     },
     "style": {
       "colour": "Colore",

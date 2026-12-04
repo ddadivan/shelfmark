@@ -1018,7 +1018,9 @@
         "other": "Supprimer le dossier et {{count}} liens"
       },
       "failed": "Impossible de supprimer le dossier. Rien n’a été modifié.",
-      "done": "Dossier placé dans la corbeille"
+      "done": "Dossier placé dans la corbeille",
+      "openTrash": "Ouvrir la corbeille",
+      "undoFailed": "Impossible de restaurer le dossier. Il est toujours dans la corbeille."
     },
     "style": {
       "colour": "Couleur",
