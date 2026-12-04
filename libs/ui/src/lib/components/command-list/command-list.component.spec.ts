@@ -763,6 +763,15 @@ describe('CommandListComponent screen', () => {
     );
   });
 
+  it('shows focus on the search fields as a focus-ring hairline (author, Dec 4, 2026)', () => {
+    for (const sheet of ['command-list-screen.scss', 'command-list-popup.scss']) {
+      const css = compileScss(`lib/components/command-list/${sheet}`);
+      expect(css).toMatch(
+        /:has\(\.ui-command-list__input:focus-visible\)\s*{[^}]*box-shadow:\s*inset 0 0 0 1px var\(--focus-ring\)/,
+      );
+    }
+  });
+
   it('marks the row under the arrow keys with a fill only, no ring (author, Nov 27)', () => {
     const rows = compileScss('lib/components/command-list/command-list-rows.scss');
     const active =
