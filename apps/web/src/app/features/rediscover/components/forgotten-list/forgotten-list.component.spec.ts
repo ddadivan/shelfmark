@@ -70,7 +70,14 @@ describe('ForgottenListComponent', () => {
     const { element } = await setup(FORGOTTEN);
     expect(element.textContent).toContain('A few links you saved and never came back to.');
     expect(element.textContent).toContain('Saved in June 2026');
-    expect(element.querySelectorAll('li')).toHaveLength(3);
+    expect(element.querySelector('ui-panel')).toBeNull();
+    const rows = element.querySelectorAll('ui-history-row');
+    expect(rows).toHaveLength(3);
+    expect(rows[0]?.querySelector('time')?.textContent?.trim()).toBe('Jun 2026');
+    expect(rows[0]?.querySelector('time')?.getAttribute('datetime')).toBe(
+      '2026-06-10T10:00:00.000Z',
+    );
+    expect(rows[0]?.textContent).toContain('site1.example.com');
     expect(element.querySelector('ui-icon[name="spark"]')).toBeNull();
     expect(element.textContent).not.toContain('Read later');
     expect(await axeViolations(element)).toEqual([]);
@@ -88,16 +95,16 @@ describe('ForgottenListComponent', () => {
 
   it('reminds, hides a link, offers Read later only when provided, and dismisses', async () => {
     const { loader, api, actions, later, element, fixture } = await setup(FORGOTTEN, true);
-    await (await loader.getAllHarnesses(UiButtonHarness.with({ text: 'Remind me' })))[0]?.click();
+    await (await loader.getAllHarnesses(UiButtonHarness.with({ label: 'Remind me' })))[0]?.click();
     expect(actions.remind).toHaveBeenCalledWith(FORGOTTEN.items[0]);
-    await (await loader.getAllHarnesses(UiButtonHarness.with({ text: 'Read later' })))[0]?.click();
+    await (await loader.getAllHarnesses(UiButtonHarness.with({ label: 'Read later' })))[0]?.click();
     expect(later.add).toHaveBeenCalledWith(FORGOTTEN.items[0]);
     await (
-      await loader.getAllHarnesses(UiButtonHarness.with({ text: 'Not interested' }))
+      await loader.getAllHarnesses(UiButtonHarness.with({ label: 'Not interested' }))
     )[1]?.click();
     expect(api.hide).toHaveBeenCalledWith('l2');
     await fixture.whenStable();
-    expect(element.querySelectorAll('li')).toHaveLength(2);
+    expect(element.querySelectorAll('ui-history-row')).toHaveLength(2);
     await (
       await loader.getHarness(UiButtonHarness.with({ label: 'Hide until next week' }))
     ).click();
@@ -105,6 +112,17 @@ describe('ForgottenListComponent', () => {
     expect(api.dismiss).toHaveBeenCalled();
     expect(element.querySelector('ui-panel')).toBeNull();
     expect(element.querySelector('ui-empty-state')).not.toBeNull();
+  });
+
+  it('opens a link through the row, in a new tab per the setting', async () => {
+    const { actions, element } = await setup(FORGOTTEN);
+    const anchor = element.querySelector<HTMLAnchorElement>('ui-history-row a');
+    expect(anchor?.getAttribute('href')).toBe('https://site1.example.com/a');
+    expect(anchor?.getAttribute('target')).toBe('_blank');
+    expect(element.textContent).toContain('Opens in a new tab');
+    anchor?.addEventListener('click', (event) => event.preventDefault());
+    anchor?.click();
+    expect(actions.open).toHaveBeenCalledWith(FORGOTTEN.items[0]);
   });
 
   it('shows a small empty state without items', async () => {

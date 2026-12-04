@@ -26,47 +26,56 @@
           (click)="store.dismiss()"
         />
       </div>
-      <ui-panel>
-        <ul class="forgotten-list__list">
-          @for (link of store.items(); track link.id) {
-            <li class="forgotten-list__row">
-              <div class="forgotten-list__main">
-                <span class="forgotten-list__site">
-                  <ui-favicon
-                    [src]="ownImageUrl(link.faviconUrl)"
-                    [letter]="siteLetter(link.url)"
-                  />
-                  {{ linkHost(link.url) }}
-                </span>
-                <a
-                  class="forgotten-list__link"
-                  [href]="safeHref(link.url)"
-                  [attr.target]="newTab() ? '_blank' : null"
-                  rel="noopener noreferrer"
-                  (click)="opened(link)"
-                  >{{ link.title }}</a
-                >
-                <span class="forgotten-list__meta">{{
-                  'rediscover.saved' | transloco: { month: savedMonth(link) }
-                }}</span>
-              </div>
-              <div class="forgotten-list__actions">
-                <ui-button variant="ghost" size="sm" (click)="remind(link)">
-                  {{ 'rediscover.remind' | transloco }}
-                </ui-button>
-                @if (readLater; as later) {
-                  <ui-button variant="ghost" size="sm" (click)="later.add(link)">
-                    {{ 'rediscover.readLater' | transloco }}
-                  </ui-button>
-                }
-                <ui-button variant="ghost" size="sm" (click)="store.hide(link.id)">
-                  {{ 'rediscover.notInterested' | transloco }}
-                </ui-button>
-              </div>
-            </li>
-          }
-        </ul>
-      </ui-panel>
+      <div class="forgotten-list__list" role="list" [uiFluidHover]="'ui-history-row'">
+        @for (link of store.items(); track link.id) {
+          <ui-history-row
+            class="forgotten-list__row"
+            [href]="safeHref(link.url)"
+            [newTab]="newTab()"
+            [preview]="ownImageUrl(link.imageUrl)"
+            [description]="description(link)"
+            (activated)="opened(link)"
+          >
+            <span slot="title">{{ link.title }}</span>
+            <span slot="meta" class="forgotten-list__host">{{ linkHost(link.url) }}</span>
+            <time slot="time" class="forgotten-list__saved" [attr.datetime]="link.createdAt">{{
+              savedShort(link)
+            }}</time>
+            <ui-button
+              slot="actions"
+              variant="ghost"
+              size="sm"
+              iconOnly
+              iconLeft="bell"
+              [ariaLabel]="'rediscover.remind' | transloco"
+              [uiTooltip]="'rediscover.remind' | transloco"
+              (click)="remind(link)"
+            />
+            @if (readLater; as later) {
+              <ui-button
+                slot="actions"
+                variant="ghost"
+                size="sm"
+                iconOnly
+                iconLeft="bookmark"
+                [ariaLabel]="'rediscover.readLater' | transloco"
+                [uiTooltip]="'rediscover.readLater' | transloco"
+                (click)="later.add(link)"
+              />
+            }
+            <ui-button
+              slot="actions"
+              variant="ghost"
+              size="sm"
+              iconOnly
+              iconLeft="close"
+              [ariaLabel]="'rediscover.notInterested' | transloco"
+              [uiTooltip]="'rediscover.notInterested' | transloco"
+              (click)="store.hide(link.id)"
+            />
+          </ui-history-row>
+        }
+      </div>
     </section>
   } @else {
     <ui-empty-state

@@ -32,70 +32,21 @@
   color: var(--ai);
 }
 
+// Flat rows as on the Opened tab (author, Dec 4, 2026: no grey panel): the rows sit on the page,
+// told apart by the highlight that glides between them; the same sizes as a flat `ui-history-group`.
 .forgotten-list__list {
+  --ui-history-row-line: transparent;
+  --ui-history-row-preview-width: #{rem(56px)};
+  --ui-history-row-preview-height: #{rem(40px)};
+  --ui-history-row-title-size: #{rem(14px)};
+  --ui-history-row-title-line: #{rem(22px)};
+
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
-.forgotten-list__row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-3);
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--space-2) var(--space-3);
-  background: var(--bg);
-  border-radius: var(--radius-md);
-}
-
-.forgotten-list__main {
-  display: flex;
-  flex: 1 1 rem(240px);
-  flex-direction: column;
-  gap: rem(2px);
-  min-width: 0;
-}
-
-.forgotten-list__site {
-  @include type(caption);
-
-  display: inline-flex;
-  gap: var(--space-1);
-  align-items: center;
-  color: var(--text-muted);
-}
-
-.forgotten-list__link {
-  @include type(label);
-
+.forgotten-list__host {
   overflow: hidden;
-  font-weight: 600;
-  color: var(--text);
-  text-decoration: none;
   text-overflow: ellipsis;
   white-space: nowrap;
-
-  @include hover {
-    text-decoration: underline;
-  }
-
-  &:focus-visible {
-    @include focus-ring;
-  }
-}
-
-.forgotten-list__meta {
-  @include type(caption);
-
-  color: var(--text-muted);
-}
-
-.forgotten-list__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
 }
