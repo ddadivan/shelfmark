@@ -141,6 +141,7 @@
         (valueChange)="onListValue($event)"
       >
         @if (hintRow()) {
+          <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- the listbox keeps focus (activedescendant); Enter on this row reaches `onListValue` -->
           <div
             ngOption
             uiRipple
