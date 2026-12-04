@@ -48,7 +48,6 @@ export async function expectVisibleFocus(page: Page): Promise<void> {
       const s = getComputedStyle(node);
       return s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0 && s.outlineColor !== 'rgba(0, 0, 0, 0)';
     };
-    const halo = (node) => getComputedStyle(node).boxShadow !== 'none';
     const probe = document.createElement('i');
     probe.style.color = 'var(--focus-ring)';
     document.body.append(probe);
@@ -57,7 +56,7 @@ export async function expectVisibleFocus(page: Page): Promise<void> {
     const ringBorder = (node) => getComputedStyle(node).borderTopColor === ring;
     let indicator = hasOutline(el);
     for (let node = el.parentElement, i = 0; !indicator && node && i < 4; node = node.parentElement, i++) {
-      indicator = node.matches(':focus-within') && (halo(node) || hasOutline(node) || ringBorder(node));
+      indicator = node.matches(':focus-within') && (hasOutline(node) || ringBorder(node));
     }
     return { visible: el.matches(':focus-visible'), indicator, tag: el.tagName.toLowerCase() };
   })()`);
