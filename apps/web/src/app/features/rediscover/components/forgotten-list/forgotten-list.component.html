@@ -33,7 +33,10 @@
             [href]="safeHref(link.url)"
             [newTab]="newTab()"
             [preview]="ownImageUrl(link.imageUrl)"
-            [description]="description(link)"
+            [description]="
+              ('rediscover.saved' | transloco: { month: savedMonth(link) }) +
+              (newTab() ? '. ' + ('links.item.opensInNewTab' | transloco) : '')
+            "
             (activated)="opened(link)"
           >
             <span slot="title">{{ link.title }}</span>
