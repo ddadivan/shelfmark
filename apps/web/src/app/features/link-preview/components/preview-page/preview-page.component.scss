@@ -184,14 +184,15 @@
 }
 
 // The tablet head folds like the split panel's (`PREVIEW_HEAD_WIDTH`): labels go, then Details,
-// the star and Ask move into ⋯, then the tools take a second row. Never a third.
+// the star and Ask move into ⋯, then the tools take a second row where they all fit again. Never
+// a third.
 @container preview-page-head (width < #{head.$page-icons}) {
   .preview-page__open-label {
     @include visually-hidden;
   }
 }
 
-@container preview-page-head (width < #{head.$page-folded}) {
+@container preview-page-head (#{head.$page-rows} <= width < #{head.$page-folded}) {
   .preview-page__line .preview-page__details-toggle,
   .preview-page__line .preview-page__star,
   .preview-page__line .preview-page__ask {

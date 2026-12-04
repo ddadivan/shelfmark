@@ -147,23 +147,35 @@ describe('PreviewPanelComponent', () => {
       expect(texts.some((text) => text.includes('Wider preview'))).toBe(false);
     });
 
-    it.each([55, 40])(
-      'offers Details and Wider preview in ⋯ at %irem, keeping their state',
-      async (rem) => {
-        panelWidth(rem);
-        const { reader, stub, fixture, menu } = await setup();
-        reader.detailsOpen.set(true);
-        stub.listHidden.set(true);
-        await fixture.whenStable();
-        const opened = await menu();
-        const details = (await opened.getItems({ text: /Details/ }))[0];
-        const wider = (await opened.getItems({ text: /Wider preview/ }))[0];
-        expect(await details.getChecked()).toBe(true);
-        expect(await wider.getChecked()).toBe(true);
-        await details.click();
-        expect(reader.toggleDetails).toHaveBeenCalledTimes(1);
-      },
-    );
+    it('offers Details and Wider preview in ⋯ at 55rem (one row), keeping their state', async () => {
+      panelWidth(55);
+      const { reader, stub, fixture, menu } = await setup();
+      reader.detailsOpen.set(true);
+      stub.listHidden.set(true);
+      await fixture.whenStable();
+      const opened = await menu();
+      const details = (await opened.getItems({ text: /Details/ }))[0];
+      const wider = (await opened.getItems({ text: /Wider preview/ }))[0];
+      expect(await details.getChecked()).toBe(true);
+      expect(await wider.getChecked()).toBe(true);
+      await details.click();
+      expect(reader.toggleDetails).toHaveBeenCalledTimes(1);
+    });
+
+    it('leaves them as buttons on row 2 at 40rem, so ⋯ does not repeat them', async () => {
+      panelWidth(40);
+      const { menu } = await setup();
+      const texts = await Promise.all((await (await menu()).getItems()).map((i) => i.getText()));
+      expect(texts.some((text) => /Details|Wider preview/.test(text))).toBe(false);
+    });
+
+    it('folds Wider first when row 2 runs short, then Details', async () => {
+      panelWidth(33);
+      const { menu } = await setup();
+      const texts = await Promise.all((await (await menu()).getItems()).map((i) => i.getText()));
+      expect(texts.some((text) => text.includes('Wider preview'))).toBe(true);
+      expect(texts.some((text) => text.includes('Details'))).toBe(false);
+    });
   });
 
   it('moves, reminds and deletes from the ⋯ menu', async () => {

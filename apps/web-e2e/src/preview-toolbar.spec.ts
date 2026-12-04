@@ -22,6 +22,17 @@ const ROW_TOLERANCE = 12;
 const FOLDED_BELOW = 57;
 const ICONS_BELOW = 68;
 const ROWS_BELOW = 48;
+// On row 2 each of these folds into ⋯ below its width (rem), Wider first; the star never does.
+const ROW_FOLD_BELOW = { 'Wider preview': 34.5, Details: 32.5, 'Ask about this article': 31 };
+
+/** Whether the head holds `name` in ⋯ at a panel `rem` wide: all four on one row below 57rem, only what row 2 lacks room for below 48rem. */
+function inMenu(name: string, rem: number): boolean {
+  if (rem >= ROWS_BELOW) {
+    return rem < FOLDED_BELOW;
+  }
+  const line = ROW_FOLD_BELOW[name as keyof typeof ROW_FOLD_BELOW];
+  return line !== undefined && rem < line;
+}
 // A stated width, a few px of rounding off the drag.
 const WIDTH_SLACK = 12;
 // The title's side padding (4px each) inside its minimum width.
@@ -188,7 +199,7 @@ test.describe('link preview head folds with the panel width (mock API)', () => {
       // Wider and Ask are in the head until the panel folds them into ⋯.
       for (const name of ['Wider preview', 'Ask about this article', 'Details', 'Favorite']) {
         const button = bar.getByRole('button', { name });
-        if (rem < FOLDED_BELOW) {
+        if (inMenu(name, rem)) {
           await expect(button, `${label}: ${name}`).toBeHidden();
         } else {
           await expect(button, `${label}: ${name}`).toBeVisible();
@@ -254,7 +265,7 @@ test.describe('link preview head folds with the panel width (mock API)', () => {
   test('moves the tools to a second row below 48rem and spreads them', async ({ page }) => {
     const panel = await openPanel(page);
     const bar = panel.getByRole('toolbar', { name: 'Preview actions' });
-    const rem = await resizePanel(page, panel, 34);
+    const rem = await resizePanel(page, panel, 40);
     expect(rem).toBeLessThan(ROWS_BELOW);
     const head = await readHead(panel);
     expect(head.rows).toBe(TWO_ROWS);
@@ -267,6 +278,55 @@ test.describe('link preview head folds with the panel width (mock API)', () => {
     expect(moreBox!.x + moreBox!.width).toBeGreaterThan(barBox!.x + barBox!.width - 2 * REM);
     expect(firstBox!.x).toBeLessThan(barBox!.x + 2 * REM);
     expect(firstBox!.y).toBeGreaterThan(head.prevY + ROW_TOLERANCE);
+    // Wider, Details, Ask and the star are back as icon buttons on row 2, with their state.
+    for (const name of ['Wider preview', 'Details', 'Ask about this article', 'Favorite']) {
+      const box = await bar.getByRole('button', { name }).boundingBox();
+      expect(box, name).not.toBeNull();
+      expect(box!.y, name).toBeGreaterThan(head.prevY + ROW_TOLERANCE);
+    }
+    await expect(bar.getByRole('button', { name: 'Details' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    await bar.getByRole('button', { name: 'Details' }).click();
+    await expect(bar.getByRole('button', { name: 'Details' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await bar.getByRole('button', { name: 'Details' }).click();
+  });
+
+  test('on row 2 only what does not fit folds into ⋯, Wider first, and nothing overflows', async ({
+    page,
+  }) => {
+    const panel = await openPanel(page);
+    const bar = panel.getByRole('toolbar', { name: 'Preview actions' });
+    for (const target of [36, 33.5, 31.8, 30]) {
+      const rem = await resizePanel(page, panel, target);
+      const barBox = await bar.boundingBox();
+      for (const name of ['Wider preview', 'Details', 'Ask about this article', 'Favorite']) {
+        const button = bar.getByRole('button', { name });
+        if (inMenu(name, rem)) {
+          await expect(button, `${rem.toFixed(1)}rem ${name}`).toBeHidden();
+        } else {
+          await expect(button, `${rem.toFixed(1)}rem ${name}`).toBeVisible();
+        }
+      }
+      // Everything that stays fits inside the bar.
+      const more = await bar.getByRole('button', { name: 'More actions' }).boundingBox();
+      expect(more!.x + more!.width, `${rem.toFixed(1)}rem: ⋯ inside`).toBeLessThanOrEqual(
+        barBox!.x + barBox!.width,
+      );
+      const first = await bar.getByRole('button', { name: /^Related · \d+$/ }).boundingBox();
+      expect(first!.x, `${rem.toFixed(1)}rem: Related inside`).toBeGreaterThanOrEqual(barBox!.x);
+      expect((await readHead(panel)).rows).toBe(TWO_ROWS);
+    }
+    // What folded is in ⋯ with its state.
+    await bar.getByRole('button', { name: 'More actions' }).click();
+    const menu = page.getByRole('menu', { name: 'More actions' });
+    for (const name of ['Wider preview', 'Details', 'Ask about this article']) {
+      await expect(menu.getByRole('menuitemcheckbox', { name })).toBeVisible();
+    }
   });
 
   test('has the same stages when the list is hidden (Wider) and in full screen', async ({

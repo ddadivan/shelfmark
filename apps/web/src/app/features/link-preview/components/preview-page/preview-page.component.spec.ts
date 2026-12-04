@@ -70,9 +70,9 @@ describe('PreviewPageComponent', () => {
         disconnect = lines.disconnect;
       },
     );
-    // 40rem: under the page's folded line (46rem).
+    // 44rem: under the page's folded line (46rem), over its rows line (42rem).
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
-      width: 40 * 16,
+      width: 44 * 16,
     } as DOMRect);
     try {
       const { overlays, button, fixture } = await setup();

@@ -145,20 +145,22 @@
   border-inline-start: 1px solid var(--border);
 }
 
-// The head folds in stages as the panel narrows (author, round 13; the panel is the container,
+// The head folds in stages as the panel narrows (the panel is the container,
 // `PreviewNarrowDirective` and `PREVIEW_HEAD_WIDTH` draw the same lines for the ⋯ menu):
 // 1. below `$head-icons` Notebook, Open and Related show only their icon (they hide their own
 //    labels, same container; the words stay their accessible names);
 // 2. below `$head-folded` Wider, Details, the star and Ask move into ⋯;
 // 3. below `$head-rows` the tools take a second row, spread with `space-between`; previous / next,
-//    the title, full screen and × keep the first. Never a third row.
+//    the title, full screen and × keep the first. Never a third row. The four buttons are back on
+//    row 2 as icons and fold into ⋯ again only where it runs out of room: Wider, then Details,
+//    Ask (the star always fits the smallest panel).
 @container preview-panel (width < #{head.$head-icons}) {
   .preview-panel__open-label {
     @include visually-hidden;
   }
 }
 
-@container preview-panel (width < #{head.$head-folded}) {
+@container preview-panel (#{head.$head-rows} <= width < #{head.$head-folded}) {
   .preview-panel__wider,
   .preview-panel__details-toggle,
   .preview-panel__star,
@@ -181,5 +183,23 @@
     flex: 1 0 100%;
     order: 1;
     justify-content: space-between;
+  }
+}
+
+@container preview-panel (width < #{head.$rows-wider}) {
+  .preview-panel__wider {
+    display: none;
+  }
+}
+
+@container preview-panel (width < #{head.$rows-details}) {
+  .preview-panel__details-toggle {
+    display: none;
+  }
+}
+
+@container preview-panel (width < #{head.$rows-ask}) {
+  .preview-panel__ask {
+    display: none;
   }
 }
