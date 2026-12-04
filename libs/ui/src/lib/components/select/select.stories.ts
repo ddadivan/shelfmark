@@ -243,13 +243,61 @@ export const NewOptionBadge: Story = {
   },
 };
 
-/** `appearance="row"` (Shelf Add link): "Goes to **Courses** · rule for youtube.com  Change". */
+/**
+ * `createHint`: the first row "+ New folder" of an empty search; choosing it keeps the popup open
+ * and the search box takes the new name ("Name of the new folder").
+ */
+export const NewRow: Story = {
+  render: (args) => ({
+    props: args,
+    template: `<div class="ss-field ss-open">
+      <ui-select label="Folder" searchable searchLabel="Find a folder" emptyLabel="Unsorted"
+        createLabel="Create folder “{name}”" createHint="New folder"
+        createPlaceholder="Name of the new folder" [options]="options" [(value)]="value" />
+    </div>`,
+  }),
+  play: async (context) => {
+    await openPopup(context);
+  },
+};
+
+/** `createButton`: "+ New folder" under the field opens the popup straight into naming. */
+export const NewButton: Story = {
+  render: (args) => ({
+    props: args,
+    template: `<div class="ss-field">
+      <ui-select label="Folder for all" searchable searchLabel="Find a folder" emptyLabel="Unsorted"
+        createLabel="Create folder “{name}”" createHint="New folder"
+        createPlaceholder="Name of the new folder" createButton="New folder" [options]="options"
+        [(value)]="value" />
+    </div>`,
+  }),
+};
+
+/**
+ * `appearance="row"` (Shelf Add link): "Goes to **Courses** · rule for youtube.com ⌄"; the
+ * chevron follows the value, the "+ New folder" pill (`createButton`) sits at the end.
+ */
 export const Row: Story = {
   render: (args) => ({
     props: args,
     template: `<div style="max-inline-size: 28rem">
       <ui-select label="Folder" appearance="row" rowLead="Goes to" rowNote="rule for youtube.com"
-        rowAction="Change" emptyLabel="Unsorted" [options]="options" [(value)]="value" />
+        searchable searchLabel="Find a folder" emptyLabel="Unsorted"
+        createLabel="Create folder “{name}”" createHint="New folder"
+        createPlaceholder="Name of the new folder" createButton="New folder" [options]="options"
+        [(value)]="value" />
+    </div>`,
+  }),
+};
+
+/** `rowAction`: an action word ("Change") at the end of the row instead of the chevron. */
+export const RowAction: Story = {
+  render: (args) => ({
+    props: args,
+    template: `<div style="max-inline-size: 28rem">
+      <ui-select label="Folder" appearance="row" rowLead="Goes to" rowAction="Change"
+        emptyLabel="Unsorted" [options]="options" [(value)]="value" />
     </div>`,
   }),
 };

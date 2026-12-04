@@ -88,6 +88,34 @@ test.describe('paste several links (mock API)', () => {
     await expect(page.getByText('Page on dev.to')).toHaveCount(0);
   });
 
+  test('"New folder" under "Folder for all" creates the folder on Save and files the links in it', async ({
+    page,
+  }) => {
+    await openFeed(page);
+    await copy(page, 'angular.dev/guide/forms/signals\ndev.to/ngrx/signalstore-testing');
+    await page.locator('body').click({ position: { x: 1, y: 1 } });
+    await page.keyboard.press('ControlOrMeta+V');
+
+    const dialog = page.getByRole('dialog', { name: 'Add 2 links' });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'New folder' }).click();
+    const name = page.getByRole('combobox', { name: 'Name of the new folder' });
+    await expect(name).toBeFocused();
+    await name.fill('Reading list e2e');
+    await page.getByRole('option', { name: 'Create folder “Reading list e2e”' }).click();
+
+    await expect(dialog.getByRole('combobox', { name: 'Folder for all' })).toContainText(
+      'Reading list e2e',
+    );
+    await expect(dialog.getByRole('combobox', { name: 'Folder for all' })).toContainText('New');
+    await dialog.getByRole('button', { name: 'Save 2 links' }).click();
+
+    await expect(dialog).toBeHidden();
+    await expect(
+      page.getByRole('status').filter({ hasText: '2 links saved to Reading list e2e' }),
+    ).toBeVisible();
+  });
+
   test('pasting several links into the Link field turns Add link into the list', async ({
     page,
   }) => {
