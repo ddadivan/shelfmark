@@ -9,6 +9,7 @@ import { POPUP_ERROR } from './models/popup-error.const';
 import { POPUP_STEP } from './models/popup-step.const';
 import { POPUP_VIEW } from './models/popup-view.const';
 import { PopupStore } from './popup.store';
+import { readPopupDraft } from './utils/popup-draft';
 
 function setup(overrides: Partial<FakeData> = {}) {
   const deps = fakePopupDeps(fakeData(overrides));
@@ -135,6 +136,46 @@ describe('PopupStore', () => {
       expect(store.view()).toBe(POPUP_VIEW.Duplicate);
       expect(store.link()).toEqual(link);
       expect(store.linkFolder()?.name).toBe('Reading');
+    });
+
+    it('keeps what was typed when the popup closes and brings it back on the next open', async () => {
+      const folders = [makeFolder({ id: 'f1', name: 'Reading' })];
+      const first = setup({ folders });
+      await first.store.init();
+      first.store.note.set('Read on Sunday');
+      first.store.chosenTags.set(['weekend']);
+      first.store.folderId.set('f1');
+      TestBed.tick();
+      TestBed.resetTestingModule();
+      const second = setup({ folders });
+      await second.store.init();
+      expect(second.store.note()).toBe('Read on Sunday');
+      expect(second.store.chosenTags()).toEqual(['weekend']);
+      expect(second.store.folderId()).toBe('f1');
+    });
+
+    it('keeps nothing for an untouched form and forgets a draft once saved', async () => {
+      const first = setup();
+      await first.store.init();
+      TestBed.tick();
+      expect(readPopupDraft('https://www.example.com/post')).toBeNull();
+      first.store.note.set('Typed');
+      TestBed.tick();
+      expect(readPopupDraft('https://www.example.com/post')?.note).toBe('Typed');
+      await first.store.save();
+      TestBed.tick();
+      expect(readPopupDraft('https://www.example.com/post')).toBeNull();
+    });
+
+    it('forgets a draft of a page that turned out to be saved already', async () => {
+      const first = setup();
+      await first.store.init();
+      first.store.note.set('Typed');
+      TestBed.tick();
+      TestBed.resetTestingModule();
+      const second = setup({ lookup: { link: makeLink() } });
+      await second.store.init();
+      expect(readPopupDraft('https://www.example.com/post')).toBeNull();
     });
 
     it('shows a retryable load error, and retry() loads again', async () => {
