@@ -41,6 +41,9 @@ import { ImportGroupsService } from './services/import-groups.service';
 import { ImportRunService } from './services/import-run.service';
 import { RecentImportsStore } from './services/recent-imports.store';
 import { detectBrowser } from './utils/detect-browser';
+import { listenBeforeUnload } from '../../core/browser/listen-before-unload';
+import { UnsavedChanges } from '../../core/unsaved/unsaved-changes.service';
+import type { LeavablePage } from '../../core/unsaved/models/leavable-page.interface';
 
 const BYTES_PER_MB = 1024 * 1024;
 /** The stepper's place of each step (Shelf 09-data: Choose file, Check, Folders, Import). */
@@ -81,11 +84,12 @@ const STEP_NUMBER = {
   styleUrl: './import.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export default class ImportPage implements OnDestroy {
+export default class ImportPage implements OnDestroy, LeavablePage {
   protected readonly flow = inject(ImportFlowService);
   protected readonly runner = inject(ImportRunService);
   private readonly recent = inject(RecentImportsStore);
   private readonly router = inject(Router);
+  private readonly unsaved = inject(UnsavedChanges);
   private readonly transloco = inject(TranslocoService);
   private readonly locale = inject(LocaleService);
 
@@ -177,8 +181,19 @@ export default class ImportPage implements OnDestroy {
     pluralKey('import.review.import', this.flow.importCount()),
   );
 
+  /** A checked file not imported yet: leaving the page would drop the check and the groups. */
+  private readonly setUp = computed(
+    () => this.flow.step() === IMPORT_STEP.Review || this.flow.step() === IMPORT_STEP.Groups,
+  );
+
   constructor() {
     this.runner.dialogOpened();
+    listenBeforeUnload(() => this.setUp());
+  }
+
+  /** `unsavedLeaveGuard`: "Discard changes?" before a navigation drops a checked file. */
+  canLeave(): Promise<boolean> {
+    return this.unsaved.canDiscard(this.setUp());
   }
 
   ngOnDestroy(): void {

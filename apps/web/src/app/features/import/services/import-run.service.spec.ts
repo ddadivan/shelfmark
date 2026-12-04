@@ -8,7 +8,7 @@ import {
   type StartImportRequest,
 } from '@shelfmark/contracts';
 import { TOAST_KIND, ToastService, type ToastOptions } from '@shelfmark/ui';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, of, Subject, throwError } from 'rxjs';
 import { mockHttpError } from '../../../core/api/mock-http-error';
 import { TAB_SYNC_KIND } from '../../../core/sync/models/tab-sync-kind.const';
 import { TabSyncService } from '../../../core/sync/tab-sync.service';
@@ -124,6 +124,25 @@ function httpError(status: number): HttpErrorResponse {
 }
 
 describe('ImportRunService', () => {
+  it('asks the browser before a tab close only while a run sends batches', async () => {
+    const { api, service } = await setup();
+    const tabClose = (): boolean => {
+      const event = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    const pending = new Subject<ImportLinksResponse>();
+    api.addLinks.mockReturnValueOnce(pending);
+    expect(tabClose()).toBe(false);
+    const run = service.start(request(3));
+    await vi.waitFor(() => expect(api.addLinks).toHaveBeenCalled());
+    expect(tabClose()).toBe(true);
+    pending.next(created(3));
+    pending.complete();
+    await run;
+    expect(tabClose()).toBe(false);
+  });
+
   it('starts the import with the plan folders, sends the links and finishes with the counts', async () => {
     const { api, service } = await setup();
     service.dialogOpened();

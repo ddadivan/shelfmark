@@ -7,6 +7,7 @@ import { loadLandingPage } from './features/landing/load-landing-page';
 import { adminOnly } from './features/admin/admin.guard';
 import { tidyAiOn } from './features/ai/pages/tidy/tidy.guard';
 import { askLeaveGuard } from './features/ai/pages/ask/ask-leave.guard';
+import { unsavedLeaveGuard } from './core/unsaved/unsaved-leave.guard';
 
 const libraryPage = loadLibraryPage;
 const settingsRoutes = () => import('./features/settings/settings.routes');
@@ -71,7 +72,7 @@ export const pageRoutes: Routes = [
       { path: APP_PATH.Revisit, loadComponent: revisitPage },
       { path: APP_PATH.Highlights, loadComponent: highlightsPage },
       { path: APP_PATH.Trash, loadComponent: trashPage },
-      { path: APP_PATH.Import, loadComponent: importPage },
+      { path: APP_PATH.Import, canDeactivate: [unsavedLeaveGuard], loadComponent: importPage },
       { path: APP_PATH.Settings, loadChildren: settingsRoutes },
       { path: APP_PATH.Admin, canActivate: [adminOnly], loadChildren: adminRoutes },
     ],
