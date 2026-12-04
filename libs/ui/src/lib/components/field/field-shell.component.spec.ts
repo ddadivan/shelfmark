@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { axeViolations } from '../../../testing/axe';
+import { compileScss } from '../../../testing/scss';
 import { FieldShellComponent } from './field-shell.component';
 
 function setup(inputs: Record<string, unknown> = {}) {
@@ -58,5 +59,15 @@ describe('FieldShellComponent', () => {
     input.id = 'c1';
     q('.ui-field__control')?.append(input);
     expect(await axeViolations(host)).toEqual([]);
+  });
+
+  it('keeps the focus border under the pointer; error still wins (specificity kept by :where)', () => {
+    const css = compileScss('lib/components/field/field-shell.component.scss');
+    expect(css).toMatch(
+      /\.ui-field__control:hover:where\(:not\(:focus-within\)\)\s*{[^}]*border-color:\s*var\(--ui-field-border-hover/,
+    );
+    expect(css.indexOf(':hover:where(:not(:focus-within))')).toBeLessThan(
+      css.indexOf('.ui-field--error .ui-field__control'),
+    );
   });
 });
