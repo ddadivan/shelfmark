@@ -38,7 +38,7 @@
     @if (row()) {
       <span class="ui-select__row-text">
         @if (rowLead()) {
-          {{ rowLead() }}
+          <span class="ui-select__row-lead">{{ rowLead() }} </span>
         }
         <b class="ui-select__value ui-select__row-value" [attr.lang]="chosen()?.lang ?? null">{{
           triggerText()
@@ -66,7 +66,27 @@
       <ui-icon class="ui-select__chevron" name="chevron-down" [size]="ICON_SIZE.Md" />
     }
   </button>
+  @if (createButton() && row()) {
+    <ui-button
+      class="ui-select__new-button"
+      [variant]="BUTTON_VARIANT.Secondary"
+      [size]="BUTTON_SIZE.Sm"
+      [iconLeft]="SELECT_ICON.Create"
+      (click)="startNew($event)"
+      >{{ createButton() }}</ui-button
+    >
+  }
 </ui-field-shell>
+@if (createButton() && !row()) {
+  <ui-button
+    class="ui-select__new-button ui-select__new-button--label"
+    [variant]="BUTTON_VARIANT.Secondary"
+    [size]="BUTTON_SIZE.Sm"
+    [iconLeft]="SELECT_ICON.Create"
+    (click)="startNew($event)"
+    >{{ createButton() }}</ui-button
+  >
+}
 
 <div
   #popup

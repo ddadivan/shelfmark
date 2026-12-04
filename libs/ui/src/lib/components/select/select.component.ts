@@ -24,6 +24,9 @@ import { UiFieldControl } from '../field/field-control.directive';
 import { FieldShellComponent } from '../field/field-shell.component';
 import { IconComponent } from '../icon/icon.component';
 import { BadgeComponent } from '../badge/badge.component';
+import { ButtonComponent } from '../button/button.component';
+import { BUTTON_SIZE } from '../button/models/button-size.const';
+import { BUTTON_VARIANT } from '../button/models/button-variant.const';
 import { BADGE_TONE } from '../badge/models/badge-tone.const';
 import { fillName } from '../tag-input/tag-input-rows';
 import { FieldPopup } from '../../services/overlay/field-popup';
@@ -77,6 +80,7 @@ const COARSE_POINTER = '(pointer: coarse)';
     BadgeComponent,
     FluidHoverDirective,
     FieldShellComponent,
+    ButtonComponent,
     FolderIconComponent,
     IconComponent,
     RippleDirective,
@@ -91,6 +95,7 @@ const COARSE_POINTER = '(pointer: coarse)';
     class: 'ui-select',
     '[class.ui-select--row]': 'row()',
     '[class.ui-select--pill]': 'pill()',
+    '[class.ui-select--new]': "createButton() !== ''",
   },
   templateUrl: './select.component.html',
   styleUrls: ['./select.component.scss', './select-list.scss'],
@@ -102,6 +107,8 @@ export class SelectComponent extends UiFieldControl implements FormValueControl<
   protected readonly SELECT_CREATE_ID = SELECT_CREATE_ID;
   protected readonly SELECT_NEW_ID = SELECT_NEW_ID;
   protected readonly SELECT_ICON = SELECT_ICON;
+  protected readonly BUTTON_SIZE = BUTTON_SIZE;
+  protected readonly BUTTON_VARIANT = BUTTON_VARIANT;
   /** Id of the chosen option, or `null` for the empty option or no choice. */
   readonly value = model<string | null>(null);
   /** The option tree. */
@@ -128,6 +135,11 @@ export class SelectComponent extends UiFieldControl implements FormValueControl<
   readonly createHint = input('');
   /** Name and placeholder of the search box while naming a new option ("Name of the new folder"). */
   readonly createPlaceholder = input('');
+  /**
+   * With `createLabel`: the text of a button beside the field ("New folder") that opens the popup
+   * straight into naming a new option. No button without it.
+   */
+  readonly createButton = input('');
   /** The "Create" row was chosen: the trimmed search text. The value is left to the feature. */
   readonly created = output<string>();
   /** `field` (default), `row` or `pill` (`SELECT_APPEARANCE`). */
@@ -218,7 +230,7 @@ export class SelectComponent extends UiFieldControl implements FormValueControl<
     // is tapped, as in `ui-picker-list`.
     effect(() => {
       const field = this.searchField();
-      if (field && !this.coarsePointer()) {
+      if (field && (!this.coarsePointer() || untracked(this.naming))) {
         untracked(() => {
           field.nativeElement.focus({ preventScroll: true });
         });
@@ -412,6 +424,16 @@ export class SelectComponent extends UiFieldControl implements FormValueControl<
     this.resettingList = true;
     this.listbox()?.value.set(this.selection());
     this.resettingList = false;
+    this.naming.set(true);
+    this.searchField()?.nativeElement.focus({ preventScroll: true });
+  }
+
+  /** Opens the popup straight into naming a new option (the `createButton`). */
+  startNew(event?: Event): void {
+    event?.stopPropagation();
+    this.focus({ preventScroll: true });
+    this.show();
+    this.combo()?.expanded.set(true);
     this.naming.set(true);
     this.searchField()?.nativeElement.focus({ preventScroll: true });
   }
