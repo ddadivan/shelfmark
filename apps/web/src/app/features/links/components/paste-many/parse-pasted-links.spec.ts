@@ -183,6 +183,64 @@ describe('parsePastedLinks', () => {
     ).toEqual(['https://angular.dev/guide', 'https://ngrx.io/guide', 'https://nx.dev/docs']);
   });
 
+  it('reads Markdown links whose text is the URL or the bare domain, once each', () => {
+    expect(parsePastedLinks('[https://libraries.dev](https://libraries.dev)').links).toEqual([
+      'https://libraries.dev',
+    ]);
+    expect(parsePastedLinks('[lnkd.in/dU7JqNW8](https://lnkd.in/dU7JqNW8)').links).toEqual([
+      'https://lnkd.in/dU7JqNW8',
+    ]);
+    expect(parsePastedLinks('see [https://a.dev/x](https://a.dev/x).').links).toEqual([
+      'https://a.dev/x',
+    ]);
+  });
+
+  it('reads every link of a post copied with Markdown links on their own lines', () => {
+    const items: readonly (readonly [string, string, string])[] = [
+      [
+        'Libraries.dev',
+        'Animated bot avatars for React, SwiftUI and React Native.',
+        'https://libraries.dev',
+      ],
+      [
+        'shadcn/ui',
+        'Accessible components you copy into your repo and own.',
+        'https://ui.shadcn.com',
+      ],
+      ['21st.dev', '12,000+ React and Tailwind components.', 'https://21st.dev'],
+      [
+        'Animate UI',
+        'Animated primitives for Radix, Base UI and React Aria.',
+        'https://animate-ui.com',
+      ],
+      ['Magic UI', 'Animated components and landing page templates.', 'https://magicui.design'],
+      [
+        'Aceternity UI',
+        '200+ copy-paste components built on Tailwind and Motion.',
+        'https://ui.aceternity.com',
+      ],
+      ['React Bits', 'Free, open source animated text and backgrounds.', 'https://reactbits.dev'],
+      [
+        'Motion Primitives',
+        'Open source kit for React, Next.js and Tailwind.',
+        'https://lnkd.in/dU7JqNW8',
+      ],
+      ['Cult UI', 'Open source shadcn components and full templates.', 'https://cult-ui.com'],
+      ['affectUI', 'React components and screens for AI products.', 'https://affectui.com'],
+    ];
+    const post = [
+      '10 UI libraries that kill sloppy UI:',
+      '',
+      ...items.flatMap(([name, text, url], i) => [
+        `${i + 1}. ${name}`,
+        text,
+        i === 7 ? `[${url.replace('https://', '')}](${url})` : `[${url}](${url})`,
+        '',
+      ]),
+    ].join('\n');
+    expect(parsePastedLinks(post).links).toEqual(items.map(([, , url]) => url));
+  });
+
   it('reads bulleted and numbered lists', () => {
     expect(
       parsePastedLinks(
