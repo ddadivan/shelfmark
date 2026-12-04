@@ -11,5 +11,4 @@ export const PREVIEW_PAGE_HEAD_WIDTH = {
   RowsWider: 0,
   RowsDetails: 0,
   RowsAsk: 0,
-  RowsStar: 0,
 } as const;

@@ -7,9 +7,9 @@ import type { PreviewHeadWidths } from '../models/preview-head-widths.interface'
 import { PREVIEW_HEAD_WIDTH } from '../models/preview-head-width.const';
 
 /**
- * Says how far the preview head has folded and which buttons went into ⋯ for the width of its host (the preview panel or the
- * pushed page), on the same lines its stylesheet draws with container queries
- * (`PREVIEW_HEAD_WIDTH`). The ⋯ menu offers what the head folded away. The width comes from
+ * Says how far the preview head has folded and which buttons went into ⋯ for the width of its
+ * host (the preview panel or the pushed page), on the same lines its stylesheet draws with
+ * container queries (`PREVIEW_HEAD_WIDTH`). The ⋯ menu offers what the head folded away. The width comes from
  * `uiResize` (a `ResizeObserver` that follows the window and the resize handle; nothing runs
  * without one).
  */
@@ -55,8 +55,9 @@ export class PreviewNarrowDirective {
   });
 
   /**
-   * Which of Wider, Details, Ask and the star are in the ⋯ menu: all four in the single-row Folded
-   * stage, none when the tools have their own row, except what that row has no room for.
+   * Which of Wider, Details and Ask are in the ⋯ menu: all three in the single-row Folded stage,
+   * none when the tools have their own row, except what that row has no room for. The star always
+   * stays in the head (the stylesheet hides it in the Folded stage; ⋯ always has Favorite).
    */
   readonly folds = computed<PreviewHeadFolds>(() => {
     const stage = this.stage();
@@ -68,7 +69,6 @@ export class PreviewNarrowDirective {
       wider: all || (rows && width < lines.RowsWider),
       details: all || (rows && width < lines.RowsDetails),
       ask: all || (rows && width < lines.RowsAsk),
-      star: all || (rows && width < lines.RowsStar),
     };
   });
 }
