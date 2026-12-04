@@ -23,7 +23,7 @@ Segmented controls fill the width with equal segments.
 **Split toolbar** (the preview head beside the list) folds with the panel width and is never more than two rows. Row 1 always has previous / next, the title (at least 10rem, ellipsis) and, at the end, full screen and ×. Site / Reader never shrinks. As the panel narrows:
 - Below 68rem Notebook, Open and Related show icons only (counts stay).
 - Below 57rem Wider, Details, the star and the Ask spark move into ⋯ (toggles keep their checked state).
-- Below 48rem the tools take a second row, spread with `space-between`.
+- Below 48rem the tools take a second row, spread with `space-between`, and Wider, Details, the star and Ask are back there as icon buttons. They fold into ⋯ again only where row 2 runs out of room: Wider below 34.5rem, Details below 32.5rem, Ask below 31rem.
 
 **Phone head:** two rows. Row 1: title and site, ⋯, close. Row 2: Site / Reader, Aa, Open (icon), then previous / next on the right. Star and details move into ⋯.
 
