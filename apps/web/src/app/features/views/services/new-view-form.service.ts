@@ -149,8 +149,9 @@ export class NewViewFormService {
     this.drafted.set({ rows, set: draft.set });
   }
 
+  /** Cancel: asks "Discard changes?" first when something was typed or picked. */
   cancel(): void {
-    this.ref.close();
+    void this.ref.requestClose();
   }
 
   private async save(): Promise<undefined> {

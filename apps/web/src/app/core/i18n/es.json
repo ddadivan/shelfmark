@@ -5805,5 +5805,11 @@
       "full": "Tu estante está lleno. Elimina un enlace para hacer sitio.",
       "failed": "No se pudo guardar en tu estante. Inténtalo de nuevo."
     }
+  },
+  "unsaved": {
+    "title": "¿Descartar los cambios?",
+    "message": "Lo que has escrito aún no se ha guardado. Si cierras, se perderá.",
+    "keep": "Seguir editando",
+    "discard": "Descartar"
   }
 }

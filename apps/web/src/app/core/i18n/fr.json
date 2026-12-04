@@ -5805,5 +5805,11 @@
       "full": "Votre étagère est pleine. Supprimez un lien pour faire de la place.",
       "failed": "Impossible de l’enregistrer sur votre étagère. Réessayez."
     }
+  },
+  "unsaved": {
+    "title": "Abandonner les modifications ?",
+    "message": "Ce que vous avez saisi n’est pas encore enregistré. Si vous fermez, ce sera perdu.",
+    "keep": "Continuer",
+    "discard": "Abandonner"
   }
 }

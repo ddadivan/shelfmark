@@ -151,7 +151,7 @@
           {{ 'feedback.thanks.done' | transloco }}
         </ui-button>
       } @else {
-        <ui-button [block]="phone()" [disabled]="sending()" (click)="close()">
+        <ui-button [block]="phone()" [disabled]="sending()" (click)="cancel()">
           {{ 'feedback.dialog.cancel' | transloco }}
         </ui-button>
         <ui-button

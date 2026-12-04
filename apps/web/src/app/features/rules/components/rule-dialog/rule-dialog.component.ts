@@ -22,6 +22,7 @@ import { TagsStore } from '../../../../stores/tags.store';
 import { UserSettingsStore } from '../../../../stores/user-settings.store';
 import { buildFolderPickerOptions } from '../../../links/utils/folder-picker-options';
 import { RuleFormService } from '../../services/rule-form.service';
+import { guardUnsavedDialog } from '../../../../core/unsaved/guard-unsaved-dialog';
 
 /**
  * Adds or edits a domain rule (#398): the domain (shown as stored once left), the folder from the
@@ -82,5 +83,7 @@ export class RuleDialogComponent {
   constructor() {
     void this.folders.load();
     void this.tagStore.load();
+    // Typed or picked something: Esc, the scrim, the x, Cancel and a tab close ask first.
+    guardUnsavedDialog(() => this.form().dirty());
   }
 }

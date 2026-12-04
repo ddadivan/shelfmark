@@ -20,7 +20,7 @@
     class="ui-dialog__drag"
     [uiSheetDrag]="panel"
     [uiSheetDragEnabled]="dragEnabled()"
-    (closeRequested)="requestClose()"
+    (closeRequested)="requestClose(true)"
   >
     <div class="ui-dialog__grip" aria-hidden="true"></div>
     <div class="ui-dialog__head">
