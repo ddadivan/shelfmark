@@ -148,7 +148,7 @@ export class SelectComponent extends UiFieldControl implements FormValueControl<
   readonly rowLead = input('');
   /** Row: a muted note after the value ("rule for allbirds.com"). */
   readonly rowNote = input('');
-  /** Row: the action word at the end ("Change"). */
+  /** Row: an action word at the end ("Change"); without it a chevron follows the value. */
   readonly rowAction = input('');
   protected readonly row = computed(() => this.appearance() === SELECT_APPEARANCE.Row);
   protected readonly pill = computed(() => this.appearance() === SELECT_APPEARANCE.Pill);

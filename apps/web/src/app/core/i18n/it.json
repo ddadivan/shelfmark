@@ -319,8 +319,7 @@
       },
       "goes": {
         "lead": "Va in",
-        "rule": "regola per {{domain}}",
-        "change": "Cambia"
+        "rule": "regola per {{domain}}"
       },
       "extras": {
         "remind": "Ricordamelo…",

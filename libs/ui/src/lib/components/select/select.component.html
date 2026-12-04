@@ -52,6 +52,8 @@
       }
       @if (rowAction()) {
         {{ ' ' }}<span class="ui-select__row-action">{{ rowAction() }}</span>
+      } @else {
+        <ui-icon class="ui-select__chevron" name="chevron-down" [size]="ICON_SIZE.Sm" />
       }
     } @else {
       <span
