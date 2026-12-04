@@ -52,6 +52,7 @@ test.describe('paste several links (mock API)', () => {
 
     const dialog = list(page);
     await expect(page.getByRole('dialog', { name: 'Add 3 links' })).toBeVisible();
+    await expect(dialog.getByRole('checkbox', { name: 'Select all' })).toBeFocused();
     await expect(dialog.getByText('Found 4 links in what you pasted.')).toBeVisible();
     await expect(dialog.getByText('1 is already on your shelf.')).toBeVisible();
     await expect(
@@ -65,7 +66,6 @@ test.describe('paste several links (mock API)', () => {
     await expect(dialog.getByText('“remember to check the RFC”')).toBeVisible();
     await dialog.getByRole('button', { name: 'Hide' }).click();
     await expect(dialog.getByText('“remember to check the RFC”')).toBeHidden();
-    await expect(dialog.getByRole('checkbox', { name: 'Select all' })).toBeFocused();
 
     await dialog.getByRole('button', { name: 'Remove Page on youtube.com' }).click();
     await expect(page.getByRole('dialog', { name: 'Add 2 links' })).toBeVisible();
