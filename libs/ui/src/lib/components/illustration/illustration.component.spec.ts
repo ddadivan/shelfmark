@@ -111,6 +111,12 @@ describe('IllustrationComponent', () => {
     const group = a.querySelector('.ui-illustration__toss')?.parentElement;
     expect(group?.getAttribute('clip-path')).toBe(`url(#${clipId(a)})`);
     expect(group?.classList.contains('ui-illustration__toss')).toBe(false);
+    // Two nested parts: across (`toss`), then up and down (`toss-fall`) around the card.
+    expect(
+      a.querySelector(
+        '.ui-illustration__toss > .ui-illustration__toss-fall .ui-illustration__card',
+      ),
+    ).not.toBeNull();
   });
 
   it('uses the sage tokens on every scene but error, which takes danger', () => {
