@@ -72,6 +72,8 @@ export const HighlightsStore = signalStore(
     const creating = new Map<string, Promise<Highlight | null>>();
     // Note edits of one highlight run one after the other.
     const noteQueue = new Map<string, Promise<unknown>>();
+    // Removals waiting for the end of their Undo window: a reload leaves them out of the list.
+    const removing = new Set<string>();
 
     /** Still the link the request was made for (a switch to another link drops its effects). */
     function onLink(linkId: string): boolean {
@@ -138,7 +140,10 @@ export const HighlightsStore = signalStore(
         const response = await firstValueFrom(api.list(linkId));
         if (started === generation) {
           patchState(store, (state) => ({
-            items: [...response.items, ...state.items.filter((item) => isPending(item.id))],
+            items: [
+              ...response.items.filter((item) => !removing.has(item.id)),
+              ...state.items.filter((item) => isPending(item.id)),
+            ],
             loading: false,
             failed: false,
           }));
@@ -214,6 +219,39 @@ export const HighlightsStore = signalStore(
       return run;
     }
 
+    /** Puts a removed highlight back where it was (a failed or undone remove). */
+    function putBack(index: number, item: Highlight): void {
+      patchState(store, (current) => {
+        if (current.items.some((other) => other.id === item.id)) {
+          return {};
+        }
+        const items = [...current.items];
+        items.splice(Math.min(index, items.length), 0, item);
+        return { items };
+      });
+    }
+
+    /** Sends the remove; a failure puts the highlight back with a toast. */
+    async function commitRemove(index: number, before: Highlight): Promise<boolean> {
+      const { id, linkId } = before;
+      try {
+        await firstValueFrom(api.remove(id));
+        announce(linkId);
+        return true;
+      } catch (error) {
+        if (onLink(linkId)) {
+          putBack(index, before);
+          failure(error);
+        }
+        return false;
+      }
+    }
+
+    /**
+     * Takes the highlight (and its note) out of the list at once. A remove by the person shows
+     * "Highlight removed" with Undo and sends the request only when the window ends (a closed tab
+     * keeps the highlight); a `quiet` one (the Undo of a create) is sent right away.
+     */
     async function removeHighlight(id: string, quiet = false): Promise<boolean> {
       const pending = creating.get(id);
       if (pending) {
@@ -226,26 +264,27 @@ export const HighlightsStore = signalStore(
       if (!before) {
         return false;
       }
-      const { linkId } = before;
       removeItem(id);
-      try {
-        await firstValueFrom(api.remove(id));
-        announce(linkId);
-        if (!quiet && onLink(linkId)) {
-          toasts.show({ kind: TOAST_KIND.Info, title: translate.t('highlights.toast.removed') });
-        }
-        return true;
-      } catch (error) {
-        if (onLink(linkId)) {
-          patchState(store, (current) => {
-            const items = [...current.items];
-            items.splice(Math.min(index, items.length), 0, before);
-            return { items };
-          });
-          failure(error);
-        }
-        return false;
+      if (quiet) {
+        return commitRemove(index, before);
       }
+      removing.add(id);
+      undoToast.show({
+        title: translate.t('highlights.toast.removed'),
+        detail: before.text,
+        actionLabel: translate.t('highlights.toast.undo'),
+        onUndo: () => {
+          removing.delete(id);
+          if (onLink(before.linkId)) {
+            putBack(index, before);
+          }
+        },
+        onExpire: () => {
+          removing.delete(id);
+          void commitRemove(index, before);
+        },
+      });
+      return true;
     }
 
     /** Undo of a create: the store's own remove, or straight to the API when the link changed. */

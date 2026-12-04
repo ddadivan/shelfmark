@@ -14,6 +14,8 @@ import { HIGHLIGHTS_API } from '../models/highlights-api.const';
 import type { HighlightsApi } from '../models/highlights-api.interface';
 import { HighlightsChange } from '../../../highlights/services/highlights-change.service';
 import { HighlightsStore } from './highlights.store';
+import type { Mock } from 'vitest';
+import type { UndoToastOptions } from '../../../../core/undo/models/undo-toast-options.interface';
 
 const canonical = fixtureText();
 const ROT_AT = canonical.text.indexOf('link rot');
@@ -56,6 +58,15 @@ function setup(items: Highlight[] = []) {
   });
   const store = TestBed.inject(HighlightsStore);
   return { store, api, undo, toasts };
+}
+
+/** The options of the newest Undo toast. */
+function lastToast(undo: { show: Mock }): UndoToastOptions {
+  const options = undo.show.mock.calls.at(-1)?.[0] as UndoToastOptions | undefined;
+  if (!options) {
+    throw new Error('no undo toast');
+  }
+  return options;
 }
 
 describe('HighlightsStore', () => {
@@ -162,8 +173,8 @@ describe('HighlightsStore', () => {
     expect(api.update).not.toHaveBeenCalled();
   });
 
-  it('removes and brings the highlight back to its place when it fails', async () => {
-    const { store, api } = setup([
+  it('removes at once with Undo and sends the remove when the window ends', async () => {
+    const { store, api, undo } = setup([
       highlightOf({ id: 'a', startOffset: 0, endOffset: 4, text: 'How ' }),
       highlightOf({ id: 'b', startOffset: ROT_AT, endOffset: ROT_AT + 8 }),
     ]);
@@ -171,10 +182,56 @@ describe('HighlightsStore', () => {
     await vi.waitFor(() => expect(store.loading()).toBe(false));
     expect(await store.remove('a')).toBe(true);
     expect(store.items().map((item) => item.id)).toEqual(['b']);
+    expect(lastToast(undo)).toMatchObject({
+      title: 'highlights.toast.removed',
+      detail: 'How ',
+      actionLabel: 'highlights.toast.undo',
+    });
+    expect(api.remove).not.toHaveBeenCalled();
+    lastToast(undo).onExpire?.();
+    await vi.waitFor(() => expect(api.remove).toHaveBeenCalledWith('a'));
+  });
 
+  it('Undo of a remove puts the highlight back in its place and sends nothing', async () => {
+    const { store, api, undo } = setup([
+      highlightOf({ id: 'a', startOffset: 0, endOffset: 4, text: 'How ' }),
+      highlightOf({ id: 'b', startOffset: ROT_AT, endOffset: ROT_AT + 8 }),
+    ]);
+    store.load('link-1', canonical);
+    await vi.waitFor(() => expect(store.loading()).toBe(false));
+    await store.remove('a');
+    lastToast(undo).onUndo();
+    expect(store.items().map((item) => item.id)).toEqual(['a', 'b']);
+    expect(api.remove).not.toHaveBeenCalled();
+  });
+
+  it('leaves a highlight waiting for its Undo window out of a reload', async () => {
+    const { store, undo } = setup([
+      highlightOf({ id: 'a', startOffset: 0, endOffset: 4, text: 'How ' }),
+    ]);
+    store.load('link-1', canonical);
+    await vi.waitFor(() => expect(store.loading()).toBe(false));
+    await store.remove('a');
+    store.load('link-1', canonical);
+    await vi.waitFor(() => expect(store.loading()).toBe(false));
+    expect(store.items()).toEqual([]);
+    lastToast(undo).onUndo();
+    expect(store.items().map((item) => item.id)).toEqual(['a']);
+  });
+
+  it('brings the highlight back to its place when the remove fails', async () => {
+    const { store, api, undo, toasts } = setup([
+      highlightOf({ id: 'a', startOffset: 0, endOffset: 4, text: 'How ' }),
+      highlightOf({ id: 'b', startOffset: ROT_AT, endOffset: ROT_AT + 8 }),
+    ]);
+    store.load('link-1', canonical);
+    await vi.waitFor(() => expect(store.loading()).toBe(false));
     api.remove.mockReturnValueOnce(throwError(() => mockHttpError(500)));
-    expect(await store.remove('b')).toBe(false);
-    expect(store.items().map((item) => item.id)).toEqual(['b']);
+    await store.remove('b');
+    expect(store.items().map((item) => item.id)).toEqual(['a']);
+    lastToast(undo).onExpire?.();
+    await vi.waitFor(() => expect(store.items().map((item) => item.id)).toEqual(['a', 'b']));
+    expect(toasts.show).toHaveBeenCalled();
   });
 
   it('forgets everything on clear', async () => {
@@ -272,17 +329,17 @@ describe('HighlightsStore', () => {
     expect(store.items()[0]?.note).toBe('Two');
   });
 
-  it('shows no "removed" toast once the person is on another link', async () => {
-    const { store, api, toasts } = setup([highlightOf({ id: 'a' })]);
+  it('puts nothing back and says nothing when a remove fails after a link switch', async () => {
+    const { store, api, undo, toasts } = setup([highlightOf({ id: 'a' })]);
     store.load('link-1', canonical);
     await vi.waitFor(() => expect(store.loading()).toBe(false));
     const reply = new Subject<undefined>();
     api.remove.mockReturnValueOnce(reply);
-    const removing = store.remove('a');
+    await store.remove('a');
+    lastToast(undo).onExpire?.();
     store.load('link-2', canonical);
-    reply.next(undefined);
-    reply.complete();
-    await removing;
+    reply.error(mockHttpError(500));
+    await vi.waitFor(() => expect(store.loading()).toBe(false));
     expect(toasts.show).not.toHaveBeenCalled();
   });
 
@@ -306,12 +363,14 @@ describe('HighlightsStore', () => {
     });
 
     it('after a remove: one less, and none left is count 0', async () => {
-      const { store } = setup([
+      const { store, undo } = setup([
         highlightOf({ id: 'a', startOffset: ROT_AT, endOffset: ROT_AT + 8 }),
       ]);
       store.load('link-1', canonical);
       await vi.waitFor(() => expect(store.loading()).toBe(false));
       await store.remove('a');
+      lastToast(undo).onExpire?.();
+      await vi.waitFor(() => expect(TestBed.inject(HighlightsChange).last()?.count).toBe(0));
       expect(TestBed.inject(HighlightsChange).last()).toEqual({
         linkId: 'link-1',
         count: 0,

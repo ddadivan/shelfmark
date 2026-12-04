@@ -1,7 +1,7 @@
 import type { HarnessLoader } from '@angular/cdk/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
-import { ToastService } from '@shelfmark/ui';
+import { TOAST_CLOSE_REASON, ToastService } from '@shelfmark/ui';
 import { UiButtonHarness, UiMenuHarness } from '@shelfmark/ui/testing';
 import { of } from 'rxjs';
 import { axeViolations } from '../../../../../../testing/axe';
@@ -30,7 +30,11 @@ async function setup(
   ],
 ) {
   const remove = vi.fn(() => of(undefined));
-  const show = vi.fn();
+  // Every toast times out at once: a remove's Undo window ends and the request goes out.
+  const show = vi.fn(() => ({
+    dismiss: vi.fn(),
+    closed: Promise.resolve(TOAST_CLOSE_REASON.Timeout),
+  }));
   const open = vi.fn(() => Promise.resolve());
   TestBed.configureTestingModule({
     providers: [
@@ -180,12 +184,13 @@ describe('NotebookHighlightsComponent', () => {
   });
 
   it('removes from the menu', async () => {
-    const { loader, overlays, remove, store } = await setup();
+    const { loader, overlays, remove, store, show } = await setup();
     const more = (
       await loader.getAllHarnesses(UiButtonHarness.with({ name: 'Highlight actions' }))
     )[0]!;
     await more.click();
     await (await openMenu(overlays)).clickItem({ text: 'Remove highlight' });
+    expect(show).toHaveBeenCalledWith(expect.objectContaining({ title: 'Highlight removed' }));
     await vi.waitFor(() => expect(remove).toHaveBeenCalledWith('a'));
     expect(store.items().map((item) => item.id)).toEqual(['gone']);
   });
