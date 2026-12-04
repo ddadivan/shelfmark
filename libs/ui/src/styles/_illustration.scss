@@ -15,6 +15,11 @@ $illustration-grid: 120;
 // Easing of the "breathing" parts (Shelf sketch v3): a soft in-out that is not a token curve.
 $illustration-ease: cubic-bezier(0.45, 0, 0.55, 1);
 
+// The two halves of a thrown arc (`toss-fall`): quadratic out while rising, quadratic in while
+// falling, as under gravity.
+$illustration-ease-out-quad: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+$illustration-ease-in-quad: cubic-bezier(0.55, 0.085, 0.68, 0.53);
+
 /// Grid units to a percentage of the 120 viewBox (translate offsets, transform origins).
 @function illustration-unit($units) {
   @return math.percentage(math.div($units, $illustration-grid));
@@ -51,7 +56,10 @@ $illustration-parts: (
     'box': fill-box,
   ),
   // The trash "throw away" moment: a card flies in, the lid lifts and closes. The throw takes the
-  // first 1.4s of a 5s cycle, then the bin rests (closed, no card) until the next throw.
+  // first 1.2s of a 5s cycle, then the bin rests (closed, no card) until the next throw. The
+  // flight is two parts on nested groups so it never stops in the air (author, Dec 4, 2026: the
+  // one-part version jerked sideways, hung over the bin, then dropped): `toss` carries the card
+  // across and straightens it, `toss-fall` lifts and drops it in a parabola.
   'lid': (
     'duration': 5s,
     'timing': var(--ease-in-out),
@@ -64,12 +72,18 @@ $illustration-parts: (
   ),
   'toss': (
     'duration': 5s,
-    'timing': var(--ease-out),
+    'timing': linear,
     'direction': normal,
     'origin': (
       60,
       20,
     ),
+    'once': true,
+  ),
+  'toss-fall': (
+    'duration': 5s,
+    'timing': linear,
+    'direction': normal,
     'once': true,
   ),
   'hand': (
@@ -214,7 +228,7 @@ $illustration-parts: (
     }
   }
 
-  // The lid lifts before the card arrives, holds while it drops in, then closes (the first 1.4s
+  // The lid lifts before the card arrives, holds while it drops in, then closes (the first 1.2s
   // of the 5s cycle; the rest is the closed bin).
   @keyframes ui-ill-lid {
     0%,
@@ -233,37 +247,52 @@ $illustration-parts: (
     }
   }
 
-  // A link card flies in from the upper right in an arc, drops into the bin and is gone. The
-  // clip above the bin's rim hides it once it is inside; it rests invisible until the next throw.
+  // A link card is thrown in from the upper right and drops into the bin. Across: a steady move,
+  // as in a real throw, that reaches the bin's centre as the card goes in, so it never hovers; the
+  // card straightens on the way. The clip above the bin's rim hides it once it is inside (about
+  // 14%); it rests invisible until the next throw.
   @keyframes ui-ill-toss {
     0% {
       opacity: 0;
-      transform: translate(illustration-unit(36), illustration-unit(-6)) rotate(22deg);
+      transform: translateX(illustration-unit(36)) rotate(22deg);
     }
 
-    3.4% {
+    2.4% {
       opacity: 1;
     }
 
-    7.8% {
-      transform: translate(illustration-unit(20), illustration-unit(-14)) rotate(14deg);
+    13% {
+      transform: translateX(0) rotate(0);
     }
 
-    14% {
+    14.4% {
       opacity: 1;
-      transform: translate(0, illustration-unit(-4)) rotate(2deg);
-      animation-timing-function: var(--ease-in);
     }
 
-    20.7% {
-      opacity: 1;
-      transform: translate(0, illustration-unit(46)) rotate(0);
-    }
-
-    21%,
+    14.8%,
     100% {
       opacity: 0;
-      transform: translate(0, illustration-unit(46)) rotate(0);
+      transform: translateX(0) rotate(0);
+    }
+  }
+
+  // Up and down of the throw, a parabola: rising it slows (quadratic out) to the top, then falls
+  // faster and faster (quadratic in), about 2.7 times as long as the rise for the 7.5x longer
+  // drop, as under one gravity. Speed is zero only at the top, where the card still moves across.
+  @keyframes ui-ill-toss-fall {
+    0% {
+      transform: translateY(illustration-unit(-6));
+      animation-timing-function: $illustration-ease-out-quad;
+    }
+
+    4% {
+      transform: translateY(illustration-unit(-14));
+      animation-timing-function: $illustration-ease-in-quad;
+    }
+
+    15%,
+    100% {
+      transform: translateY(illustration-unit(46));
     }
   }
 

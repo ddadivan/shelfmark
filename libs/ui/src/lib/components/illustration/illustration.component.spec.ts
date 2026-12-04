@@ -111,6 +111,12 @@ describe('IllustrationComponent', () => {
     const group = a.querySelector('.ui-illustration__toss')?.parentElement;
     expect(group?.getAttribute('clip-path')).toBe(`url(#${clipId(a)})`);
     expect(group?.classList.contains('ui-illustration__toss')).toBe(false);
+    // Two nested parts: across (`toss`), then up and down (`toss-fall`) around the card.
+    expect(
+      a.querySelector(
+        '.ui-illustration__toss > .ui-illustration__toss-fall .ui-illustration__card',
+      ),
+    ).not.toBeNull();
   });
 
   it('uses the sage tokens on every scene but error, which takes danger', () => {
@@ -276,7 +282,7 @@ describe('IllustrationComponent', () => {
 
     it('loops every moving part forever with ui-ill keyframes', () => {
       const active = loopRules.filter((r) => !r.includes('animation: none'));
-      expect(active).toHaveLength(18);
+      expect(active).toHaveLength(19);
       for (const rule of active) {
         expect(rule).toContain('infinite');
         expect(rule).toMatch(/animation:\s*ui-ill-[a-z-]+ /);
@@ -304,7 +310,7 @@ describe('IllustrationComponent', () => {
 
     it('pauses the clock of both modes, without touching the drawing', () => {
       const paused = css.split('}').filter((r) => r.includes('ui-illustration--paused'));
-      expect(paused.length).toBe(27);
+      expect(paused.length).toBe(29);
       for (const rule of paused) {
         expect(rule).toContain('animation-play-state: paused');
       }
@@ -320,7 +326,7 @@ describe('IllustrationComponent', () => {
 
     it('removes every animation under reduced motion (OS and the app setting)', () => {
       const reduced = mediaBlocks(css, /prefers-reduced-motion:\s*reduce/);
-      expect(reduced).toHaveLength(27);
+      expect(reduced).toHaveLength(29);
       for (const block of reduced) {
         expect(block).toMatch(/animation: none;/);
       }
