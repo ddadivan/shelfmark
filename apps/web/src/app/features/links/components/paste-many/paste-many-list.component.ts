@@ -334,23 +334,23 @@ export class PasteManyListComponent {
     }
     this.saving.set(true);
     this.saveError.set(null);
-    // A folder named in the field is created first; the field then holds it, so a retry after a
-    // failed save neither creates it twice nor loses it.
-    const outcome = await this.newFolder.resolve(this.model().folderId);
-    this.form.folderId().value.set(outcome.folderId);
-    if (outcome.failedName !== null) {
-      this.warnFolderNotCreated(outcome.failedName);
-    }
-    const { folderId, tags } = this.model();
-    const names = [...normalizeTagNames(tags)];
-    const request: CreateLinksBatchRequest = {
-      items: rows.map((row) => this.item(row)),
-      ...(folderId !== null && { folderId }),
-      ...(names.length > 0 && { tags: names }),
-      // The list shows what the domain rules do per line and sends that (#398).
-      ...(this.ruleRows.handled() && { applyRules: false }),
-    };
     try {
+      // A folder named in the field is created first; the field then holds it, so a retry after a
+      // failed save neither creates it twice nor loses it.
+      const outcome = await this.newFolder.resolve(this.model().folderId);
+      this.form.folderId().value.set(outcome.folderId);
+      if (outcome.failedName !== null) {
+        this.warnFolderNotCreated(outcome.failedName);
+      }
+      const { folderId, tags } = this.model();
+      const names = [...normalizeTagNames(tags)];
+      const request: CreateLinksBatchRequest = {
+        items: rows.map((row) => this.item(row)),
+        ...(folderId !== null && { folderId }),
+        ...(names.length > 0 && { tags: names }),
+        // The list shows what the domain rules do per line and sends that (#398).
+        ...(this.ruleRows.handled() && { applyRules: false }),
+      };
       const pending = firstValueFrom(this.linksApi.createBatch(request)).then(
         (response): AddLinkSavedMany => ({
           action: ADD_LINK_ACTION.SavedMany,

@@ -558,6 +558,30 @@ describe('SelectComponent', () => {
         expect(newRow()).toBeNull();
         expect(document.activeElement).toBe(ctx.search());
       });
+
+      it('renders no new button where naming cannot work (not searchable)', async () => {
+        const ctx = await setup();
+        ctx.host.createLabel.set('Create folder “{name}”');
+        ctx.host.createButton.set('New folder');
+        await settle(ctx.fixture);
+        expect(ctx.root.querySelector('.ui-select__new-button')).toBeNull();
+        expect(ctx.root.querySelector('ui-select')?.classList).not.toContain('ui-select--new');
+      });
+
+      it('disables the new button with the select; it opens nothing', async () => {
+        const ctx = await setup();
+        ctx.host.searchable.set(true);
+        ctx.host.createLabel.set('Create folder “{name}”');
+        ctx.host.createButton.set('New folder');
+        ctx.host.disabled.set(true);
+        await settle(ctx.fixture);
+        const button = ctx.root.querySelector<HTMLButtonElement>('.ui-select__new-button button');
+        expect(button?.disabled).toBe(true);
+        button?.click();
+        await settle(ctx.fixture);
+        expect(ctx.trigger.getAttribute('aria-expanded')).toBe('false');
+        expect(document.querySelector('[role="listbox"]')).toBeNull();
+      });
     });
 
     describe('create row', () => {

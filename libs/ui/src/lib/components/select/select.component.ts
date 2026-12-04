@@ -95,7 +95,7 @@ const COARSE_POINTER = '(pointer: coarse)';
     class: 'ui-select',
     '[class.ui-select--row]': 'row()',
     '[class.ui-select--pill]': 'pill()',
-    '[class.ui-select--new]': "createButton() !== ''",
+    '[class.ui-select--new]': 'newButton()',
   },
   templateUrl: './select.component.html',
   styleUrls: ['./select.component.scss', './select-list.scss'],
@@ -185,6 +185,10 @@ export class SelectComponent extends UiFieldControl implements FormValueControl<
     return name === null ? '' : fillName(this.createLabel(), name);
   });
   /** The "+ New" row: a searchable select with `createLabel` and `createHint`, an empty search. */
+  /** The `createButton` shows only where naming works: a searchable select that can create. */
+  protected readonly newButton = computed(
+    () => this.createButton() !== '' && this.searchable() && this.createLabel() !== '',
+  );
   protected readonly hintRow = computed(
     () =>
       this.searchable() &&
@@ -424,16 +428,23 @@ export class SelectComponent extends UiFieldControl implements FormValueControl<
     this.resettingList = true;
     this.listbox()?.value.set(this.selection());
     this.resettingList = false;
-    this.naming.set(true);
-    this.searchField()?.nativeElement.focus({ preventScroll: true });
+    this.nameInSearch();
   }
 
   /** Opens the popup straight into naming a new option (the `createButton`). */
   startNew(event?: Event): void {
     event?.stopPropagation();
+    if (this.disabled()) {
+      return;
+    }
     this.focus({ preventScroll: true });
     this.show();
     this.combo()?.expanded.set(true);
+    this.nameInSearch();
+  }
+
+  /** The search box takes the new option's name (its placeholder switches) and the focus. */
+  private nameInSearch(): void {
     this.naming.set(true);
     this.searchField()?.nativeElement.focus({ preventScroll: true });
   }

@@ -68,23 +68,25 @@
       <ui-icon class="ui-select__chevron" name="chevron-down" [size]="ICON_SIZE.Md" />
     }
   </button>
-  @if (createButton() && row()) {
+  @if (newButton() && row()) {
     <ui-button
       class="ui-select__new-button"
       [variant]="BUTTON_VARIANT.Secondary"
       [size]="BUTTON_SIZE.Sm"
       [iconLeft]="SELECT_ICON.Create"
+      [disabled]="disabled()"
       (click)="startNew($event)"
       >{{ createButton() }}</ui-button
     >
   }
 </ui-field-shell>
-@if (createButton() && !row()) {
+@if (newButton() && !row()) {
   <ui-button
     class="ui-select__new-button ui-select__new-button--label"
     [variant]="BUTTON_VARIANT.Secondary"
     [size]="BUTTON_SIZE.Sm"
     [iconLeft]="SELECT_ICON.Create"
+    [disabled]="disabled()"
     (click)="startNew($event)"
     >{{ createButton() }}</ui-button
   >
