@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { Dialog } from '@angular/cdk/dialog';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { axeViolations } from '../../../testing/axe';
 import { ButtonComponent } from '../../components/button/button.component';
@@ -109,6 +110,15 @@ function press(key: string): void {
 }
 
 describe('DialogService', () => {
+  it('closes on the browser Back by default and leaves it to the app with closeOnNavigation false', () => {
+    const open = vi.spyOn(TestBed.inject(Dialog), 'open');
+    const service = TestBed.inject(DialogService);
+    service.open(EditDialogComponent).close();
+    service.open(EditDialogComponent, { closeOnNavigation: false }).close();
+    expect(open.mock.calls[0]?.[1]?.closeOnNavigation).toBe(true);
+    expect(open.mock.calls[1]?.[1]?.closeOnNavigation).toBe(false);
+  });
+
   let service: DialogService;
   let trigger: HTMLButtonElement;
 

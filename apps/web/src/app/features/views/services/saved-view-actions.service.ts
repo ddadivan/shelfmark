@@ -90,6 +90,8 @@ export class SavedViewActionsService {
       NewViewDialogComponent,
       {
         size: DIALOG_SIZE.Md,
+        // Back asks "Discard changes?" first (`unsavedDialogsGuard`).
+        closeOnNavigation: false,
         autoFocus: this.ai.isOn() ? NEW_VIEW_FOCUS.Phrase : NEW_VIEW_FOCUS.FirstRow,
         data: {
           query,
@@ -130,6 +132,8 @@ export class SavedViewActionsService {
       NewViewDialogComponent,
       {
         size: DIALOG_SIZE.Md,
+        // Back asks "Discard changes?" first (`unsavedDialogsGuard`).
+        closeOnNavigation: false,
         autoFocus: NEW_VIEW_FOCUS.FirstRow,
         data: {
           query: view.query,

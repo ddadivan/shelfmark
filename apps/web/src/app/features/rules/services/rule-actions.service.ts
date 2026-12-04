@@ -151,7 +151,14 @@ export class RuleActionsService {
     const ref = this.dialogs.open<RuleDialogComponent, RuleResponse, RuleDialogData>(
       RuleDialogComponent,
       // Shelf: the rule editor is the side panel (04-organise "Edit rule").
-      { size: DIALOG_SIZE.Md, variant: DIALOG_VARIANT.Panel, autoFocus: DIALOG_FIRST_FIELD, data },
+      {
+        size: DIALOG_SIZE.Md,
+        variant: DIALOG_VARIANT.Panel,
+        autoFocus: DIALOG_FIRST_FIELD,
+        data,
+        // Back asks "Discard changes?" first (`unsavedDialogsGuard`).
+        closeOnNavigation: false,
+      },
     );
     return (await ref.result) ?? null;
   }

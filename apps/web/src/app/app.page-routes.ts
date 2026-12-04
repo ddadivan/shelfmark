@@ -8,6 +8,7 @@ import { adminOnly } from './features/admin/admin.guard';
 import { tidyAiOn } from './features/ai/pages/tidy/tidy.guard';
 import { askLeaveGuard } from './features/ai/pages/ask/ask-leave.guard';
 import { unsavedLeaveGuard } from './core/unsaved/unsaved-leave.guard';
+import { unsavedDialogsGuard } from './core/unsaved/unsaved-dialogs.guard';
 
 const libraryPage = loadLibraryPage;
 const settingsRoutes = () => import('./features/settings/settings.routes');
@@ -39,6 +40,9 @@ export const pageRoutes: Routes = [
   {
     path: '',
     canMatch: [authOnly],
+    // An open form dialog with input asks "Discard changes?" before any navigation, Back included.
+    canActivateChild: [unsavedDialogsGuard],
+    canDeactivate: [unsavedDialogsGuard],
     loadComponent: () => import('./shell/app-shell.component'),
     children: [
       { path: '', pathMatch: 'full', redirectTo: APP_PATH.Links },

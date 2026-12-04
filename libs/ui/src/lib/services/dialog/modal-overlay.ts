@@ -68,6 +68,7 @@ export function openModalOverlay<C, R, D>(
     // The ref owns closing (leave animation first), so the CDK never closes on its own.
     disableClose: true,
     closeOnDestroy: true,
+    closeOnNavigation: options.closeOnNavigation ?? true,
     // The CDK would restore focus with the ring of the last key (Esc): done below, per opener.
     restoreFocus: false,
     backdropClass: [

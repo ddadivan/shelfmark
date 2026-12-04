@@ -17,6 +17,8 @@ export class FeedbackDialogService {
     this.dialogs.open(SendFeedbackDialogComponent, {
       size: DIALOG_SIZE.Md,
       autoFocus: 'textarea',
+      // Back asks "Discard changes?" first (`unsavedDialogsGuard`).
+      closeOnNavigation: false,
     });
   }
 }

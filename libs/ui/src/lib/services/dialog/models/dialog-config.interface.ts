@@ -34,4 +34,10 @@ export interface UiDialogConfig<D = undefined> {
    * `null` for no preference. Without it focus falls back to the topmost remaining modal.
    */
   readonly restoreFocus?: () => HTMLElement | null;
+  /**
+   * The browser's Back / Forward closes the dialog at once. `false` leaves it to the app (a form
+   * dialog whose route guard asks "Discard changes?" first and closes it when the navigation goes
+   * on). Default `true`.
+   */
+  readonly closeOnNavigation?: boolean;
 }

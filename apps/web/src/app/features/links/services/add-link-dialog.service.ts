@@ -35,6 +35,8 @@ export class AddLinkDialogService {
         variant: DIALOG_VARIANT.Default,
         autoFocus: DIALOG_FIRST_FIELD,
         data: { ...data, session },
+        // Back asks "Discard changes?" first (`unsavedDialogsGuard`).
+        closeOnNavigation: false,
       })
       .result.then((result) => result ?? session.saving ?? undefined);
   }
