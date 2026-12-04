@@ -252,6 +252,22 @@ describe('PasteManyListComponent', () => {
     expect(dialog().textContent).toContain('Titles and previews keep loading after you save.');
   });
 
+  it('notes the text lines past the listed ones', async () => {
+    const api = fakeApi((url) => of(preview(url)));
+    const text = Array.from({ length: 30 }, (_, index) => `note number ${index + 1}`);
+    await setup(api, {
+      text: ['https://angular.dev/a', 'https://angular.dev/b', ...text].join('\n'),
+    });
+
+    await until(() => {
+      expect(heading()).toBe('Add 2 links');
+    });
+    expect(dialog().textContent).toContain('30 lines of text have no links and are not saved.');
+    const list = document.getElementById(button('Show').getAttribute('aria-controls') ?? '');
+    expect(list?.querySelectorAll('li')).toHaveLength(21);
+    expect(list?.textContent).toContain('…and 10 more lines');
+  });
+
   it('loads the previews through the preview endpoint, one per link', async () => {
     const api = fakeApi((url) => of(preview(url)));
     await setup(api);

@@ -114,9 +114,33 @@ describe('parsePastedLinks', () => {
     ['a method call', 'call client.dev() or api.com(1)'],
     ['an assignment', 'set config.dev = true;'],
     ['a member of this', 'read this.app here'],
+    [
+      'a member of self, window, document or globalThis',
+      'self.app window.dev document.com globalThis.io',
+    ],
     ['an English word zone glued to a sentence', 'ok.so we go up.to the store.info'],
   ])('keeps %s as text', (_name, text) => {
     expect(parsePastedLinks(text).links).toEqual([]);
+  });
+
+  it('keeps a domain followed by a spaced bracket, a semicolon or a comparison a link', () => {
+    expect(
+      parsePastedLinks(
+        'Libraries.dev (components)\nsee 21st.dev (UI blocks)\ncheck example.com; then\nif a.dev == b',
+      ).links,
+    ).toEqual([
+      'https://libraries.dev',
+      'https://21st.dev',
+      'https://example.com',
+      'https://a.dev',
+    ]);
+  });
+
+  it('keeps a host alone on its line a link, whatever its zone (#405)', () => {
+    expect(parsePastedLinks('example.pl\nhost.cc').links).toEqual([
+      'https://example.pl',
+      'https://host.cc',
+    ]);
   });
 
   it('lower-cases only the host of a bare domain, keeping its port and path', () => {

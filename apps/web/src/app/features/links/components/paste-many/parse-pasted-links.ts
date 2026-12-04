@@ -8,8 +8,8 @@ import { PASTE_LIMIT } from './models/paste-limits.const';
  * A link candidate inside any text: an explicit `http(s)://` URL, or a bare domain
  * (`dev.to/ngrx/signalstore-testing`, `www.example.com`, `Libraries.dev`; `isBareLink` decides
  * whether a bare one is a link). A bare domain needs a dotted host that ends in a letter-only
- * top-level label of two or more letters, so "e.g." or "v1.2" are not candidates. Whitespace, quotes and angle brackets end a link. A bare domain never runs
- * into a scheme: in `React Native.https://libraries.dev` (a URL glued to the end of a sentence,
+ * top-level label of two or more letters, so "e.g." or "v1.2" are not candidates. Whitespace,
+ * quotes and angle brackets end a link. A bare domain never runs into a scheme: in `React Native.https://libraries.dev` (a URL glued to the end of a sentence,
  * as social posts copy) `Native.https` is not taken for a domain, so the URL after it is found.
  * That look-ahead scans at most 64 characters, so a long word before `://` stays linear. A
  * Markdown link ends at `](`: `[https://libraries.dev](https://libraries.dev)` and
@@ -39,8 +39,12 @@ const TRAILING = new Set([
   '_',
 ]);
 
-/** Code around a host, not a link: `x.dev(`, `x.dev =`, `x.dev;`, `this.x.dev`. */
-const CODE_AFTER = /^\s*[(=;]/u;
+/**
+ * Code around a host, not a link: a call glued to it (`x.dev(`), an assignment (`x.dev =`), a
+ * member of `this` / `window` (`this.x.dev`). A spaced bracket or a semicolon stays prose:
+ * `Libraries.dev (components)`, `check libraries.dev; then`.
+ */
+const CODE_AFTER = /^(?:\(|\s*=(?![=>]))/u;
 const CODE_BEFORE = /^(?:this|self|window|document|globalThis)\./iu;
 
 /**
