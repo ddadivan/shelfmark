@@ -95,6 +95,11 @@ export const DigestStore = signalStore(
       dirty,
       /** Points with text. */
       filled,
+      /**
+       * Typed points a switch, a page leave or a tab close would lose: the stored Digest was read
+       * and the editor differs from it with at least one point.
+       */
+      unsaved: computed(() => store.load() === DIGEST_LOAD_STATE.Ready && dirty() && filled() > 0),
       /** The editor has a Digest and nothing unsaved: the "Saved" mark. */
       isSaved: computed(() => store.saved() !== null && !dirty()),
       pointsFull: computed(() => store.points().length >= DIGEST_LIMIT.PointsMax),
@@ -158,10 +163,7 @@ export const DigestStore = signalStore(
           return null;
         }
         const lost =
-          before !== null &&
-          store.load() === DIGEST_LOAD_STATE.Ready &&
-          store.dirty() &&
-          store.filled() > 0
+          before !== null && store.unsaved()
             ? {
                 linkId: before,
                 request: digestRequest({

@@ -1,8 +1,9 @@
 import { DOCUMENT } from '@angular/common';
-import { inject, Service } from '@angular/core';
+import { DestroyRef, inject, Service } from '@angular/core';
 import { DIGEST_KIND, HIGHLIGHT_ORIGIN, type Highlight } from '@shelfmark/contracts';
 import { DialogService, TOAST_KIND, ToastService } from '@shelfmark/ui';
 import { copyText } from '../../../../core/browser/copy-text';
+import { listenBeforeUnload } from '../../../../core/browser/listen-before-unload';
 import { Translate } from '../../../../core/i18n/translate.service';
 import { HighlightsStore } from '../../highlights/services/highlights.store';
 import { NOTEBOOK_TAB } from '../../notebook/models/notebook-tab.const';
@@ -27,6 +28,15 @@ export class DigestActionsService {
   private readonly dialogs = inject(DialogService);
   private readonly toasts = inject(ToastService);
   private readonly translate = inject(Translate);
+
+  constructor() {
+    // Closing or reloading the tab asks the browser's own prompt while points are unsaved.
+    listenBeforeUnload(() => this.store.unsaved());
+    // Leaving the page (another route) lets go of the editor like a switch: the toast offers Save.
+    inject(DestroyRef).onDestroy(() => {
+      this.bind(null);
+    });
+  }
 
   /** "Draft with AI" / "Draft again"; answers whether points arrived. */
   async draft(): Promise<boolean> {

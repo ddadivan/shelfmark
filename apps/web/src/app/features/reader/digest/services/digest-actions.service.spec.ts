@@ -7,7 +7,7 @@ import { NotebookService } from '../../notebook/services/notebook.service';
 import { DigestActionsService } from './digest-actions.service';
 import { DigestStore } from './digest.store';
 
-function setup(options: { filled: number; saved: boolean; confirm: boolean }) {
+function setup(options: { filled: number; saved: boolean; confirm: boolean; unsaved?: boolean }) {
   const confirmFn = vi.fn(() => Promise.resolve(options.confirm));
   const save = vi.fn(() => Promise.resolve(true));
   const bind = vi.fn(() => ({
@@ -26,6 +26,7 @@ function setup(options: { filled: number; saved: boolean; confirm: boolean }) {
           filled: () => options.filled,
           saved: () => (options.saved ? { points: ['x'] } : null),
           canSave: () => true,
+          unsaved: () => options.unsaved ?? false,
           save,
           bind,
           saveDiscarded,
@@ -75,5 +76,29 @@ describe('DigestActionsService', () => {
     expect(toast.title).toBe('digest.discarded');
     toast.action.run();
     await vi.waitFor(() => expect(saveDiscarded).toHaveBeenCalled());
+  });
+
+  it('asks the browser before a tab close only while points are unsaved', () => {
+    const fire = (): boolean => {
+      const event = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    setup({ filled: 1, saved: false, confirm: true, unsaved: false });
+    expect(fire()).toBe(false);
+    TestBed.resetTestingModule();
+    setup({ filled: 1, saved: false, confirm: true, unsaved: true });
+    expect(fire()).toBe(true);
+    TestBed.resetTestingModule();
+    expect(fire()).toBe(false);
+  });
+
+  it('lets go of the editor when the page goes, with the Save toast', () => {
+    const { bind, toasts } = setup({ filled: 1, saved: false, confirm: true, unsaved: true });
+    TestBed.resetTestingModule();
+    expect(bind).toHaveBeenCalledWith(null);
+    expect(toasts.show).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'digest.discarded' }),
+    );
   });
 });
