@@ -21,6 +21,7 @@ import type { ImportRunState } from '../models/import-run-state.interface';
 import { chunkBySize } from '../utils/chunk-by-size';
 import { ImportAiFollowService } from './import-ai-follow.service';
 import { RecentImportsStore } from './recent-imports.store';
+import { listenBeforeUnload } from '../../../core/browser/listen-before-unload';
 
 /** Statuses after which the next batches would fail too (session, import gone or closed, cap). */
 const STOP_STATUSES: readonly number[] = [
@@ -65,6 +66,12 @@ export class ImportRunService {
     const { total, processed } = this.state();
     return total === 0 ? 100 : Math.round((processed / total) * 100);
   });
+
+  constructor() {
+    // The batches go out from this tab: closing or reloading it mid-run would stop the import
+    // half way, so the browser asks first.
+    listenBeforeUnload(() => this.running());
+  }
 
   /** Starts a run unless one is running; resolves when it ended (done or failed). */
   async start(request: ImportRunRequest): Promise<void> {

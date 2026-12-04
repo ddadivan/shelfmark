@@ -23,6 +23,7 @@ import ImportPage from './import.page';
 import { IMPORT_API } from './models/import-api.const';
 import type { ImportApi } from './models/import-api.interface';
 import { RecentImportsStore } from './services/recent-imports.store';
+import { UnsavedChanges } from '../../core/unsaved/unsaved-changes.service';
 
 const BOOKMARKS = `<!DOCTYPE NETSCAPE-Bookmark-file-1>
 <DL><p>
@@ -85,6 +86,7 @@ async function setup() {
     usage: signal<AiUsage | null>(null),
   };
   const navigate = vi.fn(async () => true);
+  const unsaved = { canDiscard: vi.fn(async (dirty: boolean) => !dirty) };
   const refresh = () => ({ refresh: vi.fn(async () => undefined) });
   TestBed.configureTestingModule({
     providers: [
@@ -106,6 +108,7 @@ async function setup() {
       { provide: LinksStore, useValue: { refresh: vi.fn() } },
       { provide: TabSyncService, useValue: { post: vi.fn() } },
       { provide: ToastService, useValue: { show: vi.fn() } },
+      { provide: UnsavedChanges, useValue: unsaved },
     ],
   });
   await loadEnglish();
@@ -132,6 +135,7 @@ async function setup() {
   };
   return {
     api,
+    unsaved,
     recent,
     ai,
     navigate,
@@ -181,6 +185,23 @@ describe('ImportPage', () => {
     await (await button('Undo import')).click();
     await until(() => expect(recent.undo).toHaveBeenCalledWith('imp1', 3));
     await until(() => expect(current()).toBe('Choose file'));
+  });
+
+  it('asks before a navigation or a tab close drops a checked file, not on Choose file', async () => {
+    const { loader, until, current, fixture, unsaved } = await setup();
+    const page = fixture.componentInstance;
+    const tabClose = (): boolean => {
+      const event = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    expect(await page.canLeave()).toBe(true);
+    expect(tabClose()).toBe(false);
+    await (await loader.getHarness(UiDropZoneHarness)).dropFile(bookmarks());
+    await until(() => expect(current()).toBe('Check'));
+    expect(await page.canLeave()).toBe(false);
+    expect(unsaved.canDiscard).toHaveBeenLastCalledWith(true);
+    expect(tabClose()).toBe(true);
   });
 
   it('shows the problem of a file that is not bookmarks', async () => {
