@@ -147,8 +147,9 @@
   overscroll-behavior: contain;
 
   // A fade at the bottom says the list scrolls. The spacers are inside the scrolled content, so
-  // the closed row is 0 high; the bottom one is as tall as the fade, so the last line is fully
-  // readable once scrolled to the end.
+  // the closed row is 0 high: the empty top one adds the list gap between the third line and the
+  // fourth; the bottom one plus the gap before it is as tall as the fade (`space-1` + `space-4`),
+  // so the last line is fully readable once scrolled to the end.
   mask-image: linear-gradient(to bottom, var(--bg) calc(100% - var(--space-5)), transparent);
 
   &::before,

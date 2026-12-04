@@ -240,7 +240,7 @@ describe('PasteManyListComponent', () => {
     expect(dialog().textContent).toContain('Titles and previews keep loading after you save.');
   });
 
-  it('shows the first text lines, opens the rest on "Show all" and notes those past the limit', async () => {
+  it('opens the text lines past the first three on "Show all"', async () => {
     const api = fakeApi((url) => of(preview(url)));
     const text = Array.from({ length: 105 }, (_, index) => `note number ${index + 1}`);
     await setup(api, {
@@ -259,6 +259,7 @@ describe('PasteManyListComponent', () => {
     const show = button('Show all 105');
     expect(show.getAttribute('aria-expanded')).toBe('false');
     const rest = document.getElementById(show.getAttribute('aria-controls') ?? '');
+    expect(rest?.classList).toContain('paste-many__skipped-scroll');
     expect(rest?.querySelectorAll('li')).toHaveLength(98);
     expect(rest?.textContent).toContain('…and 5 more lines');
     expect(rest?.parentElement?.classList).not.toContain('is-open');
@@ -274,6 +275,23 @@ describe('PasteManyListComponent', () => {
     await until(() => {
       expect(rest?.parentElement?.classList).not.toContain('is-open');
     });
+  });
+
+  it.each([
+    [3, null],
+    [4, 'Show all 4'],
+  ])('with %i text lines shows the toggle %s', async (count, label) => {
+    const api = fakeApi((url) => of(preview(url)));
+    const text = Array.from({ length: count }, (_, index) => `note number ${index + 1}`);
+    await setup(api, {
+      text: ['https://angular.dev/a', 'https://angular.dev/b', ...text].join('\n'),
+    });
+
+    await until(() => {
+      expect(heading()).toBe('Add 2 links');
+    });
+    const warning = dialog().querySelector<HTMLElement>('ui-notice.paste-many__skipped');
+    expect(warning?.querySelector('button')?.textContent?.trim() ?? null).toBe(label);
   });
 
   it('loads the previews through the preview endpoint, one per link', async () => {

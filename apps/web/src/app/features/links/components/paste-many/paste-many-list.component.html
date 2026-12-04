@@ -99,50 +99,55 @@
             }}</strong>
             {{ 'links.many.skippedCheck' | transloco }}
           </p>
-          <ul class="paste-many__skipped-list">
-            @for (text of skippedFirst(); track $index) {
-              <li class="paste-many__skipped-text">
-                {{ 'links.many.row.quoted' | transloco: { text: text } }}
-              </li>
-            }
-          </ul>
-          @if (skippedRest().length > 0) {
-            <div class="paste-many__skipped-rest" [class.is-open]="skippedOpen()">
-              <ul
-                class="paste-many__skipped-list paste-many__skipped-scroll"
-                [id]="skippedId"
-                tabindex="0"
-                [attr.aria-label]="'links.many.skippedLabel' | transloco"
+          <!-- Only the sentence above is the live status: the lines and the toggle are not re-read
+            each time "Show all" changes them. -->
+          <div aria-live="off">
+            <ul class="paste-many__skipped-list">
+              @for (text of skippedFirst(); track $index) {
+                <li class="paste-many__skipped-text">
+                  {{ 'links.many.row.quoted' | transloco: { text: text } }}
+                </li>
+              }
+            </ul>
+            @if (skippedRest().length > 0) {
+              <div class="paste-many__skipped-rest" [class.is-open]="skippedOpen()">
+                <ul
+                  class="paste-many__skipped-list paste-many__skipped-scroll"
+                  #skippedScroll
+                  [id]="skippedId"
+                  [attr.tabindex]="skippedScrolls() ? 0 : null"
+                  [attr.aria-label]="'links.many.skippedLabel' | transloco"
+                >
+                  @for (text of skippedRest(); track $index) {
+                    <li class="paste-many__skipped-text">
+                      {{ 'links.many.row.quoted' | transloco: { text: text } }}
+                    </li>
+                  }
+                  @if (skippedMore() > 0) {
+                    <li class="paste-many__skipped-text">
+                      {{
+                        pluralKey('links.many.skippedMore', skippedMore())
+                          | transloco: { count: skippedMore() }
+                      }}
+                    </li>
+                  }
+                </ul>
+              </div>
+              <ui-button
+                class="paste-many__skipped-toggle"
+                disclosure
+                [variant]="BUTTON_VARIANT.Ghost"
+                [size]="BUTTON_SIZE.Sm"
+                [ariaExpanded]="skippedOpen()"
+                [ariaControls]="skippedId"
+                (click)="skippedOpen.set(!skippedOpen())"
+                >{{
+                  (skippedOpen() ? 'links.many.skippedShowFewer' : 'links.many.skippedShowAll')
+                    | transloco: { count: paste().skippedCount }
+                }}</ui-button
               >
-                @for (text of skippedRest(); track $index) {
-                  <li class="paste-many__skipped-text">
-                    {{ 'links.many.row.quoted' | transloco: { text: text } }}
-                  </li>
-                }
-                @if (skippedMore() > 0) {
-                  <li class="paste-many__skipped-text">
-                    {{
-                      pluralKey('links.many.skippedMore', skippedMore())
-                        | transloco: { count: skippedMore() }
-                    }}
-                  </li>
-                }
-              </ul>
-            </div>
-            <ui-button
-              class="paste-many__skipped-toggle"
-              disclosure
-              [variant]="BUTTON_VARIANT.Ghost"
-              [size]="BUTTON_SIZE.Sm"
-              [ariaExpanded]="skippedOpen()"
-              [ariaControls]="skippedId"
-              (click)="skippedOpen.set(!skippedOpen())"
-              >{{
-                (skippedOpen() ? 'links.many.skippedShowFewer' : 'links.many.skippedShowAll')
-                  | transloco: { count: paste().skippedCount }
-              }}</ui-button
-            >
-          }
+            }
+          </div>
         </ui-notice>
       }
 

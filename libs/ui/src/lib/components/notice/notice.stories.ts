@@ -58,7 +58,7 @@ export const Multiline: Story = {
     props: args,
     template: `<ui-notice [kind]="kind" [icon]="icon" multiline>
       <strong>3 lines of text have no links and are not saved.</strong> Check them if a link is missing.
-      <ul style="margin: 0.5rem 0 0; padding: 0; list-style: none">
+      <ul class="ds-notice-list">
         <li>“10 UI libraries that kill sloppy UI:”</li>
         <li>“2. shadcn/ui”</li>
         <li>“4. Animate UI”</li>

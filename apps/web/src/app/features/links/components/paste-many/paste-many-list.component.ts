@@ -1,9 +1,11 @@
 import {
   afterNextRender,
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
   effect,
+  type ElementRef,
   inject,
   Injector,
   input,
@@ -60,11 +62,11 @@ import { BatchRuleService } from '../../../rules/services/batch-rule.service';
 import { batchSaveError } from './batch-save-error';
 import { fitTitle } from './fit-title';
 import { loadPreviews } from './load-previews';
+import { PASTE_LIMIT } from './models/paste-limits.const';
 import type { BatchSaveError } from './models/batch-save-error.interface';
 import type { ParsedPaste } from './models/parsed-paste.interface';
 import type { PasteManyFormModel } from './models/paste-many-form-model.interface';
 import type { PasteRow } from './models/paste-row.interface';
-import { PASTE_LIMIT } from './models/paste-limits.const';
 import { FocusWhenDirective } from '../../../../core/layout/directives/focus-when.directive';
 
 /** A per-instance id for the skipped-lines list (`aria-controls`). */
@@ -171,9 +173,16 @@ export class PasteManyListComponent {
   protected readonly skippedFirst = computed(() =>
     this.paste().skipped.slice(0, PASTE_LIMIT.SkippedPreview),
   );
+  /** Never empty while "Show all" is shown: the button only comes with a rest. */
   protected readonly skippedRest = computed(() =>
     this.paste().skipped.slice(PASTE_LIMIT.SkippedPreview),
   );
+  /**
+   * Whether the rest is taller than its box and scrolls: only then is it a tab stop (Safari does
+   * not make a scroller focusable by itself), so a short rest adds no empty stop.
+   */
+  protected readonly skippedScrolls = signal(false);
+  private readonly skippedScroll = viewChild<ElementRef<HTMLElement>>('skippedScroll');
   /** Lines without a link past the listed ones ("and 10 more"). */
   protected readonly skippedMore = computed(
     () => this.paste().skippedCount - this.paste().skipped.length,
@@ -236,6 +245,16 @@ export class PasteManyListComponent {
   );
 
   constructor() {
+    afterRenderEffect({
+      read: () => {
+        const list = this.skippedScroll()?.nativeElement;
+        this.skippedRest();
+        this.skippedScrolls.set(
+          list !== undefined &&
+            list.scrollHeight > Number.parseFloat(getComputedStyle(list).maxHeight),
+        );
+      },
+    });
     this.ruleRows.connect({
       rows: () => this.rows(),
       batch: () => this.model(),

@@ -520,7 +520,7 @@
         "one": "…und {{count}} weitere Zeile",
         "other": "…und {{count}} weitere Zeilen"
       },
-      "skippedCheck": "Prüf sie, falls ein Link fehlt.",
+      "skippedCheck": "Prüfe sie, falls ein Link fehlt.",
       "skippedShowAll": "Alle {{count}} anzeigen",
       "skippedShowFewer": "Weniger anzeigen",
       "skippedLabel": "Zeilen ohne Link",

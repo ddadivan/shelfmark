@@ -106,6 +106,32 @@ test.describe('paste several links (mock API)', () => {
     await expect(many.getByRole('button', { name: 'Save 3 links' })).toBeEnabled();
   });
 
+  test('lines without a link: the first three at once, the rest on "Show all"', async ({
+    page,
+  }) => {
+    await openFeed(page);
+    const notes = Array.from({ length: 5 }, (_, index) => `note number ${index + 1}`);
+    await copy(page, ['https://example.org/a', 'https://example.net/b', ...notes].join('\n'));
+    await page.locator('body').click({ position: { x: 1, y: 1 } });
+    await page.keyboard.press('ControlOrMeta+V');
+
+    const dialog = list(page);
+    const warning = dialog.getByRole('status').filter({ hasText: 'have no links' });
+    await expect(warning).toContainText('5 lines of text have no links and are not saved.');
+    await expect(warning.getByText('“note number 3”')).toBeVisible();
+    await expect(warning.getByText('“note number 4”')).toBeHidden();
+
+    const show = warning.getByRole('button', { name: 'Show all 5' });
+    await expect(show).toHaveAttribute('aria-expanded', 'false');
+    await show.click();
+    await expect(warning.getByText('“note number 5”')).toBeVisible();
+    const fewer = warning.getByRole('button', { name: 'Show fewer' });
+    await expect(fewer).toHaveAttribute('aria-expanded', 'true');
+    await expect(fewer).toBeFocused();
+    await fewer.click();
+    await expect(warning.getByText('“note number 4”')).toBeHidden();
+  });
+
   test(
     '"Add several links" in Add link switches to a text area that leads into the list (#315)',
     { tag: E2E_TAG.Phone },
