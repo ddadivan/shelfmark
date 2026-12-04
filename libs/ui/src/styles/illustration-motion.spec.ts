@@ -36,6 +36,7 @@ describe('illustration motion', () => {
       'ui-ill-ring',
       'ui-ill-lid',
       'ui-ill-toss',
+      'ui-ill-toss-fall',
       'ui-ill-hand',
       'ui-ill-swing',
       'ui-ill-wave',
