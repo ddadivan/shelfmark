@@ -45,7 +45,7 @@ export const MOTION_TIMINGS: readonly MotionTiming[] = [
   },
   {
     moment: 'Field focus',
-    moves: 'border turns focus-ring + 3 px halo',
+    moves: 'border turns focus-ring',
     timing: '120 ms, ease-out',
     mixin: 'field-focus',
   },

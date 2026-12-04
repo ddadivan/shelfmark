@@ -9,7 +9,7 @@ import { fieldCounterId, fieldErrorId, fieldHintId } from './field-ids';
 
 /**
  * The shared shell of every text-like field (`ui-input`, `ui-textarea`, later `ui-select` and
- * `ui-tag-input`): a visible label above, the bordered control box with the `field-focus` halo
+ * `ui-tag-input`): a visible label above, the bordered control box with the `field-focus` border
  * (the projected native control goes inside), and a message row with hint, error and counter.
  *
  * The hosting field gives the control the id it passes as `controlId`, sets

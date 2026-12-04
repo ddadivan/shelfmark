@@ -39,14 +39,11 @@
   background: var(--surface);
   border: 1px solid var(--border-control);
   border-radius: var(--radius-md);
-  transition:
-    border-color var(--duration-fast) var(--ease-out),
-    box-shadow var(--duration-fast) var(--ease-out);
+  transition: border-color var(--duration-fast) var(--ease-out);
 
   &:focus-visible {
     border-color: var(--focus-ring);
     outline: 2px solid transparent;
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus-ring) 22%, transparent);
   }
 
   &[aria-invalid='true'] {
