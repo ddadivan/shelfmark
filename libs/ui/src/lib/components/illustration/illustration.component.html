@@ -103,7 +103,14 @@
       <ellipse class="ui-illustration__line" cx="60" cy="96" rx="30" ry="4.5" />
       <path class="ui-illustration__ink" d="M38 44h44l-4 46a6 6 0 0 1-6 5.4H48a6 6 0 0 1-6-5.4z" />
       <path class="ui-illustration__ink ui-illustration__ink--open" d="M52 56v28M68 56v28" />
-      <!-- The card is drawn before the lid, so it drops in behind the lifted lid. -->
+      <g class="ui-illustration__focus ui-illustration__lid">
+        <rect class="ui-illustration__ink" x="34" y="34" width="52" height="8" rx="4" />
+        <path
+          class="ui-illustration__ink ui-illustration__ink--open"
+          d="M52 34v-3a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v3"
+        />
+      </g>
+      <!-- The card is drawn after the lid: the lid tips back and the card drops in front of it. -->
       <g [attr.clip-path]="tossClip">
         <g class="ui-illustration__toss">
           <g class="ui-illustration__toss-fall">
@@ -112,13 +119,6 @@
             <rect class="ui-illustration__line" x="51" y="21" width="11" height="3.5" rx="1.75" />
           </g>
         </g>
-      </g>
-      <g class="ui-illustration__focus ui-illustration__lid">
-        <rect class="ui-illustration__ink" x="34" y="34" width="52" height="8" rx="4" />
-        <path
-          class="ui-illustration__ink ui-illustration__ink--open"
-          d="M52 34v-3a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v3"
-        />
       </g>
       <path
         class="ui-illustration__spark ui-illustration__twinkle"
