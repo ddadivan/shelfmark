@@ -1,4 +1,4 @@
-import { computed, inject, Service, signal } from '@angular/core';
+import { computed, effect, inject, Service, signal } from '@angular/core';
 import {
   findMatchingRule,
   FOLDER_LIMIT,
@@ -24,6 +24,7 @@ import type { PopupView } from './models/popup-view.type';
 import { PopupAiFillService } from './services/popup-ai-fill.service';
 import { PopupTabsAiService } from './services/popup-tabs-ai.service';
 import { PopupTabsService } from './services/popup-tabs.service';
+import { clearPopupDraft, readPopupDraft, writePopupDraft } from './utils/popup-draft';
 import { readRecentFolders, rememberRecentFolder } from './utils/recent-folders';
 import { toFolderOptions } from './utils/to-folder-options';
 import { toBatchRequest } from './utils/to-batch-request';
@@ -36,6 +37,8 @@ import { withoutFragment } from './utils/without-fragment';
  * The popup's one flow (#445): read the tab, ask the API whether the user is signed in and whether
  * the URL is saved already, then show the prefilled form; Save creates the link, closing the popup
  * creates nothing. Only the tab's URL and title (plus what the user picks) are ever sent.
+ * Chrome closes the popup on any click outside it, so what the person typed or picked for the page
+ * is kept in the extension's own `localStorage` (never sent) and comes back on the next open.
  */
 @Service()
 export class PopupStore {
@@ -87,7 +90,16 @@ export class PopupStore {
       note: this.note,
     });
     this.tabsAi.attach({ folders: this.folders, folderId: this.folderId });
+    effect(() => {
+      this.keepDraft();
+    });
   }
+
+  /** The folder and tags the form opened with (a domain rule's), to tell a change from them. */
+  private prefilled: { folderId: string | null; tags: readonly string[] } = {
+    folderId: null,
+    tags: [],
+  };
 
   private readonly recentIds = signal(readRecentFolders());
   private readonly rule = signal<Pick<RuleResponse, 'domain' | 'folderId'> | null>(null);
@@ -151,6 +163,7 @@ export class PopupStore {
         // The form already shows what a domain rule filled in; it sends exactly that.
         applyRules: false,
       });
+      clearPopupDraft();
       rememberRecentFolder(link.folderId);
       this.recentIds.set(readRecentFolders());
       this.link.set(link);
@@ -349,6 +362,11 @@ export class PopupStore {
       this.folders.set(folders.items);
       this.tags.set(tags.items);
       this.prefill(page, rules.items);
+      if (lookup.link === null) {
+        this.restoreDraft(page);
+      } else {
+        clearPopupDraft();
+      }
       this.link.set(lookup.link);
       this.view.set(lookup.link === null ? POPUP_VIEW.Form : POPUP_VIEW.Duplicate);
     } catch (error: unknown) {
@@ -404,6 +422,47 @@ export class PopupStore {
     this.rule.set(rule === null ? null : { domain: rule.domain, folderId });
     this.folderId.set(folderId);
     this.chosenTags.set(rule === null ? [] : [...rule.tags]);
+    this.prefilled = { folderId, tags: this.chosenTags() };
+  }
+
+  /** The form of this page as the person left it when the popup closed without Save. */
+  private restoreDraft(page: PageInfo): void {
+    const draft = readPopupDraft(withoutFragment(page.url));
+    if (draft === null) return;
+    this.note.set(draft.note);
+    this.chosenTags.set([...draft.tags]);
+    this.newFolderName.set(draft.newFolderName);
+    if (draft.folderId === null || this.findFolder(draft.folderId) !== null) {
+      this.folderId.set(draft.folderId);
+    }
+  }
+
+  /** Keeps the single-page form while it differs from how it opened; forgets it otherwise. */
+  private keepDraft(): void {
+    const page = this.page();
+    const note = this.note();
+    const tags = this.chosenTags();
+    const folderId = this.folderId();
+    const newFolderName = this.newFolderName();
+    if (this.view() !== POPUP_VIEW.Form || this.tabList.active() || page === null) return;
+    const changed =
+      note.trim() !== '' ||
+      newFolderName !== null ||
+      folderId !== this.prefilled.folderId ||
+      tags.length !== this.prefilled.tags.length ||
+      tags.some((tag, index) => tag !== this.prefilled.tags[index]);
+    if (!changed) {
+      clearPopupDraft();
+      return;
+    }
+    writePopupDraft({
+      url: withoutFragment(page.url),
+      note,
+      tags: [...tags],
+      folderId,
+      newFolderName,
+      savedAt: Date.now(),
+    });
   }
 
   private fail(error: unknown, step: PopupFailure['step']): void {
