@@ -253,9 +253,12 @@
         "searchLabel": "Search folders",
         "noResults": "No folders found",
         "create": "Create folder “{name}”",
+        "newRow": "New folder",
+        "newPlaceholder": "Name of the new folder",
         "newBadge": "New",
         "notCreated": "Couldn’t create the folder “{{name}}”",
-        "notCreatedDetail": "The link is saved without a folder."
+        "notCreatedDetail": "The link is saved without a folder.",
+        "notCreatedDetailMany": "The links are saved without a folder."
       },
       "tags": {
         "label": "Tags",

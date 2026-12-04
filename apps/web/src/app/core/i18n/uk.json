@@ -253,9 +253,12 @@
         "searchLabel": "Пошук папок",
         "noResults": "Папок не знайдено",
         "create": "Створити папку «{name}»",
+        "newRow": "Нова папка",
+        "newPlaceholder": "Назва нової папки",
         "newBadge": "Нова",
         "notCreated": "Не вдалося створити папку «{{name}}»",
-        "notCreatedDetail": "Посилання збережено без папки."
+        "notCreatedDetail": "Посилання збережено без папки.",
+        "notCreatedDetailMany": "Посилання збережено без папки."
       },
       "tags": {
         "label": "Теги",

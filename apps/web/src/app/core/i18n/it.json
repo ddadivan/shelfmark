@@ -253,9 +253,12 @@
         "searchLabel": "Cerca cartelle",
         "noResults": "Nessuna cartella trovata",
         "create": "Crea la cartella “{name}”",
+        "newRow": "Nuova cartella",
+        "newPlaceholder": "Nome della nuova cartella",
         "newBadge": "Nuova",
         "notCreated": "Impossibile creare la cartella “{{name}}”",
-        "notCreatedDetail": "Il link è salvato senza cartella."
+        "notCreatedDetail": "Il link è salvato senza cartella.",
+        "notCreatedDetailMany": "I link sono salvati senza cartella."
       },
       "tags": {
         "label": "Tag",

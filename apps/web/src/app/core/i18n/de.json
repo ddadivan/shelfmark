@@ -253,9 +253,12 @@
         "searchLabel": "Ordner suchen",
         "noResults": "Keine Ordner gefunden",
         "create": "Ordner „{name}“ erstellen",
+        "newRow": "Neuer Ordner",
+        "newPlaceholder": "Name des neuen Ordners",
         "newBadge": "Neu",
         "notCreated": "Der Ordner „{{name}}“ konnte nicht erstellt werden",
-        "notCreatedDetail": "Der Link ist ohne Ordner gespeichert."
+        "notCreatedDetail": "Der Link ist ohne Ordner gespeichert.",
+        "notCreatedDetailMany": "Die Links sind ohne Ordner gespeichert."
       },
       "tags": {
         "label": "Tags",

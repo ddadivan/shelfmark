@@ -253,9 +253,12 @@
         "searchLabel": "Buscar carpetas",
         "noResults": "No se encontraron carpetas",
         "create": "Crear la carpeta «{name}»",
+        "newRow": "Nueva carpeta",
+        "newPlaceholder": "Nombre de la nueva carpeta",
         "newBadge": "Nueva",
         "notCreated": "No se pudo crear la carpeta «{{name}}»",
-        "notCreatedDetail": "El enlace se guardó sin carpeta."
+        "notCreatedDetail": "El enlace se guardó sin carpeta.",
+        "notCreatedDetailMany": "Los enlaces se guardaron sin carpeta."
       },
       "tags": {
         "label": "Etiquetas",

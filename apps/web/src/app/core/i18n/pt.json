@@ -253,9 +253,12 @@
         "searchLabel": "Pesquisar pastas",
         "noResults": "Nenhuma pasta encontrada",
         "create": "Criar a pasta “{name}”",
+        "newRow": "Nova pasta",
+        "newPlaceholder": "Nome da nova pasta",
         "newBadge": "Nova",
         "notCreated": "Não foi possível criar a pasta “{{name}}”",
-        "notCreatedDetail": "O link foi salvo sem pasta."
+        "notCreatedDetail": "O link foi salvo sem pasta.",
+        "notCreatedDetailMany": "Os links foram salvos sem pasta."
       },
       "tags": {
         "label": "Tags",

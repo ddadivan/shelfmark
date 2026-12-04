@@ -92,8 +92,8 @@
               autocomplete="off"
               spellcheck="false"
               aria-autocomplete="list"
-              [attr.aria-label]="searchLabel() || null"
-              [attr.placeholder]="searchLabel() || null"
+              [attr.aria-label]="searchName() || null"
+              [attr.placeholder]="searchName() || null"
               [attr.aria-controls]="list.id()"
               [attr.aria-activedescendant]="list.activeDescendant() ?? null"
               [value]="query()"
@@ -118,6 +118,23 @@
         [hidden]="!hasRows()"
         (valueChange)="onListValue($event)"
       >
+        @if (hintRow()) {
+          <div
+            ngOption
+            uiRipple
+            class="ui-select__option ui-select__option--create ui-select__option--new"
+            [value]="SELECT_NEW_ID"
+            [label]="createHint()"
+            (click)="startNaming($event)"
+          >
+            <ui-icon
+              class="ui-select__option-icon"
+              [name]="SELECT_ICON.Create"
+              [size]="ICON_SIZE.Sm"
+            />
+            <span class="ui-select__option-label">{{ createHint() }}</span>
+          </div>
+        }
         @for (row of rows(); track row.id) {
           <div
             ngOption
