@@ -157,9 +157,9 @@ describe('parsePastedLinks', () => {
   });
 
   it('counts every line without a link, past the listed ones too', () => {
-    const parsed = parsePastedLinks(Array.from({ length: 30 }, (_, i) => `note ${i}`).join('\n'));
-    expect(parsed.skipped).toHaveLength(20);
-    expect(parsed.skippedCount).toBe(30);
+    const parsed = parsePastedLinks(Array.from({ length: 130 }, (_, i) => `note ${i}`).join('\n'));
+    expect(parsed.skipped).toHaveLength(PASTE_LIMIT.SkippedMax);
+    expect(parsed.skippedCount).toBe(130);
   });
 
   it('collapses the same link written differently (case of host, utm, fragment, trailing slash)', () => {
@@ -190,9 +190,9 @@ describe('parsePastedLinks', () => {
     expect(parsed.skipped).toEqual(['no link here']);
   });
 
-  it('shortens long skipped lines and lists at most 20 of them', () => {
+  it('shortens long skipped lines and lists at most 100 of them', () => {
     const long = 'word '.repeat(40);
-    const lines = Array.from({ length: 30 }, (_, i) => `${long}${i}`).join('\n');
+    const lines = Array.from({ length: 130 }, (_, i) => `${long}${i}`).join('\n');
     const { skipped } = parsePastedLinks(lines);
     expect(skipped).toHaveLength(PASTE_LIMIT.SkippedMax);
     expect([...skipped[0]]).toHaveLength(PASTE_LIMIT.SkippedLength);

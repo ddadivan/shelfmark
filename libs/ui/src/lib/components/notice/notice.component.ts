@@ -23,6 +23,7 @@ import { ICON_SIZE } from '../icon/models/icon-size.const';
  * (left-aligned on `surface` over a `sep` line, the action at the end). `banner` turns it into a full-width, centred strip (no radius, wraps on a phone)
  * for page-level messages such as the demo banner; the icon is then hidden unless `icon` is set.
  * An optional trailing action (a small button or link) is projected with `uiNoticeAction`.
+ * `multiline` keeps the icon on the first line of a longer body (text with a list under it).
  * Encapsulation is off so projected links get the notice's link style (BEM-prefixed selectors).
  */
 @Component({
@@ -38,6 +39,7 @@ import { ICON_SIZE } from '../icon/models/icon-size.const';
     '[class.ui-notice--quiet]': 'kind() === NOTICE_KIND.Quiet',
     '[class.ui-notice--tip]': 'kind() === NOTICE_KIND.Tip',
     '[class.ui-notice--banner]': 'banner()',
+    '[class.ui-notice--multiline]': 'multiline()',
     '[attr.role]': "kind() === NOTICE_KIND.Danger ? 'alert' : 'status'",
   },
   templateUrl: './notice.component.html',
@@ -54,6 +56,12 @@ export class NoticeComponent {
 
   /** Full-width, centred strip without radius; hides the default icon. */
   readonly banner = input(false, { transform: booleanAttribute });
+
+  /**
+   * Content of several lines (a sentence with a list under it): the icon stays on the first
+   * line instead of centring on the whole block.
+   */
+  readonly multiline = input(false, { transform: booleanAttribute });
 
   protected readonly showIcon = computed(() => !this.banner() || this.icon() !== undefined);
 

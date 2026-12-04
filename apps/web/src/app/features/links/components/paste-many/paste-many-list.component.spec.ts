@@ -228,33 +228,21 @@ describe('PasteManyListComponent', () => {
     const savedRow = rows()[3];
     expect(savedRow.querySelector('ui-badge')?.textContent?.trim()).toBe('Already saved');
     expect(savedRow.querySelector<HTMLInputElement>('input')?.checked).toBe(false);
-    // The text line is not a row of the link list: one quiet line under it, the text on request.
-    expect(dialog().textContent).toContain('1 line of text has no link and is not saved.');
-    const show = button('Show');
-    expect(show.getAttribute('aria-expanded')).toBe('false');
-    const list = document.getElementById(show.getAttribute('aria-controls') ?? '');
-    expect(list?.hidden).toBe(true);
-    expect(list?.textContent).toContain('“remember to check the RFC”');
-    show.click();
-    TestBed.tick();
-    await until(() => {
-      expect(list?.hidden).toBe(false);
-    });
-    const hide = button('Hide');
-    expect(hide.getAttribute('aria-expanded')).toBe('true');
-    hide.click();
-    TestBed.tick();
-    await until(() => {
-      expect(list?.hidden).toBe(true);
-    });
-    expect(button('Show').getAttribute('aria-expanded')).toBe('false');
+    // The text line is not a row of the link list: a warning under it shows the line at once.
+    const warning = dialog().querySelector<HTMLElement>('ui-notice.paste-many__skipped');
+    expect(warning?.getAttribute('role')).toBe('status');
+    expect(warning?.classList).toContain('ui-notice--warning');
+    expect(warning?.textContent).toContain('1 line of text has no link and is not saved.');
+    expect(warning?.textContent).toContain('Check them if a link is missing.');
+    expect(warning?.textContent).toContain('“remember to check the RFC”');
+    expect(warning?.querySelector('button')).toBeNull();
     expect(button('Save 3 links')).toBeTruthy();
     expect(dialog().textContent).toContain('Titles and previews keep loading after you save.');
   });
 
-  it('notes the text lines past the listed ones', async () => {
+  it('opens the text lines past the first three on "Show all"', async () => {
     const api = fakeApi((url) => of(preview(url)));
-    const text = Array.from({ length: 30 }, (_, index) => `note number ${index + 1}`);
+    const text = Array.from({ length: 105 }, (_, index) => `note number ${index + 1}`);
     await setup(api, {
       text: ['https://angular.dev/a', 'https://angular.dev/b', ...text].join('\n'),
     });
@@ -262,10 +250,48 @@ describe('PasteManyListComponent', () => {
     await until(() => {
       expect(heading()).toBe('Add 2 links');
     });
-    expect(dialog().textContent).toContain('30 lines of text have no links and are not saved.');
-    const list = document.getElementById(button('Show').getAttribute('aria-controls') ?? '');
-    expect(list?.querySelectorAll('li')).toHaveLength(21);
-    expect(list?.textContent).toContain('…and 10 more lines');
+    const warning = dialog().querySelector<HTMLElement>('ui-notice.paste-many__skipped');
+    expect(warning?.textContent).toContain('105 lines of text have no links and are not saved.');
+    const first = warning?.querySelector(
+      '.paste-many__skipped-list:not(.paste-many__skipped-scroll)',
+    );
+    expect(first?.querySelectorAll('li')).toHaveLength(3);
+    const show = button('Show all 105');
+    expect(show.getAttribute('aria-expanded')).toBe('false');
+    const rest = document.getElementById(show.getAttribute('aria-controls') ?? '');
+    expect(rest?.classList).toContain('paste-many__skipped-scroll');
+    expect(rest?.querySelectorAll('li')).toHaveLength(98);
+    expect(rest?.textContent).toContain('…and 5 more lines');
+    expect(rest?.parentElement?.classList).not.toContain('is-open');
+    show.click();
+    TestBed.tick();
+    await until(() => {
+      expect(rest?.parentElement?.classList).toContain('is-open');
+    });
+    const fewer = button('Show fewer');
+    expect(fewer.getAttribute('aria-expanded')).toBe('true');
+    fewer.click();
+    TestBed.tick();
+    await until(() => {
+      expect(rest?.parentElement?.classList).not.toContain('is-open');
+    });
+  });
+
+  it.each([
+    [3, null],
+    [4, 'Show all 4'],
+  ])('with %i text lines shows the toggle %s', async (count, label) => {
+    const api = fakeApi((url) => of(preview(url)));
+    const text = Array.from({ length: count }, (_, index) => `note number ${index + 1}`);
+    await setup(api, {
+      text: ['https://angular.dev/a', 'https://angular.dev/b', ...text].join('\n'),
+    });
+
+    await until(() => {
+      expect(heading()).toBe('Add 2 links');
+    });
+    const warning = dialog().querySelector<HTMLElement>('ui-notice.paste-many__skipped');
+    expect(warning?.querySelector('button')?.textContent?.trim() ?? null).toBe(label);
   });
 
   it('loads the previews through the preview endpoint, one per link', async () => {

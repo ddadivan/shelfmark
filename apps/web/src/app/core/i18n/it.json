@@ -527,8 +527,9 @@
         "many": "…e altre {{count}} righe",
         "other": "…e altre {{count}} righe"
       },
-      "skippedShow": "Mostra",
-      "skippedHide": "Nascondi",
+      "skippedCheck": "Controllale se manca un link.",
+      "skippedShowAll": "Mostra tutte le {{count}}",
+      "skippedShowFewer": "Mostra meno",
       "skippedLabel": "Righe senza link",
       "row": {
         "loading": "Caricamento anteprima",

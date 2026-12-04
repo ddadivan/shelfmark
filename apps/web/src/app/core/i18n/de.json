@@ -520,8 +520,9 @@
         "one": "…und {{count}} weitere Zeile",
         "other": "…und {{count}} weitere Zeilen"
       },
-      "skippedShow": "Anzeigen",
-      "skippedHide": "Ausblenden",
+      "skippedCheck": "Prüfe sie, falls ein Link fehlt.",
+      "skippedShowAll": "Alle {{count}} anzeigen",
+      "skippedShowFewer": "Weniger anzeigen",
       "skippedLabel": "Zeilen ohne Link",
       "row": {
         "loading": "Vorschau wird geladen",

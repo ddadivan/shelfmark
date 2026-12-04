@@ -32,3 +32,10 @@
   gap: var(--space-3);
   max-width: rem(420px);
 }
+
+// The Notice "Multiline" story: a plain list under the sentence.
+.ds-notice-list {
+  padding: 0;
+  margin: var(--space-2) 0 0;
+  list-style: none;
+}

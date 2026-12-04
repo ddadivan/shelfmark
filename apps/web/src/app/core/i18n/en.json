@@ -520,8 +520,9 @@
         "one": "…and {{count}} more line",
         "other": "…and {{count}} more lines"
       },
-      "skippedShow": "Show",
-      "skippedHide": "Hide",
+      "skippedCheck": "Check them if a link is missing.",
+      "skippedShowAll": "Show all {{count}}",
+      "skippedShowFewer": "Show fewer",
       "skippedLabel": "Lines without a link",
       "row": {
         "loading": "Loading preview",

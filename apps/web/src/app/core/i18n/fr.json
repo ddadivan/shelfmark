@@ -527,8 +527,9 @@
         "many": "…et {{count}} lignes de plus",
         "other": "…et {{count}} lignes de plus"
       },
-      "skippedShow": "Afficher",
-      "skippedHide": "Masquer",
+      "skippedCheck": "Vérifiez-les s’il manque un lien.",
+      "skippedShowAll": "Afficher les {{count}}",
+      "skippedShowFewer": "Afficher moins",
       "skippedLabel": "Lignes sans lien",
       "row": {
         "loading": "Chargement de l’aperçu",

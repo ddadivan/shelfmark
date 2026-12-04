@@ -60,12 +60,12 @@ test.describe('paste several links (mock API)', () => {
     ).toBeChecked();
     const saved = dialog.getByRole('listitem').filter({ hasText: 'Already saved' });
     await expect(saved.getByRole('checkbox')).not.toBeChecked();
-    await expect(dialog.getByText('1 line of text has no link and is not saved.')).toBeVisible();
-    await expect(dialog.getByText('“remember to check the RFC”')).toBeHidden();
-    await dialog.getByRole('button', { name: 'Show' }).click();
-    await expect(dialog.getByText('“remember to check the RFC”')).toBeVisible();
-    await dialog.getByRole('button', { name: 'Hide' }).click();
-    await expect(dialog.getByText('“remember to check the RFC”')).toBeHidden();
+    // The text line sits in a warning under the list, shown at once.
+    const warning = dialog.getByRole('status').filter({ hasText: 'has no link' });
+    await expect(warning).toContainText('1 line of text has no link and is not saved.');
+    await expect(warning).toContainText('Check them if a link is missing.');
+    await expect(warning.getByText('“remember to check the RFC”')).toBeVisible();
+    await expect(dialog.getByRole('button', { name: /^Show all/ })).toHaveCount(0);
 
     await dialog.getByRole('button', { name: 'Remove Page on youtube.com' }).click();
     await expect(page.getByRole('dialog', { name: 'Add 2 links' })).toBeVisible();
@@ -104,6 +104,32 @@ test.describe('paste several links (mock API)', () => {
     await expect(many).toBeVisible();
     await expect(many.getByLabel('Folder for all')).toBeVisible();
     await expect(many.getByRole('button', { name: 'Save 3 links' })).toBeEnabled();
+  });
+
+  test('lines without a link: the first three at once, the rest on "Show all"', async ({
+    page,
+  }) => {
+    await openFeed(page);
+    const notes = Array.from({ length: 5 }, (_, index) => `note number ${index + 1}`);
+    await copy(page, ['https://example.org/a', 'https://example.net/b', ...notes].join('\n'));
+    await page.locator('body').click({ position: { x: 1, y: 1 } });
+    await page.keyboard.press('ControlOrMeta+V');
+
+    const dialog = list(page);
+    const warning = dialog.getByRole('status').filter({ hasText: 'have no links' });
+    await expect(warning).toContainText('5 lines of text have no links and are not saved.');
+    await expect(warning.getByText('“note number 3”')).toBeVisible();
+    await expect(warning.getByText('“note number 4”')).toBeHidden();
+
+    const show = warning.getByRole('button', { name: 'Show all 5' });
+    await expect(show).toHaveAttribute('aria-expanded', 'false');
+    await show.click();
+    await expect(warning.getByText('“note number 5”')).toBeVisible();
+    const fewer = warning.getByRole('button', { name: 'Show fewer' });
+    await expect(fewer).toHaveAttribute('aria-expanded', 'true');
+    await expect(fewer).toBeFocused();
+    await fewer.click();
+    await expect(warning.getByText('“note number 4”')).toBeHidden();
   });
 
   test(
