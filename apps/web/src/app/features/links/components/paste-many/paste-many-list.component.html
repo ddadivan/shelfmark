@@ -91,44 +91,59 @@
       </ul>
 
       @if (paste().skippedCount > 0) {
-        <div class="paste-many__skipped">
-          <span class="paste-many__skipped-summary" [id]="skippedId + '-summary'">{{
-            pluralKey('links.many.skippedLines', paste().skippedCount)
-              | transloco: { count: paste().skippedCount }
-          }}</span>
-          <ui-button
-            disclosure
-            [variant]="BUTTON_VARIANT.Ghost"
-            [size]="BUTTON_SIZE.Sm"
-            [ariaExpanded]="skippedOpen()"
-            [ariaControls]="skippedId"
-            [ariaDescribedby]="skippedId + '-summary'"
-            (click)="skippedOpen.set(!skippedOpen())"
-            >{{
-              (skippedOpen() ? 'links.many.skippedHide' : 'links.many.skippedShow') | transloco
-            }}</ui-button
-          >
-        </div>
-        <ul
-          class="paste-many__skipped-list"
-          [id]="skippedId"
-          [hidden]="!skippedOpen()"
-          [attr.aria-label]="'links.many.skippedLabel' | transloco"
-        >
-          @for (text of paste().skipped; track $index) {
-            <li class="paste-many__skipped-text">
-              {{ 'links.many.row.quoted' | transloco: { text: text } }}
-            </li>
+        <ui-notice class="paste-many__skipped" multiline>
+          <p class="paste-many__skipped-summary">
+            <strong>{{
+              pluralKey('links.many.skippedLines', paste().skippedCount)
+                | transloco: { count: paste().skippedCount }
+            }}</strong>
+            {{ 'links.many.skippedCheck' | transloco }}
+          </p>
+          <ul class="paste-many__skipped-list">
+            @for (text of skippedFirst(); track $index) {
+              <li class="paste-many__skipped-text">
+                {{ 'links.many.row.quoted' | transloco: { text: text } }}
+              </li>
+            }
+          </ul>
+          @if (skippedRest().length > 0) {
+            <div class="paste-many__skipped-rest" [class.is-open]="skippedOpen()">
+              <ul
+                class="paste-many__skipped-list paste-many__skipped-scroll"
+                [id]="skippedId"
+                tabindex="0"
+                [attr.aria-label]="'links.many.skippedLabel' | transloco"
+              >
+                @for (text of skippedRest(); track $index) {
+                  <li class="paste-many__skipped-text">
+                    {{ 'links.many.row.quoted' | transloco: { text: text } }}
+                  </li>
+                }
+                @if (skippedMore() > 0) {
+                  <li class="paste-many__skipped-text">
+                    {{
+                      pluralKey('links.many.skippedMore', skippedMore())
+                        | transloco: { count: skippedMore() }
+                    }}
+                  </li>
+                }
+              </ul>
+            </div>
+            <ui-button
+              class="paste-many__skipped-toggle"
+              disclosure
+              [variant]="BUTTON_VARIANT.Ghost"
+              [size]="BUTTON_SIZE.Sm"
+              [ariaExpanded]="skippedOpen()"
+              [ariaControls]="skippedId"
+              (click)="skippedOpen.set(!skippedOpen())"
+              >{{
+                (skippedOpen() ? 'links.many.skippedShowFewer' : 'links.many.skippedShowAll')
+                  | transloco: { count: paste().skippedCount }
+              }}</ui-button
+            >
           }
-          @if (skippedMore() > 0) {
-            <li class="paste-many__skipped-text">
-              {{
-                pluralKey('links.many.skippedMore', skippedMore())
-                  | transloco: { count: skippedMore() }
-              }}
-            </li>
-          }
-        </ul>
+        </ui-notice>
       }
 
       @if (paste().overflow > 0) {

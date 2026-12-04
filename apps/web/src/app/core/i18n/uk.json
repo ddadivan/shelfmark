@@ -534,8 +534,9 @@
         "many": "…і ще {{count}} рядків",
         "other": "…і ще {{count}} рядка"
       },
-      "skippedShow": "Показати",
-      "skippedHide": "Сховати",
+      "skippedCheck": "Перевірте їх, якщо якогось посилання бракує.",
+      "skippedShowAll": "Показати всі {{count}}",
+      "skippedShowFewer": "Показати менше",
       "skippedLabel": "Рядки без посилання",
       "row": {
         "loading": "Завантаження прев’ю",

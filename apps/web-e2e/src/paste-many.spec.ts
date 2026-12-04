@@ -60,12 +60,12 @@ test.describe('paste several links (mock API)', () => {
     ).toBeChecked();
     const saved = dialog.getByRole('listitem').filter({ hasText: 'Already saved' });
     await expect(saved.getByRole('checkbox')).not.toBeChecked();
-    await expect(dialog.getByText('1 line of text has no link and is not saved.')).toBeVisible();
-    await expect(dialog.getByText('“remember to check the RFC”')).toBeHidden();
-    await dialog.getByRole('button', { name: 'Show' }).click();
-    await expect(dialog.getByText('“remember to check the RFC”')).toBeVisible();
-    await dialog.getByRole('button', { name: 'Hide' }).click();
-    await expect(dialog.getByText('“remember to check the RFC”')).toBeHidden();
+    // The text line sits in a warning under the list, shown at once.
+    const warning = dialog.getByRole('status').filter({ hasText: 'has no link' });
+    await expect(warning).toContainText('1 line of text has no link and is not saved.');
+    await expect(warning).toContainText('Check them if a link is missing.');
+    await expect(warning.getByText('“remember to check the RFC”')).toBeVisible();
+    await expect(dialog.getByRole('button', { name: /^Show all/ })).toHaveCount(0);
 
     await dialog.getByRole('button', { name: 'Remove Page on youtube.com' }).click();
     await expect(page.getByRole('dialog', { name: 'Add 2 links' })).toBeVisible();

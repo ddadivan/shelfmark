@@ -78,19 +78,16 @@
   flex: none;
 }
 
-// The lines without a link: one quiet line under the list, the lines themselves on request.
-.paste-many__skipped {
-  display: flex;
-  gap: var(--space-2);
-  align-items: center;
-  justify-content: space-between;
-}
-
+// The lines without a link: a warning under the list, so they are not missed. The first lines
+// show at once; "Show all" opens the rest by height (a one-row grid, like the folder icons),
+// scrolled inside when long. Closed, the rest is hidden from the tab order and screen readers.
+// No animation under reduced motion.
 .paste-many__skipped-summary {
-  @include type(caption);
+  margin: 0;
 
-  min-width: 0;
-  color: var(--text-muted);
+  strong {
+    font-weight: 600;
+  }
 }
 
 .paste-many__skipped-list {
@@ -98,12 +95,8 @@
   flex-direction: column;
   gap: var(--space-1);
   padding: 0;
-  margin: 0;
+  margin: var(--space-2) 0 0;
   list-style: none;
-
-  &[hidden] {
-    display: none;
-  }
 }
 
 .paste-many__skipped-text {
@@ -112,6 +105,75 @@
   min-width: 0;
   color: var(--text-muted);
   overflow-wrap: anywhere;
+}
+
+.paste-many__skipped-rest {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--duration-base) var(--ease-in-out),
+    visibility 0s var(--duration-base);
+
+  // The mask of the scrolled list would cut its own focus ring, so the ring goes around this box.
+  border-radius: var(--radius-sm);
+
+  &:has(:focus-visible) {
+    @include focus-ring;
+  }
+
+  &.is-open {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition:
+      grid-template-rows var(--duration-base) var(--ease-in-out),
+      visibility 0s;
+  }
+
+  @include reduced-motion {
+    transition: none;
+
+    &.is-open {
+      transition: none;
+    }
+  }
+}
+
+.paste-many__skipped-scroll {
+  min-height: 0;
+  max-height: rem(240px);
+  margin-block-start: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  // A fade at the bottom says the list scrolls. The spacers are inside the scrolled content, so
+  // the closed row is 0 high; the bottom one is as tall as the fade, so the last line is fully
+  // readable once scrolled to the end.
+  mask-image: linear-gradient(to bottom, var(--bg) calc(100% - var(--space-5)), transparent);
+
+  &::before,
+  &::after {
+    flex: none;
+    content: '';
+  }
+
+  &::before {
+    block-size: 0;
+  }
+
+  &::after {
+    block-size: var(--space-4);
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.paste-many__skipped-toggle {
+  display: block;
+  margin-block-start: var(--space-2);
+  margin-inline-start: calc(var(--space-2) * -1);
 }
 
 .paste-many__meta {
