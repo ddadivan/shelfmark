@@ -65,13 +65,6 @@
   @include hover {
     background: var(--ui-row-hover, var(--surface-hover));
   }
-
-  &--skipped {
-    flex-direction: column;
-    gap: 0;
-    align-items: flex-start;
-    padding-inline-start: calc(var(--space-3) + #{rem(28px)});
-  }
 }
 
 .paste-many__check {
@@ -85,8 +78,32 @@
   flex: none;
 }
 
+// The lines without a link: one quiet line under the list, the lines themselves on request.
+.paste-many__skipped {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.paste-many__skipped-summary {
+  @include type(caption);
+
+  min-width: 0;
+  color: var(--text-muted);
+}
+
+.paste-many__skipped-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
 .paste-many__skipped-text {
-  @include type(body);
+  @include type(caption);
 
   min-width: 0;
   color: var(--text-muted);

@@ -1,5 +1,6 @@
 import { isStorableUrl, LINK_LIMIT, normalizeUrl, withDefaultScheme } from '@shelfmark/contracts';
 import { FILE_NAME_EXTENSIONS } from './models/file-name-extensions.const';
+import { KNOWN_LINK_ZONES } from './models/known-link-zones.const';
 import type { ParsedPaste } from './models/parsed-paste.interface';
 import { PASTE_LIMIT } from './models/paste-limits.const';
 
@@ -39,15 +40,28 @@ const TRAILING = new Set([
 ]);
 
 /**
- * Whether a bare match (no scheme) is a link at all: it needs a path or a `www.` host, or it is the
- * whole line (`example.com` alone on a line, #405) and does not end like a file name (`notes.txt`).
+ * Whether a bare match (no scheme) is a link at all: it has a path or a `www.` host; or it ends in
+ * a known zone written in lower case (`Libraries.dev` inside a sentence, `KNOWN_LINK_ZONES`); or it
+ * is the whole line (`example.com` alone on a line, #405). A file-name ending (`notes.txt`,
+ * `Node.js`) is never a bare link.
  */
 function isBareLink(match: string, wholeLine: boolean): boolean {
   if (match.includes('/') || /^www\./iu.test(match)) {
     return true;
   }
-  const ending = match.replace(/:\d+$/u, '').split('.').pop()?.toLowerCase() ?? '';
-  return wholeLine && !FILE_NAME_EXTENSIONS.includes(ending);
+  const zone = match.replace(/:\d+$/u, '').split('.').pop() ?? '';
+  if (FILE_NAME_EXTENSIONS.includes(zone.toLowerCase())) {
+    return false;
+  }
+  return wholeLine || KNOWN_LINK_ZONES.includes(zone);
+}
+
+/** A bare domain's host in lower case (`Libraries.dev/A` becomes `libraries.dev/A`). */
+function lowerHost(bare: string): string {
+  const slash = bare.indexOf('/');
+  return slash === -1
+    ? bare.toLowerCase()
+    : `${bare.slice(0, slash).toLowerCase()}${bare.slice(slash)}`;
 }
 
 /**
@@ -76,7 +90,7 @@ function toUrl(match: string, wholeLine: boolean): string | null {
   if (!scheme && !isBareLink(trimmed, wholeLine)) {
     return null;
   }
-  const url = withDefaultScheme(trimmed);
+  const url = scheme ? trimmed : withDefaultScheme(lowerHost(trimmed));
   return isStorableUrl(url) ? url : null;
 }
 
@@ -94,7 +108,7 @@ function skippedText(line: string): string {
  * list or a note. Bare domains with a path, a `www.` host or alone on their line become
  * `https://` links; the same link twice (by
  * `normalizeUrl`, so `utm_*`, a fragment or a trailing slash do not count) is kept once; lines
- * without a link are listed as skipped. At most `LINK_LIMIT.BatchMax` links are kept, the rest is
+ * without a link are listed as skipped (`skippedCount` counts them all). At most `LINK_LIMIT.BatchMax` links are kept, the rest is
  * counted in `overflow`. Pure.
  */
 export function parsePastedLinks(text: string): ParsedPaste {
@@ -102,6 +116,7 @@ export function parsePastedLinks(text: string): ParsedPaste {
   const skipped: string[] = [];
   const seen = new Set<string>();
   let found = 0;
+  let skippedCount = 0;
   for (const line of text.slice(0, PASTE_LIMIT.TextMax).split(/\r\n|\r|\n/u)) {
     let lineHasLink = false;
     for (const match of line.matchAll(LINK_PATTERN)) {
@@ -121,9 +136,12 @@ export function parsePastedLinks(text: string): ParsedPaste {
       }
     }
     const rest = line.trim();
-    if (!lineHasLink && rest !== '' && skipped.length < PASTE_LIMIT.SkippedMax) {
-      skipped.push(skippedText(rest));
+    if (!lineHasLink && rest !== '') {
+      skippedCount++;
+      if (skipped.length < PASTE_LIMIT.SkippedMax) {
+        skipped.push(skippedText(rest));
+      }
     }
   }
-  return { links, skipped, overflow: found - links.length, found };
+  return { links, skipped, skippedCount, overflow: found - links.length, found };
 }

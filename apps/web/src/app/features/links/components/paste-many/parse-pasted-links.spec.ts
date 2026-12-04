@@ -20,6 +20,7 @@ describe('parsePastedLinks', () => {
         'https://youtube.com/watch?v=ng22-signal-forms',
       ],
       skipped: ['remember to check the RFC'],
+      skippedCount: 1,
       overflow: 0,
       found: 4,
     });
@@ -78,7 +79,6 @@ describe('parsePastedLinks', () => {
   });
 
   it.each([
-    ['a bare domain without a path inside a sentence', 'see example.com later'],
     ['a file name alone on its line', 'README.md'],
     ['a library name alone on its line', 'Node.js'],
     ['an abbreviation', 'e.g. this'],
@@ -94,6 +94,36 @@ describe('parsePastedLinks', () => {
     const parsed = parsePastedLinks(text);
     expect(parsed.links).toEqual([]);
     expect(parsed.skipped).toEqual([text]);
+  });
+
+  it('takes a bare domain with a known zone inside a sentence for a link (author, Dec 4)', () => {
+    expect(parsePastedLinks('see example.com later').links).toEqual(['https://example.com']);
+    expect(parsePastedLinks('1. Libraries.dev\n3. 21st.dev and lnkd.in').links).toEqual([
+      'https://libraries.dev',
+      'https://21st.dev',
+      'https://lnkd.in',
+    ]);
+  });
+
+  it.each([
+    ['a library name in a sentence', 'built with Next.js and Vue.js'],
+    ['a file name in a sentence', 'open README.md or notes.txt'],
+    ['an unknown zone', 'the shadcn.ui kit'],
+    ['an upper-case zone glued to a sentence', 'the end.It was fine'],
+  ])('keeps %s as text', (_name, text) => {
+    expect(parsePastedLinks(text).links).toEqual([]);
+  });
+
+  it('counts the same domain written as a name and as a URL once', () => {
+    expect(
+      parsePastedLinks('1. Libraries.dev\n[https://libraries.dev](https://libraries.dev)').links,
+    ).toEqual(['https://libraries.dev']);
+  });
+
+  it('counts every line without a link, past the listed ones too', () => {
+    const parsed = parsePastedLinks(Array.from({ length: 30 }, (_, i) => `note ${i}`).join('\n'));
+    expect(parsed.skipped).toHaveLength(20);
+    expect(parsed.skippedCount).toBe(30);
   });
 
   it('collapses the same link written differently (case of host, utm, fragment, trailing slash)', () => {
@@ -153,7 +183,13 @@ describe('parsePastedLinks', () => {
   });
 
   it('returns nothing for empty text', () => {
-    expect(parsePastedLinks('')).toEqual({ links: [], skipped: [], overflow: 0, found: 0 });
+    expect(parsePastedLinks('')).toEqual({
+      links: [],
+      skipped: [],
+      skippedCount: 0,
+      overflow: 0,
+      found: 0,
+    });
   });
 
   it('ignores other schemes: javascript, data, ftp, mailto', () => {
@@ -301,7 +337,10 @@ describe('parsePastedLinks', () => {
       'https://a.dev',
       'https://b.dev',
     ]);
-    expect(parsePastedLinks('see example.com.https://x.org').links).toEqual(['https://x.org']);
+    expect(parsePastedLinks('see example.com.https://x.org').links).toEqual([
+      'https://example.com',
+      'https://x.org',
+    ]);
   });
 
   it('stays fast on a long word glued to a scheme', () => {

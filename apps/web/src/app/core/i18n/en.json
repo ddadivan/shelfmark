@@ -512,12 +512,18 @@
       "selectAll": "Select all",
       "selectedCount": "{{selected}} of {{total}} selected",
       "listLabel": "Pasted links",
+      "skippedLines": {
+        "one": "{{count}} line of text has no link and is not saved.",
+        "other": "{{count}} lines of text have no links and are not saved."
+      },
+      "skippedShow": "Show",
+      "skippedHide": "Hide",
+      "skippedLabel": "Lines without a link",
       "row": {
         "loading": "Loading preview",
         "alreadySaved": "Already saved",
         "remove": "Remove {{title}}",
-        "quoted": "“{{text}}”",
-        "skipped": "Not a link, skipped"
+        "quoted": "“{{text}}”"
       },
       "overflow": {
         "one": "{{count}} more link was left out: up to {{max}} links at a time. A bookmarks file goes to Import in Account › Your data.",

@@ -517,12 +517,19 @@
       "selectAll": "Seleziona tutti",
       "selectedCount": "{{selected}} di {{total}} selezionati",
       "listLabel": "Link incollati",
+      "skippedLines": {
+        "one": "{{count}} riga di testo non ha link e non viene salvata.",
+        "many": "{{count}} righe di testo non hanno link e non vengono salvate.",
+        "other": "{{count}} righe di testo non hanno link e non vengono salvate."
+      },
+      "skippedShow": "Mostra",
+      "skippedHide": "Nascondi",
+      "skippedLabel": "Righe senza link",
       "row": {
         "loading": "Caricamento anteprima",
         "alreadySaved": "Già salvato",
         "remove": "Rimuovi {{title}}",
-        "quoted": "«{{text}}»",
-        "skipped": "Non è un link, saltato"
+        "quoted": "«{{text}}»"
       },
       "overflow": {
         "one": "{{count}} link in più è stato escluso: al massimo {{max}} link alla volta. Un file di segnalibri passa da Importa in Account › I tuoi dati.",

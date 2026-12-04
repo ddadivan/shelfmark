@@ -517,12 +517,19 @@
       "selectAll": "Selecionar tudo",
       "selectedCount": "{{selected}} de {{total}} selecionados",
       "listLabel": "Links colados",
+      "skippedLines": {
+        "one": "{{count}} linha de texto não tem link e não é salva.",
+        "many": "{{count}} linhas de texto não têm links e não são salvas.",
+        "other": "{{count}} linhas de texto não têm links e não são salvas."
+      },
+      "skippedShow": "Mostrar",
+      "skippedHide": "Ocultar",
+      "skippedLabel": "Linhas sem link",
       "row": {
         "loading": "Carregando prévia",
         "alreadySaved": "Já salvo",
         "remove": "Remover {{title}}",
-        "quoted": "“{{text}}”",
-        "skipped": "Não é um link, ignorado"
+        "quoted": "“{{text}}”"
       },
       "overflow": {
         "one": "{{count}} link a mais ficou de fora: no máximo {{max}} links por vez. Um arquivo de favoritos vai por Importar em Conta › Seus dados.",
