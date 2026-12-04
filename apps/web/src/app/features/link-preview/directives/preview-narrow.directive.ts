@@ -1,14 +1,15 @@
 import { Directive, ElementRef, computed, inject, input } from '@angular/core';
 import { UiResizeDirective } from '@shelfmark/ui';
 import { PREVIEW_HEAD_STAGE } from '../models/preview-head-stage.const';
+import type { PreviewHeadFolds } from '../models/preview-head-folds.interface';
 import type { PreviewHeadStage } from '../models/preview-head-stage.type';
 import type { PreviewHeadWidths } from '../models/preview-head-widths.interface';
 import { PREVIEW_HEAD_WIDTH } from '../models/preview-head-width.const';
 
 /**
- * Says how far the preview head has folded for the width of its host (the preview panel or the
- * pushed page), on the same lines its stylesheet draws with container queries
- * (`PREVIEW_HEAD_WIDTH`). The ⋯ menu offers what the head folded away. The width comes from
+ * Says how far the preview head has folded and which buttons went into ⋯ for the width of its
+ * host (the preview panel or the pushed page), on the same lines its stylesheet draws with
+ * container queries (`PREVIEW_HEAD_WIDTH`). The ⋯ menu offers what the head folded away. The width comes from
  * `uiResize` (a `ResizeObserver` that follows the window and the resize handle; nothing runs
  * without one).
  */
@@ -28,16 +29,21 @@ export class PreviewNarrowDirective {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly resize = inject(UiResizeDirective);
 
-  /** The stage for the host's current width; `Full` until the first measure. */
-  readonly stage = computed<PreviewHeadStage>(() => {
+  /** The host's width in rem of the root font size; `Infinity` before the first measure. */
+  private readonly remWidth = computed(() => {
     const size = this.resize.size();
     if (size === undefined) {
-      return PREVIEW_HEAD_STAGE.Full;
+      return Number.POSITIVE_INFINITY;
     }
     const doc = this.host.ownerDocument;
     const rem =
       parseFloat(doc.defaultView?.getComputedStyle(doc.documentElement).fontSize ?? '') || 16;
-    const width = size.width / rem;
+    return size.width / rem;
+  });
+
+  /** The stage for the host's current width; `Full` until the first measure. */
+  readonly stage = computed<PreviewHeadStage>(() => {
+    const width = this.remWidth();
     const lines = this.widths();
     if (width < lines.Rows) {
       return PREVIEW_HEAD_STAGE.Rows;
@@ -48,8 +54,21 @@ export class PreviewNarrowDirective {
     return width < lines.Icons ? PREVIEW_HEAD_STAGE.Icons : PREVIEW_HEAD_STAGE.Full;
   });
 
-  /** Wider, Details, the star and Ask are in the ⋯ menu, not in the head. */
-  readonly folded = computed(
-    () => this.stage() === PREVIEW_HEAD_STAGE.Folded || this.stage() === PREVIEW_HEAD_STAGE.Rows,
-  );
+  /**
+   * Which of Wider, Details and Ask are in the ⋯ menu: all three in the single-row Folded stage,
+   * none when the tools have their own row, except what that row has no room for. The star always
+   * stays in the head (the stylesheet hides it in the Folded stage; ⋯ always has Favorite).
+   */
+  readonly folds = computed<PreviewHeadFolds>(() => {
+    const stage = this.stage();
+    const lines = this.widths();
+    const width = this.remWidth();
+    const all = stage === PREVIEW_HEAD_STAGE.Folded;
+    const rows = stage === PREVIEW_HEAD_STAGE.Rows;
+    return {
+      wider: all || (rows && width < lines.RowsWider),
+      details: all || (rows && width < lines.RowsDetails),
+      ask: all || (rows && width < lines.RowsAsk),
+    };
+  });
 }

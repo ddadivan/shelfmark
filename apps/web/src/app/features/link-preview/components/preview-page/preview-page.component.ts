@@ -78,8 +78,9 @@ export class PreviewPageComponent {
   protected readonly headWidths = PREVIEW_PAGE_HEAD_WIDTH;
   /** The tablet head's measure (the phone head has its own two rows). */
   private readonly head = viewChild(PreviewNarrowDirective);
-  /** Details, the star and Ask moved into ⋯ (a narrow tablet head). */
-  protected readonly folded = computed(() => this.head()?.folded() ?? false);
+  /** Details and Ask moved into ⋯ (a narrow tablet head). */
+  protected readonly foldedDetails = computed(() => this.head()?.folds().details ?? false);
+  protected readonly foldedAsk = computed(() => this.head()?.folds().ask ?? false);
   /** The page the Notebook's highlights belong to (the line of a copied quote). */
   protected readonly notebookSource = computed<NotebookSource | null>(() => {
     const link = this.preview.link();

@@ -118,8 +118,8 @@
 </section>
 <app-preview-menu
   #more
-  [details]="viewport.phone() || folded()"
-  [ask]="!viewport.phone() && folded()"
+  [details]="viewport.phone() || foldedDetails()"
+  [ask]="!viewport.phone() && foldedAsk()"
 />
 <app-reading-settings #readingSettings />
 

@@ -188,8 +188,8 @@
 </section>
 <app-preview-menu
   #more
-  [details]="width.folded()"
-  [wider]="width.folded()"
-  [ask]="width.folded()"
+  [details]="width.folds().details"
+  [wider]="width.folds().wider"
+  [ask]="width.folds().ask"
 />
 <app-reading-settings #readingSettings />
