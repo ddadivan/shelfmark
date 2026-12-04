@@ -213,7 +213,7 @@ afterEach(() => {
 });
 
 describe('PasteManyListComponent', () => {
-  it('lists the pasted links checked, the saved one unchecked with a badge, and the skipped line', async () => {
+  it('lists the pasted links checked, the saved one unchecked with a badge, and counts the text line', async () => {
     const api = fakeApi((url) => of(preview(url)));
     await setup(api);
 
@@ -223,15 +223,49 @@ describe('PasteManyListComponent', () => {
     expect(dialog().textContent).toContain('Found 4 links in what you pasted.');
     expect(dialog().textContent).toContain('1 is already on your shelf.');
     expect(dialog().textContent).toContain('3 of 4 selected');
-    expect(rows()).toHaveLength(5);
+    expect(rows()).toHaveLength(4);
     expect(checkbox('Page on angular.dev').checked).toBe(true);
     const savedRow = rows()[3];
     expect(savedRow.querySelector('ui-badge')?.textContent?.trim()).toBe('Already saved');
     expect(savedRow.querySelector<HTMLInputElement>('input')?.checked).toBe(false);
-    expect(rows()[4].textContent).toContain('“remember to check the RFC”');
-    expect(rows()[4].textContent).toContain('Not a link, skipped');
+    // The text line is not a row of the link list: one quiet line under it, the text on request.
+    expect(dialog().textContent).toContain('1 line of text has no link and is not saved.');
+    const show = button('Show');
+    expect(show.getAttribute('aria-expanded')).toBe('false');
+    const list = document.getElementById(show.getAttribute('aria-controls') ?? '');
+    expect(list?.hidden).toBe(true);
+    expect(list?.textContent).toContain('“remember to check the RFC”');
+    show.click();
+    TestBed.tick();
+    await until(() => {
+      expect(list?.hidden).toBe(false);
+    });
+    const hide = button('Hide');
+    expect(hide.getAttribute('aria-expanded')).toBe('true');
+    hide.click();
+    TestBed.tick();
+    await until(() => {
+      expect(list?.hidden).toBe(true);
+    });
+    expect(button('Show').getAttribute('aria-expanded')).toBe('false');
     expect(button('Save 3 links')).toBeTruthy();
     expect(dialog().textContent).toContain('Titles and previews keep loading after you save.');
+  });
+
+  it('notes the text lines past the listed ones', async () => {
+    const api = fakeApi((url) => of(preview(url)));
+    const text = Array.from({ length: 30 }, (_, index) => `note number ${index + 1}`);
+    await setup(api, {
+      text: ['https://angular.dev/a', 'https://angular.dev/b', ...text].join('\n'),
+    });
+
+    await until(() => {
+      expect(heading()).toBe('Add 2 links');
+    });
+    expect(dialog().textContent).toContain('30 lines of text have no links and are not saved.');
+    const list = document.getElementById(button('Show').getAttribute('aria-controls') ?? '');
+    expect(list?.querySelectorAll('li')).toHaveLength(21);
+    expect(list?.textContent).toContain('…and 10 more lines');
   });
 
   it('loads the previews through the preview endpoint, one per link', async () => {
@@ -341,7 +375,7 @@ describe('PasteManyListComponent', () => {
     button('Remove Page on angular.dev').click();
 
     await until(() => {
-      expect(rows()).toHaveLength(4);
+      expect(rows()).toHaveLength(3);
       expect(document.activeElement).toBe(checkbox('Page on dev.to'));
     });
     expect(heading()).toBe('Add 2 links');

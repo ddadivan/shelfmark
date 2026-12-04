@@ -517,12 +517,24 @@
       "selectAll": "Tout sélectionner",
       "selectedCount": "{{selected}} sur {{total}} sélectionnés",
       "listLabel": "Liens collés",
+      "skippedLines": {
+        "one": "{{count}} ligne de texte n’a pas de lien et n’est pas enregistrée.",
+        "many": "{{count}} lignes de texte n’ont pas de lien et ne sont pas enregistrées.",
+        "other": "{{count}} lignes de texte n’ont pas de lien et ne sont pas enregistrées."
+      },
+      "skippedMore": {
+        "one": "…et {{count}} ligne de plus",
+        "many": "…et {{count}} lignes de plus",
+        "other": "…et {{count}} lignes de plus"
+      },
+      "skippedShow": "Afficher",
+      "skippedHide": "Masquer",
+      "skippedLabel": "Lignes sans lien",
       "row": {
         "loading": "Chargement de l’aperçu",
         "alreadySaved": "Déjà enregistré",
         "remove": "Retirer {{title}}",
-        "quoted": "« {{text}} »",
-        "skipped": "Pas un lien, ignoré"
+        "quoted": "« {{text}} »"
       },
       "overflow": {
         "one": "{{count}} lien de plus a été laissé de côté : {{max}} liens maximum à la fois. Un fichier de favoris passe par Importer dans Compte › Vos données.",

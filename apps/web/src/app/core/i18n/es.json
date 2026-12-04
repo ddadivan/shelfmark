@@ -517,12 +517,24 @@
       "selectAll": "Seleccionar todo",
       "selectedCount": "{{selected}} de {{total}} seleccionados",
       "listLabel": "Enlaces pegados",
+      "skippedLines": {
+        "one": "{{count}} línea de texto no tiene enlace y no se guarda.",
+        "many": "{{count}} líneas de texto no tienen enlaces y no se guardan.",
+        "other": "{{count}} líneas de texto no tienen enlaces y no se guardan."
+      },
+      "skippedMore": {
+        "one": "…y {{count}} línea más",
+        "many": "…y {{count}} líneas más",
+        "other": "…y {{count}} líneas más"
+      },
+      "skippedShow": "Mostrar",
+      "skippedHide": "Ocultar",
+      "skippedLabel": "Líneas sin enlace",
       "row": {
         "loading": "Cargando vista previa",
         "alreadySaved": "Ya guardado",
         "remove": "Quitar {{title}}",
-        "quoted": "«{{text}}»",
-        "skipped": "No es un enlace, omitido"
+        "quoted": "«{{text}}»"
       },
       "overflow": {
         "one": "Se dejó fuera {{count}} enlace más: hasta {{max}} enlaces a la vez. Un archivo de marcadores va por Importar en Cuenta › Tus datos.",
