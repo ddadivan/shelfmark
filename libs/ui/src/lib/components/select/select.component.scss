@@ -5,6 +5,35 @@
   min-width: 0;
 }
 
+// `createButton`: in the row, after the trigger inside the filled box; on a field, under the box.
+.ui-select__new-button {
+  // Buttons carry 16px icons (brand book "Iconography"), also inside a dialog.
+  --ui-dialog-icon-size: var(--icon-size-sm);
+
+  flex: none;
+}
+
+// The trigger reaches into the box padding (negative margins): the button starts past it. The row
+// is filled with `surface-hover` already, so the pill takes the page surface to stand out.
+:host(.ui-select--row) .ui-select__new-button {
+  --ui-button-secondary-bg: var(--surface);
+
+  margin-inline: var(--space-2) calc(-1 * var(--space-2));
+}
+
+// On a phone the row keeps the folder name readable beside the button: "Goes to" is read out
+// but not shown.
+:host(.ui-select--row.ui-select--new) .ui-select__row-lead {
+  @include phone {
+    @include visually-hidden;
+  }
+}
+
+// On a field the button sits under the box, at its start.
+.ui-select__new-button--label {
+  margin-block-start: var(--space-2);
+}
+
 // The button fills the whole control box (the box's padding is taken back by negative margins),
 // so the click area is the box; the box's `field-focus` border is the focus indicator.
 .ui-select__trigger {
@@ -87,8 +116,16 @@
     min-height: var(--control-md);
   }
 
-  .ui-select__icon {
+  .ui-select__icon,
+  .ui-select__chevron {
     --ui-icon-size: var(--icon-size-sm);
+  }
+
+  // The part that opens the list lights up under the pointer (the whole row without a button).
+  .ui-select__trigger {
+    @include hover {
+      background: var(--surface-pressed);
+    }
   }
 }
 
@@ -118,8 +155,9 @@
   }
 }
 
+// Without an action word the chevron follows the value, like a field's ("Goes to Unsorted ⌄").
 .ui-select__row-text {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -138,6 +176,7 @@
   @include type(label);
 
   flex: none;
+  margin-inline-start: auto;
   padding: 0 var(--space-3);
   line-height: var(--control-sm);
   border-radius: var(--radius-full);

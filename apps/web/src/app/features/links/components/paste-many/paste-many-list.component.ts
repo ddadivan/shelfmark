@@ -40,6 +40,8 @@ import {
   NoticeComponent,
   SelectComponent,
   TagInputComponent,
+  TOAST_KIND,
+  ToastService,
   UiDialogRef,
   type TagSuggestion,
   FluidHoverDirective,
@@ -48,10 +50,8 @@ import { firstValueFrom, switchMap } from 'rxjs';
 import { pluralKey } from '../../../../core/i18n/plural-key';
 import { ViewportService } from '../../../../core/layout/viewport.service';
 import { FoldersStore } from '../../../../stores/folders.store';
-import { UserSettingsStore } from '../../../../stores/user-settings.store';
 import { TagsStore } from '../../../../stores/tags.store';
 import { normalizeTagNames } from '../../../tags/utils/normalize-tag-names';
-import { buildFolderOptions } from '../../utils/folder-options';
 import { urlWithoutScheme } from '../../utils/http-url';
 import { ADD_LINK_ACTION } from '../../models/add-link-action.const';
 import type { AddLinkDialogData } from '../../models/add-link-dialog-data.interface';
@@ -59,6 +59,7 @@ import type { AddLinkResult } from '../../models/add-link-result.type';
 import type { AddLinkSavedMany } from '../../models/add-link-saved-many.interface';
 import { LINKS_API } from '../../models/links-api.const';
 import { BatchRuleService } from '../../../rules/services/batch-rule.service';
+import { AddLinkNewFolderService } from '../../services/add-link-new-folder.service';
 import { batchSaveError } from './batch-save-error';
 import { fitTitle } from './fit-title';
 import { loadPreviews } from './load-previews';
@@ -103,7 +104,7 @@ let nextSkippedId = 0;
     TranslocoPipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [BatchRuleService],
+  providers: [BatchRuleService, AddLinkNewFolderService],
   templateUrl: './paste-many-list.component.html',
   styleUrl: './paste-many-list.component.scss',
 })
@@ -129,11 +130,12 @@ export class PasteManyListComponent {
   protected readonly phone = inject(ViewportService).phone;
   private readonly linksApi = inject(LINKS_API);
   private readonly folders = inject(FoldersStore);
-  /** Folder tiles in the folder select, as the account shows colours (#418). */
-  private readonly shownColour = inject(UserSettingsStore).shownColour;
   private readonly tagStore = inject(TagsStore);
   private readonly ref = inject<UiDialogRef<AddLinkResult>>(UiDialogRef);
   private readonly transloco = inject(TranslocoService);
+  private readonly toasts = inject(ToastService);
+  /** "+ New folder" in the folder field (#454 flow, shared with the single-link dialog). */
+  private readonly newFolder = inject(AddLinkNewFolderService);
   private readonly injector = inject(Injector);
   private readonly data = injectDialogData<AddLinkDialogData>();
   private readonly i18n = toSignal(this.transloco.events$, { initialValue: undefined });
@@ -191,9 +193,8 @@ export class PasteManyListComponent {
   protected readonly saving = signal(false);
   protected readonly saveError = signal<BatchSaveError | null>(null);
 
-  protected readonly folderOptions = computed(() =>
-    buildFolderOptions(this.folders.entities(), this.shownColour),
-  );
+  /** The folder tree, plus a folder named with "+ New folder" (created on Save). */
+  protected readonly folderOptions = this.newFolder.options;
   protected readonly tagSuggestions = computed<TagSuggestion[]>(() => {
     this.i18n();
     return this.tagStore.entities().map((tag) => ({
@@ -314,6 +315,14 @@ export class PasteManyListComponent {
     );
   }
 
+  /** "Create folder “X”" in the folder field: an existing folder of that name, else a new one. */
+  protected onFolderCreated(name: string): void {
+    const id = this.newFolder.choose(name);
+    if (id !== null) {
+      this.form.folderId().value.set(id);
+    }
+  }
+
   protected cancel(): void {
     this.ref.close();
   }
@@ -323,18 +332,25 @@ export class PasteManyListComponent {
     if (this.saving() || rows.length === 0) {
       return;
     }
-    const { folderId, tags } = this.model();
-    const names = [...normalizeTagNames(tags)];
-    const request: CreateLinksBatchRequest = {
-      items: rows.map((row) => this.item(row)),
-      ...(folderId !== null && { folderId }),
-      ...(names.length > 0 && { tags: names }),
-      // The list shows what the domain rules do per line and sends that (#398).
-      ...(this.ruleRows.handled() && { applyRules: false }),
-    };
     this.saving.set(true);
     this.saveError.set(null);
     try {
+      // A folder named in the field is created first; the field then holds it, so a retry after a
+      // failed save neither creates it twice nor loses it.
+      const outcome = await this.newFolder.resolve(this.model().folderId);
+      this.form.folderId().value.set(outcome.folderId);
+      if (outcome.failedName !== null) {
+        this.warnFolderNotCreated(outcome.failedName);
+      }
+      const { folderId, tags } = this.model();
+      const names = [...normalizeTagNames(tags)];
+      const request: CreateLinksBatchRequest = {
+        items: rows.map((row) => this.item(row)),
+        ...(folderId !== null && { folderId }),
+        ...(names.length > 0 && { tags: names }),
+        // The list shows what the domain rules do per line and sends that (#398).
+        ...(this.ruleRows.handled() && { applyRules: false }),
+      };
       const pending = firstValueFrom(this.linksApi.createBatch(request)).then(
         (response): AddLinkSavedMany => ({
           action: ADD_LINK_ACTION.SavedMany,
@@ -353,6 +369,15 @@ export class PasteManyListComponent {
       this.saveError.set(batchSaveError(error));
     }
     return undefined;
+  }
+
+  /** The folder named in the field could not be created: the links go without one. */
+  private warnFolderNotCreated(name: string): void {
+    this.toasts.show({
+      kind: TOAST_KIND.Warn,
+      title: this.transloco.translate('links.add.folder.notCreated', { name }),
+      detail: this.transloco.translate('links.add.folder.notCreatedDetailMany'),
+    });
   }
 
   /** One batch item: the URL and its key, plus the title and image hints of a loaded preview. */

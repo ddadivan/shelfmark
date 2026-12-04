@@ -117,3 +117,18 @@
 .ui-select__tile {
   flex: none;
 }
+
+// The "+ New folder" row: first, so it is seen without scrolling a long list, set off from the
+// options by a hairline below it.
+.ui-select__option--new {
+  position: relative;
+  margin-block-end: var(--space-1);
+
+  &::after {
+    position: absolute;
+    inset-block-end: calc(var(--space-1) / -2);
+    inset-inline: var(--space-3);
+    content: '';
+    border-block-end: 1px solid var(--sep);
+  }
+}

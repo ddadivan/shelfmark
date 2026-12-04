@@ -253,9 +253,12 @@
         "searchLabel": "Rechercher des dossiers",
         "noResults": "Aucun dossier trouvé",
         "create": "Créer le dossier « {name} »",
+        "newRow": "Nouveau dossier",
+        "newPlaceholder": "Nom du nouveau dossier",
         "newBadge": "Nouveau",
         "notCreated": "Impossible de créer le dossier « {{name}} »",
-        "notCreatedDetail": "Le lien est enregistré sans dossier."
+        "notCreatedDetail": "Le lien est enregistré sans dossier.",
+        "notCreatedDetailMany": "Les liens sont enregistrés sans dossier."
       },
       "tags": {
         "label": "Tags",
@@ -316,8 +319,7 @@
       },
       "goes": {
         "lead": "Va dans",
-        "rule": "règle pour {{domain}}",
-        "change": "Modifier"
+        "rule": "règle pour {{domain}}"
       },
       "extras": {
         "remind": "Me le rappeler…",

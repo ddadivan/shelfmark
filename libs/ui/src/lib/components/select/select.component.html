@@ -38,7 +38,7 @@
     @if (row()) {
       <span class="ui-select__row-text">
         @if (rowLead()) {
-          {{ rowLead() }}
+          <span class="ui-select__row-lead">{{ rowLead() }} </span>
         }
         <b class="ui-select__value ui-select__row-value" [attr.lang]="chosen()?.lang ?? null">{{
           triggerText()
@@ -52,6 +52,8 @@
       }
       @if (rowAction()) {
         {{ ' ' }}<span class="ui-select__row-action">{{ rowAction() }}</span>
+      } @else {
+        <ui-icon class="ui-select__chevron" name="chevron-down" [size]="ICON_SIZE.Sm" />
       }
     } @else {
       <span
@@ -66,7 +68,29 @@
       <ui-icon class="ui-select__chevron" name="chevron-down" [size]="ICON_SIZE.Md" />
     }
   </button>
+  @if (newButton() && row()) {
+    <ui-button
+      class="ui-select__new-button"
+      [variant]="BUTTON_VARIANT.Secondary"
+      [size]="BUTTON_SIZE.Sm"
+      [iconLeft]="SELECT_ICON.Create"
+      [disabled]="disabled()"
+      (click)="startNew($event)"
+      >{{ createButton() }}</ui-button
+    >
+  }
 </ui-field-shell>
+@if (newButton() && !row()) {
+  <ui-button
+    class="ui-select__new-button ui-select__new-button--label"
+    [variant]="BUTTON_VARIANT.Secondary"
+    [size]="BUTTON_SIZE.Sm"
+    [iconLeft]="SELECT_ICON.Create"
+    [disabled]="disabled()"
+    (click)="startNew($event)"
+    >{{ createButton() }}</ui-button
+  >
+}
 
 <div
   #popup
@@ -92,8 +116,8 @@
               autocomplete="off"
               spellcheck="false"
               aria-autocomplete="list"
-              [attr.aria-label]="searchLabel() || null"
-              [attr.placeholder]="searchLabel() || null"
+              [attr.aria-label]="searchName() || null"
+              [attr.placeholder]="searchName() || null"
               [attr.aria-controls]="list.id()"
               [attr.aria-activedescendant]="list.activeDescendant() ?? null"
               [value]="query()"
@@ -118,6 +142,24 @@
         [hidden]="!hasRows()"
         (valueChange)="onListValue($event)"
       >
+        @if (hintRow()) {
+          <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- the listbox keeps focus (activedescendant); Enter on this row reaches `onListValue` -->
+          <div
+            ngOption
+            uiRipple
+            class="ui-select__option ui-select__option--create ui-select__option--new"
+            [value]="SELECT_NEW_ID"
+            [label]="createHint()"
+            (click)="startNaming($event)"
+          >
+            <ui-icon
+              class="ui-select__option-icon"
+              [name]="SELECT_ICON.Create"
+              [size]="ICON_SIZE.Sm"
+            />
+            <span class="ui-select__option-label">{{ createHint() }}</span>
+          </div>
+        }
         @for (row of rows(); track row.id) {
           <div
             ngOption

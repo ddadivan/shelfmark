@@ -135,8 +135,10 @@ a.ui-button {
 }
 
 // Quiet fill: `surface-hover` at rest, one step darker (`surface-pressed`) on hover and press.
+// `--ui-button-secondary-bg`: a secondary button on a `surface-hover` fill (the Select row) takes
+// the page surface instead, so it still reads as a button.
 .ui-button--secondary {
-  background: var(--surface-hover);
+  background: var(--ui-button-secondary-bg, var(--surface-hover));
 
   &:not([aria-disabled='true']) {
     @include hover {

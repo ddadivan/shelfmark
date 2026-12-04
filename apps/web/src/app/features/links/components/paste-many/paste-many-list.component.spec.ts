@@ -12,6 +12,7 @@ import {
   LIBRARY_SETTINGS_DEFAULT,
 } from '@shelfmark/contracts';
 import { MOCK_APPEARANCE_DEFAULTS, MOCK_ID, MOCK_LINKS } from '@shelfmark/contracts/testing';
+import { ToastService, TOAST_KIND } from '@shelfmark/ui';
 import { of, throwError, type Observable } from 'rxjs';
 import { axeViolations } from '../../../../../testing/axe';
 import { APP_LANG } from '../../../../core/i18n/models/app-lang.const';
@@ -25,6 +26,8 @@ import type { LinksApi } from '../../models/links-api.interface';
 import { LINKS_API } from '../../models/links-api.const';
 import { TAGS_API } from '../../models/tags-api.const';
 import { MockFoldersApi } from '../../mock/mock-folders.api';
+import { MOCK_FOLDER_NAME } from '../../models/mock-folder-name.const';
+import { FoldersStore } from '../../../../stores/folders.store';
 import { MockTagsApi } from '../../mock/mock-tags.api';
 import { RULES_API } from '../../../rules/models/rules-api.const';
 import { USER_SETTINGS_API } from '../../../settings/models/user-settings-api.const';
@@ -439,6 +442,90 @@ describe('PasteManyListComponent', () => {
       folderId: MOCK_ID.FolderAngular,
     });
     expect(outcome?.action === ADD_LINK_ACTION.SavedMany && outcome.links).toHaveLength(3);
+  });
+
+  describe('new folder from the folder field', () => {
+    /** Names a folder the way a user does: the "New folder" button, the name, the Create row. */
+    async function nameFolder(name: string): Promise<void> {
+      (dialog().querySelector('.ui-select__new-button button') as HTMLButtonElement).click();
+      await until(() => {
+        expect(document.querySelector('.ui-select__search-input')).not.toBeNull();
+      });
+      const field = document.querySelector('.ui-select__search-input') as HTMLInputElement;
+      field.value = name;
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+      await until(() => {
+        expect(document.querySelector('.ui-select__option--create')).not.toBeNull();
+      });
+      (document.querySelector('.ui-select__option--create') as HTMLElement).click();
+      await until(() => {
+        expect(dialog().querySelector('.ui-select__badge')?.textContent?.trim()).toBe('New');
+      });
+    }
+
+    async function opened() {
+      const api = fakeApi((url) => of(preview(url)));
+      const { result } = await setup(api);
+      await until(() => {
+        expect(heading()).toBe('Add 3 links');
+      });
+      const foldersApi = TestBed.inject(FOLDERS_API);
+      const create = vi.spyOn(foldersApi, 'create');
+      const toast = vi.spyOn(TestBed.inject(ToastService), 'show');
+      return { api, result, create, toast };
+    }
+
+    it('chooses the pending folder with a "New" badge and creates nothing before Save', async () => {
+      const { create } = await opened();
+      await nameFolder('Recipes');
+      expect(dialog().querySelector('.ui-select__value')?.textContent?.trim()).toBe('Recipes');
+      expect(create).not.toHaveBeenCalled();
+    });
+
+    it('creates the folder once on Save and sends its id with the batch', async () => {
+      const { api, result, create } = await opened();
+      await nameFolder('Recipes');
+      button('Save 3 links').click();
+      const outcome = await result;
+      expect(create).toHaveBeenCalledTimes(1);
+      expect(create).toHaveBeenCalledWith({ name: 'Recipes' });
+      const created = TestBed.inject(FoldersStore)
+        .entities()
+        .find((folder) => folder.name === 'Recipes');
+      expect(created).toBeDefined();
+      expect(api.createBatch.mock.calls[0][0].folderId).toBe(created?.id);
+      expect(outcome).toMatchObject({ action: ADD_LINK_ACTION.SavedMany, folderId: created?.id });
+    });
+
+    it('does not create the folder again when a failed save is retried', async () => {
+      const { api, result, create } = await opened();
+      api.createBatch.mockReturnValueOnce(throwError(() => new Error('offline')));
+      await nameFolder('Recipes');
+      button('Save 3 links').click();
+      await until(() => {
+        expect(dialog().textContent).toContain("Couldn't save the link. Try again.");
+      });
+      button('Save 3 links').click();
+      await result;
+      expect(create).toHaveBeenCalledTimes(1);
+      expect(api.createBatch).toHaveBeenCalledTimes(2);
+      const [first, second] = api.createBatch.mock.calls.map(([request]) => request.folderId);
+      expect(second).toBe(first);
+      expect(second).not.toBeNull();
+    });
+
+    it('saves to Unsorted and warns when the folder cannot be created', async () => {
+      const { api, result, toast } = await opened();
+      await nameFolder(MOCK_FOLDER_NAME.CreateFails);
+      button('Save 3 links').click();
+      await result;
+      expect(api.createBatch.mock.calls[0][0].folderId).toBeUndefined();
+      expect(toast).toHaveBeenCalledWith({
+        kind: TOAST_KIND.Warn,
+        title: `Couldn’t create the folder “${MOCK_FOLDER_NAME.CreateFails}”`,
+        detail: 'The links are saved without a folder.',
+      });
+    });
   });
 
   describe('domain rules (#398)', () => {

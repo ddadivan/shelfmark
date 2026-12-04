@@ -165,8 +165,13 @@
           [emptyLabel]="'links.add.folder.unsorted' | transloco"
           [searchLabel]="'links.add.folder.searchLabel' | transloco"
           [noResultsLabel]="'links.add.folder.noResults' | transloco"
+          [createLabel]="'links.add.folder.create' | transloco"
+          [createHint]="'links.add.folder.newRow' | transloco"
+          [createPlaceholder]="'links.add.folder.newPlaceholder' | transloco"
+          [createButton]="'links.add.folder.newRow' | transloco"
           searchable
           [formField]="form.folderId"
+          (created)="onFolderCreated($event)"
         />
         <ui-tag-input
           [label]="'links.many.tags' | transloco"
