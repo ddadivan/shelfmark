@@ -51,7 +51,7 @@
 
 // The header field: the Shelf search of the trigger (`surface-hover`, inset hairline, 48px, up to
 // 640px, `radius-card`, 16px icon), the text in the body size, the hint in `text-muted`, no divider
-// (the panel is a separate surface). Focus turns the hairline `text-muted`.
+// (the panel is a separate surface). Focus turns the hairline `focus-ring`.
 .ui-command-list--popup .ui-command-list__field {
   @include search-field-vars;
 
@@ -68,12 +68,12 @@
     border-color var(--duration-fast) var(--ease-out),
     box-shadow var(--duration-fast) var(--ease-out);
 
-  // Focus (author, Nov 27: the 2px ring was too heavy on a field that always shows it): the
-  // hairline turns `text-muted`, no outer ring; the transparent outline keeps a ring in forced
-  // colours.
+  // Focus: the hairline turns `focus-ring` (dark), no outer ring, as every text field (author,
+  // Dec 4, 2026; the grey `text-muted` edge of Nov 27 was too faint). The transparent outline
+  // keeps a ring in forced colours.
   &:has(.ui-command-list__input:focus-visible) {
     outline: 1px solid transparent;
-    box-shadow: inset 0 0 0 1px var(--text-muted);
+    box-shadow: inset 0 0 0 1px var(--focus-ring);
   }
 
   @include hover {

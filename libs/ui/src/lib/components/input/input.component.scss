@@ -7,7 +7,8 @@
 }
 
 // The header search look (`variant="search"`): the shared search field values, through the field
-// shell's hooks. Focus turns the hairline `text-muted`, as in the header field, with no halo.
+// shell's hooks. Focus turns the hairline `focus-ring` (the field-focus default), as in the header
+// field, with no halo.
 :host(.ui-input--search) {
   @include search-field-vars;
 
@@ -18,7 +19,6 @@
   --ui-field-border-hover: var(--ui-search-hairline);
   --ui-field-radius: var(--ui-search-radius);
   --ui-field-start-padding: var(--space-4);
-  --ui-field-focus-border: var(--text-muted);
 }
 
 // The 16px icon takes its own width, with the field's 8px gap after it.
