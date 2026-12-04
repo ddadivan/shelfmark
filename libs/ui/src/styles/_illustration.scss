@@ -15,9 +15,26 @@ $illustration-grid: 120;
 // Easing of the "breathing" parts (Shelf sketch v3): a soft in-out that is not a token curve.
 $illustration-ease: cubic-bezier(0.45, 0, 0.55, 1);
 
+// The two halves of a thrown arc (`toss-fall`): quadratic out while rising, quadratic in while
+// falling, as under gravity.
+$illustration-ease-out-quad: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+$illustration-ease-in-quad: cubic-bezier(0.55, 0.085, 0.68, 0.53);
+
 /// Grid units to a percentage of the 120 viewBox (translate offsets, transform origins).
 @function illustration-unit($units) {
   @return math.percentage(math.div($units, $illustration-grid));
+}
+
+// The trash throw (`lid`, `toss`, `toss-fall`) is timed in seconds: the throw, then the closed bin
+// rests until the next one (author, Dec 4, 2026: a 3s rest, down from almost 4s). The keyframes
+// place their stops with `trash-at`, so changing the rest never changes the speed of the throw.
+$trash-throw: 1.15s;
+$trash-rest: 3s;
+$trash-cycle: $trash-throw + $trash-rest;
+
+/// A moment of the trash throw (seconds from its start) to a keyframe percentage of the cycle.
+@function trash-at($time) {
+  @return math.percentage(math.div($time, $trash-cycle));
 }
 
 // One entry per moving part: the class (`ui-illustration__<name>`), the keyframes (`ui-ill-<name>`),
@@ -50,14 +67,35 @@ $illustration-parts: (
     'direction': normal,
     'box': fill-box,
   ),
+  // The trash "throw away" moment: a card flies in, the lid lifts and closes. The throw takes the
+  // first 1.15s of the cycle, then the bin rests (closed, no card) for 3s until the next throw. The
+  // flight is two parts on nested groups so it never stops in the air (author, Dec 4, 2026: the
+  // one-part version jerked sideways, hung over the bin, then dropped): `toss` carries the card
+  // across and straightens it, `toss-fall` lifts and drops it in a parabola.
   'lid': (
-    'duration': 1.6s,
-    'timing': $illustration-ease,
-    'direction': alternate,
+    'duration': $trash-cycle,
+    'timing': var(--ease-in-out),
+    'direction': normal,
     'origin': (
       34,
       36,
     ),
+    'once': true,
+  ),
+  'toss': (
+    'duration': $trash-cycle,
+    'timing': linear,
+    'direction': normal,
+    'origin': (
+      60,
+      20,
+    ),
+    'once': true,
+  ),
+  'toss-fall': (
+    'duration': $trash-cycle,
+    'timing': linear,
+    'direction': normal,
     'once': true,
   ),
   'hand': (
@@ -202,13 +240,71 @@ $illustration-parts: (
     }
   }
 
+  // The lid lifts before the card arrives, holds while it drops in, then closes (the 1.15s throw;
+  // the rest of the cycle is the closed bin).
   @keyframes ui-ill-lid {
-    from {
+    0%,
+    #{trash-at(0.2s)} {
       transform: rotate(0);
     }
 
-    to {
-      transform: rotate(-12deg);
+    #{trash-at(0.475s)},
+    #{trash-at(0.87s)} {
+      transform: rotate(-18deg);
+    }
+
+    #{trash-at($trash-throw)},
+    100% {
+      transform: rotate(0);
+    }
+  }
+
+  // A link card is thrown in from the upper right and drops into the bin. Across: a steady move,
+  // as in a real throw, that reaches the bin's centre as the card goes in, so it never hovers; the
+  // card straightens on the way. The clip above the bin's rim hides it once it is inside (about
+  // 0.7s); it rests invisible until the next throw.
+  @keyframes ui-ill-toss {
+    0% {
+      opacity: 0;
+      transform: translateX(illustration-unit(36)) rotate(22deg);
+    }
+
+    #{trash-at(0.12s)} {
+      opacity: 1;
+    }
+
+    #{trash-at(0.65s)} {
+      transform: translateX(0) rotate(0);
+    }
+
+    #{trash-at(0.72s)} {
+      opacity: 1;
+    }
+
+    #{trash-at(0.74s)},
+    100% {
+      opacity: 0;
+      transform: translateX(0) rotate(0);
+    }
+  }
+
+  // Up and down of the throw, a parabola: rising it slows (quadratic out) to the top, then falls
+  // faster and faster (quadratic in), about 2.7 times as long as the rise for the 7.5x longer
+  // drop, as under one gravity. Speed is zero only at the top, where the card still moves across.
+  @keyframes ui-ill-toss-fall {
+    0% {
+      transform: translateY(illustration-unit(-6));
+      animation-timing-function: $illustration-ease-out-quad;
+    }
+
+    #{trash-at(0.2s)} {
+      transform: translateY(illustration-unit(-14));
+      animation-timing-function: $illustration-ease-in-quad;
+    }
+
+    #{trash-at(0.75s)},
+    100% {
+      transform: translateY(illustration-unit(46));
     }
   }
 

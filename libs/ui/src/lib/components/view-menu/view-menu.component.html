@@ -26,6 +26,7 @@
   @if (isOpen()) {
     <div
       class="ui-view-menu__surface"
+      [uiFluidHover]="'.ui-view-menu__row'"
       [class.ui-view-menu__surface--sheet]="sheet()"
       [animate.enter]="sheet() ? 'ui-view-menu--sheet-enter' : 'ui-view-menu--enter'"
       [animate.leave]="sheet() ? 'ui-view-menu--sheet-leave' : 'ui-view-menu--leave'"

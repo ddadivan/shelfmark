@@ -1,20 +1,17 @@
 @use '../../../styles/ui' as *;
 
-// The open folder row also has the hairline of a highlighted one (author, round 9: a plain open
-// folder was hard to tell apart), in the text colour; a highlight colour replaces it below.
-.ui-tree__row--folder[aria-current]:not(:focus-visible) {
-  outline: 1px solid color-mix(in srgb, var(--text) 25%, transparent);
-  outline-offset: -1px;
-}
-
-// Highlighted folders (#440): a soft background in the folder colour, stronger when open.
+// Highlighted folders (#440): a soft background in the folder colour; open, the folder's own open tone (`--ui-folder-open`).
 .ui-tree__row--folder {
-  @include folder-highlight;
+  @include folder-highlight('[aria-current]', ':focus-visible', ':not(.ui-tree__row--drop)');
 }
 
 .ui-tree__row--folder[aria-current][data-ui-folder-colour][data-ui-folder-highlight] {
-  .ui-tree__twist,
-  .ui-tree__count {
+  .ui-tree__twist {
     color: var(--text-muted);
+  }
+
+  // The open row's count is `text`, never muted (at least 5.6:1 on the open tone).
+  .ui-tree__count {
+    color: var(--text);
   }
 }

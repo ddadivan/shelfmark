@@ -1,7 +1,7 @@
 @use '../../../styles/ui' as *;
 
 // Whole-row activation (as `ui-list-item`): the link's ::after covers the row (z-index 1); the
-// actions sit above it (z-index 2). Rows are told apart by a line between them.
+// actions sit above it (z-index 2). Rows sit on the quiet panel of `ui-history-group`, told apart by room and by their hover.
 
 :host {
   position: relative;
@@ -12,7 +12,6 @@
   color: var(--text);
   cursor: pointer;
   border-radius: var(--radius-md);
-  transition: background-color var(--duration-fast) var(--ease-out);
 
   @include phone {
     gap: var(--space-3);
@@ -21,17 +20,8 @@
   }
 
   @include hover {
-    background: var(--ui-row-hover, var(--fill));
+    background: var(--ui-row-hover, var(--surface-hover));
   }
-}
-
-// A line under every row but the last, inset from the row edges.
-:host(:not(:last-child))::before {
-  position: absolute;
-  inset-block-end: rem(-1px);
-  inset-inline: rem(14px);
-  content: '';
-  border-block-start: 1px solid var(--ui-history-row-line, var(--border));
 }
 
 :host(:has(.ui-history-row__link:focus-visible)) {

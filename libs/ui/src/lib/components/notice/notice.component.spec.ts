@@ -9,7 +9,7 @@ import { NOTICE_KIND } from './models/notice-kind.const';
 @Component({
   imports: [NoticeComponent],
   template: `
-    <ui-notice [kind]="kind()" [icon]="icon()" [banner]="banner()"
+    <ui-notice [kind]="kind()" [icon]="icon()" [banner]="banner()" [multiline]="multiline()"
       >Already saved. <a href="/links/1">Open the link</a>
       @if (action()) {
         <a uiNoticeAction href="/sign-in">Sign in</a>
@@ -21,6 +21,7 @@ class HostComponent {
   readonly kind = signal<NoticeKind>(NOTICE_KIND.Warning);
   readonly icon = signal<IconName | undefined>(undefined);
   readonly banner = signal(false);
+  readonly multiline = signal(false);
   readonly action = signal(false);
 }
 
@@ -104,6 +105,13 @@ describe('NoticeComponent', () => {
     expect(notice.querySelector('ui-icon')).toBeNull();
     update((c) => c.icon.set('info'));
     expect(notice.querySelector('ui-icon')).not.toBeNull();
+  });
+
+  it('multiline adds the modifier that keeps the icon on the first line', () => {
+    const { notice, update } = setup();
+    expect(notice.classList.contains('ui-notice--multiline')).toBe(false);
+    update((c) => c.multiline.set(true));
+    expect(notice.classList.contains('ui-notice--multiline')).toBe(true);
   });
 
   it('projects the trailing action into its own slot', () => {

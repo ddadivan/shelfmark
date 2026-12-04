@@ -116,7 +116,7 @@ $tidy-bar-offset: rem(20px) - $shell-tab-bar-room;
 
 // Desktop (Shelf): the bar stands 16px above the bottom edge, "6 changes selected" at its start.
 .tidy__bar {
-  @include float-surface;
+  @include float-bar;
 
   position: sticky;
   inset-block-end: var(--space-4);

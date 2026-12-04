@@ -8,25 +8,49 @@
     </h2>
     <span class="hl-group__meta">{{ summary() }}</span>
   </header>
-  <ul class="hl-group__list">
-    @for (item of shown(); track item.id) {
-      <li>
-        <ui-highlight-card
-          [text]="item.text"
-          [note]="item.note"
-          [noteLabel]="'highlights.item.note' | transloco"
-          [meta]="when(item)"
-          [quoteLabel]="quote(item)"
-          (selected)="opened.emit(item.id)"
-        />
-      </li>
+  <!-- One glide across the rows shown first and the ones that open under them. -->
+  <div class="hl-group__rows" [uiFluidHover]="'.hl-group__item'">
+    <ul class="hl-group__list">
+      @for (item of group().items; track item.id) {
+        <li class="hl-group__item">
+          <ui-highlight-card
+            [text]="item.text"
+            [note]="item.note"
+            [noteLabel]="'highlights.item.note' | transloco"
+            [meta]="when(item)"
+            [quoteLabel]="quote(item)"
+            (selected)="opened.emit(item.id)"
+          />
+        </li>
+      }
+    </ul>
+    @if (more().length > 0) {
+      <!-- "+N more": the rest opens by height and a fade (a one-row grid), not with a jump. -->
+      <div class="hl-group__reveal" animate.enter="hl-group__reveal--enter">
+        <ul class="hl-group__list hl-group__list--more">
+          @for (item of more(); track item.id) {
+            <li class="hl-group__item">
+              <ui-highlight-card
+                [text]="item.text"
+                [note]="item.note"
+                [noteLabel]="'highlights.item.note' | transloco"
+                [meta]="when(item)"
+                [quoteLabel]="quote(item)"
+                (selected)="opened.emit(item.id)"
+              />
+            </li>
+          }
+        </ul>
+      </div>
     }
-  </ul>
+  </div>
   @if (rest() > 0) {
-    <div class="hl-group__more">
-      <ui-button variant="ghost" size="sm" (click)="expandRequested.emit()">
-        {{ 'highlights.page.more' | transloco: { count: rest() } }}
-      </ui-button>
+    <div class="hl-group__more" animate.leave="hl-group__more--leave">
+      <div class="hl-group__more-inner">
+        <ui-button variant="ghost" size="sm" (click)="expandRequested.emit()">
+          {{ 'highlights.page.more' | transloco: { count: rest() } }}
+        </ui-button>
+      </div>
     </div>
   }
 </section>

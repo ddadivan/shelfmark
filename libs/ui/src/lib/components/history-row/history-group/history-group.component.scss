@@ -15,18 +15,13 @@
   color: var(--text-muted);
 }
 
-// The card: rows sit on it with a 2px gap and a line between them.
+// The quiet panel: rows sit on it with a 2px gap, no lines between them.
 .ui-history-group__list {
-  display: flex;
-  flex-direction: column;
-  gap: rem(2px);
-  padding: var(--space-1-5);
-  background: var(--surface);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
+  @include panel($rows: true);
 }
 
-// Shelf flat rows: the rows sit on the page, told apart by their hover only.
+// Shelf flat rows ("Recently opened" page): the rows sit on the page, told apart by their hover
+// only; no panel (author, Dec 3: the page stays as it was).
 :host(.ui-history-group--flat) {
   --ui-history-row-line: transparent;
   --ui-history-row-preview-width: #{rem(56px)};

@@ -31,10 +31,10 @@
   // A dragged subfolder held here goes to the top level (the tree sets the attribute, the drop look
   // is the tree rows').
   &[data-ui-tree-top-drop-active] {
+    @include drop-target;
+
     color: var(--accent-text);
-    background: var(--accent-bg);
     border-radius: var(--radius-sm);
-    box-shadow: inset 0 0 0 2px var(--accent);
   }
 }
 

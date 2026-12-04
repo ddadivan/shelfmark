@@ -24,6 +24,8 @@ import type { IconName } from '../icon/models/icon-name.type';
 import { SpinnerComponent } from '../spinner/spinner.component';
 import type { InputType } from './models/input-type.type';
 import { INPUT_TYPE } from './models/input-type.const';
+import { INPUT_VARIANT } from './models/input-variant.const';
+import type { InputVariant } from './models/input-variant.type';
 
 /**
  * Single-line text field in the shared field shell. Bind it to Signal Forms with
@@ -43,15 +45,25 @@ import { INPUT_TYPE } from './models/input-type.const';
   selector: 'ui-input',
   imports: [TooltipDirective, FieldShellComponent, IconComponent, SpinnerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'ui-input', '[class.ui-input--compact]': 'compact()' },
+  host: {
+    class: 'ui-input',
+    '[class.ui-input--compact]': 'compact()',
+    '[class.ui-input--search]': 'variant() === INPUT_VARIANT.Search',
+  },
   templateUrl: './input.component.html',
   styleUrl: './input.component.scss',
 })
 export class InputComponent extends UiFieldControl implements FormValueControl<string> {
   protected readonly INPUT_TYPE = INPUT_TYPE;
+  protected readonly INPUT_VARIANT = INPUT_VARIANT;
 
   readonly value = model('');
   readonly type = input<InputType>(INPUT_TYPE.Text);
+  /**
+   * `search` wears the look of the header search field (`search-field-vars`: grey fill, 48px,
+   * `radius-card`, hairline, 16px icon); use it for a page's own search with `type="search"`.
+   */
+  readonly variant = input<InputVariant>(INPUT_VARIANT.Field);
   readonly placeholder = input('');
   /** Leading icon; `search` fields default to the search icon. */
   readonly icon = input<IconName>();

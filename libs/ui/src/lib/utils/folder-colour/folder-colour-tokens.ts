@@ -7,7 +7,7 @@ const NAMES: readonly string[] = Object.values(FOLDER_COLOUR);
 /**
  * The CSS values of a folder colour for anything drawn in it besides the tile (#418: the folder
  * header band, the sidebar highlight, the folder chip): a built-in name gives its token pair
- * (`var(--folder-<name>)` on `var(--folder-<name>-bg)`), an own `#rrggbb` the shades of
+ * (`var(--folder-<name>)` on `var(--folder-<name>-bg)`, the open row's `var(--folder-<name>-open)`), an own `#rrggbb` the shades of
  * `folderColourShades` for both bases, picked by `light-dark()` from the page's `color-scheme`.
  * `null` for graphite (no colour was chosen, so nothing is tinted) and for anything unknown.
  */
@@ -16,13 +16,18 @@ export function folderColourTokens(colour: string): FolderColourTokens | null {
     return null;
   }
   if (NAMES.includes(colour)) {
-    return { ink: `var(--folder-${colour})`, tint: `var(--folder-${colour}-bg)` };
+    return {
+      ink: `var(--folder-${colour})`,
+      tint: `var(--folder-${colour}-bg)`,
+      open: `var(--folder-${colour}-open)`,
+    };
   }
   const shades = folderColourShades(colour);
   return shades
     ? {
         ink: `light-dark(${shades.light.glyph}, ${shades.dark.glyph})`,
         tint: `light-dark(${shades.light.tile}, ${shades.dark.tile})`,
+        open: `light-dark(${shades.light.open}, ${shades.dark.open})`,
       }
     : null;
 }

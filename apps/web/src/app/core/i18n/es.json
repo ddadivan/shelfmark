@@ -253,9 +253,12 @@
         "searchLabel": "Buscar carpetas",
         "noResults": "No se encontraron carpetas",
         "create": "Crear la carpeta «{name}»",
+        "newRow": "Nueva carpeta",
+        "newPlaceholder": "Nombre de la nueva carpeta",
         "newBadge": "Nueva",
         "notCreated": "No se pudo crear la carpeta «{{name}}»",
-        "notCreatedDetail": "El enlace se guardó sin carpeta."
+        "notCreatedDetail": "El enlace se guardó sin carpeta.",
+        "notCreatedDetailMany": "Los enlaces se guardaron sin carpeta."
       },
       "tags": {
         "label": "Etiquetas",
@@ -316,8 +319,7 @@
       },
       "goes": {
         "lead": "Va a",
-        "rule": "regla para {{domain}}",
-        "change": "Cambiar"
+        "rule": "regla para {{domain}}"
       },
       "extras": {
         "remind": "Recuérdamelo…",
@@ -517,12 +519,25 @@
       "selectAll": "Seleccionar todo",
       "selectedCount": "{{selected}} de {{total}} seleccionados",
       "listLabel": "Enlaces pegados",
+      "skippedLines": {
+        "one": "{{count}} línea de texto no tiene enlace y no se guarda.",
+        "many": "{{count}} líneas de texto no tienen enlaces y no se guardan.",
+        "other": "{{count}} líneas de texto no tienen enlaces y no se guardan."
+      },
+      "skippedMore": {
+        "one": "…y {{count}} línea más",
+        "many": "…y {{count}} líneas más",
+        "other": "…y {{count}} líneas más"
+      },
+      "skippedCheck": "Revísalas si falta algún enlace.",
+      "skippedShowAll": "Mostrar las {{count}}",
+      "skippedShowFewer": "Mostrar menos",
+      "skippedLabel": "Líneas sin enlace",
       "row": {
         "loading": "Cargando vista previa",
         "alreadySaved": "Ya guardado",
         "remove": "Quitar {{title}}",
-        "quoted": "«{{text}}»",
-        "skipped": "No es un enlace, omitido"
+        "quoted": "«{{text}}»"
       },
       "overflow": {
         "one": "Se dejó fuera {{count}} enlace más: hasta {{max}} enlaces a la vez. Un archivo de marcadores va por Importar en Cuenta › Tus datos.",
@@ -894,6 +909,20 @@
         "pinned": "Mostrar u ocultar fijados",
         "folders": "Mostrar u ocultar carpetas",
         "tags": "Mostrar u ocultar etiquetas"
+      },
+      "folderDrag": {
+        "noDrop": {
+          "all": "No se puede soltar aquí — una carpeta no puede ir en «Todos los enlaces»",
+          "unsorted": "No se puede soltar aquí — «Sin carpeta» guarda enlaces sin carpeta, no carpetas",
+          "favorites": "No se puede soltar aquí — Favoritos guarda enlaces con estrella, no carpetas",
+          "highlights": "No se puede soltar aquí — Resaltados reúne pasajes, no carpetas",
+          "recent": "No se puede soltar aquí — «Abiertos recientemente» lista enlaces, no carpetas",
+          "reminders": "No se puede soltar aquí — Hoy y Recordatorios listan enlaces, no carpetas",
+          "trash": "No se puede soltar aquí — usa Eliminar para mover una carpeta a la papelera",
+          "pinned": "No se puede soltar aquí — fija una carpeta desde su menú",
+          "inside": "No se puede soltar aquí — una carpeta no puede ir dentro de su propia subcarpeta",
+          "outside": "No se puede soltar aquí — suelta la carpeta sobre otra carpeta, o sobre «Carpetas» para llevarla al nivel superior"
+        }
       }
     },
     "searchHint": "Busca en tus enlaces",
@@ -949,7 +978,9 @@
       "noResults": "No se encontraron carpetas",
       "action": "Mover",
       "failed": "No se pudo mover la carpeta",
-      "failedDetail": "Ha vuelto a donde estaba"
+      "failedDetail": "Ha vuelto a donde estaba",
+      "placeFailed": "Carpeta movida, pero no se guardó su posición",
+      "placeFailedDetail": "Está al final de la carpeta"
     },
     "delete": {
       "title": "¿Eliminar la carpeta «{{name}}»?",

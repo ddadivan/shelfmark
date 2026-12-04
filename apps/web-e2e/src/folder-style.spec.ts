@@ -196,7 +196,7 @@ test.describe('folder style and pins (mock API)', () => {
     });
 
   /**
-   * The line is drawn (2px), centred on the row's background left to right (±1px) and in the gap
+   * The line is drawn (2px), from the row's glyph (the row's start when it has none) to the row's end (±1px) and in the gap
    * at `gapY` (±1.5px: half the 1px gap plus rounding).
    */
   async function expectLine(list: Locator, row: Locator, gapY: number): Promise<void> {
@@ -207,8 +207,13 @@ test.describe('folder style and pins (mock API)', () => {
       throw new Error('no reorder line or row box');
     }
     expect(line.height).toBeCloseTo(2, 1);
-    expect(Math.abs(line.left + line.width / 2 - (box.x + box.width / 2))).toBeLessThanOrEqual(1);
-    expect(Math.abs(line.width - box.width)).toBeLessThanOrEqual(1);
+    // A tree row's line starts under its folder glyph (the level it lands at) and ends at the row's
+    // end; any other row (Pinned) has it edge to edge.
+    const glyphs = row.locator('.ui-tree__folder');
+    const glyph = (await glyphs.count()) > 0 ? await glyphs.first().boundingBox() : null;
+    const start = glyph?.x ?? box.x;
+    expect(Math.abs(line.left - start)).toBeLessThanOrEqual(1);
+    expect(Math.abs(line.left + line.width - (box.x + box.width))).toBeLessThanOrEqual(1);
     expect(Math.abs(line.top + line.height / 2 - gapY)).toBeLessThanOrEqual(1.5);
   }
 
@@ -248,6 +253,8 @@ test.describe('folder style and pins (mock API)', () => {
     }
     const url = page.url();
     const tagsTop = await sidebarTagsTop(page);
+    const glyphBefore = await notes.locator('.ui-tree__folder').boundingBox();
+    const nameBefore = await notes.locator('.ui-tree__name').boundingBox();
     await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
     await page.mouse.down();
     await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2 - 8, { steps: 4 });
@@ -259,6 +266,19 @@ test.describe('folder style and pins (mock API)', () => {
     await expect(slot).toContainText(NOTES);
     expect((await slot.boundingBox())?.y).toBeCloseTo(from.y, 0);
     expect((await slot.boundingBox())?.height).toBeCloseTo(from.height, 0);
+    // The ghost is the row itself: its glyph and name sit at the same x and y, and it is not faint.
+    const ghost = slot.locator('.ui-tree__row');
+    expect((await ghost.boundingBox())?.height).toBeCloseTo(from.height, 0);
+    expect((await ghost.boundingBox())?.x).toBeCloseTo(from.x, 0);
+    const glyphGhost = await slot.locator('.ui-tree__folder').boundingBox();
+    const nameGhost = await slot.locator('.ui-tree__name').boundingBox();
+    expect(glyphGhost?.x).toBeCloseTo(glyphBefore?.x ?? -1, 0);
+    expect(glyphGhost?.y).toBeCloseTo(glyphBefore?.y ?? -1, 0);
+    expect(nameGhost?.x).toBeCloseTo(nameBefore?.x ?? -1, 0);
+    const opacity = await ghost.evaluate((el) =>
+      Number(el.ownerDocument.defaultView?.getComputedStyle(el).opacity),
+    );
+    expect(opacity).toBeGreaterThanOrEqual(0.7);
     expect((await reading.boundingBox())?.y).toBeCloseTo(to.y, 0);
     await expectLine(folderList(page), reading, to.y);
     await expectStill(page, tagsTop);
@@ -309,6 +329,38 @@ test.describe('folder style and pins (mock API)', () => {
 
     await expect(pinnedItems(page).first()).toContainText(NOTES);
     expect(await dropLine(pinnedList(page))).toBeNull();
+  });
+
+  test('a pinned item dragged with a sideways offset still reorders (no axis lock)', async ({
+    page,
+  }) => {
+    test.skip(isCompact(page), 'the touch drag has its own test below');
+    await createNotes(page);
+    await pickFolderMenuItem(page, READING, 'Pin to sidebar');
+    await pickFolderMenuItem(page, NOTES, 'Pin to sidebar');
+    await expect(pinnedItems(page)).toHaveCount(2);
+    await settled(page);
+
+    const from = (await pinnedItems(page).first().boundingBox())!;
+    const to = (await pinnedItems(page).nth(1).boundingBox())!;
+    const startX = from.x + 20;
+    await page.mouse.move(startX, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(startX, from.y + from.height / 2 + 8, { steps: 4 });
+    // Down to the second row and 120px to the right at the same time.
+    await page.mouse.move(startX + 120, to.y + to.height - 2, { steps: 10 });
+    const preview = page.locator('.cdk-drag-preview');
+    await expect(preview).toBeVisible();
+    expect((await preview.boundingBox())!.x).toBeGreaterThan(startX + 60);
+    // The rows hold still and the line shows where it lands.
+    expect((await pinnedItems(page).filter({ hasText: NOTES }).boundingBox())?.y).toBeCloseTo(
+      to.y,
+      0,
+    );
+    await page.mouse.up();
+
+    await expect(pinnedItems(page).first()).toContainText(NOTES);
+    await expect(pinnedItems(page).nth(1)).toContainText(READING);
   });
 
   /** Centre of a locator's box. */

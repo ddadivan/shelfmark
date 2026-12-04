@@ -1,7 +1,7 @@
 @use 'ui' as *;
 
 // Shelf Revisit: one centred column (880px), groups 24px apart, each a 18px heading with a muted
-// count, rows in a hairline panel, the forgotten links as cards.
+// count, rows in a quiet panel, the forgotten links as cards.
 :host {
   display: flex;
   flex: 1 0 auto;
@@ -68,18 +68,10 @@
 }
 
 .revisit__panel {
-  display: flex;
-  flex-direction: column;
-  padding: 0;
+  @include panel($rows: true);
+
   margin: 0;
   list-style: none;
-  background: var(--surface);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-
-  > li + li {
-    border-block-start: 1px solid var(--sep);
-  }
 }
 
 .revisit__meta {

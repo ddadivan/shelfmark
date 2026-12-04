@@ -8,27 +8,25 @@
   color: var(--text);
 }
 
-// Notebook / Highlights page entry: a divider below; the one in focus in the article is filled.
+// Notebook / Highlights page entry: told apart by room, no divider; the one in focus in the
+// article is filled.
 :host(.ui-highlight-card--item) {
   padding-block: var(--space-3);
-  border-block-end: 1px solid var(--sep);
 
   &.ui-highlight-card--active {
     padding-inline: var(--space-3);
     margin-inline: calc(var(--space-3) * -1);
     background: var(--surface-hover);
-    border-block-end-color: transparent;
     border-radius: var(--radius-md);
   }
 }
 
-// Revisit: a boxed card.
+// Revisit: a card of the quiet panel look (card fill, no edge).
 :host(.ui-highlight-card--card) {
+  @include panel;
+
   gap: var(--space-3);
   padding: var(--space-4);
-  background: var(--surface);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-card);
 }
 
 // The shared page: a larger passage between dividers, no controls.

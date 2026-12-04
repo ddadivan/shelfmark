@@ -3,7 +3,8 @@
 // Drag and drop (a mouse at once, a finger after a short rest, #315): the folder tree's look. The
 // rows hold still and the list's reorder line marks where the row lands (`reorder-drop-line`).
 // CDK's sort offsets (inline transforms) are removed after each sort step (`holdRowsStill`), so
-// its placeholder stays where the row was as a faint ghost of it: one row tall, the section keeps
+// its placeholder stays where the row was as a ghost of it (the row's own metrics at 0.7 opacity
+// on a quiet fill, like the folder tree's, author Dec 3: the faint 0.45 ghost read as shrunk): one row tall, the section keeps
 // its height and nothing below moves.
 
 .pinned__drop-slot {
@@ -19,7 +20,10 @@
   font-size: var(--font-size-secondary);
   line-height: rem(20px);
   color: var(--text-muted);
-  opacity: 0.45;
+  pointer-events: none;
+  background: var(--fill);
+  border-radius: var(--radius-sm);
+  opacity: 0.7;
 
   @include compact {
     min-height: rem(44px);
@@ -43,7 +47,9 @@
   max-width: rem(240px);
   min-height: rem(36px);
   padding-inline: var(--space-2-5) rem(14px);
-  font-size: var(--font-size-label);
+
+  // The row's own type (secondary, like the tree's card), not a smaller label.
+  font-size: var(--font-size-secondary);
   font-weight: 500;
   line-height: rem(20px);
   color: var(--text);
@@ -57,12 +63,11 @@
   }
 }
 
-// A dragged link over a pinned folder: the tree's drop look (sage fill, 2px ring, "Move here"
-// instead of the count). The row keeps its height.
+// A dragged link over a pinned folder: the tree's drop look (`drop-target`: quiet fill and soft ring,
+// "Move here" instead of the count). The row keeps its height.
 .pinned__item--drop,
 .pinned__item--drop:hover {
-  background: var(--accent-bg);
-  box-shadow: inset 0 0 0 2px var(--accent);
+  @include drop-target;
 
   .pinned__link {
     font-weight: 500;
@@ -81,6 +86,18 @@
   white-space: nowrap;
   background: var(--surface);
   border-radius: var(--radius-full);
+}
+
+// A folder row of the tree over the section: no-drop cursor on the list and its rows (the rows dim
+// with `pinned__item--no-drop`); the heading and its toggle keep their own cursor.
+.pinned--folder-drag .pinned__list,
+.pinned--folder-drag .pinned__list * {
+  cursor: no-drop;
+}
+
+.pinned--folder-drag .pinned__actions {
+  pointer-events: none;
+  opacity: 0;
 }
 
 // A pinned link cannot take a link: muted, no-drop cursor, never the highlight.

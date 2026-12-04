@@ -253,9 +253,12 @@
         "searchLabel": "Pesquisar pastas",
         "noResults": "Nenhuma pasta encontrada",
         "create": "Criar a pasta “{name}”",
+        "newRow": "Nova pasta",
+        "newPlaceholder": "Nome da nova pasta",
         "newBadge": "Nova",
         "notCreated": "Não foi possível criar a pasta “{{name}}”",
-        "notCreatedDetail": "O link foi salvo sem pasta."
+        "notCreatedDetail": "O link foi salvo sem pasta.",
+        "notCreatedDetailMany": "Os links foram salvos sem pasta."
       },
       "tags": {
         "label": "Tags",
@@ -316,8 +319,7 @@
       },
       "goes": {
         "lead": "Vai para",
-        "rule": "regra para {{domain}}",
-        "change": "Alterar"
+        "rule": "regra para {{domain}}"
       },
       "extras": {
         "remind": "Lembrar-me…",
@@ -517,12 +519,25 @@
       "selectAll": "Selecionar tudo",
       "selectedCount": "{{selected}} de {{total}} selecionados",
       "listLabel": "Links colados",
+      "skippedLines": {
+        "one": "{{count}} linha de texto não tem link e não é salva.",
+        "many": "{{count}} linhas de texto não têm links e não são salvas.",
+        "other": "{{count}} linhas de texto não têm links e não são salvas."
+      },
+      "skippedMore": {
+        "one": "…e mais {{count}} linha",
+        "many": "…e mais {{count}} linhas",
+        "other": "…e mais {{count}} linhas"
+      },
+      "skippedCheck": "Confira se falta algum link.",
+      "skippedShowAll": "Mostrar todas as {{count}}",
+      "skippedShowFewer": "Mostrar menos",
+      "skippedLabel": "Linhas sem link",
       "row": {
         "loading": "Carregando prévia",
         "alreadySaved": "Já salvo",
         "remove": "Remover {{title}}",
-        "quoted": "“{{text}}”",
-        "skipped": "Não é um link, ignorado"
+        "quoted": "“{{text}}”"
       },
       "overflow": {
         "one": "{{count}} link a mais ficou de fora: no máximo {{max}} links por vez. Um arquivo de favoritos vai por Importar em Conta › Seus dados.",
@@ -894,6 +909,20 @@
         "pinned": "Mostrar ou ocultar fixados",
         "folders": "Mostrar ou ocultar pastas",
         "tags": "Mostrar ou ocultar tags"
+      },
+      "folderDrag": {
+        "noDrop": {
+          "all": "Não dá para soltar aqui — uma pasta não pode ir em «Todos os links»",
+          "unsorted": "Não dá para soltar aqui — «Sem pasta» guarda links sem pasta, não pastas",
+          "favorites": "Não dá para soltar aqui — Favoritos guarda links com estrela, não pastas",
+          "highlights": "Não dá para soltar aqui — Destaques reúne trechos, não pastas",
+          "recent": "Não dá para soltar aqui — «Abertos recentemente» lista links, não pastas",
+          "reminders": "Não dá para soltar aqui — Hoje e Lembretes listam links, não pastas",
+          "trash": "Não dá para soltar aqui — use Excluir para mover uma pasta para a lixeira",
+          "pinned": "Não dá para soltar aqui — fixe uma pasta pelo menu dela",
+          "inside": "Não dá para soltar aqui — uma pasta não pode ir dentro da própria subpasta",
+          "outside": "Não dá para soltar aqui — solte a pasta sobre outra pasta, ou sobre «Pastas» para movê-la ao topo"
+        }
       }
     },
     "searchHint": "Pesquise seus links",
@@ -949,7 +978,9 @@
       "noResults": "Nenhuma pasta encontrada",
       "action": "Mover",
       "failed": "Não foi possível mover a pasta",
-      "failedDetail": "Ela voltou para onde estava"
+      "failedDetail": "Ela voltou para onde estava",
+      "placeFailed": "Pasta movida, mas a posição não foi salva",
+      "placeFailedDetail": "Ela está no fim da pasta"
     },
     "delete": {
       "title": "Excluir a pasta “{{name}}”?",

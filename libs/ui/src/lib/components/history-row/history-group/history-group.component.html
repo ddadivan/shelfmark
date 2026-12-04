@@ -3,6 +3,8 @@
 } @else {
   <h2 class="ui-history-group__title" [id]="titleId">{{ title() }}</h2>
 }
-<div class="ui-history-group__list" role="list">
+<!-- A card (not flat) glides its own highlight; flat rows sit on the page, whose list container
+     glides across the groups (`uiFluidHover` with the row selector there). -->
+<div class="ui-history-group__list" role="list" [uiFluidHover]="flat() ? '' : 'ui-history-row'">
   <ng-content />
 </div>

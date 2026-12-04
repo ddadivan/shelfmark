@@ -53,7 +53,7 @@
       {{ 'revisit.due.title' | transloco }}
       <small class="revisit__count">{{ revisit.due().length }}</small>
     </h2>
-    <ul class="revisit__panel">
+    <ul class="revisit__panel" [uiFluidHover]="'ui-list-item'">
       @for (link of revisit.due(); track link.id) {
       <li>
         <ui-list-item
@@ -115,7 +115,7 @@
       {{ 'revisit.continue.title' | transloco }}
       <small class="revisit__count">{{ revisit.continueReading().length }}</small>
     </h2>
-    <ul class="revisit__panel">
+    <ul class="revisit__panel" [uiFluidHover]="'ui-list-item'">
       @for (item of revisit.continueReading(); track item.link.id) {
       <li>
         <ui-list-item

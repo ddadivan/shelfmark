@@ -8,9 +8,16 @@
 // or a plain row stays as it is. Tints are the tile colours, so the text keeps 4.5:1 on both bases.
 // - at rest: a soft tint of the folder colour, also when the folder is not open;
 // - hover and keyboard focus (`$focus`): a slightly stronger tint of the same colour, never the grey hover;
-// - open (`$current`, the selector suffix of the open row): the full tint, plain text colour, bolder text.
-@mixin folder-highlight($current: '[aria-current]', $focus: ':focus-visible') {
-  &[data-ui-folder-colour][data-ui-folder-highlight] {
+// - open (`$current`, the selector suffix of the open row): the folder's own "open" tone
+//   `--ui-folder-open` (`--folder-<name>-open`: a cleaner, more saturated pastel of the same hue in
+//   light, the tile deepened with 6% of the ink in dark; author, Dec 3), 8% of the ink deeper on hover
+//   and focus (in oklch); plain text colour, bolder text. A coloured open row that is NOT highlighted
+//   wears the same open tone (its text weight stays the row's own);
+//   the bar of `open-row-bar` marks it (no outline: author, Dec 3).
+// `$except` (a `:not(...)` selector) keeps all of it off a row in another state, e.g. a drop target
+// (`drop-target` must win over the tint, hover and open rows).
+@mixin folder-highlight($current: '[aria-current]', $focus: ':focus-visible', $except: '') {
+  &[data-ui-folder-colour][data-ui-folder-highlight]#{$except} {
     background: color-mix(in srgb, var(--ui-folder-tint) 55%, transparent);
 
     @include hover {
@@ -22,26 +29,56 @@
     }
   }
 
-  &#{$current}[data-ui-folder-colour][data-ui-folder-highlight] {
-    font-weight: 600;
-    color: var(--text);
-    background: var(--ui-folder-tint);
+  // Highlighted or not, an open coloured row wears its open tone. With no `$current` (the style
+  // dialog's preview row, always "open") only the highlighted row does.
+  $open-selector: if(
+    $current == '',
+    '&[data-ui-folder-colour][data-ui-folder-highlight]#{$except}',
+    '&#{$current}[data-ui-folder-colour]#{$except}'
+  );
 
-    // The open row must stand out from the other highlighted rows (author, Nov 26: with several
-    // tinted rows it was unclear which one is open): a hairline in the folder's own colour.
-    // Half see-through (author, Nov 26: the full ink was too strong).
-    // The focus ring wins while the row has keyboard focus.
-    &:not(#{$focus}) {
-      outline: 1px solid color-mix(in srgb, var(--ui-folder-ink) 25%, transparent);
-      outline-offset: -1px;
-    }
+  #{$open-selector} {
+    background: var(--ui-folder-open);
 
     @include hover {
-      background: color-mix(in srgb, var(--ui-folder-tint) 85%, var(--ui-folder-ink));
+      background: color-mix(in oklch, var(--ui-folder-open), var(--ui-folder-ink) 8%);
     }
 
     &#{$focus} {
-      background: color-mix(in srgb, var(--ui-folder-tint) 85%, var(--ui-folder-ink));
+      background: color-mix(in oklch, var(--ui-folder-open), var(--ui-folder-ink) 8%);
     }
+  }
+
+  &#{$current}[data-ui-folder-colour][data-ui-folder-highlight]#{$except} {
+    font-weight: 600;
+    color: var(--text);
+  }
+}
+
+// The mark of the open row (author, Dec 3, option B): a 3px rounded bar at the row's inline start in
+// `--text`, in the folder ink on a highlighted row, next to the row's own fill. It sits 4px inside
+// the row, so the panel edge and the keyboard focus ring (2px, inside) never cut it, it is static
+// (no transition, nothing to jump under the gliding hover) and the row must be `position: relative`.
+// `$only-highlighted` draws it only on a highlighted row (the folder settings preview).
+@mixin open-row-bar($current: '[aria-current]', $only-highlighted: false) {
+  $selector: if(
+    $only-highlighted,
+    '#{$current}[data-ui-folder-colour][data-ui-folder-highlight]',
+    $current
+  );
+
+  &#{$selector}::before {
+    position: absolute;
+    inset-block: rem(8px);
+    inset-inline-start: rem(4px);
+    inline-size: rem(3px);
+    pointer-events: none;
+    content: '';
+    background: var(--text);
+    border-radius: var(--radius-full);
+  }
+
+  &#{$current}[data-ui-folder-colour][data-ui-folder-highlight]::before {
+    background: var(--ui-folder-ink);
   }
 }

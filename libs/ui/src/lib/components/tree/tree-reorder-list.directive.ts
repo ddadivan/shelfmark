@@ -2,11 +2,7 @@ import { DragDrop, type DragRef, type DropListRef } from '@angular/cdk/drag-drop
 import { DestroyRef, Directive, ElementRef, inject, output, signal } from '@angular/core';
 import type { TreePoint } from './models/tree-point.interface';
 import type { TreeReorderDrop } from './models/tree-reorder-drop.interface';
-import {
-  holdRowsStill,
-  reorderDropLine,
-  setReorderDropLine,
-} from '../../utils/reorder-drop-line/reorder-drop-line';
+import { holdRowsStill } from '../../utils/reorder-drop-line/reorder-drop-line';
 
 /** One registered row of a sibling list. */
 interface TreeReorderEntry {
@@ -39,8 +35,10 @@ function scrollableParents(element: HTMLElement): HTMLElement[] {
  * One sibling list of `ui-tree` (the top level or one folder's group) as a CDK drop list. The
  * rows are registered by `uiTreeReorderItem` with an explicit list reference: the tree renders
  * its levels from one recursive template, where DI cannot reach the enclosing list. Lists are
- * never connected, so a row only moves among its siblings. While a row drags the rows stay where
- * they are and the list draws the reorder line where it would land (#315). Internal to `ui-tree`.
+ * never connected and CDK only supplies the drag mechanics (preview, touch delay, autoscroll,
+ * pointer position); where a row lands is decided by the tree from the pointer (`resolveMoveTarget`),
+ * not from CDK's sorted index. While a row drags the rows stay where they are (#315). Internal to
+ * `ui-tree`.
  */
 @Directive({
   selector: '[uiTreeReorderList]',
@@ -62,7 +60,6 @@ export class TreeReorderListDirective {
 
   constructor() {
     this.ref.withOrientation('vertical');
-    this.ref.lockAxis = 'y';
     const started = this.ref.beforeStarted.subscribe(() => {
       this.sync();
       this.ref.withScrollableParents(scrollableParents(this.element));
@@ -72,18 +69,13 @@ export class TreeReorderListDirective {
         this.started.emit(entry.id());
       }
     });
-    const sorted = this.ref.sorted.subscribe((event) => this.drawLine(event.currentIndex));
+    // CDK still sorts in its model and slides the rows with inline transforms: undo them.
+    const sorted = this.ref.sorted.subscribe(() => this.holdStill());
     const dropped = this.ref.dropped.subscribe((event) => {
       this.sorting.set(false);
-      setReorderDropLine(this.element, null);
       const entry = [...this.entries].find((candidate) => candidate.ref === event.item);
       if (entry) {
-        this.dropped.emit({
-          id: entry.id(),
-          previousIndex: event.previousIndex,
-          currentIndex: event.currentIndex,
-          point: event.dropPoint,
-        });
+        this.dropped.emit({ id: entry.id(), point: event.dropPoint });
       }
     });
     inject(DestroyRef).onDestroy(() => {
@@ -104,29 +96,15 @@ export class TreeReorderListDirective {
     this.sync();
   }
 
-  /** The line before or after the row now at `index` (CDK's place), with the rows as they stand. */
-  private drawLine(index: number): void {
+  /** Keeps the rows and CDK's placeholder where they are (the tree draws the drop indicator). */
+  private holdStill(): void {
     const dragged = [...this.entries].find((entry) => entry.ref.isDragging());
     if (!dragged) {
       return;
     }
-    // The dragged row itself is out of the list (CDK parks it): its placeholder holds its place.
     const placeholder = dragged.ref.getPlaceholderElement();
-    const items = inDomOrder(
-      [...this.entries]
-        .filter((entry) => entry.enabled())
-        .map((entry) => (entry === dragged ? placeholder : entry.element)),
-    );
-    holdRowsStill(items);
-    setReorderDropLine(
-      this.element,
-      reorderDropLine(
-        this.element,
-        items,
-        placeholder,
-        index,
-        (item) => item.querySelector<HTMLElement>(':scope > .ui-tree__row') ?? item,
-      ),
+    holdRowsStill(
+      [...this.entries].map((entry) => (entry === dragged ? placeholder : entry.element)),
     );
   }
 

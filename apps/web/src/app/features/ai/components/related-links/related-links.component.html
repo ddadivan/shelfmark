@@ -12,7 +12,7 @@
     <span class="related-links__count" aria-hidden="true" [attr.data-count]="rows().length"></span>
   </ui-button>
   <ui-popover #popover class="related-links__popover" [heading]="'ai.related.title' | transloco">
-    <ul class="related-links__list">
+    <ul class="related-links__list" [uiFluidHover]="'ui-list-item'">
       @for (row of rows(); track row.link.id) {
         <li>
           <ui-list-item compact (activated)="choose(row.link, popover)">

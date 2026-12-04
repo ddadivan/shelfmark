@@ -19,6 +19,34 @@
   padding: 0;
   margin: 0;
   list-style: none;
+
+  // The row is as wide as the active card's fill (the card's own inline padding and negative
+  // margin), so the glide highlight (`uiFluidHover` on the scroll area) has room around the text.
+  > li {
+    padding-inline: var(--space-3);
+    margin-inline: calc(var(--space-3) * -1);
+    border-radius: var(--radius-md);
+
+    @include hover {
+      background: var(--ui-row-hover, var(--surface-hover));
+    }
+  }
+
+  // The notebook is not a panel: a divider stays between the cards, in the middle of 16px of room,
+  // so a hovered or active card's rounded fill never touches the line.
+  > li + li {
+    position: relative;
+    margin-block-start: var(--space-4);
+
+    &::before {
+      position: absolute;
+      inset-block-start: calc(var(--space-2) * -1 - #{rem(1px)});
+      inset-inline: 0;
+      pointer-events: none;
+      content: '';
+      border-block-start: 1px solid var(--sep);
+    }
+  }
 }
 
 .notebook-highlights__orphans {

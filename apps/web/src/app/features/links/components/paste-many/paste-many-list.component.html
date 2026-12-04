@@ -45,7 +45,11 @@
         />
       }
 
-      <ul class="paste-many__list" [attr.aria-label]="'links.many.listLabel' | transloco">
+      <ul
+        class="paste-many__list"
+        [uiFluidHover]="'.paste-many__row'"
+        [attr.aria-label]="'links.many.listLabel' | transloco"
+      >
         @for (view of views(); track view.row.key) {
           <li class="paste-many__row" [class.paste-many__row--off]="!view.checked">
             <ui-checkbox
@@ -84,15 +88,68 @@
             />
           </li>
         }
-        @for (text of paste().skipped; track $index) {
-          <li class="paste-many__row paste-many__row--skipped">
-            <span class="paste-many__skipped-text">{{
-              'links.many.row.quoted' | transloco: { text: text }
-            }}</span>
-            <span class="paste-many__meta">{{ 'links.many.row.skipped' | transloco }}</span>
-          </li>
-        }
       </ul>
+
+      @if (paste().skippedCount > 0) {
+        <ui-notice class="paste-many__skipped" multiline>
+          <p class="paste-many__skipped-summary">
+            <strong>{{
+              pluralKey('links.many.skippedLines', paste().skippedCount)
+                | transloco: { count: paste().skippedCount }
+            }}</strong>
+            {{ 'links.many.skippedCheck' | transloco }}
+          </p>
+          <!-- Only the sentence above is the live status: the lines and the toggle are not re-read
+            each time "Show all" changes them. -->
+          <div aria-live="off">
+            <ul class="paste-many__skipped-list">
+              @for (text of skippedFirst(); track $index) {
+                <li class="paste-many__skipped-text">
+                  {{ 'links.many.row.quoted' | transloco: { text: text } }}
+                </li>
+              }
+            </ul>
+            @if (skippedRest().length > 0) {
+              <div class="paste-many__skipped-rest" [class.is-open]="skippedOpen()">
+                <ul
+                  class="paste-many__skipped-list paste-many__skipped-scroll"
+                  #skippedScroll
+                  [id]="skippedId"
+                  [attr.tabindex]="skippedScrolls() ? 0 : null"
+                  [attr.aria-label]="'links.many.skippedLabel' | transloco"
+                >
+                  @for (text of skippedRest(); track $index) {
+                    <li class="paste-many__skipped-text">
+                      {{ 'links.many.row.quoted' | transloco: { text: text } }}
+                    </li>
+                  }
+                  @if (skippedMore() > 0) {
+                    <li class="paste-many__skipped-text">
+                      {{
+                        pluralKey('links.many.skippedMore', skippedMore())
+                          | transloco: { count: skippedMore() }
+                      }}
+                    </li>
+                  }
+                </ul>
+              </div>
+              <ui-button
+                class="paste-many__skipped-toggle"
+                disclosure
+                [variant]="BUTTON_VARIANT.Ghost"
+                [size]="BUTTON_SIZE.Sm"
+                [ariaExpanded]="skippedOpen()"
+                [ariaControls]="skippedId"
+                (click)="skippedOpen.set(!skippedOpen())"
+                >{{
+                  (skippedOpen() ? 'links.many.skippedShowFewer' : 'links.many.skippedShowAll')
+                    | transloco: { count: paste().skippedCount }
+                }}</ui-button
+              >
+            }
+          </div>
+        </ui-notice>
+      }
 
       @if (paste().overflow > 0) {
         <ui-notice>{{
@@ -108,8 +165,13 @@
           [emptyLabel]="'links.add.folder.unsorted' | transloco"
           [searchLabel]="'links.add.folder.searchLabel' | transloco"
           [noResultsLabel]="'links.add.folder.noResults' | transloco"
+          [createLabel]="'links.add.folder.create' | transloco"
+          [createHint]="'links.add.folder.newRow' | transloco"
+          [createPlaceholder]="'links.add.folder.newPlaceholder' | transloco"
+          [createButton]="'links.add.folder.newRow' | transloco"
           searchable
           [formField]="form.folderId"
+          (created)="onFolderCreated($event)"
         />
         <ui-tag-input
           [label]="'links.many.tags' | transloco"

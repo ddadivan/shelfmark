@@ -24,12 +24,15 @@ describe('PanelComponent', () => {
     expect(panel?.querySelector('p')?.textContent).toBe('Body');
   });
 
-  it('is a column surface with the card shadow and large radius, from tokens', () => {
+  it('is a column quiet panel (card fill, card radius, no edge, no shadow), from tokens', () => {
     const css = compileScss('lib/components/panel/panel.component.scss');
     expect(css).toContain('flex-direction: column');
-    expect(css).toContain('background: var(--surface)');
-    expect(css).toContain('box-shadow: var(--shadow-card)');
-    expect(css).toContain('border-radius: var(--radius-lg)');
+    expect(css).toContain('background: var(--panel)');
+    expect(css).toContain('border-radius: var(--radius-card)');
+    expect(css).toContain('box-shadow: none');
+    expect(css).toContain('border: 0');
+    expect(css).toContain('--surface-hover: var(--panel-hover)');
+    expect(css).not.toContain('shadow-card');
     expect(css).toContain('padding: var(--space-6)');
     expect(css).toContain('gap: var(--space-4)');
   });

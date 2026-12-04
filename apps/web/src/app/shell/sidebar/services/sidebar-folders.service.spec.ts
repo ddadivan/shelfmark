@@ -109,7 +109,13 @@ describe('SidebarFoldersService', () => {
     const { service, actions } = setup();
     service.moveInto({ node: { id: 'f1', name: 'x' }, parentId: 'f2' });
     service.moveInto({ node: { id: 'f1', name: 'x' }, parentId: null });
-    expect(actions.moveInto).toHaveBeenNthCalledWith(1, 'f1', 'f2');
-    expect(actions.moveInto).toHaveBeenNthCalledWith(2, 'f1', null);
+    expect(actions.moveInto).toHaveBeenNthCalledWith(1, 'f1', 'f2', undefined);
+    expect(actions.moveInto).toHaveBeenNthCalledWith(2, 'f1', null, undefined);
+  });
+
+  it('passes the place a dropped folder asked for between the rows of another parent', () => {
+    const { service, actions } = setup();
+    service.moveInto({ node: { id: 'f1', name: 'x' }, parentId: 'f2', index: 1 });
+    expect(actions.moveInto).toHaveBeenCalledWith('f1', 'f2', 1);
   });
 });

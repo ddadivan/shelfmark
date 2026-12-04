@@ -208,9 +208,7 @@
   --ui-list-item-checked-radius: 0;
 }
 
-// Headline rows touch, only the 1px divider runs between them: the bridge covers just that line,
-// so the side edges of a merged group's ring run on unbroken.
+// Headline rows touch (no divider runs between them), so a merged group's ring needs no bridge.
 .library__rows--headlines > .library__item::before {
-  inset-block-start: rem(-1px);
-  block-size: rem(1px);
+  display: none;
 }

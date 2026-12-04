@@ -34,7 +34,7 @@ const SKELETON_COUNT = 4;
  * links of that folder (or Unsorted) as read-only cards. A card opens on click and can be dragged
  * to the left half or the sidebar, one link at a time; it has no checkbox and no menu, because
  * those work on the left feed (ADR 0044). The half is a drop target (`data-link-drop-folder`): a
- * dragged link over it shows an accent ring and "Move here". Page-scoped state lives in
+ * dragged link over it shows the quiet drop fill and "Move here". Page-scoped state lives in
  * `SplitViewService` and `SplitFeedStore`.
  */
 @Component({

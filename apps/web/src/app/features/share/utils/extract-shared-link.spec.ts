@@ -43,6 +43,17 @@ describe('extractSharedLink', () => {
     expect(extractSharedLink({ text: '//example.com/a' }).url).toBeNull();
   });
 
+  it('finds a URL glued to the end of a sentence, but not one hanging off a word or a scheme', () => {
+    expect(extractSharedLink({ text: 'React Native.https://libraries.dev' }).url).toBe(
+      'https://libraries.dev/',
+    );
+    expect(extractSharedLink({ text: 'xhttps://example.com/a' }).url).toBeNull();
+    expect(extractSharedLink({ text: 'view-source:https://example.com/a' }).url).toBeNull();
+    expect(extractSharedLink({ text: 'web+https://x.com/a' }).url).toBeNull();
+    expect(extractSharedLink({ text: 'git+https://x.com/a' }).url).toBeNull();
+    expect(extractSharedLink({ text: 'a-https://x.com/a' }).url).toBeNull();
+  });
+
   it('accepts http and a mixed-case scheme', () => {
     expect(extractSharedLink({ text: 'HTTP://Example.com/x' }).url).toBe('http://example.com/x');
   });

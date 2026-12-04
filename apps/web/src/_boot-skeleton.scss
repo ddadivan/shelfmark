@@ -880,10 +880,9 @@
 }
 
 .boot__rows--headlines {
+  @include panel;
+
   gap: 0;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
 }
 
 .boot__hl {
@@ -893,10 +892,6 @@
   box-sizing: border-box;
   min-block-size: rem(40px);
   padding: 0 var(--space-4);
-
-  & + & {
-    border-block-start: 1px solid var(--line);
-  }
 
   @include phone {
     min-block-size: rem(48px);
@@ -987,6 +982,7 @@
 :root[data-boot-page='library-tab'] .boot__generic,
 :root[data-boot-page='settings'] .boot__generic,
 :root[data-boot-page='ask'] .boot__ask,
+:root[data-boot-page='highlights'] .boot__highlights,
 :root[data-boot-page='today'] .boot__today,
 :root[data-boot-page='recent'] .boot__recent,
 :root[data-boot-page='trash'] .boot__trash {
@@ -1084,13 +1080,12 @@
 
 // The one tile: the 72 x 56 preview, the title and the reason, the Done and Snooze buttons.
 .boot__back-item {
+  @include panel;
+
   display: flex;
   gap: var(--space-3);
   align-items: flex-start;
   padding: var(--space-3);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
 }
 
 .boot__back-thumb {
@@ -1150,11 +1145,16 @@
 }
 
 .boot__box {
+  @include panel;
+
   display: flex;
   flex-direction: column;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
+}
+
+// The week's box holds its rows 6px in from the edge, 2px apart (`.today-week`).
+.boot__week {
+  gap: rem(2px);
+  padding: var(--space-1-5);
 }
 
 // "Saved this week": four rows of the 48 x 36 preview, the title and "to folder", 52px high.
@@ -1164,10 +1164,6 @@
   align-items: center;
   min-block-size: rem(52px);
   padding: var(--space-2) var(--space-4);
-
-  & + & {
-    border-block-start: 1px solid var(--sep);
-  }
 
   @include phone {
     flex-wrap: wrap;
@@ -1413,9 +1409,7 @@
 }
 
 .boot__hlist {
-  display: flex;
-  flex-direction: column;
-  gap: rem(2px);
+  @include panel($rows: true);
 }
 
 // A history row (`ui-history-row`): 14px gaps, 10px / 14px padding, the 72 x 48 preview (56 x 40 in
@@ -1548,18 +1542,11 @@
   border-radius: var(--radius-md);
 }
 
-// The card group: a 22px title, a card of rows 6px in from its edge.
+// The card group: a 22px title (the rows' quiet panel is `.boot__hlist`).
 .boot__hgroup--card {
   .boot__hgroup-title {
     block-size: rem(22px);
     padding-inline-start: var(--space-1);
-  }
-
-  .boot__hlist {
-    padding: var(--space-1-5);
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-card);
   }
 
   .boot__hrow-check {
@@ -1692,11 +1679,10 @@
 }
 
 .boot__g-panel {
+  @include panel;
+
   display: flex;
   flex-direction: column;
-  background: var(--surface);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
 }
 
 // A row (`ui-list-item`, `ui-settings-row`): the 40px icon, two lines, a control at the end.
@@ -1707,8 +1693,9 @@
   min-block-size: rem(60px);
   padding: var(--space-2-5) var(--space-3);
 
+  // No divider; the 1px stays (transparent), as the settings rows have it.
   & + & {
-    border-block-start: 1px solid var(--sep);
+    border-block-start: 1px solid transparent;
   }
 }
 
@@ -1957,9 +1944,8 @@ $boot-settings-connect-phone: (63, 90, 40, 250, 177);
   flex-direction: column;
   min-block-size: 0;
   overflow: hidden;
-  background: var(--surface);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
+
+  @include panel;
 }
 
 @include desktop {
@@ -2343,14 +2329,10 @@ $boot-settings-connect-phone: (63, 90, 40, 250, 177);
 }
 
 .boot__rv-panel {
-  display: flex;
-  flex-direction: column;
-  padding: 0;
+  @include panel($rows: true);
+
   margin: 0;
   list-style: none;
-  background: var(--surface);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
 }
 
 .boot__rv-row {
@@ -2358,10 +2340,6 @@ $boot-settings-connect-phone: (63, 90, 40, 250, 177);
   gap: var(--space-3);
   align-items: center;
   padding: var(--density-row-padding);
-
-  & + & {
-    border-block-start: 1px solid var(--sep);
-  }
 }
 
 .boot__rv-thumb {
@@ -2451,12 +2429,81 @@ $boot-settings-connect-phone: (63, 90, 40, 250, 177);
   }
 }
 
+// Ask has no header row (no search field, no Ask button: you are on Ask), so the page starts at the
+// top of the column, 24px down like the real one (ask.page.scss). Highlights has its own search in
+// the page, so it has none either.
+:root[data-boot-page='ask'] .boot__header,
+:root[data-boot-page='highlights'] .boot__header {
+  display: none;
+}
+
+// Highlights (highlights.page.scss): one 820px column, 16px apart: the title block, the 48px search
+// field with the grouping switch (stacked on a phone), then the article groups (144px blocks, as
+// the in-app skeleton's).
+.boot__highlights {
+  gap: var(--space-4);
+  max-inline-size: rem(820px);
+}
+
+.boot__highlights .boot__g-head {
+  min-block-size: rem(56px);
+}
+
+.boot__hls-tools {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+
+  @include phone {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.boot__hls-search {
+  flex: 1;
+  min-inline-size: 0;
+  block-size: rem(48px);
+  border-radius: var(--radius-card);
+
+  // Stacked on a phone: its own height, not a share of the column.
+  @include phone {
+    flex: none;
+  }
+}
+
+.boot__hls-sort {
+  flex: none;
+  inline-size: rem(176px);
+  block-size: rem(40px);
+  border-radius: var(--radius-full);
+
+  // Stacked under the field on a phone: full width, 44px (the touch size of the switch).
+  @include phone {
+    inline-size: auto;
+    block-size: rem(44px);
+  }
+}
+
+.boot__hls-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.boot__hls-group {
+  block-size: rem(144px);
+  border-radius: var(--radius-card);
+}
+
 // Ask (ask.page): the conversations card and the conversation, the question box at the bottom.
 .boot__ask {
   flex-direction: row;
   gap: var(--space-6);
   align-items: stretch;
+  flex: 1 1 auto;
   max-inline-size: rem(1124px);
+  min-block-size: 0;
   padding-block-start: 0;
 }
 
@@ -2472,9 +2519,8 @@ $boot-settings-connect-phone: (63, 90, 40, 250, 177);
   box-sizing: border-box;
   width: rem(240px);
   padding: var(--space-3) var(--space-2);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+
+  @include panel;
 
   @include desktop {
     display: flex;
@@ -2515,7 +2561,6 @@ $boot-settings-connect-phone: (63, 90, 40, 250, 177);
 
 .boot__ask-sep {
   margin-block-start: var(--space-3);
-  border-block-start: 1px solid var(--sep);
 }
 
 .boot__ask-foot {
@@ -2549,43 +2594,111 @@ $boot-settings-connect-phone: (63, 90, 40, 250, 177);
   margin-inline: auto;
 }
 
+// The tab page's Conversations button (below 64em): 44px, 8px up and 8px past the page edge.
+.boot__ask-tools {
+  display: none;
+  align-self: flex-end;
+  width: rem(44px);
+  height: rem(44px);
+  margin-block: calc(var(--space-2) * -1) calc(var(--space-6) * -1);
+  margin-inline-end: calc(var(--space-2) * -1);
+  border-radius: var(--radius-full);
+
+  @include compact {
+    display: block;
+  }
+}
+
+// The start (conversation.component.scss): 16px of the host's padding, then 32px above the 48px
+// tile, the 40px title and the lead two lines long (44px); the phone's start is the 40px tile and a
+// one line lead, 16px above and 8px under, pulled 16px into the gap.
 .boot__ask-start {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-2);
   align-items: center;
-  padding-block-start: var(--space-4);
+  padding-block: var(--space-8) 0;
+  margin-block: var(--space-4) var(--space-2);
+
+  @include compact {
+    padding-block: var(--space-4) var(--space-2);
+    margin-block: var(--space-4) calc(var(--space-4) * -1);
+  }
 }
 
 .boot__ask-tile {
-  width: rem(40px);
-  height: rem(40px);
+  width: rem(48px);
+  height: rem(48px);
+  margin-block-end: var(--space-2);
   border-radius: var(--radius-md);
+
+  @include compact {
+    width: rem(40px);
+    height: rem(40px);
+    margin-block-end: 0;
+  }
 }
 
 .boot__ask-title {
   width: rem(180px);
-  height: rem(28px);
+  height: rem(40px);
+  margin-block-end: calc(var(--space-2) * -1);
+
+  @include compact {
+    display: none;
+  }
 }
 
 .boot__ask-lead {
   width: 60%;
-  height: rem(12px);
+  height: rem(44px);
+
+  @include compact {
+    height: rem(22px);
+  }
 }
 
+// The four starter cards (2 x 2, 146px each); below 64em four pills in a column (200px on a
+// tablet, 220px on a phone).
 .boot__ask-cards {
   display: grid;
   gap: var(--space-3);
   grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  @include compact {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
 }
 
 .boot__ask-card {
-  height: rem(120px);
+  height: rem(146px);
   border-radius: var(--radius-card);
+
+  @include compact {
+    height: rem(44px);
+    border-radius: var(--radius-full);
+  }
+
+  @include phone {
+    height: rem(49px);
+  }
 }
 
+// The question box rides the bottom of the column (the composer bar is sticky): 66px high, its
+// bottom 68px over the edge on a desktop (the "Answers are written by AI" line and the paddings),
+// 88px on a tablet and 60px on a phone (no fine line, over the tab bar).
 .boot__ask-composer {
-  height: rem(56px);
-  margin-block-start: auto;
+  height: rem(66px);
+  margin-block: auto rem(68px);
   border-radius: var(--radius-lg);
+
+  @include compact {
+    margin-block-end: rem(88px);
+  }
+
+  @include phone {
+    margin-block-end: rem(60px);
+  }
 }

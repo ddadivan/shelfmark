@@ -13,6 +13,7 @@ import {
   ConversationRowComponent,
   SKELETON_SHAPE,
   SkeletonComponent,
+  FluidHoverDirective,
 } from '@shelfmark/ui';
 import { APP_PATH } from '../../../../models/app-path.const';
 import { ASK_CONVERSATION_PARAM } from '../../models/ask-conversation-param.const';
@@ -30,7 +31,13 @@ import { AskHistoryStore } from '../../services/ask-history.store';
  */
 @Component({
   selector: 'app-ask-history-list',
-  imports: [TranslocoPipe, ButtonComponent, ConversationRowComponent, SkeletonComponent],
+  imports: [
+    FluidHoverDirective,
+    TranslocoPipe,
+    ButtonComponent,
+    ConversationRowComponent,
+    SkeletonComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class.ask-history--sheet]': 'sheet()' },
   templateUrl: './ask-history-list.component.html',

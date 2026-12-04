@@ -20,7 +20,7 @@
     </ui-notice>
   } @else if (loaded()) {
     @if (rows().length > 0) {
-      <ul class="today-week today-box">
+      <ul class="today-week today-box" [uiFluidHover]="'.today-week__row'">
         @for (link of rows(); track link.id) {
           @let chip = chips.of(link.folderId);
           <li class="today-week__row">

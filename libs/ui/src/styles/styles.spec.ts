@@ -117,12 +117,40 @@ describe('focus mixins', () => {
     expect(out).toContain('outline-offset: 2px');
   });
 
-  it('field-focus turns the border focus-ring with a 3px halo over the fast duration', () => {
+  it('field-focus turns the border focus-ring, with no halo, over the fast duration', () => {
     const out = css('.a { @include field-focus; }');
     expect(out).toContain('.a:focus-within');
-    expect(out).toContain('border-color: var(--focus-ring)');
-    expect(out).toContain('0 0 0 3px color-mix(in srgb, var(--focus-ring) 22%, transparent)');
+    expect(out).toContain('border-color: var(--ui-field-focus-border, var(--focus-ring))');
+    expect(out).not.toContain('box-shadow');
     expect(out).toContain('var(--duration-fast)');
+  });
+});
+
+describe('panel and search field mixins', () => {
+  it('panel is the quiet panel: card fill and radius, no edge, no shadow, its own hover step', () => {
+    const out = css('.a { @include panel; }');
+    expect(out).toContain('background: var(--panel)');
+    expect(out).toContain('border-radius: var(--radius-card)');
+    expect(out).toContain('border: 0');
+    expect(out).toContain('box-shadow: none');
+    expect(out).toContain('--surface-hover: var(--panel-hover)');
+    expect(out).not.toContain('padding');
+  });
+
+  it('panel with rows is a column 6px in from the edge with 2px between rows', () => {
+    const out = css('.a { @include panel($rows: true); }');
+    expect(out).toContain('flex-direction: column');
+    expect(out).toContain('gap: 0.125rem');
+    expect(out).toContain('padding: var(--space-1-5)');
+  });
+
+  it('search-field-vars carries the header search values from tokens', () => {
+    const out = css('.a { @include search-field-vars; }');
+    expect(out).toContain('--ui-search-height: 3rem');
+    expect(out).toContain('--ui-search-bg: var(--surface-hover)');
+    expect(out).toContain('--ui-search-bg-hover: var(--surface-pressed)');
+    expect(out).toContain('--ui-search-radius: var(--radius-card)');
+    expect(out).toContain('--ui-search-hairline: var(--search-hairline)');
   });
 });
 
@@ -460,6 +488,14 @@ describe('float-surface and glass-button mixins (Shelf)', () => {
     expect(out).not.toContain('backdrop-filter');
   });
 
+  it('float-bar is the same surface and edge with the short shadow-bar', () => {
+    const out = css('.g { @include float-bar; }');
+    expect(out).toContain('background: var(--surface)');
+    expect(out).toContain('border: 1px solid var(--glass-line)');
+    expect(out).toContain('box-shadow: var(--shadow-bar)');
+    expect(out).not.toContain('shadow-l2');
+  });
+
   it('glass-button blurs 10px only where supported, none under reduced motion', () => {
     const out = css('.g { @include glass-button; }');
     expect(out).toContain('background: var(--glass)');
@@ -484,6 +520,28 @@ describe('folder colour contrast (WCAG AA 4.5:1)', () => {
       );
       expect(ratio, `${theme} ${colour}`).toBeGreaterThanOrEqual(4.5);
     }
+  });
+});
+
+describe('folder open tones (author, Dec 3)', () => {
+  it('keeps text 4.5:1 on every light open tone and on the plain open row', () => {
+    for (const colour of FOLDER_COLOURS) {
+      const ratio = contrast(tokenHex('light', 'text'), tokenHex('light', `folder-${colour}-open`));
+      expect(ratio, colour).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(tokenHex('light', 'row-current')).toBe('#e3e3e6');
+    expect(contrast(tokenHex('light', 'text'), '#e3e3e6')).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(FOLDER_COLOURS)('dark %s open tone is the tile deepened with 6%% of the ink', (name) => {
+    const out = css(':root { @include dark; }');
+    expect(out).toContain(
+      `--folder-${name}-open: color-mix(in srgb, var(--folder-${name}-bg), var(--folder-${name}) 6%)`,
+    );
+  });
+
+  it('dark plain open row is pick', () => {
+    expect(css(':root { @include dark; }')).toContain('--row-current: var(--pick)');
   });
 });
 

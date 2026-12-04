@@ -253,9 +253,12 @@
         "searchLabel": "Ordner suchen",
         "noResults": "Keine Ordner gefunden",
         "create": "Ordner „{name}“ erstellen",
+        "newRow": "Neuer Ordner",
+        "newPlaceholder": "Name des neuen Ordners",
         "newBadge": "Neu",
         "notCreated": "Der Ordner „{{name}}“ konnte nicht erstellt werden",
-        "notCreatedDetail": "Der Link ist ohne Ordner gespeichert."
+        "notCreatedDetail": "Der Link ist ohne Ordner gespeichert.",
+        "notCreatedDetailMany": "Die Links sind ohne Ordner gespeichert."
       },
       "tags": {
         "label": "Tags",
@@ -316,8 +319,7 @@
       },
       "goes": {
         "lead": "Kommt in",
-        "rule": "Regel für {{domain}}",
-        "change": "Ändern"
+        "rule": "Regel für {{domain}}"
       },
       "extras": {
         "remind": "Erinnere mich…",
@@ -512,12 +514,23 @@
       "selectAll": "Alle auswählen",
       "selectedCount": "{{selected}} von {{total}} ausgewählt",
       "listLabel": "Eingefügte Links",
+      "skippedLines": {
+        "one": "{{count}} Textzeile enthält keinen Link und wird nicht gespeichert.",
+        "other": "{{count}} Textzeilen enthalten keine Links und werden nicht gespeichert."
+      },
+      "skippedMore": {
+        "one": "…und {{count}} weitere Zeile",
+        "other": "…und {{count}} weitere Zeilen"
+      },
+      "skippedCheck": "Prüfe sie, falls ein Link fehlt.",
+      "skippedShowAll": "Alle {{count}} anzeigen",
+      "skippedShowFewer": "Weniger anzeigen",
+      "skippedLabel": "Zeilen ohne Link",
       "row": {
         "loading": "Vorschau wird geladen",
         "alreadySaved": "Schon gespeichert",
         "remove": "{{title}} entfernen",
-        "quoted": "„{{text}}“",
-        "skipped": "Kein Link, übersprungen"
+        "quoted": "„{{text}}“"
       },
       "overflow": {
         "one": "{{count}} weiterer Link wurde weggelassen: höchstens {{max}} Links auf einmal. Eine Lesezeichen-Datei geht über „Importieren“ unter Konto › Deine Daten.",
@@ -879,6 +892,20 @@
         "pinned": "Angeheftete ein- oder ausblenden",
         "folders": "Ordner ein- oder ausblenden",
         "tags": "Tags ein- oder ausblenden"
+      },
+      "folderDrag": {
+        "noDrop": {
+          "all": "Hier nicht ablegbar — ein Ordner kann nicht in „Alle Links“ liegen",
+          "unsorted": "Hier nicht ablegbar — „Ohne Ordner“ enthält Links ohne Ordner, keine Ordner",
+          "favorites": "Hier nicht ablegbar — Favoriten enthält Links mit Stern, keine Ordner",
+          "highlights": "Hier nicht ablegbar — Markierungen sammelt Textstellen, keine Ordner",
+          "recent": "Hier nicht ablegbar — „Zuletzt geöffnet“ listet Links, keine Ordner",
+          "reminders": "Hier nicht ablegbar — Heute und Erinnerungen listen Links, keine Ordner",
+          "trash": "Hier nicht ablegbar — nutze „Löschen“, um einen Ordner in den Papierkorb zu legen",
+          "pinned": "Hier nicht ablegbar — hefte einen Ordner über sein Menü an",
+          "inside": "Hier nicht ablegbar — ein Ordner kann nicht in seinem eigenen Unterordner liegen",
+          "outside": "Hier nicht ablegbar — leg den Ordner auf einen anderen Ordner oder auf „Ordner“, um ihn nach ganz oben zu legen"
+        }
       }
     },
     "searchHint": "Deine Links durchsuchen",
@@ -934,7 +961,9 @@
       "noResults": "Keine Ordner gefunden",
       "action": "Verschieben",
       "failed": "Ordner konnte nicht verschoben werden",
-      "failedDetail": "Er ist wieder an seinem Platz"
+      "failedDetail": "Er ist wieder an seinem Platz",
+      "placeFailed": "Ordner verschoben, aber die Position wurde nicht gespeichert",
+      "placeFailedDetail": "Er steht am Ende des Ordners"
     },
     "delete": {
       "title": "Ordner „{{name}}“ löschen?",

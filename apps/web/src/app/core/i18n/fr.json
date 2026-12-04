@@ -253,9 +253,12 @@
         "searchLabel": "Rechercher des dossiers",
         "noResults": "Aucun dossier trouvé",
         "create": "Créer le dossier « {name} »",
+        "newRow": "Nouveau dossier",
+        "newPlaceholder": "Nom du nouveau dossier",
         "newBadge": "Nouveau",
         "notCreated": "Impossible de créer le dossier « {{name}} »",
-        "notCreatedDetail": "Le lien est enregistré sans dossier."
+        "notCreatedDetail": "Le lien est enregistré sans dossier.",
+        "notCreatedDetailMany": "Les liens sont enregistrés sans dossier."
       },
       "tags": {
         "label": "Tags",
@@ -316,8 +319,7 @@
       },
       "goes": {
         "lead": "Va dans",
-        "rule": "règle pour {{domain}}",
-        "change": "Modifier"
+        "rule": "règle pour {{domain}}"
       },
       "extras": {
         "remind": "Me le rappeler…",
@@ -517,12 +519,25 @@
       "selectAll": "Tout sélectionner",
       "selectedCount": "{{selected}} sur {{total}} sélectionnés",
       "listLabel": "Liens collés",
+      "skippedLines": {
+        "one": "{{count}} ligne de texte n’a pas de lien et n’est pas enregistrée.",
+        "many": "{{count}} lignes de texte n’ont pas de lien et ne sont pas enregistrées.",
+        "other": "{{count}} lignes de texte n’ont pas de lien et ne sont pas enregistrées."
+      },
+      "skippedMore": {
+        "one": "…et {{count}} ligne de plus",
+        "many": "…et {{count}} lignes de plus",
+        "other": "…et {{count}} lignes de plus"
+      },
+      "skippedCheck": "Vérifiez-les s’il manque un lien.",
+      "skippedShowAll": "Afficher les {{count}}",
+      "skippedShowFewer": "Afficher moins",
+      "skippedLabel": "Lignes sans lien",
       "row": {
         "loading": "Chargement de l’aperçu",
         "alreadySaved": "Déjà enregistré",
         "remove": "Retirer {{title}}",
-        "quoted": "« {{text}} »",
-        "skipped": "Pas un lien, ignoré"
+        "quoted": "« {{text}} »"
       },
       "overflow": {
         "one": "{{count}} lien de plus a été laissé de côté : {{max}} liens maximum à la fois. Un fichier de favoris passe par Importer dans Compte › Vos données.",
@@ -894,6 +909,20 @@
         "pinned": "Afficher ou masquer les épinglés",
         "folders": "Afficher ou masquer les dossiers",
         "tags": "Afficher ou masquer les tags"
+      },
+      "folderDrag": {
+        "noDrop": {
+          "all": "Impossible de déposer ici — un dossier ne peut pas aller dans « Tous les liens »",
+          "unsorted": "Impossible de déposer ici — « Sans dossier » contient des liens sans dossier, pas des dossiers",
+          "favorites": "Impossible de déposer ici — Favoris contient des liens en favori, pas des dossiers",
+          "highlights": "Impossible de déposer ici — Surlignages rassemble des passages, pas des dossiers",
+          "recent": "Impossible de déposer ici — « Ouverts récemment » liste des liens, pas des dossiers",
+          "reminders": "Impossible de déposer ici — Aujourd’hui et Rappels listent des liens, pas des dossiers",
+          "trash": "Impossible de déposer ici — utilisez Supprimer pour mettre un dossier à la corbeille",
+          "pinned": "Impossible de déposer ici — épinglez un dossier depuis son menu",
+          "inside": "Impossible de déposer ici — un dossier ne peut pas aller dans son propre sous-dossier",
+          "outside": "Impossible de déposer ici — déposez le dossier sur un autre dossier, ou sur « Dossiers » pour le placer tout en haut"
+        }
       }
     },
     "searchHint": "Rechercher dans vos liens",
@@ -949,7 +978,9 @@
       "noResults": "Aucun dossier trouvé",
       "action": "Déplacer",
       "failed": "Impossible de déplacer le dossier",
-      "failedDetail": "Il est de retour à sa place"
+      "failedDetail": "Il est de retour à sa place",
+      "placeFailed": "Dossier déplacé, mais sa position n’a pas été enregistrée",
+      "placeFailedDetail": "Il est à la fin du dossier"
     },
     "delete": {
       "title": "Supprimer le dossier « {{name}} » ?",

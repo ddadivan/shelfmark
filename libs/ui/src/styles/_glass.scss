@@ -1,12 +1,21 @@
 @use 'functions' as *;
 
-// Floating layers (Shelf, ADR 0061): menus, listboxes, popovers, toasts, the phone tab bar, the
-// bulk-action bar and the sign-in card float on a solid `surface` with a `line-strong` edge and
-// `shadow-l2`. No glass, no blur.
+// Floating layers (Shelf, ADR 0061): menus, listboxes, popovers, toasts, the phone tab bar and
+// the sign-in card float on a solid `surface` with a `line-strong` edge and `shadow-l2`. No glass,
+// no blur.
 @mixin float-surface {
   background: var(--surface);
   border: 1px solid var(--glass-line);
   box-shadow: var(--shadow-l2);
+}
+
+// Action bars that float at the bottom of a page (the bulk-action bar, the Trash, Tidy and Cleanup
+// bars): the same surface and edge with a short, soft `shadow-bar` instead of a menu's big shadow
+// (author, Dec 3).
+@mixin float-bar {
+  background: var(--surface);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--shadow-bar);
 }
 
 // Glass (Shelf): only the 28px round buttons over a preview (play, star, the card ⋯ menu).

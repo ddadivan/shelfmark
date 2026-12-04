@@ -121,6 +121,30 @@ test.describe('sign-in flow (mock auth)', () => {
     expect(farBox?.width ?? 0).toBeLessThan(nearBox?.width ?? 0);
   });
 
+  test('every card shows its own preview drawing, dimmed only in the dark theme', async ({
+    page,
+  }) => {
+    // 2560px is the huge layout: all twenty-two cards, so every shipped picture is checked.
+    await page.setViewportSize({ width: 2560, height: 1300 });
+    await page.goto('/sign-in');
+    const images = page.locator('app-sign-in-drift img.ui-card__image');
+    await expect(images).toHaveCount(22);
+    await expect
+      .poll(() =>
+        // No DOM lib in the e2e project: read naturalWidth through a narrow structural type.
+        images.evaluateAll(
+          (list) =>
+            list.filter((img) => (img as unknown as { naturalWidth: number }).naturalWidth === 480)
+              .length,
+        ),
+      )
+      .toBe(22);
+    await expect(images.first()).toHaveCSS('filter', 'none');
+
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect(images.first()).toHaveCSS('filter', 'brightness(0.62) saturate(0.85)');
+  });
+
   test('the cards fly in on every visit while the sign-in card is there at once', async ({
     page,
   }) => {
@@ -277,16 +301,16 @@ test.describe('sign-in flow (mock auth)', () => {
     'on a phone small cards fly up behind a full-width panel, with no sideways scroll',
     { tag: E2E_TAG.Phone },
     async ({ page }) => {
-      // Phone strip: six small cards fly up, then the flat panel rises over them.
+      // Phone strip: ten small cards fly up, then the flat panel rises over them.
       await page.setViewportSize({ width: 360, height: 780 });
       await page.goto('/sign-in');
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await expect(page.locator('.sign-in__panel')).toBeVisible();
       await expect(page.locator('.sd-card')).toHaveCount(0);
-      await expect(page.locator('.pc-card')).toHaveCount(6);
+      await expect(page.locator('.pc-card')).toHaveCount(10);
       // The strip is decoration: hidden from assistive tech and never in the way of the panel.
       await expect(page.locator('.sign-in__art')).toHaveAttribute('aria-hidden', 'true');
-      await expect(page.locator('.sign-in__art .pc-card')).toHaveCount(6);
+      await expect(page.locator('.sign-in__art .pc-card')).toHaveCount(10);
       const order = await page.evaluate<boolean>(
         "!!(document.querySelector('.sign-in__art')?.compareDocumentPosition(document.querySelector('.sign-in__panel'))  & Node.DOCUMENT_POSITION_FOLLOWING)",
       );

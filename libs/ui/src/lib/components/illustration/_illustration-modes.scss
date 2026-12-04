@@ -16,8 +16,9 @@
     $position: list.index(map.keys($illustration-parts), $part);
 
     @if $position >= $from and $position <= $to and ($mode == 'loop' or map.get($config, 'once')) {
-      $iterations: if($mode == 'loop', infinite, 1);
-      $fill: if($mode == 'loop', null, both);
+      $once: $mode != 'loop';
+      $iterations: if($once, 1, infinite);
+      $fill: if($once, both, null);
       $direction: map.get($config, 'direction');
 
       .ui-illustration__#{$part} {

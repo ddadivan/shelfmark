@@ -339,12 +339,14 @@
                 ? ('links.add.goes.rule' | transloco: { domain: ruleChip()?.domain })
                 : ''
             "
-            [rowAction]="'links.add.goes.change' | transloco"
             [options]="folderOptions()"
             [emptyLabel]="'links.add.folder.unsorted' | transloco"
             [searchLabel]="'links.add.folder.searchLabel' | transloco"
             [noResultsLabel]="'links.add.folder.noResults' | transloco"
             [createLabel]="'links.add.folder.create' | transloco"
+            [createHint]="'links.add.folder.newRow' | transloco"
+            [createPlaceholder]="'links.add.folder.newPlaceholder' | transloco"
+            [createButton]="'links.add.folder.newRow' | transloco"
             searchable
             [formField]="form.folderId"
             (created)="onFolderCreated($event)"

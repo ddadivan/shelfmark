@@ -6,8 +6,8 @@
   flex-direction: column;
 }
 
-// `AllHighlights` board: one centred column (820px), the title block, the search field with the
-// grouping switch, then the groups 16px apart.
+// `AllHighlights` board: one centred column (820px), the title block, the search field (the header
+// search look, `variant="search"`) with the grouping switch, then the groups 16px apart.
 .highlights {
   display: flex;
   flex: 1 0 auto;
@@ -54,7 +54,7 @@
 .highlights__sort {
   flex: none;
 
-  // The board's switch is as tall as the 40px field (2px track + 36px segments), centred beside it.
+  // The board's switch is 40px (2px track + 36px segments), centred beside the 48px field.
   --control-xs: calc(var(--control-md) - #{rem(4px)});
 }
 
@@ -65,22 +65,24 @@
 }
 
 .highlights__panel {
-  padding: 0;
+  @include panel($rows: true);
+
   margin: 0;
-  overflow: hidden;
   list-style: none;
-  background: var(--surface);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
 
   > li {
     padding-inline: var(--space-4);
+    border-radius: var(--radius-md);
+
+    @include hover {
+      background: var(--ui-row-hover, var(--surface-hover));
+    }
   }
 }
 
 .highlights__sk {
   --ui-skeleton-height: #{rem(144px)};
-  --ui-skeleton-radius: var(--radius-lg);
+  --ui-skeleton-radius: var(--radius-card);
 }
 
 .highlights__more {

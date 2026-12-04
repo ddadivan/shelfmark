@@ -8,6 +8,7 @@
     <ui-input
       class="highlights__search"
       type="search"
+      variant="search"
       clearable
       labelHidden
       [label]="'highlights.page.search.label' | transloco"
@@ -76,7 +77,7 @@
     }
   </div>
   } @else {
-  <ul class="highlights__panel">
+  <ul class="highlights__panel" [uiFluidHover]="'.highlights__panel > li'">
     @for (item of page.items(); track item.id) {
     <li>
       <ui-highlight-card

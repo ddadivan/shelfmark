@@ -13,7 +13,7 @@
 }
 
 // The loading rows: a title bar and a text bar in rows of the loaded rows' heights (desktop and
-// tablet, then the taller phone rows), split by the settings rows' line.
+// tablet, then the taller phone rows), set apart as the settings rows are (a transparent 1px line).
 .ai-settings__sk-row {
   display: flex;
   flex-direction: column;
@@ -22,7 +22,7 @@
   box-sizing: border-box;
   margin-inline: calc(-1 * var(--ui-settings-row-inset, 0rem));
   padding-inline: var(--ui-settings-row-inset, 0);
-  border-block-start: 1px solid var(--border);
+  border-block-start: 1px solid transparent;
 }
 
 // The skeleton rows and blocks follow the loaded page's heights at every width: the custom properties

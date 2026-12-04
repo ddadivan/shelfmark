@@ -20,6 +20,7 @@ describe('parsePastedLinks', () => {
         'https://youtube.com/watch?v=ng22-signal-forms',
       ],
       skipped: ['remember to check the RFC'],
+      skippedCount: 1,
       overflow: 0,
       found: 4,
     });
@@ -78,7 +79,6 @@ describe('parsePastedLinks', () => {
   });
 
   it.each([
-    ['a bare domain without a path inside a sentence', 'see example.com later'],
     ['a file name alone on its line', 'README.md'],
     ['a library name alone on its line', 'Node.js'],
     ['an abbreviation', 'e.g. this'],
@@ -94,6 +94,72 @@ describe('parsePastedLinks', () => {
     const parsed = parsePastedLinks(text);
     expect(parsed.links).toEqual([]);
     expect(parsed.skipped).toEqual([text]);
+  });
+
+  it('takes a bare domain with a known zone inside a sentence for a link (author, Dec 4)', () => {
+    expect(parsePastedLinks('see example.com later').links).toEqual(['https://example.com']);
+    expect(parsePastedLinks('1. Libraries.dev\n3. 21st.dev and lnkd.in').links).toEqual([
+      'https://libraries.dev',
+      'https://21st.dev',
+      'https://lnkd.in',
+    ]);
+  });
+
+  it.each([
+    ['a library name in a sentence', 'built with Next.js and Vue.js'],
+    ['a file name in a sentence', 'open README.md or notes.txt'],
+    ['an unknown zone', 'the shadcn.ui kit'],
+    ['an upper-case zone glued to a sentence', 'the end.It was fine'],
+    ['a script name', 'run install.sh then libc.so'],
+    ['a method call', 'call client.dev() or api.com(1)'],
+    ['an assignment', 'set config.dev = true;'],
+    ['a member of this', 'read this.app here'],
+    [
+      'a member of self, window, document or globalThis',
+      'self.app window.dev document.com globalThis.io',
+    ],
+    ['an English word zone glued to a sentence', 'ok.so we go up.to the store.info'],
+  ])('keeps %s as text', (_name, text) => {
+    expect(parsePastedLinks(text).links).toEqual([]);
+  });
+
+  it('keeps a domain followed by a spaced bracket, a semicolon or a comparison a link', () => {
+    expect(
+      parsePastedLinks(
+        'Libraries.dev (components)\nsee 21st.dev (UI blocks)\ncheck example.com; then\nif a.dev == b',
+      ).links,
+    ).toEqual([
+      'https://libraries.dev',
+      'https://21st.dev',
+      'https://example.com',
+      'https://a.dev',
+    ]);
+  });
+
+  it('keeps a host alone on its line a link, whatever its zone (#405)', () => {
+    expect(parsePastedLinks('example.pl\nhost.cc').links).toEqual([
+      'https://example.pl',
+      'https://host.cc',
+    ]);
+  });
+
+  it('lower-cases only the host of a bare domain, keeping its port and path', () => {
+    expect(parsePastedLinks('Libraries.dev:8080/A/B and WWW.Example.COM').links).toEqual([
+      'https://libraries.dev:8080/A/B',
+      'https://www.example.com',
+    ]);
+  });
+
+  it('counts the same domain written as a name and as a URL once', () => {
+    expect(
+      parsePastedLinks('1. Libraries.dev\n[https://libraries.dev](https://libraries.dev)').links,
+    ).toEqual(['https://libraries.dev']);
+  });
+
+  it('counts every line without a link, past the listed ones too', () => {
+    const parsed = parsePastedLinks(Array.from({ length: 130 }, (_, i) => `note ${i}`).join('\n'));
+    expect(parsed.skipped).toHaveLength(PASTE_LIMIT.SkippedMax);
+    expect(parsed.skippedCount).toBe(130);
   });
 
   it('collapses the same link written differently (case of host, utm, fragment, trailing slash)', () => {
@@ -124,9 +190,9 @@ describe('parsePastedLinks', () => {
     expect(parsed.skipped).toEqual(['no link here']);
   });
 
-  it('shortens long skipped lines and lists at most 20 of them', () => {
+  it('shortens long skipped lines and lists at most 100 of them', () => {
     const long = 'word '.repeat(40);
-    const lines = Array.from({ length: 30 }, (_, i) => `${long}${i}`).join('\n');
+    const lines = Array.from({ length: 130 }, (_, i) => `${long}${i}`).join('\n');
     const { skipped } = parsePastedLinks(lines);
     expect(skipped).toHaveLength(PASTE_LIMIT.SkippedMax);
     expect([...skipped[0]]).toHaveLength(PASTE_LIMIT.SkippedLength);
@@ -153,7 +219,13 @@ describe('parsePastedLinks', () => {
   });
 
   it('returns nothing for empty text', () => {
-    expect(parsePastedLinks('')).toEqual({ links: [], skipped: [], overflow: 0, found: 0 });
+    expect(parsePastedLinks('')).toEqual({
+      links: [],
+      skipped: [],
+      skippedCount: 0,
+      overflow: 0,
+      found: 0,
+    });
   });
 
   it('ignores other schemes: javascript, data, ftp, mailto', () => {
@@ -181,6 +253,64 @@ describe('parsePastedLinks', () => {
         '[docs](https://angular.dev/guide) <https://ngrx.io/guide> "https://nx.dev/docs"',
       ).links,
     ).toEqual(['https://angular.dev/guide', 'https://ngrx.io/guide', 'https://nx.dev/docs']);
+  });
+
+  it('reads Markdown links whose text is the URL or the bare domain, once each', () => {
+    expect(parsePastedLinks('[https://libraries.dev](https://libraries.dev)').links).toEqual([
+      'https://libraries.dev',
+    ]);
+    expect(parsePastedLinks('[lnkd.in/dU7JqNW8](https://lnkd.in/dU7JqNW8)').links).toEqual([
+      'https://lnkd.in/dU7JqNW8',
+    ]);
+    expect(parsePastedLinks('see [https://a.dev/x](https://a.dev/x).').links).toEqual([
+      'https://a.dev/x',
+    ]);
+  });
+
+  it('reads every link of a post copied with Markdown links on their own lines', () => {
+    const items: readonly (readonly [string, string, string])[] = [
+      [
+        'Libraries.dev',
+        'Animated bot avatars for React, SwiftUI and React Native.',
+        'https://libraries.dev',
+      ],
+      [
+        'shadcn/ui',
+        'Accessible components you copy into your repo and own.',
+        'https://ui.shadcn.com',
+      ],
+      ['21st.dev', '12,000+ React and Tailwind components.', 'https://21st.dev'],
+      [
+        'Animate UI',
+        'Animated primitives for Radix, Base UI and React Aria.',
+        'https://animate-ui.com',
+      ],
+      ['Magic UI', 'Animated components and landing page templates.', 'https://magicui.design'],
+      [
+        'Aceternity UI',
+        '200+ copy-paste components built on Tailwind and Motion.',
+        'https://ui.aceternity.com',
+      ],
+      ['React Bits', 'Free, open source animated text and backgrounds.', 'https://reactbits.dev'],
+      [
+        'Motion Primitives',
+        'Open source kit for React, Next.js and Tailwind.',
+        'https://lnkd.in/dU7JqNW8',
+      ],
+      ['Cult UI', 'Open source shadcn components and full templates.', 'https://cult-ui.com'],
+      ['affectUI', 'React components and screens for AI products.', 'https://affectui.com'],
+    ];
+    const post = [
+      '10 UI libraries that kill sloppy UI:',
+      '',
+      ...items.flatMap(([name, text, url], i) => [
+        `${i + 1}. ${name}`,
+        text,
+        i === 7 ? `[${url.replace('https://', '')}](${url})` : `[${url}](${url})`,
+        '',
+      ]),
+    ].join('\n');
+    expect(parsePastedLinks(post).links).toEqual(items.map(([, , url]) => url));
   });
 
   it('reads bulleted and numbered lists', () => {
@@ -229,5 +359,61 @@ describe('parsePastedLinks', () => {
       'https://a.test/2',
       'https://dev.to/x/y',
     ]);
+  });
+
+  it('finds a link glued to the end of a sentence (`word.https://…`)', () => {
+    expect(parsePastedLinks('React Native.https://libraries.dev').links).toEqual([
+      'https://libraries.dev',
+    ]);
+    expect(
+      parsePastedLinks('own.https://ui.shadcn.com and Tailwind.http://a.test/x').links,
+    ).toEqual(['https://ui.shadcn.com', 'http://a.test/x']);
+    expect(parsePastedLinks('Hi.HTTPS://X.ORG/a').links).toEqual(['HTTPS://X.ORG/a']);
+    expect(parsePastedLinks('end.https://a.dev,https://b.dev').links).toEqual([
+      'https://a.dev',
+      'https://b.dev',
+    ]);
+    expect(parsePastedLinks('see example.com.https://x.org').links).toEqual([
+      'https://example.com',
+      'https://x.org',
+    ]);
+  });
+
+  it('stays fast on a long word glued to a scheme', () => {
+    const started = Date.now();
+    const parsed = parsePastedLinks(`a.${'a'.repeat(200_000)}://x`);
+    expect(Date.now() - started).toBeLessThan(500);
+    expect(parsed.links).toEqual([]);
+  });
+
+  it('reads every link of a social post list where links are glued to the sentences', () => {
+    const post = [
+      '10 UI libraries that kill sloppy UI:',
+      '',
+      '1. Libraries.dev Animated bot avatars, thinking indicators, voice visualizers and on-device ML models for React, SwiftUI and React Native.https://libraries.dev',
+      '2. shadcn/ui Accessible components you copy into your repo and own.https://ui.shadcn.com',
+      '3. 21st.dev 12,000+ React and Tailwind components. One command installs them, for you or your AI agent.https://21st.dev',
+      '4. Animate UI Animated primitives for Radix, Base UI and React Aria. Swap the import and your shadcn components animate.https://animate-ui.com',
+      '5. Magic UI Animated components and landing page templates.https://magicui.design',
+      '6. Aceternity UI 200+ copy-paste components, blocks and landing templates built on Tailwind and Motion.https://ui.aceternity.com',
+      '7. React Bits Free, open source animated text, backgrounds and interactive cards.https://reactbits.dev',
+      '8. Motion Primitives Open source kit for animated interfaces in React, Next.js and Tailwind.https://lnkd.in/dU7JqNW8',
+      '9. Cult UI Open source shadcn components, animated blocks and full templates.https://cult-ui.com',
+      '10. affectUI React components and screens for AI products. One file each, no dependencies. Claude, Cursor or v0 can add them for you. https://affectui.com',
+    ].join('\n');
+    const parsed = parsePastedLinks(post);
+    expect(parsed.links).toEqual([
+      'https://libraries.dev',
+      'https://ui.shadcn.com',
+      'https://21st.dev',
+      'https://animate-ui.com',
+      'https://magicui.design',
+      'https://ui.aceternity.com',
+      'https://reactbits.dev',
+      'https://lnkd.in/dU7JqNW8',
+      'https://cult-ui.com',
+      'https://affectui.com',
+    ]);
+    expect(parsed.skipped).toEqual(['10 UI libraries that kill sloppy UI:']);
   });
 });

@@ -91,6 +91,38 @@ test.describe('per-folder highlight (mock API)', () => {
     expect(open.background).not.toBe(rest.background);
     expect(open.background).not.toBe(TRANSPARENT);
     expect(Number(open.weight)).toBeGreaterThan(Number(rest.weight));
+
+    // The open row is marked by a 3px bar in the folder ink, no outline (author, Dec 3).
+    const mark = await row(page).evaluate((element) => {
+      const view = element.ownerDocument.defaultView;
+      const bar = view?.getComputedStyle(element, '::before');
+      const own = view?.getComputedStyle(element);
+      const folder = element.querySelector('.ui-tree__folder');
+      return {
+        width: bar?.width,
+        left: bar?.insetInlineStart,
+        colour: bar?.backgroundColor,
+        ink: folder ? view?.getComputedStyle(folder).color : undefined,
+        outline: own?.outlineStyle,
+        count: own
+          ? view?.getComputedStyle(element.querySelector('.ui-tree__count') ?? element).color
+          : '',
+        text: own?.color,
+      };
+    });
+    expect(mark.width).toBe('3px');
+    expect(mark.colour).toBe(mark.ink);
+    expect(mark.outline).toBe('none');
+    expect(mark.count).toBe(mark.text);
+
+    // A nav row (Unsorted) fills when open but has no bar (author, Dec 3).
+    const nav = page.getByRole('treeitem', { name: /^Unsorted\b/ });
+    await nav.click();
+    await expect(nav).toHaveAttribute('aria-current', /.+/);
+    const navBar = await nav.evaluate(
+      (element) => element.ownerDocument.defaultView?.getComputedStyle(element, '::before').content,
+    );
+    expect(navBar === 'none' || navBar === 'normal').toBe(true);
   });
 
   test(
@@ -117,4 +149,36 @@ test.describe('per-folder highlight (mock API)', () => {
       await expect(page.locator('ui-folder-banner')).toHaveCount(0);
     },
   );
+  test('a highlighted folder row shows the drop state over its tint while a card is dragged over it', async ({
+    page,
+  }) => {
+    test.skip(isCompact(page), 'phones have no sidebar to drop on');
+    await styleReading(page, true);
+    const tint = (await look(row(page))).background;
+    const card = page.locator('li.library__item').first();
+    const from = await card.boundingBox();
+    const to = await row(page).boundingBox();
+    if (!from || !to) {
+      throw new Error('drag source or target is not visible');
+    }
+    await page.mouse.move(from.x + from.width / 2, from.y + 24);
+    await page.mouse.down();
+    for (let step = 1; step <= 10; step++) {
+      await page.mouse.move(
+        from.x + from.width / 2 + ((to.x + to.width / 2 - from.x - from.width / 2) * step) / 10,
+        from.y + 24 + ((to.y + to.height / 2 - from.y - 24) * step) / 10,
+      );
+    }
+    await expect(row(page)).toHaveClass(/ui-tree__row--drop/);
+    const drop = await row(page).evaluate((element) => {
+      const style = element.ownerDocument.defaultView?.getComputedStyle(element);
+      return { background: style?.backgroundColor ?? '', shadow: style?.boxShadow ?? '' };
+    });
+    // The neutral drop fill and the ring, not the folder's tint.
+    expect(drop.background).not.toBe(tint);
+    expect(drop.background).not.toBe(TRANSPARENT);
+    expect(drop.shadow).toContain('inset');
+    expect(drop.shadow).toContain('0px 0px 0px 2px');
+    await page.mouse.up();
+  });
 });

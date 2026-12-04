@@ -160,6 +160,29 @@ test.describe('folder field on a touch screen (mock API)', () => {
   );
 
   test(
+    'the "New folder" button of the Goes to row names a folder that Save creates',
+    { tag: E2E_TAG.Phone },
+    async ({ page }) => {
+      await openFeed(page);
+      await page.getByRole('button', { name: 'Add link' }).first().click();
+      const dialog = page.getByRole('dialog', { name: 'Add link' });
+      await dialog.getByLabel('Link', { exact: true }).fill('https://example.org/new-folder');
+      await dialog.getByRole('button', { name: 'New folder' }).click();
+      const name = page.getByRole('combobox', { name: 'Name of the new folder' });
+      await expect(name).toBeFocused();
+      await name.fill('Recipes e2e');
+      await page.getByRole('option', { name: 'Create folder “Recipes e2e”' }).click();
+
+      await expect(dialog.getByRole('combobox', { name: 'Folder' })).toContainText('Recipes e2e');
+      await expect(dialog.getByRole('combobox', { name: 'Folder' })).toContainText('New');
+      await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+
+      await expect(dialog).toBeHidden();
+      await expect(page.getByText('Saved to Recipes e2e')).toBeVisible();
+    },
+  );
+
+  test(
     'dragging the sheet closes the open folder list (#434)',
     { tag: E2E_TAG.Mobile },
     async ({ page, hasTouch }) => {

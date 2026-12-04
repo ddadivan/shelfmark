@@ -150,20 +150,15 @@
   @include visually-hidden;
 }
 
-// Headlines (Shelf LinkRow): the rows are one L1 panel with hairline dividers, no gaps.
+// Headlines (Shelf LinkRow): the rows are one quiet panel (card fill, no edge), no gaps, no dividers.
 .library__rows--headlines {
+  @include panel;
+
   // The clip (for the rounded corners) would let the flex column shrink the panel to the scroll
   // area's height, cutting the rows below and leaving nothing to scroll: keep its own height.
   flex-shrink: 0;
   gap: 0;
   overflow: hidden;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-
-  > .library__item + .library__item {
-    border-block-start: 1px solid var(--line);
-  }
 
   > .library__item {
     --ui-list-item-radius: 0;

@@ -40,7 +40,13 @@
   border-radius: var(--ui-field-radius, var(--radius-sm));
 
   @include hover {
-    border-color: var(--ui-field-border-hover, var(--text-muted));
+    background: var(--ui-field-bg-hover, var(--ui-field-bg, var(--surface)));
+
+    // Not while focused: the focus border stays under the pointer. `:where` keeps the specificity,
+    // so the error and disabled borders below still win.
+    &:where(:not(:focus-within)) {
+      border-color: var(--ui-field-border-hover, var(--text-muted));
+    }
   }
 }
 
@@ -77,9 +83,14 @@
 }
 
 // Error and disabled come after the base and focus rules at equal specificity: the border stays
-// `danger` while focused (the halo still shows the focus).
+// `danger` while focused, so focus shows as a second `danger` line just outside it (a 2px edge,
+// no layout shift).
 .ui-field--error .ui-field__control {
   border-color: var(--danger);
+
+  &:focus-within {
+    outline: 1px solid var(--danger);
+  }
 }
 
 .ui-field--disabled .ui-field__control {

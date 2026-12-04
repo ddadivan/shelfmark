@@ -54,5 +54,34 @@ export const CODE_ONLY_TOKENS: Readonly<Record<string, string>> = {
   'toast-tile-hover': 'Hovered toast button tile: bg at 26%.',
   'tooltip-kbd': 'Key cap text in the tooltip: 70% on-primary over primary.',
   'card-overlay': 'Translucent bar over a card preview: surface at 88%.',
+  panel: 'Fill of a quiet list panel (the `panel` mixin): the card fill, no edge, in both themes.',
+  'panel-hover':
+    'Row hover inside a quiet panel: the card fill mixed 2.5% towards the text colour, so it follows --card-bg (keeps 4.5:1 for muted text).',
+  'shadow-bar':
+    'Soft lift under the action bars that float at the bottom of a page (selection bars): quieter than shadow-l2.',
+  'drop-bg':
+    'Drop target fill (sidebar rows, the heading zone, folder tiles, split halves): surface mixed 12% towards the text colour (author, Dec 3).',
+  'drop-ring':
+    'Drop target ring, drawn inset 2px with --drop-bg (the `drop-target` mixin): the text colour at 45%, a quiet edge instead of the 2px black ring (author, Dec 3, option B).',
+  'preview-art-filter':
+    'Filter on the decorative preview drawings of the sign-in cards: none in light, dimmed (brightness 0.62, saturate 0.85) in dark so the light drawings stay behind the sign-in card (author, Dec 3).',
+  'row-current':
+    'Open (current) sidebar row without a folder colour (tree and pinned rows): #e3e3e6 in light, pick in dark, clearly above the hover (author, Dec 3).',
+  'folder-graphite-open':
+    'Fill of the open sidebar row of a graphite folder: a cleaner pastel of the folder hue (light, hand-picked) or the tile deepened with 6% of the ink (dark), author, Dec 3.',
+  'folder-sage-open':
+    'Fill of the open sidebar row of a sage folder: a cleaner pastel of the folder hue (light, hand-picked) or the tile deepened with 6% of the ink (dark), author, Dec 3.',
+  'folder-ocean-open':
+    'Fill of the open sidebar row of a ocean folder: a cleaner pastel of the folder hue (light, hand-picked) or the tile deepened with 6% of the ink (dark), author, Dec 3.',
+  'folder-plum-open':
+    'Fill of the open sidebar row of a plum folder: a cleaner pastel of the folder hue (light, hand-picked) or the tile deepened with 6% of the ink (dark), author, Dec 3.',
+  'folder-clay-open':
+    'Fill of the open sidebar row of a clay folder: a cleaner pastel of the folder hue (light, hand-picked) or the tile deepened with 6% of the ink (dark), author, Dec 3.',
+  'folder-amber-open':
+    'Fill of the open sidebar row of a amber folder: a cleaner pastel of the folder hue (light, hand-picked) or the tile deepened with 6% of the ink (dark), author, Dec 3.',
+  'folder-rose-open':
+    'Fill of the open sidebar row of a rose folder: a cleaner pastel of the folder hue (light, hand-picked) or the tile deepened with 6% of the ink (dark), author, Dec 3.',
+  'folder-teal-open':
+    'Fill of the open sidebar row of a teal folder: a cleaner pastel of the folder hue (light, hand-picked) or the tile deepened with 6% of the ink (dark), author, Dec 3.',
   'shadow-thumb': 'Soft lift under the range slider thumb.',
 };

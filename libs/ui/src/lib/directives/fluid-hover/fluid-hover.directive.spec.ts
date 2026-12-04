@@ -17,6 +17,22 @@ import { FLUID_HOVER_CLASS } from './models/fluid-hover.const';
 })
 class HostComponent {}
 
+@Component({
+  imports: [FluidHoverDirective],
+  template: `
+    <div id="outer" [uiFluidHover]="'.inner-row, .own'">
+      <div id="inner" [uiFluidHover]="'.inner-row'">
+        <div id="r1" class="inner-row">R1</div>
+      </div>
+      <div id="o1" class="own">O1</div>
+      <div id="none" [uiFluidHover]="''">
+        <div id="n1" class="inner-row">N1</div>
+      </div>
+    </div>
+  `,
+})
+class NestedComponent {}
+
 function rect(top: number, height: number): DOMRect {
   return { left: 0, top, width: 100, height, right: 100, bottom: top + height } as DOMRect;
 }
@@ -135,5 +151,49 @@ describe('FluidHoverDirective', () => {
     const { fixture } = setup();
     fixture.destroy();
     expect(document.querySelector(`.${FLUID_HOVER_CLASS.Highlight}`)).toBeNull();
+  });
+
+  describe('nested lists and the empty selector', () => {
+    function nested() {
+      vi.stubGlobal('matchMedia', (query: string) => ({
+        matches: query.includes('hover: hover'),
+        media: query,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      }));
+      const fixture = TestBed.createComponent(NestedComponent);
+      fixture.detectChanges();
+      const root = fixture.nativeElement as HTMLElement;
+      const get = (id: string): HTMLElement => root.querySelector(`#${id}`) as HTMLElement;
+      const shown = (id: string): boolean =>
+        !!get(id)
+          .querySelector(`:scope > .${FLUID_HOVER_CLASS.Highlight}`)
+          ?.classList.contains(FLUID_HOVER_CLASS.Shown);
+      const over = (id: string): void => {
+        get(id).dispatchEvent(
+          new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse', buttons: 0 }),
+        );
+      };
+      return { get, shown, over };
+    }
+
+    it('leaves a row to the outer container that names it too', () => {
+      const { shown, over } = nested();
+      over('r1');
+      expect(shown('outer')).toBe(true);
+      expect(shown('inner')).toBe(false);
+    });
+
+    it('still shows the highlight of a row only the outer container names', () => {
+      const { shown, over } = nested();
+      over('o1');
+      expect(shown('outer')).toBe(true);
+    });
+
+    it('an empty selector never shows a highlight', () => {
+      const { shown, over } = nested();
+      over('n1');
+      expect(shown('none')).toBe(false);
+    });
   });
 });

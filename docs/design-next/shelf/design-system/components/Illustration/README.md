@@ -18,24 +18,22 @@ A square, quiet scene for a state: an empty space, nothing found, offline, an er
 ## Lines (independent of the drawn size)
 | Part | Width on screen |
 | --- | --- |
-| Card edge (`line-strong`) | 1px |
-| Dashed placeholder | 1.5px, dash 5 / gap 5 |
-| Line art (`ink`) and sage strokes | 2px at 160, 2.5px at 240 |
+| Every object outline (card, chip, folder, bin, cloud, lens ring), sage frames and edges, sage strokes, dashed placeholder | 2px at 160, 2.5px at 240 (one width; dash 6 / gap 6) |
 | Lens handle | 4.5px at 160, 6px at 240 |
 
 Strokes are non-scaling (`vector-effect: non-scaling-stroke`) and the widths follow the rendered size through the host's container width (`clamp(2px, 1.04cqi, 2.5px)`, handle `clamp(4.5px, 2.5cqi, 6px)`), so a scene looks equally fine at 160 and at 240. Round caps and joins.
 
 ## Colour 70 / 20 / 10 (tokens only)
-- **70%, objects, neutral:** white parts are `surface` with a `line-strong` edge; skeleton lines and ground shadows are `surface-pressed`.
-- **20%, line art:** `text-muted` strokes on a `surface` fill (folder, bin, cloud, lock, lens ring, tag).
+- **70%, objects, neutral:** every object (card, chip, folder, bin, cloud, lock, tag) is one family: `surface` fill with a `text-muted` outline at the line-art width (`__card` and `__ink` are the same look); skeleton lines and ground shadows are `text-muted` at 22%.
+- **20%, line art:** the same `text-muted` outline on the lens ring and the open strokes (bin ribs, shackle, tag string).
 - **10%, one small sage detail per scene:** `ai` for its marks, `ai-bg` only inside it (the badge circle, the lens glass, the active filter chip), `ai-line` for a sage edge. The sparks are sage too.
 - **`error`** uses `danger` and `danger-bg` in place of sage. Nothing else is red.
-- **Dashes:** `text-muted` at 40%, which reads like a hairline of the sketch.
+- **Dashes:** `text-muted` at 50%, at the line-art width.
 - No new colours: a colour is a token first (DS guard, ADR 0062). The component has one class per part (`__card`, `__line`, `__dash`, `__ink`, `__ink--open`, `__ink-dot`, `__accent`, `__accent-stroke`, `__accent-tint`, `__accent-edge`, `__accent-frame`, `__handle`, `__danger`, `__danger-stroke`, `__danger-tint`, `__spark`), and the one sage detail sits in `<g class="ui-illustration__focus">`. A new scene uses these classes and cannot invent a colour or a width.
 
 ## Motion
 - **Every scene loops** (default `motion="loop"`): one slow movement on the sage detail, plus the sparks' twinkle (2s). Cycles are 1.4 to 5s; nothing jumps, nothing flashes.
-- Movements: the lens glides over the card; a card bobs 5 units; the badge breathes (scale 1.1); the folded corner flaps; the tag swings ±9°; the bin lid lifts; the lock's shackle rises; the signal waves light in turn; the clock's minute hand turns (5s); a ring leaves the check; the warning badge shudders now and then; the filter highlight steps over three chips; a new card lands on the stack; the lens finds the card; the ribbon settles.
+- Movements: the lens glides over the card; a card bobs 5 units; the badge breathes (scale 1.1); the folded corner flaps; the tag swings ±9°; the bin lid lifts and closes while a link card is thrown in (`empty-trash`: the card flies in one smooth arc, never stopping in the air, a steady move across plus a parabola up and down; the throw takes 1.15s, then the empty closed bin rests for 3s until the next throw; `once` plays it one time; reduced motion and `none` show only the rest frame); the lock's shackle rises; the signal waves light in turn; the clock's minute hand turns (5s); a ring leaves the check; the warning badge shudders now and then; the filter highlight steps over three chips; a new card lands on the stack; the lens finds the card; the ribbon settles.
 - **`none`** and **reduced motion** (OS setting and the app's Animations setting) show the still drawing, which is the scene's resting frame: sage detail in place, ring hidden, sparks full.
 - **Pauses:** the loop pauses (`animation-play-state: paused`, the scene keeps its place) while it is off screen (`uiInView`) and while the tab is hidden. A browser without `IntersectionObserver` never pauses.
 - **`once`** is kept for callers that pass it: the moving parts play a single move and hold its end frame; the others stay still. No scene defaults to it.

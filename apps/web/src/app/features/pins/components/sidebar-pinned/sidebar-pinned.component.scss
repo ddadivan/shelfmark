@@ -47,15 +47,14 @@
   align-items: center;
   border-radius: var(--radius-sm);
 
-  // The tree rows' soft hover (round 13): the fill eases in like theirs.
-  @include hover-fade;
-
+  // The glide (`uiFluidHover` on `.pinned__clip`) replaces this hover tint.
   @include hover {
-    background: var(--surface-hover);
+    background: var(--ui-row-hover, var(--surface-hover));
   }
 
+  // The open row: like an open tree row (`row-current`).
   &:has(.is-active) {
-    background: var(--accent-bg);
+    background: var(--row-current);
   }
 
   &:has(.pinned__link:focus-visible) {
@@ -63,7 +62,7 @@
   }
 
   &:has(.is-active):has(.pinned__link:focus-visible) {
-    background: var(--accent-bg);
+    background: var(--row-current);
   }
 }
 

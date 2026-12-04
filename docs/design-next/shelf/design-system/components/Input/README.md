@@ -2,7 +2,7 @@
 A text field with a visible label above it, an optional hint and an error below.
 
 **Anatomy:** label (`label`, muted) · box (40px, `control` border, `radius-sm`) · hint or error (`meta`).
-**States:** rest, hover, focus (border `focus` + 3px halo), error (border `danger` + message), disabled.
+**States:** rest, hover, focus (border `focus`, no halo; author, Dec 4, 2026), error (border `danger` + message), disabled.
 
 ## Rules
 - Every field has a visible label; placeholders only show a format ("https://…").

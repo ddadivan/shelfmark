@@ -28,6 +28,7 @@ import {
   TOAST_KIND,
   ToastService,
   UiDialogRef,
+  FluidHoverDirective,
 } from '@shelfmark/ui';
 import { firstValueFrom } from 'rxjs';
 import { AuthStore } from '../../../../../core/auth/auth.store';
@@ -53,6 +54,7 @@ import { firstName } from '../../utils/first-name';
 @Component({
   selector: 'app-share-highlights-dialog',
   imports: [
+    FluidHoverDirective,
     ButtonComponent,
     CheckboxComponent,
     DialogComponent,

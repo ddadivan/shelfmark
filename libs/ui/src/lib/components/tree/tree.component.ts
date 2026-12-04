@@ -8,6 +8,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   afterRenderEffect,
   ElementRef,
   signal,
@@ -21,9 +22,7 @@ import {
 import { ButtonComponent } from '../button/button.component';
 import { FluidHoverDirective } from '../../directives/fluid-hover/fluid-hover.directive';
 import { FolderColourDirective } from '../../directives/folder-colour/folder-colour.directive';
-import { FolderIconComponent } from '../folder-icon/folder-icon.component';
 import { FOLDER_COLOUR } from '../folder-icon/models/folder-colour.const';
-import { FOLDER_ICON_SIZE } from '../folder-icon/models/folder-icon-size.const';
 import { IconComponent } from '../icon/icon.component';
 import { NumberFlowComponent } from '../number-flow/number-flow.component';
 import { LongPressDirective } from '../../directives/long-press/long-press.directive';
@@ -37,6 +36,7 @@ import type { IconName } from '../icon/models/icon-name.type';
 import { TREE_TOP_DROP, TREE_TOP_DROP_ACTIVE } from './models/tree-top-drop.const';
 import { TREE_DROP_OPEN_DELAY_MS } from './models/tree-drop-open-delay.const';
 import type { TreeReorderDrop } from './models/tree-reorder-drop.interface';
+import type { UiTreeReorderHover } from './models/tree-reorder-hover.interface';
 import type { UiTreeReorderEvent } from './models/tree-reorder-event.interface';
 import { UI_TREE_REORDER_TRIGGER } from './models/tree-reorder-trigger.const';
 import type { UiTreeReorderTrigger } from './models/tree-reorder-trigger.type';
@@ -48,8 +48,27 @@ import { reorderStep } from './tree-keys';
 import { indexTreeNodes, treeRowPlaces } from './tree-nodes';
 import { resolveMoveTarget } from './tree-move-target';
 import type { TreeMoveTarget } from './models/tree-move-target.interface';
+import type { TreeMoveHit } from './models/tree-move-hit.interface';
+import { TREE_MOVE_KIND } from './models/tree-move-kind.const';
+import { treeDropLine } from './tree-drop-line';
+import { setReorderDropLine } from '../../utils/reorder-drop-line/reorder-drop-line';
 import type { TreePoint } from './models/tree-point.interface';
 import type { UiTreeMoveEvent } from './models/tree-move-event.interface';
+
+/** The two targets are the same place and show the same indicator. */
+function sameMoveTarget(a: TreeMoveTarget | null, b: TreeMoveTarget | null): boolean {
+  return (
+    a === b ||
+    (a !== null &&
+      b !== null &&
+      a.kind === b.kind &&
+      a.parentId === b.parentId &&
+      a.rowId === b.rowId &&
+      a.index === b.index &&
+      a.anchor?.rowId === b.anchor?.rowId &&
+      a.anchor?.edge === b.anchor?.edge)
+  );
+}
 
 /**
  * Sidebar navigation: fixed entries, then a heading and the nested folder tree with counts, on
@@ -60,17 +79,22 @@ import type { UiTreeMoveEvent } from './models/tree-move-event.interface';
  * A button with the `uiTreeHeadingAction` attribute is shown at the end of the heading row (for
  * example "Create a folder"); it is outside the tree element, which only allows rows.
  *
- * With `reorderable`, folder rows also move among their siblings (never to another parent): drag
- * a row with a mouse, or with a finger after a short rest (CDK drag and drop, a reserved slot marks
- * the place), or press Alt+Up / Alt+Down on the focused row; all emit `reordered`, and the row
- * keeps focus after a keyboard move.
- *
- * With `reorderable`, a folder row also moves to another parent: dropped on the middle of any
- * other folder (collapsed or open; a closed one opens after a short rest) it emits `moved` with
- * that folder as the new parent; dropped on a top-level zone (any element marked with the
- * `data-ui-tree-top-drop` attribute, such as the section heading above the tree, which gets
- * `data-ui-tree-top-drop-active` while it is the target) it goes to the top level. The row itself
- * and its descendants show the no-drop state and take nothing.
+ * With `reorderable`, folder rows move by dragging a row with a mouse, or with a finger after a
+ * short rest (CDK drag and drop for the mechanics: the card that follows the pointer, the touch
+ * delay, autoscroll; a faint ghost marks the row's old place), or by Alt+Up / Alt+Down on the
+ * focused row (siblings only, emits `reordered`, the row keeps focus). Where a dragged row lands
+ * comes from the pointer alone, with one rule for every folder row at every level, collapsed or
+ * open (`f` is the pointer's fraction of the row's height): above 0.25 it goes before that row,
+ * as a child of the row's parent; from 0.25 to 0.75 it goes into the row, as its last child (the
+ * row shows the drop highlight, a closed folder opens after a short rest); below 0.75 it goes
+ * after the row, or, when the row is open and shows children, becomes their first child. Over the
+ * heading (any element marked with the `data-ui-tree-top-drop` attribute, which gets
+ * `data-ui-tree-top-drop-active` while it is the target) it goes to the top level. Before and
+ * after show one reorder line at the target level, into shows the highlight, never both; a drop
+ * in the row's own place shows nothing and does nothing. The row itself and its descendants take
+ * nothing (the no-drop state). The same parent emits `reordered`, another parent emits `moved`
+ * (with `index` for a place between rows, none for into and the heading, which append). The card
+ * follows the pointer freely in both axes (`reorderMoved` reports the pointer, `reorderEnded` the release).
  *
  * Presentational: it emits `selected`, `toggled`, `contextMenu`, `reordered` and `moved`; the feature routes and opens
  * its `ui-menu` (`openAt(position)` for a right click, `openFrom(anchor)` for the "..." button
@@ -82,7 +106,6 @@ import type { UiTreeMoveEvent } from './models/tree-move-event.interface';
     ButtonComponent,
     FluidHoverDirective,
     FolderColourDirective,
-    FolderIconComponent,
     IconComponent,
     LongPressDirective,
     NgTemplateOutlet,
@@ -99,7 +122,6 @@ import type { UiTreeMoveEvent } from './models/tree-move-event.interface';
   // The heading row moves when the tree's width changes (a long label wraps).
   hostDirectives: [UiResizeDirective],
   host: {
-    '[class.ui-tree--into]': 'moveTarget() !== null',
     '(focusin)': 'focus.onFocusin($event)',
     '(focusout)': 'focus.onFocusout($event)',
   },
@@ -112,6 +134,16 @@ import type { UiTreeMoveEvent } from './models/tree-move-event.interface';
   ],
 })
 export class TreeComponent {
+  /**
+   * A tree destroyed mid-drag says the drag ended (the feature clears its marks). Registered before
+   * the outputs exist: a destroyed output cannot emit, and destroy callbacks run in order.
+   */
+  private readonly endOnDestroy = inject(DestroyRef).onDestroy(() => {
+    if (this.draggedId() !== null) {
+      this.reorderEnded.emit();
+    }
+  });
+
   /** Folder tree, shown after the heading. Rows nest by `children`. */
   readonly nodes = input<readonly UiTreeNode[]>([]);
   /** Fixed entries before the folders (All links, Unsorted, Favorites); flat, no menu button. */
@@ -144,20 +176,28 @@ export class TreeComponent {
   /** Badge text on the drop target row ("Move here"); none when empty. */
   readonly dropLabel = input<string>();
   /**
-   * Folder rows can be reordered among their siblings: dragged with a mouse, by touch after a
-   * rest of `TREE_REORDER_TOUCH_DELAY_MS` and a move (a swipe scrolls, a hold opens the menu), or
-   * moved with Alt+Up / Alt+Down. The tree only emits `reordered`; the feature saves the order.
+   * Folder rows can be moved: dragged with a mouse or by touch after a rest of
+   * `TREE_REORDER_TOUCH_DELAY_MS` and a move (a swipe scrolls, a hold opens the menu), or among
+   * their siblings with Alt+Up / Alt+Down. The tree only emits `reordered` and `moved`; the
+   * feature saves the result.
    */
   readonly reorderable = input(false, { transform: booleanAttribute });
-  /** A folder row asks for another place among its siblings (see `UiTreeReorderEvent`). */
+  /** A folder row asks for another place among its siblings of the same parent (see `UiTreeReorderEvent`). */
   readonly reordered = output<UiTreeReorderEvent>();
-  /** A folder row was dropped on another folder or on the heading (see `UiTreeMoveEvent`). */
+  /** A folder row was dropped into another folder, on the heading or between rows of another parent (see `UiTreeMoveEvent`). */
   readonly moved = output<UiTreeMoveEvent>();
   /**
    * A pointer or touch drag of a folder row started. A long press may have opened the row menu
    * just before (press, hold, then move, as on iOS): the feature closes it here.
    */
   readonly reorderStarted = output<UiTreeNode>();
+  /**
+   * The pointer moved while a folder row is dragged, with the row under it that refuses the
+   * dragged row (a descendant). The feature names the places outside the tree that take no folder.
+   */
+  readonly reorderMoved = output<UiTreeReorderHover>();
+  /** The drag of a folder row ended (released, wherever it landed). */
+  readonly reorderEnded = output<void>();
   /** A row was chosen (click, Enter). */
   readonly selected = output<UiTreeNode>();
   /** A folder opened or closed. */
@@ -175,7 +215,6 @@ export class TreeComponent {
     const name = !icon || icon === 'folder' ? 'folder-filled' : icon;
     return ICON_NAMES.find((candidate) => candidate === name) ?? null;
   }
-  protected readonly FOLDER_ICON_SIZE = FOLDER_ICON_SIZE;
   protected readonly FOLDER_COLOUR = FOLDER_COLOUR;
   /**
    * The row's "…" tooltip opens to the right, towards the content: below the row it would cover
@@ -212,19 +251,23 @@ export class TreeComponent {
   /** The folder row being dragged, `null` otherwise. */
   private readonly draggedId = signal<string | null>(null);
   /** Where a release would move the dragged row, `null` for a plain reorder or no move. */
-  protected readonly moveTarget = signal<TreeMoveTarget | null>(null);
-  /** Row that shows the drop state: the feature's `dropTargetId`, or the folder a row is dragged over. */
+  protected readonly moveTarget = signal<TreeMoveTarget | null>(null, { equal: sameMoveTarget });
+  /** Row that shows the drop state: the feature's `dropTargetId`, or the folder a row is dragged into. */
   protected readonly dropId = computed(() => {
     const target = this.moveTarget();
-    return target?.valid && target.id !== null ? target.id : this.dropTargetId();
+    return target?.kind === TREE_MOVE_KIND.Into && target.rowId !== null
+      ? target.rowId
+      : this.dropTargetId();
   });
-  /** The row that cannot take the dragged row (itself or a descendant) while the pointer is on it. */
+  /** The row that cannot take the dragged row (a descendant) while the pointer is on it. */
   protected readonly refusedId = computed(() => {
     const target = this.moveTarget();
-    return target && !target.valid ? target.id : null;
+    return target?.kind === TREE_MOVE_KIND.Refused ? target.rowId : null;
   });
 
   constructor() {
+    // A tree destroyed mid-drag leaves no mark on the top-level zone it does not own.
+    inject(DestroyRef).onDestroy(() => this.setMoveTarget(null, null));
     afterRenderEffect(() => {
       this.heading();
       this.fixedNodes();
@@ -358,65 +401,128 @@ export class TreeComponent {
     }
   }
 
-  /** A drag ended in the sibling list of `parentId` (`null` = the top level). */
-  protected onDropped(drop: TreeReorderDrop, parentId: string | null): void {
+  /** A drag ended: the row lands where the pointer is (`resolveMoveTarget`), CDK's index is not used. */
+  protected onDropped(drop: TreeReorderDrop): void {
     this.menu.dragging = false;
-    const target = this.targetAt(drop.point).target;
+    const { target } = this.targetAt(drop.point);
     this.draggedId.set(null);
     this.setMoveTarget(null, null);
+    this.reorderEnded.emit();
     const node = this.nodesById().get(drop.id);
-    if (target?.valid && node) {
-      this.moved.emit({ node, parentId: target.id });
-      // The folder that took the row opens, so the moved row is where the eye is.
-      if (target.id !== null) {
-        this.focus.item(target.id)?.expanded.set(true);
-      }
+    if (!node || !target || target.kind === TREE_MOVE_KIND.Refused) {
       return;
     }
-    if (drop.previousIndex !== drop.currentIndex) {
-      this.emitReorder(drop.id, parentId, drop.currentIndex, UI_TREE_REORDER_TRIGGER.Pointer);
+    const from = this.places().get(node.id)?.parent ?? null;
+    if (
+      target.kind === TREE_MOVE_KIND.Between &&
+      target.index !== undefined &&
+      target.parentId === from
+    ) {
+      this.emitReorder(node.id, from, target.index, UI_TREE_REORDER_TRIGGER.Pointer);
+      return;
+    }
+    this.moved.emit(
+      target.kind === TREE_MOVE_KIND.Between
+        ? { node, parentId: target.parentId, index: target.index }
+        : { node, parentId: target.parentId },
+    );
+    // The folder that took the row opens, so the moved row is where the eye is.
+    if (target.parentId !== null) {
+      this.focus.item(target.parentId)?.expanded.set(true);
     }
   }
 
-  /** The pointer moved while a folder row is dragged: the folder (or heading) it would nest into. */
+  /** The pointer moved while a folder row is dragged: where it would land, and the one indicator for it. */
   protected onPointerMoved(point: TreePoint): void {
-    const { target, zone } = this.targetAt(point);
-    const current = this.moveTarget();
-    if (target?.id !== current?.id || target?.valid !== current?.valid) {
-      this.setMoveTarget(target, zone);
-    }
+    const { target, zone, onPlace } = this.targetAt(point);
+    this.setMoveTarget(target, zone);
+    this.reorderMoved.emit({
+      point,
+      onPlace,
+      refusedId: target?.kind === TREE_MOVE_KIND.Refused ? target.rowId : null,
+    });
   }
 
-  /** Sets the target and marks the top-level zone (it lives outside the tree) while it is the target. */
+  /** Sets the target, marks the top-level zone (it lives outside the tree) and draws or clears the line. */
   private setMoveTarget(target: TreeMoveTarget | null, zone: Element | null): void {
+    const shown = target?.kind === TREE_MOVE_KIND.Into && target.rowId === null ? zone : null;
+    // The same place again (most pointer moves): the indicator is already right, no DOM writes.
+    if (sameMoveTarget(this.moveTarget(), target) && shown === this.activeZone) {
+      return;
+    }
     this.moveTarget.set(target);
-    const shown = target?.valid === true && target.id === null ? zone : null;
     if (shown !== this.activeZone) {
       this.activeZone?.removeAttribute(TREE_TOP_DROP_ACTIVE);
       shown?.setAttribute(TREE_TOP_DROP_ACTIVE, '');
       this.activeZone = shown;
     }
+    const list = this.host.querySelector<HTMLElement>(':scope > .ui-tree__list');
+    if (list) {
+      setReorderDropLine(list, target?.anchor ? treeDropLine(list, target.anchor) : null);
+    }
   }
 
-  private targetAt(point: TreePoint): { target: TreeMoveTarget | null; zone: Element | null } {
+  private targetAt(point: TreePoint): {
+    target: TreeMoveTarget | null;
+    zone: Element | null;
+    onPlace: boolean;
+  } {
     const dragged = this.draggedId();
     if (dragged === null || !this.reorderable()) {
-      return { target: null, zone: null };
+      return { target: null, zone: null, onPlace: false };
     }
+    const { hit, zone } = this.hitAt(point);
+    const target = resolveMoveTarget(dragged, hit, this.places(), (parentId) =>
+      this.siblingsOf(parentId),
+    );
+    return { target, zone, onPlace: hit.heading || hit.rowId !== null };
+  }
+
+  /**
+   * What the pointer is over: the heading (a top-level zone), or the folder row at its height. A
+   * point in the gap between rows, or a little off a row's edge, counts for the nearest row; the
+   * dragged row's ghost counts as that row (its own place). Nothing outside the tree's width.
+   */
+  private hitAt(point: TreePoint): { hit: TreeMoveHit; zone: Element | null } {
+    const none: TreeMoveHit = { rowId: null, heading: false, rowFraction: 0.5, rowOpen: false };
     const element = this.host.ownerDocument.elementFromPoint(point.x, point.y);
     const zone = element?.closest(`[${TREE_TOP_DROP}]`) ?? null;
-    const row = element?.closest<HTMLElement>('.ui-tree__row--folder');
-    const box = row && this.host.contains(row) ? row.getBoundingClientRect() : undefined;
-    const target = resolveMoveTarget(
-      dragged,
-      {
-        rowId: box ? (row?.dataset['uiTreeId'] ?? null) : null,
-        heading: zone !== null,
-        rowFraction: box && box.height > 0 ? (point.y - box.top) / box.height : 0.5,
-      },
-      this.places(),
+    if (zone) {
+      return { hit: { ...none, heading: true }, zone };
+    }
+    const box = this.host.getBoundingClientRect();
+    if (point.x < box.left || point.x > box.right) {
+      return { hit: none, zone: null };
+    }
+    const rows = this.host.querySelectorAll<HTMLElement>(
+      '.ui-tree__row--folder:not(.ui-tree__row--ghost), .ui-tree__drop-slot',
     );
-    return { target, zone };
+    let nearest: { row: HTMLElement; rect: DOMRect; distance: number } | null = null;
+    for (const row of rows) {
+      const rect = row.getBoundingClientRect();
+      if (rect.height === 0 || row.closest('.ui-tree__children:not(.is-open)')) {
+        continue;
+      }
+      const distance = Math.max(rect.top - point.y, point.y - rect.bottom, 0);
+      if (distance <= rect.height / 2 && (!nearest || distance < nearest.distance)) {
+        nearest = { row, rect, distance };
+      }
+    }
+    if (!nearest) {
+      return { hit: none, zone: null };
+    }
+    const { row, rect } = nearest;
+    const ghost = row.classList.contains('ui-tree__drop-slot');
+    const rowId = ghost ? this.draggedId() : (row.dataset['uiTreeId'] ?? null);
+    return {
+      hit: {
+        rowId,
+        heading: false,
+        rowFraction: (point.y - rect.top) / rect.height,
+        rowOpen: row.nextElementSibling?.classList.contains('is-open') ?? false,
+      },
+      zone: null,
+    };
   }
 
   /** Alt+Up / Alt+Down on a folder row: one place up or down among its siblings. */

@@ -148,10 +148,9 @@
   cursor: pointer;
   border-radius: var(--radius-tile);
 
-  @include hover-fade;
-
+  // The glide (`uiFluidHover` on the surface) replaces this hover tint.
   @include hover {
-    background: var(--fill);
+    background: var(--ui-row-hover, var(--fill));
   }
 }
 

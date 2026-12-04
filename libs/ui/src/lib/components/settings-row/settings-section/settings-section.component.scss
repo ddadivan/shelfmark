@@ -1,13 +1,13 @@
 @use '../../../../styles/ui' as *;
 
 // Shelf settings group (05-settings `.group`): the title sits above the panel (18/22 600, 8px
-// under it), the panel is the `surface` with the card hairline and 16px corners and holds the
-// rows edge to edge; each row has its own 12px 16px padding and a `sep` line above it.
+// under it), the panel is the quiet panel (card fill, 16px corners, no edge) and holds the rows
+// edge to edge; each row has its own 12px 16px padding, with no line between rows.
 :host {
   display: flex;
   flex-direction: column;
 
-  // Rows inside a section bleed to the panel edges (their lines run full width).
+  // Rows inside a section bleed to the panel edges.
   --ui-settings-row-inset: var(--space-4);
 }
 

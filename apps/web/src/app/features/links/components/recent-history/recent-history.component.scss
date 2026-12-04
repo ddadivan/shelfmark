@@ -99,12 +99,7 @@
 }
 
 .recent-history__sk-list {
-  display: flex;
-  flex-direction: column;
-  padding: var(--space-1-5);
-  background: var(--surface);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
+  @include panel($rows: true);
 }
 
 .recent-history__skeleton--page {
@@ -112,6 +107,7 @@
     padding-inline-start: 0;
   }
 
+  // The page's flat rows have no panel (as the loaded page).
   .recent-history__sk-list {
     padding: 0;
     background: none;

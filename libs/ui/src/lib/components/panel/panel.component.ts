@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 /**
- * Groups related content or settings on the `surface` with `shadow-card` (Panel spec). The
+ * Groups related content or settings as a quiet panel (the `panel` mixin: card fill, `radius-card`, no edge). The
  * content is projected. Panels never nest: inside a panel, group with a `bg` inset instead.
  */
 @Component({

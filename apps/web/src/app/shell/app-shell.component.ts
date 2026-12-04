@@ -138,6 +138,20 @@ export default class AppShellComponent {
   protected readonly pushed = computed(() => isPushedUrl(this.url()) || this.pushedPage.active());
   /** On the settings pages the settings nav takes the place of the sidebar (tablet and up). */
   protected readonly inSettings = computed(() => this.activeTab() === PHONE_TAB.You);
+  /** Ask your shelf (`/ask` and its conversations): the page is the question box, so no search row. */
+  protected readonly inAsk = computed(() => this.activeTab() === PHONE_TAB.Ask);
+  /** Highlights (`/highlights`): the page has its own search over the passages, so no search row. */
+  protected readonly inHighlights = computed(
+    () => this.url().split(/[?#]/)[0] === `/${APP_PATH.Highlights}`,
+  );
+  /**
+   * The header row of the desktop (search field and Ask): not in the mobile shell, nor on the
+   * settings pages (nothing to search), on Ask (you are there) nor on Highlights (its own search
+   * field); Cmd or Ctrl + K still opens the search dialog, as no field is there to take it.
+   */
+  protected readonly headerRow = computed(
+    () => !this.viewport.compact() && !this.inSettings() && !this.inAsk() && !this.inHighlights(),
+  );
   /** Tablet (Shelf 05-settings at 820px): the settings sections as a chip row above the page. */
   protected readonly settingsChips = computed(
     () => this.viewport.compact() && !this.viewport.phone() && this.inSettings(),

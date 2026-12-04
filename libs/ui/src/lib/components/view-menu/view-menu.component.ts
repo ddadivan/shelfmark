@@ -23,6 +23,7 @@ import { DISMISS_REASON } from '../../directives/dismissable/models/dismiss-reas
 import type { ConnectedOverlay } from '../../services/overlay/connected-overlay';
 import { OVERLAY_LAYER } from '../../services/overlay/models/overlay-layer.const';
 import { UiOverlay } from '../../services/overlay/overlay.service';
+import { FluidHoverDirective } from '../../directives/fluid-hover/fluid-hover.directive';
 import { RangeComponent } from '../range/range.component';
 import { SegmentedControlComponent } from '../segmented-control/segmented-control.component';
 import { SwitchComponent } from '../switch/switch.component';
@@ -56,7 +57,7 @@ const FOCUSABLE =
  */
 @Component({
   selector: 'ui-view-menu',
-  imports: [RangeComponent, SegmentedControlComponent, SwitchComponent],
+  imports: [FluidHoverDirective, RangeComponent, SegmentedControlComponent, SwitchComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'ui-view-menu',

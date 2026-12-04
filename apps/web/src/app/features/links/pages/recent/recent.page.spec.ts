@@ -221,7 +221,7 @@ describe('RecentPage', () => {
       forgotten: [opened(7, 90), opened(8, 95), opened(9, 99)],
       show: 'forgotten',
     });
-    expect(element.querySelectorAll('app-forgotten-list li')).toHaveLength(3);
+    expect(element.querySelectorAll('app-forgotten-list ui-history-row')).toHaveLength(3);
     expect(element.querySelector('app-recent-history')).toBeNull();
     expect(element.textContent).toContain('3 links saved a while ago and never opened');
     expect(element.textContent).not.toContain('Clear history');

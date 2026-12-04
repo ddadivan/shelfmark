@@ -253,9 +253,12 @@
         "searchLabel": "Cerca cartelle",
         "noResults": "Nessuna cartella trovata",
         "create": "Crea la cartella “{name}”",
+        "newRow": "Nuova cartella",
+        "newPlaceholder": "Nome della nuova cartella",
         "newBadge": "Nuova",
         "notCreated": "Impossibile creare la cartella “{{name}}”",
-        "notCreatedDetail": "Il link è salvato senza cartella."
+        "notCreatedDetail": "Il link è salvato senza cartella.",
+        "notCreatedDetailMany": "I link sono salvati senza cartella."
       },
       "tags": {
         "label": "Tag",
@@ -316,8 +319,7 @@
       },
       "goes": {
         "lead": "Va in",
-        "rule": "regola per {{domain}}",
-        "change": "Cambia"
+        "rule": "regola per {{domain}}"
       },
       "extras": {
         "remind": "Ricordamelo…",
@@ -517,12 +519,25 @@
       "selectAll": "Seleziona tutti",
       "selectedCount": "{{selected}} di {{total}} selezionati",
       "listLabel": "Link incollati",
+      "skippedLines": {
+        "one": "{{count}} riga di testo non ha link e non viene salvata.",
+        "many": "{{count}} righe di testo non hanno link e non vengono salvate.",
+        "other": "{{count}} righe di testo non hanno link e non vengono salvate."
+      },
+      "skippedMore": {
+        "one": "…e {{count}} altra riga",
+        "many": "…e altre {{count}} righe",
+        "other": "…e altre {{count}} righe"
+      },
+      "skippedCheck": "Controllale se manca un link.",
+      "skippedShowAll": "Mostra tutte le {{count}}",
+      "skippedShowFewer": "Mostra meno",
+      "skippedLabel": "Righe senza link",
       "row": {
         "loading": "Caricamento anteprima",
         "alreadySaved": "Già salvato",
         "remove": "Rimuovi {{title}}",
-        "quoted": "«{{text}}»",
-        "skipped": "Non è un link, saltato"
+        "quoted": "«{{text}}»"
       },
       "overflow": {
         "one": "{{count}} link in più è stato escluso: al massimo {{max}} link alla volta. Un file di segnalibri passa da Importa in Account › I tuoi dati.",
@@ -894,6 +909,20 @@
         "pinned": "Mostra o nascondi i fissati",
         "folders": "Mostra o nascondi le cartelle",
         "tags": "Mostra o nascondi i tag"
+      },
+      "folderDrag": {
+        "noDrop": {
+          "all": "Non puoi rilasciarlo qui — una cartella non può andare in «Tutti i link»",
+          "unsorted": "Non puoi rilasciarlo qui — «Senza cartella» contiene link senza cartella, non cartelle",
+          "favorites": "Non puoi rilasciarlo qui — Preferiti contiene link con la stella, non cartelle",
+          "highlights": "Non puoi rilasciarlo qui — Evidenziazioni raccoglie passaggi, non cartelle",
+          "recent": "Non puoi rilasciarlo qui — «Aperti di recente» elenca link, non cartelle",
+          "reminders": "Non puoi rilasciarlo qui — Oggi e Promemoria elencano link, non cartelle",
+          "trash": "Non puoi rilasciarlo qui — usa Elimina per spostare una cartella nel cestino",
+          "pinned": "Non puoi rilasciarlo qui — fissa una cartella dal suo menu",
+          "inside": "Non puoi rilasciarlo qui — una cartella non può andare nella sua stessa sottocartella",
+          "outside": "Non puoi rilasciarlo qui — rilascia la cartella su un’altra cartella, o su «Cartelle» per portarla al livello più alto"
+        }
       }
     },
     "searchHint": "Cerca nei tuoi link",
@@ -949,7 +978,9 @@
       "noResults": "Nessuna cartella trovata",
       "action": "Sposta",
       "failed": "Impossibile spostare la cartella",
-      "failedDetail": "È tornata al suo posto"
+      "failedDetail": "È tornata al suo posto",
+      "placeFailed": "Cartella spostata, ma la posizione non è stata salvata",
+      "placeFailedDetail": "Si trova in fondo alla cartella"
     },
     "delete": {
       "title": "Eliminare la cartella “{{name}}”?",

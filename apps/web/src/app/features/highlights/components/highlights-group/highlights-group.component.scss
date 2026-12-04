@@ -4,13 +4,13 @@
   display: block;
 }
 
-// `AllHighlights` board: a hairline group of 16px radius, a header row with the favicon, the
-// 16/24 500 title and the muted "host · N highlights", then the entries.
+// `AllHighlights` board: a quiet panel (card fill, `radius-card`, no edge, rows 6px in from its
+// edge), a header row with the favicon, the 16/24 500 title and the muted "host · N highlights",
+// then the entries, told apart by room and the glide.
 .hl-group {
-  overflow: hidden;
-  background: var(--surface);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
+  @include panel;
+
+  padding: var(--space-1-5);
 }
 
 .hl-group__head {
@@ -18,7 +18,6 @@
   gap: var(--space-3);
   align-items: center;
   padding: var(--space-3) var(--space-4);
-  border-block-end: 1px solid var(--sep);
 }
 
 .hl-group__title {
@@ -63,10 +62,55 @@
   // Board `.hq`: 16px beside the passage, note and date (the card brings the 12px above and below).
   > li {
     padding-inline: var(--space-4);
+    border-radius: var(--radius-md);
+
+    @include hover {
+      background: var(--ui-row-hover, var(--surface-hover));
+    }
   }
 }
 
+// The rest of the article opens by height and a fade (`disclose`: a one-row grid whose row grows
+// from 0), the way "+N more" is answered. Reduced motion: no movement at all, the rows are there.
+.hl-group__reveal {
+  display: grid;
+  grid-template-rows: 1fr;
+
+  &--enter {
+    @include enter(disclose);
+
+    @include reduced-motion {
+      animation: none;
+    }
+  }
+}
+
+.hl-group__list--more {
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+// "+N more" closes the same way once the rest is open.
 .hl-group__more {
-  padding: var(--space-1) var(--space-3);
-  border-block-start: 1px solid var(--sep);
+  display: grid;
+  grid-template-rows: 1fr;
+
+  &--leave {
+    @include leave(disclose);
+
+    @include reduced-motion {
+      animation: none;
+    }
+  }
+}
+
+.hl-group__more-inner {
+  display: flex;
+  min-block-size: 0;
+  overflow: hidden;
+
+  // The room around the button is its margin, so it closes with the row (padding would not).
+  > ui-button {
+    margin: var(--space-1) var(--space-3);
+  }
 }

@@ -31,6 +31,9 @@ const TREE: SelectOption[] = [
       [options]="options()"
       [searchable]="searchable()"
       [createLabel]="createLabel()"
+      [createHint]="createHint()"
+      [createPlaceholder]="createPlaceholder()"
+      [createButton]="createButton()"
       emptyLabel="Unsorted"
       placeholder="Pick a folder"
       searchLabel="Find a folder"
@@ -49,6 +52,9 @@ class HostComponent {
   readonly options = signal<SelectOption[]>(TREE);
   readonly searchable = signal(false);
   readonly createLabel = signal('');
+  readonly createHint = signal('');
+  readonly createPlaceholder = signal('');
+  readonly createButton = signal('');
   readonly created = signal<string[]>([]);
   readonly error = signal('');
   readonly disabled = signal(false);
@@ -435,6 +441,149 @@ describe('SelectComponent', () => {
       expect(status.textContent.trim()).toBe('');
     });
 
+    describe('new row and new button', () => {
+      async function hinting() {
+        const ctx = await setup();
+        ctx.host.searchable.set(true);
+        ctx.host.createLabel.set('Create folder “{name}”');
+        ctx.host.createHint.set('New folder');
+        ctx.host.createPlaceholder.set('Name of the new folder');
+        await settle(ctx.fixture);
+        await ctx.open();
+        return ctx;
+      }
+
+      const newRow = () => document.querySelector<HTMLElement>('.ui-select__option--new');
+
+      it('shows the hint row first while the query is empty', async () => {
+        const { names, options } = await hinting();
+        expect(names()[0]).toBe('New folder');
+        expect(options()[0]).toBe(newRow());
+        expect(names()).toHaveLength(6);
+      });
+
+      it('shows no hint row without createLabel or createHint', async () => {
+        const ctx = await hinting();
+        ctx.host.createHint.set('');
+        await settle(ctx.fixture);
+        expect(newRow()).toBeNull();
+        ctx.host.createHint.set('New folder');
+        ctx.host.createLabel.set('');
+        await settle(ctx.fixture);
+        expect(newRow()).toBeNull();
+      });
+
+      it('hides the hint row once a query is typed and shows it again when cleared', async () => {
+        const { search, fixture } = await hinting();
+        type(search() as HTMLInputElement, 'ang');
+        await settle(fixture);
+        expect(newRow()).toBeNull();
+        type(search() as HTMLInputElement, '');
+        await settle(fixture);
+        expect(newRow()).not.toBeNull();
+      });
+
+      it('starts naming on click: the popup stays open, the placeholder switches and the row goes', async () => {
+        const { search, trigger, fixture, host } = await hinting();
+        expect(search()?.getAttribute('placeholder')).toBe('Find a folder');
+        (newRow() as HTMLElement).click();
+        await settle(fixture);
+        expect(trigger.getAttribute('aria-expanded')).toBe('true');
+        expect(search()?.getAttribute('placeholder')).toBe('Name of the new folder');
+        expect(search()?.getAttribute('aria-label')).toBe('Name of the new folder');
+        expect(newRow()).toBeNull();
+        expect(document.activeElement).toBe(search());
+        expect(host.value()).toBe(SELECT_FIXTURE_ID.Angular);
+        expect(host.created()).toEqual([]);
+      });
+
+      it('starts naming on Enter while the hint row is active', async () => {
+        const { search, trigger, press, active, fixture } = await hinting();
+        await press(search() as HTMLInputElement, KEYBOARD_KEY.Home);
+        expect(active()).toBe(newRow());
+        await press(search() as HTMLInputElement, KEYBOARD_KEY.Enter);
+        expect(trigger.getAttribute('aria-expanded')).toBe('true');
+        expect(search()?.getAttribute('placeholder')).toBe('Name of the new folder');
+        expect(newRow()).toBeNull();
+        await settle(fixture);
+      });
+
+      it('offers Create after typing a name and emits created, then closes', async () => {
+        const { search, names, press, fixture, host, trigger } = await hinting();
+        (newRow() as HTMLElement).click();
+        await settle(fixture);
+        const field = search() as HTMLInputElement;
+        type(field, ' Reading ');
+        await settle(fixture);
+        expect(names()).toEqual(['Create folder “Reading”']);
+        await press(field, KEYBOARD_KEY.Enter);
+        expect(host.created()).toEqual(['Reading']);
+        expect(trigger.getAttribute('aria-expanded')).toBe('false');
+      });
+
+      it('goes back to the search placeholder when reopened', async () => {
+        const { search, trigger, press, fixture, open } = await hinting();
+        (newRow() as HTMLElement).click();
+        await settle(fixture);
+        await press(search() as HTMLInputElement, KEYBOARD_KEY.Escape);
+        expect(trigger.getAttribute('aria-expanded')).toBe('false');
+        await open();
+        expect(search()?.getAttribute('placeholder')).toBe('Find a folder');
+        expect(newRow()).not.toBeNull();
+      });
+
+      it('renders no new button without createButton', async () => {
+        const { root } = await setup();
+        expect(root.querySelector('.ui-select__new-button')).toBeNull();
+        expect(root.querySelector('ui-select')?.classList).not.toContain('ui-select--new');
+      });
+
+      it('renders the new button under the field and startNew opens in naming mode', async () => {
+        const ctx = await setup();
+        ctx.host.searchable.set(true);
+        ctx.host.createLabel.set('Create folder “{name}”');
+        ctx.host.createHint.set('New folder');
+        ctx.host.createPlaceholder.set('Name of the new folder');
+        ctx.host.createButton.set('New folder');
+        await settle(ctx.fixture);
+        const select = ctx.root.querySelector('ui-select') as HTMLElement;
+        expect(select.classList).toContain('ui-select--new');
+        const button = ctx.root.querySelector<HTMLElement>('.ui-select__new-button--label');
+        expect(button?.textContent.trim()).toBe('New folder');
+        expect(button?.closest('ui-field-shell')).toBeNull();
+        (button?.querySelector('button') as HTMLButtonElement).click();
+        await settle(ctx.fixture);
+        expect(ctx.trigger.getAttribute('aria-expanded')).toBe('true');
+        expect(ctx.search()?.getAttribute('placeholder')).toBe('Name of the new folder');
+        expect(newRow()).toBeNull();
+        expect(document.activeElement).toBe(ctx.search());
+      });
+
+      it('renders no new button where naming cannot work (not searchable)', async () => {
+        const ctx = await setup();
+        ctx.host.createLabel.set('Create folder “{name}”');
+        ctx.host.createButton.set('New folder');
+        await settle(ctx.fixture);
+        expect(ctx.root.querySelector('.ui-select__new-button')).toBeNull();
+        expect(ctx.root.querySelector('ui-select')?.classList).not.toContain('ui-select--new');
+      });
+
+      it('disables the new button with the select; it opens nothing', async () => {
+        const ctx = await setup();
+        ctx.host.searchable.set(true);
+        ctx.host.createLabel.set('Create folder “{name}”');
+        ctx.host.createButton.set('New folder');
+        ctx.host.disabled.set(true);
+        await settle(ctx.fixture);
+        const button = ctx.root.querySelector<HTMLButtonElement>('.ui-select__new-button button');
+        expect(button?.disabled).toBe(true);
+        button?.click();
+        await settle(ctx.fixture);
+        expect(ctx.trigger.getAttribute('aria-expanded')).toBe('false');
+        expect(document.querySelector('[role="listbox"]')).toBeNull();
+      });
+    });
+
     describe('create row', () => {
       async function creating() {
         const ctx = await setup();
@@ -689,13 +838,19 @@ describe('SelectComponent with Signal Forms', () => {
     appearance="row"
     rowLead="Goes to"
     rowNote="rule for allbirds.com"
-    rowAction="Change"
+    [rowAction]="action()"
+    [createButton]="newButton()"
+    [createLabel]="newButton() ? 'Create {name}' : ''"
+    [searchable]="true"
+    searchLabel="Find"
     emptyLabel="Unsorted"
     [options]="options"
     [(value)]="value"
   />`,
 })
 class RowHostComponent {
+  readonly action = signal('Change');
+  readonly newButton = signal('');
   readonly options = TREE;
   readonly value = signal<string | null>(SELECT_FIXTURE_ID.Clothes);
 }
@@ -712,6 +867,7 @@ describe('SelectComponent row appearance', () => {
       'Goes to Clothes · rule for allbirds.com Change',
     );
     expect(host.querySelector('.ui-select__chevron')).toBeNull();
+    expect(host.querySelector('.ui-select__row-action')?.textContent).toBe('Change');
     expect(host.querySelector('label')?.getAttribute('for')).toBe(trigger.id);
     expect(host.querySelector('.ui-field--label-hidden')).not.toBeNull();
     fixture.componentInstance.value.set(null);
@@ -737,6 +893,30 @@ class PillHostComponent {
   ];
   readonly value = signal<string | null>('09:00');
 }
+
+describe('SelectComponent row appearance without rowAction', () => {
+  it('shows a chevron after the value instead of an action word', () => {
+    const fixture = TestBed.createComponent(RowHostComponent);
+    fixture.componentInstance.action.set('');
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('.ui-select__row-action')).toBeNull();
+    expect(host.querySelector('ui-icon.ui-select__chevron')).not.toBeNull();
+  });
+
+  it('puts the new button inside the field row, after the trigger', () => {
+    const fixture = TestBed.createComponent(RowHostComponent);
+    fixture.componentInstance.newButton.set('New folder');
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const button = host.querySelector('.ui-select__new-button') as HTMLElement;
+    expect(button.textContent.trim()).toBe('New folder');
+    expect(button.closest('ui-field-shell')).not.toBeNull();
+    expect(host.querySelector('.ui-select__new-button--label')).toBeNull();
+    const trigger = host.querySelector('button.ui-select__trigger') as HTMLElement;
+    expect(trigger.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});
 
 describe('SelectComponent pill appearance', () => {
   it('shows only the value and the chevron and keeps the label for screen readers', async () => {

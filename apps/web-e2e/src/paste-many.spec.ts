@@ -52,6 +52,7 @@ test.describe('paste several links (mock API)', () => {
 
     const dialog = list(page);
     await expect(page.getByRole('dialog', { name: 'Add 3 links' })).toBeVisible();
+    await expect(dialog.getByRole('checkbox', { name: 'Select all' })).toBeFocused();
     await expect(dialog.getByText('Found 4 links in what you pasted.')).toBeVisible();
     await expect(dialog.getByText('1 is already on your shelf.')).toBeVisible();
     await expect(
@@ -59,9 +60,12 @@ test.describe('paste several links (mock API)', () => {
     ).toBeChecked();
     const saved = dialog.getByRole('listitem').filter({ hasText: 'Already saved' });
     await expect(saved.getByRole('checkbox')).not.toBeChecked();
-    await expect(dialog.getByText('“remember to check the RFC”')).toBeVisible();
-    await expect(dialog.getByText('Not a link, skipped')).toBeVisible();
-    await expect(dialog.getByRole('checkbox', { name: 'Select all' })).toBeFocused();
+    // The text line sits in a warning under the list, shown at once.
+    const warning = dialog.getByRole('status').filter({ hasText: 'has no link' });
+    await expect(warning).toContainText('1 line of text has no link and is not saved.');
+    await expect(warning).toContainText('Check them if a link is missing.');
+    await expect(warning.getByText('“remember to check the RFC”')).toBeVisible();
+    await expect(dialog.getByRole('button', { name: /^Show all/ })).toHaveCount(0);
 
     await dialog.getByRole('button', { name: 'Remove Page on youtube.com' }).click();
     await expect(page.getByRole('dialog', { name: 'Add 2 links' })).toBeVisible();
@@ -84,6 +88,34 @@ test.describe('paste several links (mock API)', () => {
     await expect(page.getByText('Page on dev.to')).toHaveCount(0);
   });
 
+  test('"New folder" under "Folder for all" creates the folder on Save and files the links in it', async ({
+    page,
+  }) => {
+    await openFeed(page);
+    await copy(page, 'angular.dev/guide/forms/signals\ndev.to/ngrx/signalstore-testing');
+    await page.locator('body').click({ position: { x: 1, y: 1 } });
+    await page.keyboard.press('ControlOrMeta+V');
+
+    const dialog = page.getByRole('dialog', { name: 'Add 2 links' });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'New folder' }).click();
+    const name = page.getByRole('combobox', { name: 'Name of the new folder' });
+    await expect(name).toBeFocused();
+    await name.fill('Reading list e2e');
+    await page.getByRole('option', { name: 'Create folder “Reading list e2e”' }).click();
+
+    await expect(dialog.getByRole('combobox', { name: 'Folder for all' })).toContainText(
+      'Reading list e2e',
+    );
+    await expect(dialog.getByRole('combobox', { name: 'Folder for all' })).toContainText('New');
+    await dialog.getByRole('button', { name: 'Save 2 links' }).click();
+
+    await expect(dialog).toBeHidden();
+    await expect(
+      page.getByRole('status').filter({ hasText: '2 links saved to Reading list e2e' }),
+    ).toBeVisible();
+  });
+
   test('pasting several links into the Link field turns Add link into the list', async ({
     page,
   }) => {
@@ -100,6 +132,32 @@ test.describe('paste several links (mock API)', () => {
     await expect(many).toBeVisible();
     await expect(many.getByLabel('Folder for all')).toBeVisible();
     await expect(many.getByRole('button', { name: 'Save 3 links' })).toBeEnabled();
+  });
+
+  test('lines without a link: the first three at once, the rest on "Show all"', async ({
+    page,
+  }) => {
+    await openFeed(page);
+    const notes = Array.from({ length: 5 }, (_, index) => `note number ${index + 1}`);
+    await copy(page, ['https://example.org/a', 'https://example.net/b', ...notes].join('\n'));
+    await page.locator('body').click({ position: { x: 1, y: 1 } });
+    await page.keyboard.press('ControlOrMeta+V');
+
+    const dialog = list(page);
+    const warning = dialog.getByRole('status').filter({ hasText: 'have no links' });
+    await expect(warning).toContainText('5 lines of text have no links and are not saved.');
+    await expect(warning.getByText('“note number 3”')).toBeVisible();
+    await expect(warning.getByText('“note number 4”')).toBeHidden();
+
+    const show = warning.getByRole('button', { name: 'Show all 5' });
+    await expect(show).toHaveAttribute('aria-expanded', 'false');
+    await show.click();
+    await expect(warning.getByText('“note number 5”')).toBeVisible();
+    const fewer = warning.getByRole('button', { name: 'Show fewer' });
+    await expect(fewer).toHaveAttribute('aria-expanded', 'true');
+    await expect(fewer).toBeFocused();
+    await fewer.click();
+    await expect(warning.getByText('“note number 4”')).toBeHidden();
   });
 
   test(

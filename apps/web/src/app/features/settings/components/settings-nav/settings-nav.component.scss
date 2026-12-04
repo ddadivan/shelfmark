@@ -46,7 +46,7 @@
   }
 
   @include hover {
-    background: var(--fill);
+    background: var(--ui-row-hover, var(--fill));
   }
 
   @include reduced-motion {

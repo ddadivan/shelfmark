@@ -39,6 +39,7 @@ import {
   returnFocus,
   TooltipDirective,
   type UiLongPressEvent,
+  FluidHoverDirective,
 } from '@shelfmark/ui';
 import { TagsStore } from '../../../../stores/tags.store';
 import { ViewportService } from '../../../../core/layout/viewport.service';
@@ -56,6 +57,7 @@ import { splitTags } from '../../utils/tag-split';
 @Component({
   selector: 'app-sidebar-tags',
   imports: [
+    FluidHoverDirective,
     ButtonComponent,
     ChipComponent,
     EmptyStateComponent,

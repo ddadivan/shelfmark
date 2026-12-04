@@ -44,7 +44,7 @@
             }}</ui-button
           >
         </div>
-        <ul class="share-hl__list">
+        <ul class="share-hl__list" [uiFluidHover]="'.share-hl__item'">
           @for (item of own(); track item.id) {
             <li class="share-hl__item">
               <ui-checkbox

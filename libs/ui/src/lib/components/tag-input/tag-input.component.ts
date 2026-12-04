@@ -25,6 +25,7 @@ import { FieldShellComponent } from '../field/field-shell.component';
 import { IconComponent } from '../icon/icon.component';
 import { KEYBOARD_KEY } from '../../models/keyboard';
 import { FieldPopup } from '../../services/overlay/field-popup';
+import { FluidHoverDirective } from '../../directives/fluid-hover/fluid-hover.directive';
 import { RippleDirective } from '../../directives/ripple/ripple.directive';
 import { TAG_INPUT_ICON } from './models/tag-input-icon.const';
 import type { TagInputIcon } from './models/tag-input-icon.type';
@@ -56,6 +57,7 @@ import { ICON_SIZE } from '../icon/models/icon-size.const';
   selector: 'ui-tag-input',
   imports: [
     FieldShellComponent,
+    FluidHoverDirective,
     ChipComponent,
     IconComponent,
     RippleDirective,

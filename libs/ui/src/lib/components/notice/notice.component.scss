@@ -73,6 +73,15 @@
     flex: 1 1 rem(240px);
   }
 
+  // Several lines (text with a list under it): the 16px icon centred on the first 20px line.
+  &--multiline {
+    align-items: flex-start;
+  }
+
+  &--multiline &__icon {
+    margin-block-start: calc((rem(20px) - rem(16px)) / 2);
+  }
+
   &__action {
     flex: none;
 

@@ -242,6 +242,58 @@ describe('AppShellComponent', () => {
     expect(element.querySelector('app-header-search')).toBeNull();
   });
 
+  it('leaves the header search and Ask out on Ask and Highlights, keeps Cmd+K, and brings them back elsewhere', async () => {
+    const api: AuthApi = {
+      getSession: () => Promise.resolve(USER),
+      signIn: vi.fn(),
+      signInDemo: vi.fn(),
+      signOut: vi.fn(() => Promise.resolve()),
+    };
+    const search = { open: vi.fn(), handleShortcut: vi.fn() };
+    TestBed.configureTestingModule({
+      providers: [
+        ...provideHighlightsLibraryForTest(),
+        provideRouter([
+          {
+            path: '',
+            component: AppShellComponent,
+            children: [
+              { path: 'ask', children: [{ path: ':id', children: [] }] },
+              { path: 'highlights', children: [] },
+              { path: 'links', children: [] },
+            ],
+          },
+        ]),
+        provideTransloco({ config: translocoConfig, loader: AppTranslocoLoader }),
+        { provide: AUTH_API, useValue: api },
+        { provide: ONBOARDING_API, useValue: { complete: vi.fn() } },
+        { provide: RATING_API, useValue: { prompt: vi.fn(), record: vi.fn() } },
+        { provide: ADMIN_API, useValue: adminApiStub() },
+        { provide: SearchDialogService, useValue: search },
+      ],
+    });
+    await firstValueFrom(TestBed.inject(TranslocoService).load(APP_LANG.En));
+    await TestBed.inject(AuthStore).ensureLoaded();
+    const harness = await RouterTestingHarness.create('/links');
+    const element = harness.routeNativeElement as HTMLElement;
+    expect(element.querySelector('.shell__header app-header-search')).not.toBeNull();
+    expect(element.querySelector('.shell__header app-ask-header-button')).not.toBeNull();
+
+    for (const url of ['/ask', '/ask?c=c1', '/highlights', '/highlights?q=slow&sort=newest']) {
+      await TestBed.inject(Router).navigateByUrl(url);
+      await harness.fixture.whenStable();
+      expect(element.querySelector('.shell__header')).toBeNull();
+      expect(element.querySelector('app-header-search')).toBeNull();
+      expect(element.querySelector('app-ask-header-button')).toBeNull();
+    }
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', code: 'KeyK', metaKey: true }));
+    expect(search.handleShortcut).toHaveBeenCalledTimes(1);
+
+    await TestBed.inject(Router).navigateByUrl('/links');
+    await harness.fixture.whenStable();
+    expect(element.querySelector('.shell__header app-header-search')).not.toBeNull();
+  });
+
   it('opens the shortcuts from the account menu and from the ? key', async () => {
     const api: AuthApi = {
       getSession: () => Promise.resolve(USER),

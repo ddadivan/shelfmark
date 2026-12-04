@@ -6,6 +6,26 @@
   min-width: 0;
 }
 
+// The header search look (`variant="search"`): the shared search field values, through the field
+// shell's hooks. Focus turns the hairline `focus-ring` (the field-focus default), as in the header
+// field, with no halo.
+:host(.ui-input--search) {
+  @include search-field-vars;
+
+  --ui-field-height: var(--ui-search-height);
+  --ui-field-bg: var(--ui-search-bg);
+  --ui-field-bg-hover: var(--ui-search-bg-hover);
+  --ui-field-border: var(--ui-search-hairline);
+  --ui-field-border-hover: var(--ui-search-hairline);
+  --ui-field-radius: var(--ui-search-radius);
+  --ui-field-start-padding: var(--space-4);
+}
+
+// The 16px icon takes its own width, with the field's 8px gap after it.
+:host(.ui-input--search) .ui-input__slot {
+  width: var(--icon-size-sm);
+}
+
 // The text and the dissolve overlay (the cleared words) share one box.
 .ui-input__text {
   position: relative;
