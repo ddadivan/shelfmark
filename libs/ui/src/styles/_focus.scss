@@ -6,24 +6,19 @@
   outline-offset: $offset;
 }
 
-// Focus state of a text field wrapper (BRAND "Motion and states"): the border turns `focus-ring`
-// and a soft 3px halo hugs the field, 120 ms. Include it on the element that draws the border.
+// Focus state of a text field wrapper (BRAND "Motion and states"): the border turns `focus-ring`,
+// 120 ms, with no halo (author, Dec 4, 2026: the 3px halo read as a heavy frame). Include it on
+// the element that draws the border.
 // Fields must use this mixin: it also removes the global `focus-ring` outline from the bare
 // `input` / `textarea` / `[contenteditable]` inside the wrapper (text fields turn their border
 // instead, BRAND), and only there, so a field without a wrapper keeps the ring.
-// The transparent outline stays visible in forced-colors mode, where box-shadow is dropped.
+// The transparent outline shows in forced-colors mode, where border colours are overridden.
 @mixin field-focus {
-  transition:
-    border-color var(--duration-fast) var(--ease-out),
-    box-shadow var(--duration-fast) var(--ease-out);
+  transition: border-color var(--duration-fast) var(--ease-out);
 
   &:focus-within {
     border-color: var(--ui-field-focus-border, var(--focus-ring));
     outline: 2px solid transparent;
-    box-shadow: var(
-      --ui-field-focus-shadow,
-      0 0 0 3px color-mix(in srgb, var(--focus-ring) 22%, transparent)
-    );
   }
 
   :where(input, textarea, [contenteditable]):focus-visible {

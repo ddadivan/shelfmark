@@ -6,7 +6,7 @@
 }
 
 // The button fills the whole control box (the box's padding is taken back by negative margins),
-// so the click area is the box; the box's `field-focus` halo is the focus indicator.
+// so the click area is the box; the box's `field-focus` border is the focus indicator.
 .ui-select__trigger {
   @include type(body);
 
@@ -74,7 +74,7 @@
   color: var(--text-muted);
 }
 
-// Row (Shelf Add link "Goes to"): a filled row without an edge at rest (the focus halo stays), the
+// Row (Shelf Add link "Goes to"): a filled row without an edge at rest (focus draws it), the
 // text in `secondary`, the value bold, a muted note, the action word at the end.
 :host(.ui-select--row) {
   --ui-field-bg: var(--surface-hover);
@@ -93,7 +93,7 @@
 }
 
 // Pill (Shelf 05-settings "9:00 ⌄"): a 32px `surface-hover` pill as wide as its value, no edge at
-// rest (the focus halo stays), 14px medium text.
+// rest (focus draws it), 14px medium text.
 :host(.ui-select--pill) {
   --ui-field-bg: var(--surface-hover);
   --ui-field-border: transparent;

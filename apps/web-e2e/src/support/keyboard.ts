@@ -38,7 +38,7 @@ export async function pressUntilFocused(
 /**
  * The focused element shows a focus indicator: it matches `:focus-visible` and has an outline,
  * or sits in a `ui-field-shell` wrapper (libs/ui text fields, selects), which draws the focus as
- * a border and halo (`field-focus` mixin) and removes the outline from the bare input.
+ * the border in `focus-ring` (`field-focus` mixin) and removes the outline from the bare input.
  */
 export async function expectVisibleFocus(page: Page): Promise<void> {
   const state = await page.evaluate<{ visible: boolean; indicator: boolean; tag: string }>(`(() => {
@@ -48,10 +48,15 @@ export async function expectVisibleFocus(page: Page): Promise<void> {
       const s = getComputedStyle(node);
       return s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0 && s.outlineColor !== 'rgba(0, 0, 0, 0)';
     };
-    const halo = (node) => getComputedStyle(node).boxShadow !== 'none';
+    const probe = document.createElement('i');
+    probe.style.color = 'var(--focus-ring)';
+    document.body.append(probe);
+    const ring = getComputedStyle(probe).color;
+    probe.remove();
+    const ringBorder = (node) => getComputedStyle(node).borderTopColor === ring;
     let indicator = hasOutline(el);
     for (let node = el.parentElement, i = 0; !indicator && node && i < 4; node = node.parentElement, i++) {
-      indicator = node.matches(':focus-within') && (halo(node) || hasOutline(node));
+      indicator = node.matches(':focus-within') && (hasOutline(node) || ringBorder(node));
     }
     return { visible: el.matches(':focus-visible'), indicator, tag: el.tagName.toLowerCase() };
   })()`);

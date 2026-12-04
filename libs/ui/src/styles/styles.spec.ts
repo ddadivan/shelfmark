@@ -117,11 +117,11 @@ describe('focus mixins', () => {
     expect(out).toContain('outline-offset: 2px');
   });
 
-  it('field-focus turns the border focus-ring with a 3px halo over the fast duration', () => {
+  it('field-focus turns the border focus-ring, with no halo, over the fast duration', () => {
     const out = css('.a { @include field-focus; }');
     expect(out).toContain('.a:focus-within');
     expect(out).toContain('border-color: var(--ui-field-focus-border, var(--focus-ring))');
-    expect(out).toContain('0 0 0 3px color-mix(in srgb, var(--focus-ring) 22%, transparent)');
+    expect(out).not.toContain('box-shadow');
     expect(out).toContain('var(--duration-fast)');
   });
 });

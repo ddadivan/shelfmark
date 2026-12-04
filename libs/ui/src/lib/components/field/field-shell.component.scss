@@ -78,9 +78,14 @@
 }
 
 // Error and disabled come after the base and focus rules at equal specificity: the border stays
-// `danger` while focused (the halo still shows the focus).
+// `danger` while focused, so focus shows as a second `danger` line just outside it (a 2px edge,
+// no layout shift).
 .ui-field--error .ui-field__control {
   border-color: var(--danger);
+
+  &:focus-within {
+    outline: 1px solid var(--danger);
+  }
 }
 
 .ui-field--disabled .ui-field__control {
