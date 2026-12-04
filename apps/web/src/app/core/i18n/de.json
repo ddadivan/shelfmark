@@ -997,7 +997,9 @@
         "other": "Ordner und {{count}} Links löschen"
       },
       "failed": "Ordner konnte nicht gelöscht werden. Nichts wurde geändert.",
-      "done": "Ordner in den Papierkorb verschoben"
+      "done": "Ordner in den Papierkorb verschoben",
+      "openTrash": "Papierkorb öffnen",
+      "undoFailed": "Der Ordner konnte nicht wiederhergestellt werden. Er liegt noch im Papierkorb."
     },
     "style": {
       "colour": "Farbe",

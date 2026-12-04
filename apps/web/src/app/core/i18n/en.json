@@ -997,7 +997,9 @@
         "other": "Delete folder and {{count}} links"
       },
       "failed": "Couldn't delete the folder. Nothing was changed.",
-      "done": "Folder moved to Trash"
+      "done": "Folder moved to Trash",
+      "openTrash": "Open Trash",
+      "undoFailed": "Couldn’t restore the folder. It’s still in Trash."
     },
     "style": {
       "colour": "Color",

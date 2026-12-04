@@ -1,6 +1,12 @@
-import { inject, Service } from '@angular/core';
+import { inject, Injector, Service } from '@angular/core';
 import { Router } from '@angular/router';
-import { FOLDER_LIMIT, type FolderResponse } from '@shelfmark/contracts';
+import {
+  FOLDER_DELETE_MODE,
+  FOLDER_LIMIT,
+  TRASH_ITEM_KIND,
+  type FolderDeleteMode,
+  type FolderResponse,
+} from '@shelfmark/contracts';
 import { DIALOG_SIZE, DialogService, TOAST_KIND, ToastService } from '@shelfmark/ui';
 import { AuthStore } from '../../../core/auth/auth.store';
 import { APP_PATH } from '../../../models/app-path.const';
@@ -11,6 +17,9 @@ import { FoldersStore } from '../../../stores/folders.store';
 import { FOLDER_MOVE_OUTCOME } from '../../../stores/models/folder-move-outcome.const';
 import { changedStyle } from '../../../stores/folder-style';
 import { TrashStore } from '../../../stores/trash.store';
+import { LibraryRefreshService } from '../../../stores/library-refresh.service';
+import { TRASH_OUTCOME } from '../../trash/models/trash-outcome.const';
+import { UndoToastService } from '../../../core/undo/undo-toast.service';
 import { LinkActionsService } from '../../links/services/link-actions.service';
 import { FolderStyleDialogComponent } from '../components/folder-style-dialog/folder-style-dialog.component';
 import type { FolderStyleDialogData } from '../models/folder-style-dialog-data.interface';
@@ -37,6 +46,8 @@ export class FolderActionsService {
   private readonly trash = inject(TrashStore);
   private readonly dialogs = inject(DialogService);
   private readonly toasts = inject(ToastService);
+  private readonly undoToast = inject(UndoToastService);
+  private readonly injector = inject(Injector);
   private readonly router = inject(Router);
   private readonly translate = inject(Translate);
   private readonly linkActions = inject(LinkActionsService);
@@ -202,9 +213,16 @@ export class FolderActionsService {
     ).result;
   }
 
-  /** Asks how to treat the links, deletes, and leaves the page when it showed a deleted folder. */
+  /**
+   * Asks how to treat the links, deletes, and leaves the page when it showed a deleted folder.
+   * With the links deleted too, the toast offers Undo (Trash restores the folder with them); with
+   * the links kept in Unsorted, it offers Open Trash (the links stay where they are).
+   */
   async delete(folder: FolderResponse): Promise<void> {
-    const outcome = { deleted: false };
+    const outcome: { deleted: boolean; mode: FolderDeleteMode | null } = {
+      deleted: false,
+      mode: null,
+    };
     await this.dialogs.open<DeleteFolderDialogComponent, boolean, DeleteFolderDialogData>(
       DeleteFolderDialogComponent,
       {
@@ -214,6 +232,7 @@ export class FolderActionsService {
           linkCount: this.folders.subtreeLinkCount(folder.id),
           subfolderCount: this.folders.descendantIds(folder.id).length,
           submit: async (mode) => {
+            outcome.mode = mode;
             outcome.deleted = await this.folders.remove(folder.id, mode, (doomed) =>
               this.leaveDeleted(doomed),
             );
@@ -222,12 +241,40 @@ export class FolderActionsService {
         },
       },
     ).result;
-    if (outcome.deleted) {
-      void this.trash.refresh();
-      this.toasts.show({
-        kind: TOAST_KIND.Success,
+    if (!outcome.deleted) {
+      return;
+    }
+    void this.trash.refresh();
+    if (outcome.mode === FOLDER_DELETE_MODE.DeleteLinks) {
+      this.undoToast.show({
         title: this.translate.t('folders.delete.done'),
         detail: folder.name,
+        actionLabel: this.translate.t('links.item.undo'),
+        onUndo: () => void this.undoDelete(folder),
+      });
+      return;
+    }
+    this.toasts.show({
+      kind: TOAST_KIND.Success,
+      title: this.translate.t('folders.delete.done'),
+      detail: folder.name,
+      action: {
+        label: this.translate.t('folders.delete.openTrash'),
+        run: () => void this.router.navigate(['/', APP_PATH.Trash]),
+      },
+    });
+  }
+
+  /** Undo of a delete with its links: Trash restores the folder, its subfolders and links. */
+  private async undoDelete(folder: FolderResponse): Promise<void> {
+    const outcome = await this.trash.restore([{ kind: TRASH_ITEM_KIND.Folder, id: folder.id }]);
+    if (outcome === TRASH_OUTCOME.Done) {
+      // The restore refreshed the library; a pinned folder comes back to the sidebar too.
+      this.injector.get(LibraryRefreshService).afterChange({ pins: true });
+    } else {
+      this.toasts.show({
+        kind: TOAST_KIND.Danger,
+        title: this.translate.t('folders.delete.undoFailed'),
       });
     }
   }

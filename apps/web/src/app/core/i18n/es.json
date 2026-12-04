@@ -1018,7 +1018,9 @@
         "other": "Eliminar carpeta y {{count}} enlaces"
       },
       "failed": "No se pudo eliminar la carpeta. No se ha cambiado nada.",
-      "done": "Carpeta movida a la papelera"
+      "done": "Carpeta movida a la papelera",
+      "openTrash": "Abrir la papelera",
+      "undoFailed": "No se pudo restaurar la carpeta. Sigue en la papelera."
     },
     "style": {
       "colour": "Color",

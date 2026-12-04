@@ -25,6 +25,7 @@ import type { MoveFolderDialogData } from '../models/move-folder-dialog-data.int
 import type { TreeComponent } from '@shelfmark/ui';
 import { SidebarTreeFocusService } from '../../../shell/sidebar/services/sidebar-tree-focus.service';
 import { MoveFolderDialogComponent } from '../components/move-folder-dialog/move-folder-dialog.component';
+import { TrashStore } from '../../../stores/trash.store';
 
 @Component({ template: '', changeDetection: ChangeDetectionStrategy.OnPush })
 class RootComponent {}
@@ -468,7 +469,8 @@ describe('FolderActionsService', () => {
 
   describe('delete', () => {
     it('counts the subtree and defaults to keeping the links', async () => {
-      const { actions, store, data } = await setup();
+      const { actions, store, data, router } = await setup();
+      const show = vi.spyOn(TestBed.inject(ToastService), 'show');
       const linkCount = store.subtreeLinkCount(MOCK_ID.FolderReading);
 
       const done = actions.delete(store.entityMap()[MOCK_ID.FolderReading]);
@@ -487,10 +489,21 @@ describe('FolderActionsService', () => {
 
       expect(store.count()).toBe(0);
       expect(data.links.every((link) => link.folderId === null)).toBe(true);
+      const toast = show.mock.calls.at(-1)?.[0];
+      expect(toast).toMatchObject({
+        title: 'Folder moved to Trash',
+        detail: MOCK_NAME.FolderReading,
+        action: { label: 'Open Trash' },
+      });
+      const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+      toast?.action?.run();
+      expect(navigate).toHaveBeenCalledWith(['/', 'trash']);
     });
 
     it('names the links in the button when deleting them too, and deletes them', async () => {
       const { actions, store, data } = await setup();
+      const show = vi.spyOn(TestBed.inject(ToastService), 'show');
+      const restore = vi.spyOn(TestBed.inject(TrashStore), 'restore');
       const linkCount = store.subtreeLinkCount(MOCK_ID.FolderReading);
       const total = data.links.length;
 
@@ -505,6 +518,13 @@ describe('FolderActionsService', () => {
       await done;
 
       expect(data.links).toHaveLength(total - linkCount);
+      // The links went with the folder: Undo brings both back from Trash.
+      const toast = show.mock.calls.at(-1)?.[0];
+      expect(toast).toMatchObject({ title: 'Folder moved to Trash', action: { label: 'Undo' } });
+      toast?.action?.run();
+      await until(() => {
+        expect(restore).toHaveBeenCalledWith([{ kind: 'folder', id: MOCK_ID.FolderReading }]);
+      });
     });
 
     it('Cancel leaves a folder with links alone', async () => {
