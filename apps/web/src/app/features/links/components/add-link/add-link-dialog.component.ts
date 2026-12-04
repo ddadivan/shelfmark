@@ -63,6 +63,7 @@ import { AddLinkAiFillComponent } from '../add-link-ai/add-link-ai-fill.componen
 import { AddLinkAiFolderComponent } from '../add-link-ai/add-link-ai-folder.component';
 import { AddLinkAiTagsComponent } from '../add-link-ai/add-link-ai-tags.component';
 
+import { guardUnsavedDialog } from '../../../../core/unsaved/guard-unsaved-dialog';
 /**
  * Content of the add-link dialog (`openAddLinkDialog()`): paste a URL, the preview fills the
  * title, choose folder, tags and note, save. Built on Signal Forms; limits and URL rule mirror
@@ -201,6 +202,8 @@ export class AddLinkDialogComponent {
     // Usually loaded by the sidebar already; the options fill in when the list arrives.
     void this.folders.load();
     void this.tagStore.load();
+    // Typed or picked something: Esc, the scrim, the x, Cancel and a tab close ask first.
+    guardUnsavedDialog(() => this.form().dirty() || this.severalForm().dirty());
   }
 
   /** Add link (Shelf panel): Remind me and Favorite, applied after the save. */
@@ -279,7 +282,7 @@ export class AddLinkDialogComponent {
   }
 
   protected cancel(): void {
-    this.ref.close();
+    void this.ref.requestClose();
   }
 
   /** "Remind me" / "Change": the caller opens the reminder dialog (unsaved edits are dropped, as Delete). */

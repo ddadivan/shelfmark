@@ -5805,5 +5805,11 @@
       "full": "Sua estante está cheia. Exclua um link para abrir espaço.",
       "failed": "Não foi possível salvar na sua estante. Tente de novo."
     }
+  },
+  "unsaved": {
+    "title": "Descartar alterações?",
+    "message": "O que você digitou ainda não foi salvo. Se fechar, será perdido.",
+    "keep": "Continuar editando",
+    "discard": "Descartar"
   }
 }

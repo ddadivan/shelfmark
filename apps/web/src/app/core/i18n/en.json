@@ -5670,5 +5670,11 @@
       "full": "Your shelf is full. Delete a link to make room.",
       "failed": "Couldn’t save this to your shelf. Try again."
     }
+  },
+  "unsaved": {
+    "title": "Discard changes?",
+    "message": "What you entered here isn’t saved yet. If you close it, it’s gone.",
+    "keep": "Keep editing",
+    "discard": "Discard"
   }
 }

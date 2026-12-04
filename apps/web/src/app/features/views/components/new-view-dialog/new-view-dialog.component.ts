@@ -28,6 +28,7 @@ import { NewViewFormService } from '../../services/new-view-form.service';
 import { NewViewOptionsService } from '../../services/new-view-options.service';
 import { NewViewPhraseService } from '../../services/new-view-phrase.service';
 import { NewViewPreviewService } from '../../services/new-view-preview.service';
+import { guardUnsavedDialog } from '../../../../core/unsaved/guard-unsaved-dialog';
 
 /**
  * "+ Save view" (#535; Shelf `13-views` "New view"): one page for everyone. With AI on an optional
@@ -90,6 +91,8 @@ export class NewViewDialogComponent {
     // Usually loaded by the sidebar already; the choices fill in when the lists arrive.
     void inject(FoldersStore).load();
     void inject(TagsStore).load();
+    // Typed or picked something: Esc, the scrim, the x, Cancel and a tab close ask first.
+    guardUnsavedDialog(() => this.form().dirty());
   }
 
   protected cancel(): void {

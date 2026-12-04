@@ -57,6 +57,7 @@ import { FeedbackScreenshots } from '../../services/feedback-screenshots.service
 import { FEEDBACK_SEND_ERROR_REASON } from '../../models/feedback-send-error-reason.const';
 import type { FeedbackSendErrorReason } from '../../models/feedback-send-error-reason.type';
 import { FocusWhenDirective } from '../../../../core/layout/directives/focus-when.directive';
+import { guardUnsavedDialog } from '../../../../core/unsaved/guard-unsaved-dialog';
 
 const BYTES_PER_MB = 1024 * 1024;
 
@@ -166,6 +167,7 @@ export class SendFeedbackDialogComponent {
   protected readonly sending = signal(false);
   protected readonly sendError = signal<FeedbackSendErrorReason | null>(null);
   protected readonly sent = signal(false);
+
   /** Screenshots that could not be attached to the sent message. */
   protected readonly screenshotsFailed = signal(0);
 
@@ -207,6 +209,15 @@ export class SendFeedbackDialogComponent {
     return error === null ? '' : this.text(SEND_ERROR_KEY[error]);
   });
 
+  constructor() {
+    // A sent message has nothing left to lose; before that, any typed text or screenshot does.
+    guardUnsavedDialog(
+      () =>
+        !this.sent() &&
+        (this.form.text().value().trim() !== '' || this.screenshots.items().length > 0),
+    );
+  }
+
   protected setKind(value: string): void {
     const kind = Object.values(FEEDBACK_MESSAGE_KIND).find((known) => known === value);
     if (kind !== undefined) {
@@ -216,6 +227,11 @@ export class SendFeedbackDialogComponent {
 
   protected close(): void {
     this.ref.close();
+  }
+
+  /** Cancel: asks "Discard changes?" first when a text or a screenshot would be lost. */
+  protected cancel(): void {
+    void this.ref.requestClose();
   }
 
   protected chooseFile(): void {

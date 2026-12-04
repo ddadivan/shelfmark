@@ -1,5 +1,5 @@
 import { booleanAttribute, Directive, input, output, signal } from '@angular/core';
-import { SHEET_DRAG_END, SheetDragTracker } from '../../utils/sheet-drag';
+import { SHEET_DRAG_END, SheetDragTracker, setSheetOffset } from '../../utils/sheet-drag';
 
 /**
  * The grip drag of a bottom sheet, on its drag handle (the grip and the head): the `uiSheetDrag`
@@ -60,6 +60,15 @@ export class SheetDragDirective {
     } else {
       this.snappingState.set(true);
     }
+  }
+
+  /**
+   * Brings the sheet back after a drag past the threshold that did not close it (a close guard
+   * kept it open, for example "Discard changes?" answered with Keep editing).
+   */
+  snapBack(): void {
+    setSheetOffset(this.panel(), 0);
+    this.snappingState.set(true);
   }
 
   protected onPointerCancel(event: PointerEvent): void {

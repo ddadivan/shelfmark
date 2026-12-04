@@ -353,6 +353,52 @@ describe('DialogComponent', () => {
         expect(document.querySelector('.cdk-dialog-container')).toBeNull();
       });
     });
+
+    it('asks the close guard before a drag closes it and snaps back on a no', async () => {
+      stubMatchMedia(true);
+      const ref = TestBed.inject(DialogService).open(SheetComponent);
+      const guard = vi.fn(() => Promise.resolve(false));
+      ref.setCloseGuard(guard);
+      TestBed.tick();
+      const root = document.querySelector<HTMLElement>('.cdk-dialog-container');
+      if (!root) {
+        throw new Error('no dialog');
+      }
+      const { grip, panel } = drag(root, 300);
+      pointer(grip, 'pointerdown', 0, 0);
+      pointer(grip, 'pointermove', 200, 100);
+      pointer(grip, 'pointerup', 200, 150);
+      await vi.waitFor(() => {
+        expect(guard).toHaveBeenCalledTimes(1);
+        TestBed.tick();
+        expect(panel.classList.contains('ui-dialog--snapping')).toBe(true);
+      });
+      expect(ref.isClosing).toBe(false);
+      expect(panel.style.getPropertyValue('--ui-sheet-drag')).toBe('0px');
+      ref.close();
+    });
+  });
+
+  it('asks the close guard before the close button closes the dialog', async () => {
+    stubMatchMedia(false);
+    const ref = TestBed.inject(DialogService).open(SheetComponent);
+    let answer = false;
+    const guard = vi.fn(() => Promise.resolve(answer));
+    ref.setCloseGuard(guard);
+    TestBed.tick();
+    const close = document.querySelector<HTMLButtonElement>(
+      '.cdk-dialog-container .ui-dialog__close',
+    );
+    close?.click();
+    await vi.waitFor(() => {
+      expect(guard).toHaveBeenCalledTimes(1);
+    });
+    expect(ref.isClosing).toBe(false);
+    answer = true;
+    close?.click();
+    await vi.waitFor(() => {
+      expect(ref.isClosing).toBe(true);
+    });
   });
 });
 

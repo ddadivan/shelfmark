@@ -5805,5 +5805,11 @@
       "full": "Il tuo scaffale è pieno. Elimina un link per fare spazio.",
       "failed": "Impossibile salvarlo nel tuo scaffale. Riprova."
     }
+  },
+  "unsaved": {
+    "title": "Scartare le modifiche?",
+    "message": "Quello che hai inserito non è ancora salvato. Se chiudi, andrà perso.",
+    "keep": "Continua a modificare",
+    "discard": "Scarta"
   }
 }

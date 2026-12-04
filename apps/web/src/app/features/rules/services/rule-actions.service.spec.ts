@@ -98,6 +98,18 @@ afterEach(() => {
   document.querySelectorAll('.cdk-overlay-container').forEach((el) => el.replaceChildren());
 });
 
+/** Answers "Discard changes?" (asked by Cancel once something was typed) with Discard. */
+async function discard(): Promise<void> {
+  await until(() => {
+    expect(document.body.textContent).toContain('Discard changes?');
+  });
+  const containers = [...document.querySelectorAll<HTMLElement>('.cdk-dialog-container')];
+  const confirm = containers.at(-1);
+  [...(confirm?.querySelectorAll('button') ?? [])]
+    .find((candidate) => candidate.textContent?.trim() === 'Discard')
+    ?.click();
+}
+
 describe('RuleActionsService', () => {
   it('adds a rule from a link: the domain prefilled, a folder chosen, a toast', async () => {
     const { actions, store, toasts } = await setup();
@@ -143,6 +155,10 @@ describe('RuleActionsService', () => {
     button('Save rule').click();
     await until(() => expect(dialog().textContent).toContain('Enter a domain such as youtube.com'));
     button('Cancel').click();
+    await discard();
+    await until(() => {
+      expect(document.querySelector('.cdk-dialog-container')).toBeNull();
+    });
 
     void actions.create('https://www.youtube.com/watch');
     await until(() => expect(dialog().textContent).toContain('Edit rule'));

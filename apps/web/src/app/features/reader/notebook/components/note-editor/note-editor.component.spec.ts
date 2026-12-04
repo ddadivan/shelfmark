@@ -1,10 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { HIGHLIGHT_LIMIT } from '@shelfmark/contracts';
 import { loadEnglish, provideTranslocoForTest } from '../../../../../testing/transloco-testing';
+import { UnsavedChanges } from '../../../../../core/unsaved/unsaved-changes.service';
 import { NoteEditorComponent } from './note-editor.component';
 
-async function setup(note = 'Old note') {
-  TestBed.configureTestingModule({ providers: [provideTranslocoForTest()] });
+async function setup(note = 'Old note', discard = true) {
+  const unsaved = { canDiscard: vi.fn(async (changed: boolean) => !changed || discard) };
+  TestBed.configureTestingModule({
+    providers: [provideTranslocoForTest(), { provide: UnsavedChanges, useValue: unsaved }],
+  });
   await loadEnglish();
   const fixture = TestBed.createComponent(NoteEditorComponent);
   fixture.componentRef.setInput('note', note);
@@ -22,7 +26,7 @@ async function setup(note = 'Old note') {
   };
   const press = (label: string) =>
     [...element.querySelectorAll('button')].find((button) => button.textContent?.includes(label))!;
-  return { fixture, element, field, type, press, saved, cancelled };
+  return { fixture, element, field, type, press, saved, cancelled, unsaved };
 }
 
 describe('NoteEditorComponent', () => {
@@ -47,6 +51,23 @@ describe('NoteEditorComponent', () => {
     );
     expect(saved).toHaveBeenCalledWith('Line');
     field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await vi.waitFor(() => {
+      expect(cancelled).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('asks before Esc drops a changed text and stays open on Keep editing', async () => {
+    const { field, type, cancelled, unsaved } = await setup('Old note', false);
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await vi.waitFor(() => {
+      expect(cancelled).toHaveBeenCalledTimes(1);
+    });
+    expect(unsaved.canDiscard).toHaveBeenLastCalledWith(false);
+    await type('Changed');
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await vi.waitFor(() => {
+      expect(unsaved.canDiscard).toHaveBeenLastCalledWith(true);
+    });
     expect(cancelled).toHaveBeenCalledTimes(1);
   });
 

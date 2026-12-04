@@ -5670,5 +5670,11 @@
       "full": "Dein Regal ist voll. Lösche einen Link, um Platz zu schaffen.",
       "failed": "Konnte nicht in dein Regal gespeichert werden. Versuche es erneut."
     }
+  },
+  "unsaved": {
+    "title": "Änderungen verwerfen?",
+    "message": "Deine Eingaben sind noch nicht gespeichert. Wenn du schließt, gehen sie verloren.",
+    "keep": "Weiter bearbeiten",
+    "discard": "Verwerfen"
   }
 }

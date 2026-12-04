@@ -111,6 +111,18 @@ afterEach(() => {
   });
 });
 
+/** Answers "Discard changes?" (asked by Cancel once something was typed) with Discard. */
+async function discard(): Promise<void> {
+  await until(() => {
+    expect(document.body.textContent).toContain('Discard changes?');
+  });
+  const containers = [...document.querySelectorAll<HTMLElement>('.cdk-dialog-container')];
+  const confirm = containers.at(-1);
+  [...(confirm?.querySelectorAll('button') ?? [])]
+    .find((candidate) => candidate.textContent?.trim() === 'Discard')
+    ?.click();
+}
+
 describe('SavedViewActionsService', () => {
   it('applies a view through the router, and All', async () => {
     const { actions, store, router } = await setup();
@@ -225,6 +237,7 @@ describe('SavedViewActionsService', () => {
     });
     expect(store.items()).toHaveLength(2);
     button('Cancel').click();
+    await discard();
     await closed();
     expect(await done).toBeNull();
   });
@@ -240,6 +253,7 @@ describe('SavedViewActionsService', () => {
       expect(dialog().textContent).toContain('The folder of this view is gone');
     });
     button('Cancel').click();
+    await discard();
     await closed();
     await done;
   });

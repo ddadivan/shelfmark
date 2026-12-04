@@ -95,6 +95,7 @@ export class DialogComponent {
   private readonly context = inject(UI_DIALOG_CONTEXT, { optional: true });
   private readonly ref = inject<UiDialogRef<unknown>>(UiDialogRef, { optional: true });
   private readonly body = viewChild.required<ElementRef<HTMLElement>>('body');
+  private readonly sheetDrag = viewChild.required(SheetDragDirective);
 
   protected readonly titleId = this.context?.titleId ?? nextDialogId('ui-dialog-title');
   protected readonly DIALOG_SIZE = DIALOG_SIZE;
@@ -132,11 +133,27 @@ export class DialogComponent {
     this.scrollable.set(body.scrollHeight > body.clientHeight + 1);
   }
 
-  protected requestClose(): void {
+  /**
+   * The close button or a sheet drag past the threshold: a dismissal by the user, so it goes
+   * through the ref's close guard (`UiDialogRef.setCloseGuard`). A drag the guard refuses snaps
+   * the sheet back.
+   */
+  protected requestClose(fromDrag = false): void {
     if (this.locked()) {
       return;
     }
     this.closeRequested.emit();
-    this.ref?.close();
+    void this.dismiss(fromDrag);
+  }
+
+  private async dismiss(fromDrag: boolean): Promise<void> {
+    const ref = this.ref;
+    if (!ref) {
+      return;
+    }
+    await ref.requestClose();
+    if (fromDrag && !ref.isClosing) {
+      this.sheetDrag().snapBack();
+    }
   }
 }

@@ -86,8 +86,9 @@ export class RuleFormService {
     this.errorKey.set(null);
   }
 
+  /** Cancel: asks "Discard changes?" first when something was typed or picked. */
   cancel(): void {
-    this.ref.close();
+    void this.ref.requestClose();
   }
 
   private async save(): Promise<undefined> {
