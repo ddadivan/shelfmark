@@ -1,7 +1,7 @@
 /**
- * Endings that make a lone `name.ext` line a file name rather than a bare domain (#405): such a
- * line is skipped by the paste-many parser. Only consulted for a bare host alone on its line
- * (`notes.txt`, `Node.js`); a path, `www.` or a scheme still make it a link.
+ * Endings that make a bare `name.ext` a file name rather than a domain (#405), alone on its line
+ * or inside a sentence (`notes.txt`, `Node.js`): the paste-many parser does not take it for a
+ * link. A path, `www.` or a scheme still make it a link.
  */
 export const FILE_NAME_EXTENSIONS: readonly string[] = [
   'txt',
@@ -37,4 +37,11 @@ export const FILE_NAME_EXTENSIONS: readonly string[] = [
   'exe',
   'dmg',
   'log',
+  'sh',
+  'so',
+  'cc',
+  'pl',
+  'py',
+  'rb',
+  'bat',
 ];

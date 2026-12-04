@@ -516,6 +516,10 @@
         "one": "{{count}} Textzeile enthält keinen Link und wird nicht gespeichert.",
         "other": "{{count}} Textzeilen enthalten keine Links und werden nicht gespeichert."
       },
+      "skippedMore": {
+        "one": "…und {{count}} weitere Zeile",
+        "other": "…und {{count}} weitere Zeilen"
+      },
       "skippedShow": "Anzeigen",
       "skippedHide": "Ausblenden",
       "skippedLabel": "Zeilen ohne Link",

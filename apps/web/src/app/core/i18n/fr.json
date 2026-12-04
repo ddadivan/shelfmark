@@ -522,6 +522,11 @@
         "many": "{{count}} lignes de texte n’ont pas de lien et ne sont pas enregistrées.",
         "other": "{{count}} lignes de texte n’ont pas de lien et ne sont pas enregistrées."
       },
+      "skippedMore": {
+        "one": "…et {{count}} ligne de plus",
+        "many": "…et {{count}} lignes de plus",
+        "other": "…et {{count}} lignes de plus"
+      },
       "skippedShow": "Afficher",
       "skippedHide": "Masquer",
       "skippedLabel": "Lignes sans lien",

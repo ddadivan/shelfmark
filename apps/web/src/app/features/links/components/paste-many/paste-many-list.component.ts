@@ -66,12 +66,16 @@ import type { PasteManyFormModel } from './models/paste-many-form-model.interfac
 import type { PasteRow } from './models/paste-row.interface';
 import { FocusWhenDirective } from '../../../../core/layout/directives/focus-when.directive';
 
+/** A per-instance id for the skipped-lines list (`aria-controls`). */
+let nextSkippedId = 0;
+
 /**
  * The add-link dialog after a paste with several links (screen `PasteMany`): one row per link,
  * selected by default, with its preview loaded in the background (a few at a time through the
  * preview endpoint); links that are already saved come unchecked with an "Already saved" badge.
  * Rows can be unchecked or removed; "Folder for all" and "Tags for all" apply to every link. Lines
- * without a link are counted under the list (shown on request), links past `LINK_LIMIT.BatchMax` are counted in a note.
+ * without a link are counted under the list (shown on request); links past `LINK_LIMIT.BatchMax`
+ * are counted in a note.
  * "Save N links" sends one `POST /api/links/batch` with one idempotency key per link for the whole
  * dialog session, so a retry or a double click never saves a link twice.
  *
@@ -158,7 +162,11 @@ export class PasteManyListComponent {
 
   /** The lines without a link are listed only on request: they are text, not links that failed. */
   protected readonly skippedOpen = signal(false);
-  protected readonly skippedId = `paste-many-skipped-${globalThis.crypto.randomUUID()}`;
+  protected readonly skippedId = `paste-many-skipped-${nextSkippedId++}`;
+  /** Lines without a link past the listed ones ("and 10 more"). */
+  protected readonly skippedMore = computed(
+    () => this.paste().skippedCount - this.paste().skipped.length,
+  );
 
   protected readonly saving = signal(false);
   protected readonly saveError = signal<BatchSaveError | null>(null);

@@ -110,8 +110,20 @@ describe('parsePastedLinks', () => {
     ['a file name in a sentence', 'open README.md or notes.txt'],
     ['an unknown zone', 'the shadcn.ui kit'],
     ['an upper-case zone glued to a sentence', 'the end.It was fine'],
+    ['a script name', 'run install.sh then libc.so'],
+    ['a method call', 'call client.dev() or api.com(1)'],
+    ['an assignment', 'set config.dev = true;'],
+    ['a member of this', 'read this.app here'],
+    ['an English word zone glued to a sentence', 'ok.so we go up.to the store.info'],
   ])('keeps %s as text', (_name, text) => {
     expect(parsePastedLinks(text).links).toEqual([]);
+  });
+
+  it('lower-cases only the host of a bare domain, keeping its port and path', () => {
+    expect(parsePastedLinks('Libraries.dev:8080/A/B and WWW.Example.COM').links).toEqual([
+      'https://libraries.dev:8080/A/B',
+      'https://www.example.com',
+    ]);
   });
 
   it('counts the same domain written as a name and as a URL once', () => {

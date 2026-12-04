@@ -61,6 +61,10 @@ test.describe('paste several links (mock API)', () => {
     await expect(saved.getByRole('checkbox')).not.toBeChecked();
     await expect(dialog.getByText('1 line of text has no link and is not saved.')).toBeVisible();
     await expect(dialog.getByText('“remember to check the RFC”')).toBeHidden();
+    await dialog.getByRole('button', { name: 'Show' }).click();
+    await expect(dialog.getByText('“remember to check the RFC”')).toBeVisible();
+    await dialog.getByRole('button', { name: 'Hide' }).click();
+    await expect(dialog.getByText('“remember to check the RFC”')).toBeHidden();
     await expect(dialog.getByRole('checkbox', { name: 'Select all' })).toBeFocused();
 
     await dialog.getByRole('button', { name: 'Remove Page on youtube.com' }).click();

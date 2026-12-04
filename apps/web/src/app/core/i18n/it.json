@@ -522,6 +522,11 @@
         "many": "{{count}} righe di testo non hanno link e non vengono salvate.",
         "other": "{{count}} righe di testo non hanno link e non vengono salvate."
       },
+      "skippedMore": {
+        "one": "…e {{count}} altra riga",
+        "many": "…e altre {{count}} righe",
+        "other": "…e altre {{count}} righe"
+      },
       "skippedShow": "Mostra",
       "skippedHide": "Nascondi",
       "skippedLabel": "Righe senza link",

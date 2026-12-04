@@ -92,34 +92,43 @@
 
       @if (paste().skippedCount > 0) {
         <div class="paste-many__skipped">
-          <span class="paste-many__skipped-summary">{{
+          <span class="paste-many__skipped-summary" [id]="skippedId + '-summary'">{{
             pluralKey('links.many.skippedLines', paste().skippedCount)
               | transloco: { count: paste().skippedCount }
           }}</span>
           <ui-button
+            disclosure
             [variant]="BUTTON_VARIANT.Ghost"
             [size]="BUTTON_SIZE.Sm"
             [ariaExpanded]="skippedOpen()"
             [ariaControls]="skippedId"
+            [ariaDescribedby]="skippedId + '-summary'"
             (click)="skippedOpen.set(!skippedOpen())"
             >{{
               (skippedOpen() ? 'links.many.skippedHide' : 'links.many.skippedShow') | transloco
             }}</ui-button
           >
         </div>
-        @if (skippedOpen()) {
-          <ul
-            class="paste-many__skipped-list"
-            [id]="skippedId"
-            [attr.aria-label]="'links.many.skippedLabel' | transloco"
-          >
-            @for (text of paste().skipped; track $index) {
-              <li class="paste-many__skipped-text">
-                {{ 'links.many.row.quoted' | transloco: { text: text } }}
-              </li>
-            }
-          </ul>
-        }
+        <ul
+          class="paste-many__skipped-list"
+          [id]="skippedId"
+          [hidden]="!skippedOpen()"
+          [attr.aria-label]="'links.many.skippedLabel' | transloco"
+        >
+          @for (text of paste().skipped; track $index) {
+            <li class="paste-many__skipped-text">
+              {{ 'links.many.row.quoted' | transloco: { text: text } }}
+            </li>
+          }
+          @if (skippedMore() > 0) {
+            <li class="paste-many__skipped-text">
+              {{
+                pluralKey('links.many.skippedMore', skippedMore())
+                  | transloco: { count: skippedMore() }
+              }}
+            </li>
+          }
+        </ul>
       }
 
       @if (paste().overflow > 0) {

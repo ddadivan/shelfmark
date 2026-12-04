@@ -230,15 +230,24 @@ describe('PasteManyListComponent', () => {
     expect(savedRow.querySelector<HTMLInputElement>('input')?.checked).toBe(false);
     // The text line is not a row of the link list: one quiet line under it, the text on request.
     expect(dialog().textContent).toContain('1 line of text has no link and is not saved.');
-    expect(dialog().textContent).not.toContain('remember to check the RFC');
     const show = button('Show');
     expect(show.getAttribute('aria-expanded')).toBe('false');
+    const list = document.getElementById(show.getAttribute('aria-controls') ?? '');
+    expect(list?.hidden).toBe(true);
+    expect(list?.textContent).toContain('“remember to check the RFC”');
     show.click();
     TestBed.tick();
     await until(() => {
-      expect(dialog().textContent).toContain('“remember to check the RFC”');
+      expect(list?.hidden).toBe(false);
     });
-    expect(button('Hide').getAttribute('aria-expanded')).toBe('true');
+    const hide = button('Hide');
+    expect(hide.getAttribute('aria-expanded')).toBe('true');
+    hide.click();
+    TestBed.tick();
+    await until(() => {
+      expect(list?.hidden).toBe(true);
+    });
+    expect(button('Show').getAttribute('aria-expanded')).toBe('false');
     expect(button('Save 3 links')).toBeTruthy();
     expect(dialog().textContent).toContain('Titles and previews keep loading after you save.');
   });

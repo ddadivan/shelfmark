@@ -516,6 +516,10 @@
         "one": "{{count}} line of text has no link and is not saved.",
         "other": "{{count}} lines of text have no links and are not saved."
       },
+      "skippedMore": {
+        "one": "…and {{count}} more line",
+        "other": "…and {{count}} more lines"
+      },
       "skippedShow": "Show",
       "skippedHide": "Hide",
       "skippedLabel": "Lines without a link",

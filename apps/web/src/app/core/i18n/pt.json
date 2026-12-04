@@ -522,6 +522,11 @@
         "many": "{{count}} linhas de texto não têm links e não são salvas.",
         "other": "{{count}} linhas de texto não têm links e não são salvas."
       },
+      "skippedMore": {
+        "one": "…e mais {{count}} linha",
+        "many": "…e mais {{count}} linhas",
+        "other": "…e mais {{count}} linhas"
+      },
       "skippedShow": "Mostrar",
       "skippedHide": "Ocultar",
       "skippedLabel": "Linhas sem link",
