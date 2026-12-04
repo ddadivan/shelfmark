@@ -54,4 +54,37 @@ describe('LinkInlineEditService', () => {
     toast.action.run();
     expect(api.update).toHaveBeenCalledTimes(2);
   });
+
+  it('tracks typed text as unsaved until a blur saves it', async () => {
+    const { service, api } = setup();
+    expect(service.unsaved()).toBe(false);
+    service.trackTitle(PREVIEW_STUB_LINK, 'Angular overview');
+    expect(service.unsaved()).toBe(false);
+    service.trackTitle(PREVIEW_STUB_LINK, 'Typed');
+    expect(service.unsaved()).toBe(true);
+    await service.saveTitle(PREVIEW_STUB_LINK, 'Typed');
+    expect(service.unsaved()).toBe(false);
+    await service.flush();
+    expect(api.update).toHaveBeenCalledTimes(1);
+  });
+
+  it('flushes typed title and note that never got a blur', async () => {
+    const { service, api } = setup();
+    service.trackTitle(PREVIEW_STUB_LINK, 'Typed title');
+    service.trackNote(PREVIEW_STUB_LINK, 'Typed note');
+    await service.flush();
+    expect(api.update).toHaveBeenNthCalledWith(1, 'id-1', { title: 'Typed title' });
+    expect(api.update).toHaveBeenNthCalledWith(2, 'id-1', { note: 'Typed note' });
+    expect(service.unsaved()).toBe(false);
+  });
+
+  it('sends the text typed on one link before tracking another', async () => {
+    const { service, api } = setup();
+    service.trackNote(PREVIEW_STUB_LINK, 'For the first');
+    service.trackNote({ ...PREVIEW_STUB_LINK, id: 'id-2' }, 'For the second');
+    await vi.waitFor(() =>
+      expect(api.update).toHaveBeenCalledWith('id-1', { note: 'For the first' }),
+    );
+    expect(service.unsaved()).toBe(true);
+  });
 });

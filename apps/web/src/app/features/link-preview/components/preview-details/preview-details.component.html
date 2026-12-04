@@ -5,6 +5,7 @@
     [label]="'preview.details.title' | transloco"
     [rows]="2"
     [(value)]="title"
+    (valueChange)="edits.trackTitle(current, $event)"
     (touch)="saveTitle()"
   />
   <ui-textarea
@@ -13,6 +14,7 @@
     [placeholder]="'links.add.note.placeholder' | transloco"
     [rows]="2"
     [(value)]="note"
+    (valueChange)="edits.trackNote(current, $event)"
     (touch)="saveNote()"
   />
 
