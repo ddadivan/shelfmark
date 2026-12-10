@@ -64,13 +64,9 @@
           }}<kbd class="landing-bento__kbd">Ctrl K</kbd></span
         >
         <span class="landing-bento__result landing-bento__result--flat">
-          <img
-            class="landing-bento__product"
-            alt=""
-            [ngSrc]="IMAGES.jacket.src"
-            [width]="IMAGES.jacket.width"
-            [height]="IMAGES.jacket.height"
-          />
+          <span class="landing-bento__product">
+            <img class="landing-bento__product-img" alt="" fill [ngSrc]="IMAGES.jacket.src" />
+          </span>
           <span>
             <b class="landing-bento__result-title"
               ><ui-highlight

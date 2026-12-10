@@ -114,13 +114,18 @@
 }
 
 .landing-ai__cover {
+  @include landing.image-slot;
+
   width: 100%;
   height: 100%;
-  object-fit: cover;
 
   @include landing.narrow {
     height: rem(150px);
   }
+}
+
+.landing-ai__cover-img {
+  object-fit: cover;
 }
 
 .landing-ai__body {

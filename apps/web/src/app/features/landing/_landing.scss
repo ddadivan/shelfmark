@@ -168,3 +168,12 @@ $narrow-max: 35em;
     }
   }
 }
+
+// The box of a picture shown cropped or letterboxed (`NgOptimizedImage` `fill`): the slot owns the
+// size, background and radius, the image fills it and picks `object-fit`. A sized `img` drawn in
+// another aspect ratio than its own trips NG02952 in development.
+@mixin image-slot {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}

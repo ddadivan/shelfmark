@@ -33,13 +33,9 @@
       role="img"
       [attr.aria-label]="'landing.ai.demo.suggestLabel' | transloco"
     >
-      <img
-        class="landing-ai__cover"
-        alt=""
-        [ngSrc]="IMAGES.microservices.src"
-        [width]="IMAGES.microservices.width"
-        [height]="IMAGES.microservices.height"
-      />
+      <span class="landing-ai__cover">
+        <img class="landing-ai__cover-img" alt="" fill [ngSrc]="IMAGES.microservices.src" />
+      </span>
       <span class="landing-ai__body">
         <span class="landing-ai__video">{{ 'landing.ai.demo.video' | transloco }}</span>
         <span class="landing-ai__source">{{ 'landing.ai.demo.source' | transloco }}</span>

@@ -81,8 +81,12 @@ export class PreviewFrameComponent {
   private armed = false;
 
   private readonly accepted = computed(() => framableUrl(this.src(), this.ownOrigin));
-  /** Keys the iframe: a new accepted page (or none) re-creates it. */
-  protected readonly frameKeys = computed(() => [this.accepted() ?? '']);
+  /**
+   * Keys the iframe: a new accepted page (or none) re-creates it. Tracked by `page.url`, not by
+   * identity: re-creating the one frame is the point, and identity tracking would flag it as an
+   * accidental re-creation (NG0956) on every new page.
+   */
+  protected readonly framePages = computed(() => [{ url: this.accepted() ?? '' }]);
 
   protected readonly phase = signal<PreviewFramePhase>(PREVIEW_FRAME_PHASE.Loading);
   protected readonly loading = computed(() => this.phase() === PREVIEW_FRAME_PHASE.Loading);

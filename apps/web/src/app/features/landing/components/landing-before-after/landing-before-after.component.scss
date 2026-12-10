@@ -254,11 +254,16 @@
 }
 
 .landing-ba__thumb {
+  @include landing.image-slot;
+
   width: rem(56px);
   height: rem(42px);
-  object-fit: contain;
   background: var(--surface-hover);
   border-radius: var(--radius-tile);
+}
+
+.landing-ba__thumb-img {
+  object-fit: contain;
 }
 
 .landing-ba__text {

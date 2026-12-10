@@ -73,13 +73,9 @@
         >
           @for (link of links; track link.id) {
             <span class="landing-ba__link">
-              <img
-                class="landing-ba__thumb"
-                alt=""
-                [ngSrc]="link.image.src"
-                [width]="link.image.width"
-                [height]="link.image.height"
-              />
+              <span class="landing-ba__thumb">
+                <img class="landing-ba__thumb-img" alt="" fill [ngSrc]="link.image.src" />
+              </span>
               <span class="landing-ba__text">
                 <b class="landing-ba__name">{{
                   'landing.beforeAfter.links.' + link.id + '.title' | transloco

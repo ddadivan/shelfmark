@@ -107,11 +107,16 @@
 }
 
 .landing-extension__photo {
+  @include landing.image-slot;
+
   width: 100%;
   height: 100%;
-  object-fit: contain;
   background: var(--surface-hover);
   border-radius: var(--radius-md);
+}
+
+.landing-extension__photo-img {
+  object-fit: contain;
 }
 
 .landing-extension__lines {
@@ -194,12 +199,17 @@
 }
 
 .landing-extension__thumb {
+  @include landing.image-slot;
+
   flex: none;
   width: rem(52px);
   height: rem(52px);
-  object-fit: contain;
   background: var(--surface-hover);
   border-radius: var(--radius-tile);
+}
+
+.landing-extension__thumb-img {
+  object-fit: contain;
 }
 
 .landing-extension__name {

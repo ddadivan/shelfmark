@@ -11,5 +11,9 @@ export const MOCK_FRAME_BLOCKED_HOSTS: readonly string[] = [
   'linkedin.com',
   'facebook.com',
   'instagram.com',
+  // `frame-ancestors 'self'`.
+  'news.ycombinator.com',
+  // `frame-ancestors` lists only its own (Dotdash Meredith) hosts.
+  'seriouseats.com',
   'frame-blocked.example',
 ];
