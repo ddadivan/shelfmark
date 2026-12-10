@@ -7,7 +7,7 @@
   />
   <!-- One iframe per accepted page: a fresh frame's first load adds no browser history entry, so
        switching pages never leaves frame entries in front of the app's own (Back, close). -->
-  @for (key of frameKeys(); track key) {
+  @for (page of framePages(); track page.url) {
     <iframe
       #frame
       class="ui-preview-frame__iframe"

@@ -74,6 +74,10 @@
         "development": {
           "fileReplacements": [
             {
+              "replace": "apps/web/src/app/core/monitoring/monitoring-auto-start.ts",
+              "with": "apps/web/src/app/core/monitoring/monitoring-auto-start.dev.ts"
+            },
+            {
               "replace": "apps/web/src/app/core/auth/provide-auth-api.ts",
               "with": "apps/web/src/app/core/auth/provide-auth-api.dev.ts"
             },

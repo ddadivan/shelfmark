@@ -15,13 +15,9 @@
         /></span>
       </span>
       <span class="landing-extension__page">
-        <img
-          class="landing-extension__photo"
-          alt=""
-          [ngSrc]="jacket.src"
-          [width]="jacket.width"
-          [height]="jacket.height"
-        />
+        <span class="landing-extension__photo">
+          <img class="landing-extension__photo-img" alt="" fill [ngSrc]="jacket.src" />
+        </span>
         <span class="landing-extension__lines">
           <i></i><i></i><i class="landing-extension__gap"></i><i></i><i></i>
         </span>
@@ -34,13 +30,9 @@
             }}</span></span
           >
           <span class="landing-extension__link">
-            <img
-              class="landing-extension__thumb"
-              alt=""
-              [ngSrc]="jacket.src"
-              [width]="jacket.width"
-              [height]="jacket.height"
-            />
+            <span class="landing-extension__thumb">
+              <img class="landing-extension__thumb-img" alt="" fill [ngSrc]="jacket.src" />
+            </span>
             <span>
               <b class="landing-extension__name">{{
                 'landing.extension.popup.name' | transloco

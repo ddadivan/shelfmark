@@ -161,12 +161,17 @@
 }
 
 .landing-bento__product {
+  @include landing.image-slot;
+
   flex: none;
   width: rem(54px);
   height: rem(54px);
-  object-fit: contain;
   background: var(--surface-hover);
   border-radius: var(--radius-tile);
+}
+
+.landing-bento__product-img {
+  object-fit: contain;
 }
 
 .landing-bento__result-title {
