@@ -922,7 +922,8 @@
       "import": "Import links",
       "export": "Export",
       "group": "Import and export"
-    }
+    },
+    "backToTop": "Back to top"
   },
   "folders": {
     "dialog": {

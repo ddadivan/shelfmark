@@ -837,6 +837,10 @@
         } } @if (selection.selecting() && !splitView.open()) {
         <ng-container *ngTemplateOutlet="bulkBar" />
         }
+        <ui-scroll-top
+          [label]="'shell.backToTop' | transloco"
+          [suppressed]="selection.selecting()"
+        />
       </div>
       @if (preview.split()) {
       <p class="library__preview-keys">

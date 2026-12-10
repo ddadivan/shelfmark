@@ -17,6 +17,7 @@ import {
   SkeletonComponent,
   TOAST_KIND,
   ToastService,
+  ScrollTopComponent,
 } from '@shelfmark/ui';
 import { pluralKey } from '../../../../core/i18n/plural-key';
 import { LinksStore } from '../../../../stores/links.store';
@@ -39,6 +40,7 @@ import { parseRecentView } from '../../utils/recent-view';
 @Component({
   selector: 'app-recent-page',
   imports: [
+    ScrollTopComponent,
     TranslocoPipe,
     ButtonComponent,
     ForgottenListComponent,

@@ -57,6 +57,7 @@ export * from './lib/components/rating-scale';
 export * from './lib/components/reader';
 export * from './lib/components/save-status';
 export * from './lib/components/saved-views';
+export * from './lib/components/scroll-top';
 export * from './lib/components/search-trigger';
 export * from './lib/components/segmented-control';
 export * from './lib/components/selection-toolbar';

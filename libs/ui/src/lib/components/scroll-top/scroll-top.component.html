@@ -1,0 +1,14 @@
+@if (shown()) {
+  <button
+    type="button"
+    class="ui-scroll-top__button"
+    animate.enter="ui-scroll-top--enter"
+    animate.leave="ui-scroll-top--leave"
+    [attr.aria-label]="label()"
+    [uiTooltip]="label()"
+    [position]="OVERLAY_SIDE.Top"
+    (click)="toTop($event)"
+  >
+    <ui-icon name="arrow-up" [size]="16" />
+  </button>
+}
