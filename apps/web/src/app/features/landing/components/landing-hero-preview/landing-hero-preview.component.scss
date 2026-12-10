@@ -96,6 +96,9 @@
   flex: 1 1 0;
   flex-direction: column;
   min-height: 0;
+
+  // The app keeps its scrollbar gutter here: the rows end 6px short of the sidebar's padding.
+  padding-inline-end: var(--space-1-5);
   overflow: hidden;
 }
 
@@ -169,6 +172,7 @@
 }
 
 .stage__main {
+  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -182,6 +186,19 @@
   padding: var(--space-4) var(--space-4) 0;
 }
 
+// A folder page's trail (library-feed.scss): 8px under the main column's top padding, over the
+// room the page keeps above the title; on a phone it sits in the room under the top bar.
+.stage__crumbs {
+  position: absolute;
+  inset-block-start: calc(var(--space-6) + var(--space-2));
+  inset-inline: var(--space-8);
+}
+
+.stage--phone .stage__crumbs {
+  inset-block-start: calc(var(--space-4) + var(--space-2) - var(--space-6));
+  inset-inline: var(--space-4);
+}
+
 .stage__toolbar {
   display: flex;
   flex: none;
@@ -193,9 +210,31 @@
   margin-bottom: calc(var(--space-3) + #{rem(10px)});
 }
 
+// A folder page keeps room for its trail above the title (library.page.scss).
+.stage__main--folder .stage__toolbar {
+  padding-block-start: calc(var(--space-8) + var(--space-2));
+}
+
+// The mobile shell keeps 20px above the title in every scope (the trail's room).
 .stage--phone .stage__toolbar {
   gap: var(--space-2) var(--space-3);
-  padding-block-start: var(--space-3);
+  padding-block-start: calc(var(--space-3) + var(--space-2));
+}
+
+// The folder heading (library-head.scss): the tile, the title and the count on one line, 12px apart.
+.stage__heading--folder {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  align-items: center;
+  min-width: 0;
+}
+
+.stage__count {
+  @include type(secondary);
+
+  margin: 0;
+  color: var(--text-muted);
 }
 
 .stage__title {
@@ -217,7 +256,19 @@
   flex-shrink: 0;
   gap: var(--space-4);
   align-items: center;
+  justify-content: flex-end;
   max-width: 100%;
+  margin-inline-start: auto;
+
+  // The app's toolbar buttons: regular weight, `text-muted` at rest (library.page.scss).
+  --ui-button-weight: 400;
+  --ui-button-color: var(--text-muted);
+  --ui-button-hover-color: var(--text);
+}
+
+// "Add link here" keeps the label weight.
+.stage__add-here {
+  --ui-button-weight: 500;
 }
 
 // The tools take their own line under the title and wrap on the narrowest phones.
@@ -241,11 +292,6 @@
 .stage__views {
   flex: none;
   margin-bottom: var(--space-6);
-  transition: opacity var(--duration-base) var(--ease-out);
-
-  &--off {
-    opacity: 0;
-  }
 }
 
 .stage--phone .stage__views {
@@ -391,7 +437,6 @@
   }
 
   .stage__toast,
-  .stage__views,
   .stage__grid {
     transition: none;
   }
