@@ -1,0 +1,62 @@
+@use '../../../styles/ui' as *;
+
+// A zero-height strip at the end of the list that sticks to the bottom of the scrolling area; the
+// button hangs above it at the end edge, so the list keeps its height and the strip takes no
+// clicks. Under the bulk bar (z-index 3).
+:host {
+  position: sticky;
+  inset-block-end: var(--ui-scroll-top-bottom, var(--space-6));
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  block-size: 0;
+  padding-inline-end: var(--ui-scroll-top-end, 0);
+  pointer-events: none;
+}
+
+.ui-scroll-top__button {
+  @include float-surface;
+
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: rem(44px);
+  block-size: rem(44px);
+  padding: 0;
+  color: var(--text);
+  cursor: pointer;
+  border-radius: var(--radius-full);
+  pointer-events: auto;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-instant) var(--ease-out);
+
+  @include hover {
+    background: var(--surface-hover);
+  }
+
+  &:active {
+    transform: scale(0.92);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  @include reduced-motion {
+    transition: background-color var(--duration-fast) var(--ease-out);
+
+    &:active {
+      transform: none;
+    }
+  }
+}
+
+.ui-scroll-top--enter {
+  @include enter(float);
+}
+
+.ui-scroll-top--leave {
+  @include leave(float);
+}

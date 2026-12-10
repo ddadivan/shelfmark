@@ -206,6 +206,11 @@
     padding-block-end: calc(#{$shell-tab-bar-room} + env(safe-area-inset-bottom));
     overflow-y: auto;
     overscroll-behavior: contain;
+
+    // The back-to-top button (`ui-scroll-top`) stands 12px above the floating tab bar: a sticky
+    // inset counts from inside the end padding above (8px gap + 64px bar + 12px, minus it), the
+    // same sum as the library selection bar.
+    --ui-scroll-top-bottom: #{rem(8px + 64px + 12px) - $shell-tab-bar-room};
   }
 
   // Under the top bar of the mobile shell (Shelf): 16px to the page title.

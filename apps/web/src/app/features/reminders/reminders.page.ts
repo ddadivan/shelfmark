@@ -8,6 +8,7 @@ import {
   HistoryGroupComponent,
   SKELETON_SHAPE,
   SkeletonComponent,
+  ScrollTopComponent,
 } from '@shelfmark/ui';
 import { pluralKey } from '../../core/i18n/plural-key';
 import { ViewportService } from '../../core/layout/viewport.service';
@@ -33,6 +34,7 @@ const SKELETON_COUNT = 4;
 @Component({
   selector: 'app-reminders-page',
   imports: [
+    ScrollTopComponent,
     TranslocoPipe,
     ButtonComponent,
     EmptyStateComponent,

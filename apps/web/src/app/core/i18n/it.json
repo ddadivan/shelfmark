@@ -939,7 +939,8 @@
       "import": "Importa link",
       "export": "Esporta",
       "group": "Importa ed esporta"
-    }
+    },
+    "backToTop": "Torna su"
   },
   "folders": {
     "dialog": {

@@ -12,6 +12,7 @@ import {
   SKELETON_SHAPE,
   SkeletonComponent,
   type SegmentedOption,
+  ScrollTopComponent,
 } from '@shelfmark/ui';
 import { pluralKey } from '../../core/i18n/plural-key';
 import { ViewportService } from '../../core/layout/viewport.service';
@@ -37,6 +38,7 @@ const SKELETON_COUNT = 5;
 @Component({
   selector: 'app-trash-page',
   imports: [
+    ScrollTopComponent,
     TranslocoPipe,
     ButtonComponent,
     CheckboxComponent,

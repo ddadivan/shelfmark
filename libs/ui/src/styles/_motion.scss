@@ -112,10 +112,22 @@ $enter-presets: (
     'duration': 'base',
     'ease': 'out',
   ),
+  // A small floating control that comes up over the content (the scroll-to-top button): rises
+  // 12px while it grows from 90% and fades in.
+  'float': (
+    'keyframes': 'ui-float-in',
+    'duration': 'base',
+    'ease': 'out',
+  ),
 );
 
 // Exits: faster than entrances, `ease-in` only for things that leave the screen.
 $leave-presets: (
+  'float': (
+    'keyframes': 'ui-float-out',
+    'duration': 'fast',
+    'ease': 'in',
+  ),
   'pop': (
     'keyframes': 'ui-pop-out',
     'duration': 'fast',
@@ -206,7 +218,7 @@ $leave-presets: (
   }
 }
 
-// Plays an entrance: `pop` (menus, listboxes, dialogs), `disclose` (a panel under its trigger), `fade`, `toast`, `sheet`, `drawer`,
+// Plays an entrance: `pop` (menus, listboxes, dialogs), `float` (the scroll-to-top button), `disclose` (a panel under its trigger), `fade`, `toast`, `sheet`, `drawer`,
 // `panel` (a docked panel slides in from the inline end, 200 ms, no slide under reduced motion),
 // `spinner`, `spinner-grow` (spinner inside a button, label makes room), `swap` (new text rising out of a blur). Reduced motion: fade, 200 ms
 // (so `spinner-grow` also drops its margin growth: the label does not slide). A spinner's
@@ -243,7 +255,7 @@ $leave-presets: (
   }
 }
 
-// Plays an exit: `pop`, `disclose`, `fade`, `toast`, `sheet`, `drawer`, `spinner`, `spinner-shrink`.
+// Plays an exit: `pop`, `float`, `disclose`, `fade`, `toast`, `sheet`, `drawer`, `spinner`, `spinner-shrink`.
 // Reduced motion: a plain fade-out of the same duration.
 @mixin leave($name) {
   $p: -preset($leave-presets, $name, 'leave');
@@ -316,6 +328,25 @@ $leave-presets: (
   }
 
   // Two-line rise (#562).
+  @keyframes ui-float-in {
+    from {
+      opacity: 0;
+      transform: translateY(#{rem(12px)}) scale(0.9);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes ui-float-out {
+    to {
+      opacity: 0;
+      transform: translateY(#{rem(8px)}) scale(0.94);
+    }
+  }
+
   @keyframes ui-rise-in {
     from {
       opacity: 0;
