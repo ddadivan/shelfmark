@@ -286,16 +286,16 @@ html.folder-drag-no-drop * {
   }
 }
 
-// The app sidebar (author, Dec 10): while one of its rows is the open page (a nav, footer or folder
-// row of `ui-tree`, a pinned row), every other row is dimmed to 60% and comes back to full on
-// hover and keyboard focus. Global, because the rows belong to `ui-tree`, the pinned list and the
-// tag chips. Drop targets and the drag ghost stay full, so a drag never aims at a faded row. The
-// landing hero preview copies the sidebar (`.stage__side`), so it dims the same way.
+// The app sidebar (author, Dec 10): while a folder or a pinned row is the open page, the other
+// folder and pinned rows are dimmed to 70% and come back to full on hover and keyboard focus. Nav,
+// footer and tag rows never dim (author, Dec 10). Global, because the rows belong to `ui-tree` and
+// the pinned list. Drop targets and the drag ghost stay full, so a drag never aims at a faded row.
+// The landing hero preview copies the sidebar (`.stage__side`), so it dims the same way.
 :is(app-sidebar .sidebar, app-landing-hero-preview .stage__side):has(
-  .ui-tree__row[aria-current],
+  .ui-tree__row--folder[aria-current],
   .pinned__link[aria-current]
 ) {
-  .ui-tree__row:not(
+  .ui-tree__row--folder:not(
     [aria-current],
     .ui-tree__row--drop,
     .ui-tree__row--ghost,
@@ -303,9 +303,8 @@ html.folder-drag-no-drop * {
     :focus-visible,
     :focus-within
   ),
-  .pinned__item:not(:has([aria-current]), .pinned__item--drop, :focus-within),
-  .ui-chip--nav:not(:focus-within) {
-    opacity: 0.6;
+  .pinned__item:not(:has([aria-current]), .pinned__item--drop, :focus-within) {
+    opacity: 0.7;
 
     @include hover {
       opacity: 1;
