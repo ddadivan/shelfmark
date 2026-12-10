@@ -7,5 +7,4 @@
     ':has(.pinned__link:focus-visible)',
     ':not(.pinned__item--drop)'
   );
-  @include open-row-bar('[data-link-drop-folder]:has(.is-active)');
 }

@@ -12,8 +12,8 @@
 //   `--ui-folder-open` (`--folder-<name>-open`: a cleaner, more saturated pastel of the same hue in
 //   light, the tile deepened with 6% of the ink in dark; author, Dec 3), 8% of the ink deeper on hover
 //   and focus (in oklch); plain text colour, bolder text. A coloured open row that is NOT highlighted
-//   wears the same open tone (its text weight stays the row's own);
-//   the bar of `open-row-bar` marks it (no outline: author, Dec 3).
+//   wears the same open tone (its text weight stays the row's own); no bar and no outline mark it
+//   (the bar went with the dimmed rows of the sidebar, author, Dec 10).
 // `$except` (a `:not(...)` selector) keeps all of it off a row in another state, e.g. a drop target
 // (`drop-target` must win over the tint, hover and open rows).
 @mixin folder-highlight($current: '[aria-current]', $focus: ':focus-visible', $except: '') {
@@ -52,33 +52,5 @@
   &#{$current}[data-ui-folder-colour][data-ui-folder-highlight]#{$except} {
     font-weight: 600;
     color: var(--text);
-  }
-}
-
-// The mark of the open row (author, Dec 3, option B): a 3px rounded bar at the row's inline start in
-// `--text`, in the folder ink on a highlighted row, next to the row's own fill. It sits 4px inside
-// the row, so the panel edge and the keyboard focus ring (2px, inside) never cut it, it is static
-// (no transition, nothing to jump under the gliding hover) and the row must be `position: relative`.
-// `$only-highlighted` draws it only on a highlighted row (the folder settings preview).
-@mixin open-row-bar($current: '[aria-current]', $only-highlighted: false) {
-  $selector: if(
-    $only-highlighted,
-    '#{$current}[data-ui-folder-colour][data-ui-folder-highlight]',
-    $current
-  );
-
-  &#{$selector}::before {
-    position: absolute;
-    inset-block: rem(8px);
-    inset-inline-start: rem(4px);
-    inline-size: rem(3px);
-    pointer-events: none;
-    content: '';
-    background: var(--text);
-    border-radius: var(--radius-full);
-  }
-
-  &#{$current}[data-ui-folder-colour][data-ui-folder-highlight]::before {
-    background: var(--ui-folder-ink);
   }
 }

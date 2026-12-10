@@ -17,7 +17,6 @@
 .folder-style__row {
   @include type(label);
   @include folder-highlight($current: '');
-  @include open-row-bar($current: '', $only-highlighted: true);
 
   position: relative;
   display: flex;

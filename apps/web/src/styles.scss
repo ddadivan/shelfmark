@@ -285,3 +285,30 @@ html.folder-drag-no-drop * {
     --root-base: 230%;
   }
 }
+
+// The app sidebar (author, Dec 10): while one of its rows is the open page (a nav, footer or folder
+// row of `ui-tree`, a pinned row), every other row is dimmed to 60% and comes back to full on
+// hover and keyboard focus. Global, because the rows belong to `ui-tree`, the pinned list and the
+// tag chips. Drop targets and the drag ghost stay full, so a drag never aims at a faded row. The
+// landing hero preview copies the sidebar (`.stage__side`), so it dims the same way.
+:is(app-sidebar .sidebar, app-landing-hero-preview .stage__side):has(
+  .ui-tree__row[aria-current],
+  .pinned__link[aria-current]
+) {
+  .ui-tree__row:not(
+    [aria-current],
+    .ui-tree__row--drop,
+    .ui-tree__row--ghost,
+    .ui-tree__reorder-card,
+    :focus-visible,
+    :focus-within
+  ),
+  .pinned__item:not(:has([aria-current]), .pinned__item--drop, :focus-within),
+  .ui-chip--nav:not(:focus-within) {
+    opacity: 0.6;
+
+    @include hover {
+      opacity: 1;
+    }
+  }
+}

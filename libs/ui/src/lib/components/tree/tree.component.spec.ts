@@ -1102,29 +1102,12 @@ describe('TreeComponent', () => {
       expect(open).toContain('background: var(--row-current)');
     });
 
-    it('marks the open row with a 3px rounded bar at its start, the folder ink on a highlighted one (Dec 3)', () => {
+    it('marks the open row by its fill and text only, with no bar at its start (Dec 10)', () => {
       const css = compileScss('lib/components/tree/tree.component.scss');
-      const bar =
-        /\.ui-tree__row\.ui-tree__row--folder\[aria-current\]::before\s*\{([^}]*)\}/.exec(
-          css,
-        )?.[1] ?? '';
-      expect(bar).toMatch(/inline-size:\s*0\.1875rem/);
-      expect(bar).toContain('inset-inline-start: 0.25rem');
-      expect(bar).toContain('background: var(--text)');
-      expect(bar).toContain('border-radius: var(--radius-full)');
-      expect(bar).not.toMatch(/transition|animation/);
-      expect(css).toMatch(
-        /\.ui-tree__row\.ui-tree__row--folder\[aria-current\]\[data-ui-folder-colour\]\[data-ui-folder-highlight\]::before\s*\{\s*background: var\(--ui-folder-ink\)/,
-      );
+      expect(css).not.toContain('::before');
       expect(css).toMatch(
         /\.ui-tree__row\[aria-current\] \.ui-tree__count\s*\{\s*color: var\(--text\)/,
       );
-    });
-
-    it('draws the open bar on folder rows only, never on nav rows (Dec 3)', () => {
-      const css = compileScss('lib/components/tree/tree.component.scss');
-      expect(css).not.toMatch(/\.ui-tree__row\[aria-current\]::before/);
-      expect(css).toMatch(/\.ui-tree__row\.ui-tree__row--folder\[aria-current\]::before/);
     });
 
     it('has no colour bar or setting-dependent rule any more (#440)', () => {
