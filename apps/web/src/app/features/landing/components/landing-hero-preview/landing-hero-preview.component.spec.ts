@@ -100,10 +100,19 @@ describe('LandingHeroPreviewComponent', () => {
     advance(3600);
     expect(titleOf(root)).toBe('Shopping');
     expect(shown(root)).toEqual(['Tree Runners', 'The Ojai Jacket']);
-    expect(root.querySelector('.stage__views--off')).not.toBeNull();
+    // A folder page as in the app: its trail, tile, count and "Add link here"; the views stay,
+    // counted in the folder; the cards leave out their own folder.
+    expect(root.querySelector('ui-breadcrumbs')?.textContent).toContain('All links');
+    expect(root.querySelector('ui-folder-icon')).not.toBeNull();
+    expect(root.querySelector('.stage__count')?.textContent?.trim()).toBe('2 links');
+    expect(root.querySelector('.stage__add-here')?.textContent).toContain('Add link here');
+    expect(root.querySelector('ui-saved-views')?.textContent).toContain('2');
+    expect(root.querySelector('.stage__item:not(.stage__item--hidden) .stage__folder')).toBeNull();
+    expect(root.querySelector('ui-search-trigger')?.textContent).toContain('Search in Shopping');
 
     advance(3600);
     expect(titleOf(root)).toBe('Favorites');
+    expect(root.querySelector('ui-breadcrumbs')).toBeNull();
     advance(3600);
     expect(titleOf(root)).toBe('Watch later');
     expect(shown(root)).toEqual(['Optimistic Nihilism']);

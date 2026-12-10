@@ -4,13 +4,16 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import {
   AskButtonComponent,
   AvatarComponent,
+  BreadcrumbsComponent,
   ButtonComponent,
   CARD_MEDIA,
   CardComponent,
   CHIP_VARIANT,
   ChipComponent,
   FaviconComponent,
+  FOLDER_ICON_SIZE,
   FolderColourDirective,
+  FolderIconComponent,
   ICON_SIZE,
   IconComponent,
   LogoComponent,
@@ -20,6 +23,7 @@ import {
   ToastComponent,
   TreeComponent,
   ViewMenuComponent,
+  type BreadcrumbItem,
   type SavedViewItem,
   type SegmentedOption,
   type TabBarItem,
@@ -48,6 +52,8 @@ import { LANDING_FOLDER } from '../../models/landing-folder.const';
 import { LandingPreviewCycleService } from '../../services/landing-preview-cycle.service';
 import { previewShows } from '../../utils/landing-preview';
 import { scopeLabelKey } from '../../../links/utils/scope-label-key';
+import { pluralKey } from '../../../../core/i18n/plural-key';
+import type { LandingPreviewRow } from '../../models/landing-preview-row.interface';
 
 /** The window the picture shows: the app at 1400px, laid out at that size and scaled down. */
 const STAGE_WIDTH = 1400;
@@ -68,11 +74,13 @@ const INITIAL_WIDTH = 720;
   imports: [
     AskButtonComponent,
     AvatarComponent,
+    BreadcrumbsComponent,
     ButtonComponent,
     CardComponent,
     ChipComponent,
     UiResizeDirective,
     FolderColourDirective,
+    FolderIconComponent,
     FaviconComponent,
     IconComponent,
     LogoComponent,
@@ -100,6 +108,7 @@ export class LandingHeroPreviewComponent {
   protected readonly ICON_SIZE = ICON_SIZE;
   protected readonly CARD_MEDIA = CARD_MEDIA;
   protected readonly CHIP_VARIANT = CHIP_VARIANT;
+  protected readonly FOLDER_ICON_SIZE = FOLDER_ICON_SIZE;
   protected readonly TOAST_KIND = TOAST_KIND;
   protected readonly SAVED_VIEWS_LAYOUT = SAVED_VIEWS_LAYOUT;
   protected readonly IMAGES = LANDING_IMAGES;
@@ -170,17 +179,59 @@ export class LandingHeroPreviewComponent {
       { id: 'today', label: this.t('shell.tabs.today'), icon: 'history' },
       { id: 'library', label: this.t('shell.tabs.library'), icon: 'bookmark' },
       { id: 'search', label: this.t('shell.tabs.search'), icon: 'search' },
-      { id: 'tags', label: this.t('shell.tabs.tags'), icon: 'tag' },
+      // Ask is on in the picture (the header shows it), so it takes the last place, as in the app.
+      { id: 'ask', label: this.t('shell.tabs.ask'), icon: 'spark' },
     ];
   });
 
-  /** The saved-view tabs: shown on All links only. */
+  /** The open folder's row, or `null` on All links and Favorites. */
+  protected readonly folder = computed<LandingPreviewRow | null>(
+    () => LANDING_PREVIEW_ROWS.find((row) => row.scope === this.cycle.state().scope) ?? null,
+  );
+
+  /** A folder page's trail, as in the app: "All links", then the folder. */
+  protected readonly crumbs = computed<BreadcrumbItem[]>(() => {
+    this.lang();
+    const folder = this.folder();
+    return folder
+      ? [
+          { label: this.t(scopeLabelKey(LANDING_PREVIEW_SCOPE.All)), href: '/' },
+          { label: this.t(`landing.folders.${folder.scope}`) },
+        ]
+      : [];
+  });
+
+  /** "1 link" next to a folder's title. */
+  protected readonly folderCount = computed(() => {
+    this.lang();
+    const count = this.folder()?.count ?? 0;
+    return this.t(pluralKey('library.count', count), { count: String(count) });
+  });
+
+  /**
+   * The saved-view tabs, in every scope as in the app: the counts are the open scope's (All links
+   * stands for a longer library than the cards drawn).
+   */
   protected readonly views = computed<SavedViewItem[]>(() => {
     this.lang();
+    const state = this.cycle.state();
+    const onAll = state.scope === LANDING_PREVIEW_SCOPE.All;
+    const inScope = LANDING_PREVIEW_CARDS.filter((card) =>
+      previewShows(card, { scope: state.scope, tab: 'all' }),
+    );
+    const count = (kind: string): number => inScope.filter((card) => card.kind === kind).length;
     return [
-      { id: 'all', label: this.t('views.all'), count: 17 },
-      { id: LANDING_PREVIEW_KIND.Video, label: this.t('links.kind.video'), count: 6 },
-      { id: LANDING_PREVIEW_KIND.Shop, label: this.t('links.kind.shopping'), count: 4 },
+      { id: 'all', label: this.t('views.all'), count: onAll ? 17 : inScope.length },
+      {
+        id: LANDING_PREVIEW_KIND.Video,
+        label: this.t('links.kind.video'),
+        count: onAll ? 6 : count(LANDING_PREVIEW_KIND.Video),
+      },
+      {
+        id: LANDING_PREVIEW_KIND.Shop,
+        label: this.t('links.kind.shopping'),
+        count: onAll ? 4 : count(LANDING_PREVIEW_KIND.Shop),
+      },
     ];
   });
 
@@ -189,7 +240,6 @@ export class LandingHeroPreviewComponent {
   protected readonly viewActiveLabel = computed(
     () => this.views().find((view) => view.id === this.viewActive())?.label ?? '',
   );
-  protected readonly onAll = computed(() => this.cycle.state().scope === LANDING_PREVIEW_SCOPE.All);
 
   /** Every card with whether the current frame shows it (hidden ones stay in the DOM). */
   protected readonly cards = computed(() =>
@@ -207,12 +257,19 @@ export class LandingHeroPreviewComponent {
     return folder ? `landing.folders.${scope}` : scopeLabelKey(scope);
   });
 
+  /** The header search names the open scope, as in the app: "Search in Watch later". */
+  protected readonly searchLabel = computed(() => {
+    this.lang();
+    return this.cycle.state().scope === LANDING_PREVIEW_SCOPE.All
+      ? this.t('search.placeholder')
+      : this.t('search.placeholderIn', { scope: this.t(this.titleKey()) });
+  });
+
   protected folderKey(folder: LandingFolder): string {
     return `landing.folders.${folder}`;
   }
 
   protected folderColour(folder: LandingFolder): string {
-    const row = LANDING_PREVIEW_ROWS.find((item) => item.scope === folder);
-    return `var(--folder-${row?.colour ?? 'sage'})`;
+    return LANDING_PREVIEW_ROWS.find((item) => item.scope === folder)?.colour ?? 'sage';
   }
 }

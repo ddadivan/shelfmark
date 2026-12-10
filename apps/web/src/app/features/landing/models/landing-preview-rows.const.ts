@@ -14,6 +14,6 @@ export const LANDING_PREVIEW_ROWS: readonly LandingPreviewRow[] = [
       { scope: LANDING_FOLDER.Talks, count: 2 },
     ],
   },
-  { scope: LANDING_FOLDER.Shopping, count: 4, colour: 'rose' },
+  { scope: LANDING_FOLDER.Shopping, count: 2, colour: 'rose' },
   { scope: LANDING_FOLDER.WatchLater, count: 1, colour: 'plum' },
 ];

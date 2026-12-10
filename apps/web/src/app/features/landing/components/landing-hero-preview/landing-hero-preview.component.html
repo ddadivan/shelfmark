@@ -97,17 +97,41 @@
         </div>
       } @else {
         <div class="stage__header">
-          <ui-search-trigger
-            class="stage__search"
-            [label]="'search.placeholder' | transloco"
-            [shortcut]="shortcut"
-          />
+          <ui-search-trigger class="stage__search" [label]="searchLabel()" [shortcut]="shortcut" />
+          <span class="stage__spacer"></span>
           <ui-ask-button [label]="'ai.ask.button' | transloco" />
         </div>
       }
-      <div class="stage__main">
+      <div class="stage__main" [class.stage__main--folder]="folder()">
+        @if (folder()) {
+          <!-- A folder page: its trail above the title, as in the app (library.page). -->
+          <ui-breadcrumbs
+            class="stage__crumbs"
+            [items]="crumbs()"
+            [ariaLabel]="'library.breadcrumb.label' | transloco"
+            [collapsedLabel]="'library.breadcrumb.collapsed' | transloco"
+          />
+        }
         <header class="stage__toolbar">
-          <p class="stage__title">{{ titleKey() | transloco }}</p>
+          @if (folder(); as row) {
+            <!-- Shelf folder page (04-organise): the 40px tile, the title, the count and ⋯. -->
+            <div class="stage__heading stage__heading--folder">
+              <ui-folder-icon [size]="FOLDER_ICON_SIZE.Lg" icon="folder" [colour]="row.colour" />
+              <p class="stage__title">{{ titleKey() | transloco }}</p>
+              <p class="stage__count">{{ folderCount() }}</p>
+              <ui-button
+                variant="ghost"
+                size="sm"
+                iconOnly
+                iconLeft="more"
+                [ariaLabel]="
+                  'library.folderMenu.for' | transloco: { name: (titleKey() | transloco) }
+                "
+              />
+            </div>
+          } @else {
+            <p class="stage__title">{{ titleKey() | transloco }}</p>
+          }
           <div class="stage__tools">
             @if (phone()) {
               <!-- The app's phone row (toolbar round 6): the views picker, then Filter, Sort,
@@ -142,6 +166,11 @@
                 [ariaLabel]="'library.viewMenu.more' | transloco"
               />
             } @else {
+              @if (folder()) {
+                <ui-button class="stage__add-here" variant="ghost" size="sm" iconLeft="add">{{
+                  'library.folderMenu.addHere' | transloco
+                }}</ui-button>
+              }
               <!-- The app shows the toolbar as icons below 100em: a 1400px window does too. -->
               <div class="stage__actions">
                 <ui-button
@@ -201,7 +230,7 @@
           </div>
         </header>
         @if (!phone()) {
-          <div class="stage__views" [class.stage__views--off]="!onAll()">
+          <div class="stage__views">
             <ui-saved-views
               [items]="views()"
               [activeId]="viewActive()"
@@ -239,16 +268,22 @@
                           }
                   "
                 />
-                <span
-                  slot="meta"
-                  class="stage__folder"
-                  [uiFolderColour]="folderColour(item.card.folder)"
-                >
-                  <ui-icon class="stage__folder-icon" name="folder-filled" [size]="ICON_SIZE.Sm" />
-                  <span class="stage__folder-name">{{
-                    folderKey(item.card.folder) | transloco
-                  }}</span>
-                </span>
+                @if (!folder()) {
+                  <span
+                    slot="meta"
+                    class="stage__folder"
+                    [uiFolderColour]="folderColour(item.card.folder)"
+                  >
+                    <ui-icon
+                      class="stage__folder-icon"
+                      name="folder-filled"
+                      [size]="ICON_SIZE.Sm"
+                    />
+                    <span class="stage__folder-name">{{
+                      folderKey(item.card.folder) | transloco
+                    }}</span>
+                  </span>
+                }
                 <span slot="date">{{
                   'landing.preview.items.' + item.card.id + '.date' | transloco
                 }}</span>
