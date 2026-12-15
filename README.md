@@ -6,16 +6,16 @@ Shelfmark keeps every link you save in one place. Paste a URL, get a preview, or
 
 A _shelfmark_ is the mark that shows a book's place on a library shelf: shelf + mark, a nod to bookmark.
 
-|                               |                                                                                                                         |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| App                           | [shelfmark-app.vercel.app](https://shelfmark-app.vercel.app)                                                            |
-| Component library (Storybook) | [shelfmark-ui.vercel.app](https://shelfmark-ui.vercel.app)                                                              |
-| Project document              | [`docs/PROJECT.md`](docs/PROJECT.md) — scope, stories, stack, security, data model, process                             |
-| Design system                 | [`docs/design/`](docs/design/README.md) (2027 Refresh); stage 1 design in [`docs/design-v1/`](docs/design-v1/README.md) |
-| Decision log                  | [`docs/adr/`](docs/adr/README.md)                                                                                       |
-| Architecture overview         | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — runtime, repository map, API modules, environments, CI                 |
+|                               |                                                                                                                                                                                               |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| App                           | [shelfmark-app.vercel.app](https://shelfmark-app.vercel.app)                                                                                                                                  |
+| Component library (Storybook) | [shelfmark-ui.vercel.app](https://shelfmark-ui.vercel.app)                                                                                                                                    |
+| Project document              | [`docs/PROJECT.md`](docs/PROJECT.md) — scope, stories, stack, security, data model, process                                                                                                   |
+| Design system                 | Shelf redesign in [`docs/design-next/shelf/`](docs/design-next/shelf/README.md); earlier designs in [`docs/design/`](docs/design/README.md) and [`docs/design-v1/`](docs/design-v1/README.md) |
+| Decision log                  | [`docs/adr/`](docs/adr/README.md)                                                                                                                                                             |
+| Architecture overview         | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — runtime, repository map, API modules, environments, CI                                                                                       |
 
-> Status: in production. Stages 1 and 2 are released; the current release is 2.6.0 (what changed is on the in-app `/changelog`). Work in progress is tracked in the Status section of [`docs/PROJECT.md`](docs/PROJECT.md).
+> Status: in production; the current release is 2.6.0 (what changed is on the in-app `/changelog`). This branch, `redesign/shelf`, holds the Shelf redesign ([ADR 0061](docs/adr/0061-shelf-design.md), design in [`docs/design-next/shelf/`](docs/design-next/shelf/README.md)), not released yet. Work in progress is tracked in the Status section of [`docs/PROJECT.md`](docs/PROJECT.md).
 
 ## Why
 
@@ -27,7 +27,8 @@ People save links wherever they can: Telegram "Saved Messages", browser bookmark
 - **Organise:** nested folders with colours and emoji, tags, favorites, pins, saved views, rules by domain, Trash with undo.
 - **Find:** search by title, note and URL, filters in the URL, a link preview panel with related links.
 - **AI (optional, per user):** suggested folders and tags, summaries, tidy-up of Unsorted, search by meaning, "Ask your shelf" chat, library clean-up, and an MCP server so a user's own assistant can search their library. Without API keys the app uses a built-in mock.
-- **Share and keep:** public read-only collections, export, reminders, a "Try demo" sandbox without sign-up.
+- **Read:** a readable copy of an article with reading progress, highlights, and questions about the page.
+- **Share and keep:** public read-only collections, export, reminders with Web Push notifications, a "Try demo" sandbox without sign-up.
 
 ## Stack
 
@@ -37,7 +38,7 @@ TypeScript 6 everywhere, in an [Nx](https://nx.dev) monorepo.
 | ---------- | -------------------------------------------------------------------------------------------------------- |
 | Web        | Angular 22: standalone, zoneless, signals, Signal Forms, NgRx SignalStore, Angular Aria / CDK, Transloco |
 | UI library | Own component library `libs/ui`: design tokens, light and dark themes, `rem` sizing, Storybook           |
-| API        | NestJS under `/api`, OpenAPI docs at `/api/docs`                                                         |
+| API        | NestJS under `/api`, OpenAPI docs at `/api/docs` outside production                                      |
 | Data       | PostgreSQL on Neon, Prisma 7; embedded PGlite for local development and tests (no Docker)                |
 | Auth       | Better Auth with Google and GitHub; httpOnly, Secure, SameSite cookies on one origin                     |
 | Hosting    | Vercel: static web app and the API as one Vercel Function (`fra1`)                                       |
@@ -57,7 +58,7 @@ libs/
   web/csp/          CSP nonce middleware logic
 api/index.mjs       Vercel Function entry of the API
 middleware.ts       Vercel Routing Middleware (CSP nonce)
-vercel.json         Build, routing, headers, crons
+vercel.json         Build, routing, headers, crons and schedules
 ```
 
 How the parts fit together at runtime: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
