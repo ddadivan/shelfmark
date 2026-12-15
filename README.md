@@ -6,19 +6,29 @@ Shelfmark keeps every link you save in one place. Paste a URL, get a preview, or
 
 A _shelfmark_ is the mark that shows a book's place on a library shelf: shelf + mark, a nod to bookmark.
 
-|                               |                                                                                                                         |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| App                           | [shelfmark-app.vercel.app](https://shelfmark-app.vercel.app)                                                            |
-| Component library (Storybook) | [shelfmark-ui.vercel.app](https://shelfmark-ui.vercel.app)                                                              |
-| Project document              | [`docs/PROJECT.md`](docs/PROJECT.md) — scope, stories, stack, security, data model, process                             |
-| Design system                 | [`docs/design/`](docs/design/README.md) (2027 Refresh); stage 1 design in [`docs/design-v1/`](docs/design-v1/README.md) |
-| Decision log                  | [`docs/adr/`](docs/adr/README.md)                                                                                       |
+|                               |                                                                                                                                                                                               |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| App                           | [shelfmark-app.vercel.app](https://shelfmark-app.vercel.app)                                                                                                                                  |
+| Component library (Storybook) | [shelfmark-ui.vercel.app](https://shelfmark-ui.vercel.app)                                                                                                                                    |
+| Project document              | [`docs/PROJECT.md`](docs/PROJECT.md) — scope, stories, stack, security, data model, process                                                                                                   |
+| Design system                 | Shelf redesign in [`docs/design-next/shelf/`](docs/design-next/shelf/README.md); earlier designs in [`docs/design/`](docs/design/README.md) and [`docs/design-v1/`](docs/design-v1/README.md) |
+| Decision log                  | [`docs/adr/`](docs/adr/README.md)                                                                                                                                                             |
+| Architecture overview         | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — runtime, repository map, API modules, environments, CI                                                                                       |
 
-> Status: stage 1 is in development. Screenshots and a demo video will be added when the main screens ship.
+> Status: in production; the current release is 2.6.0 (what changed is on the in-app `/changelog`). This branch, `redesign/shelf`, holds the Shelf redesign ([ADR 0061](docs/adr/0061-shelf-design.md), design in [`docs/design-next/shelf/`](docs/design-next/shelf/README.md)), not released yet. Work in progress is tracked in the Status section of [`docs/PROJECT.md`](docs/PROJECT.md).
 
 ## Why
 
 People save links wherever they can: Telegram "Saved Messages", browser bookmarks, notes, chats. Then they can't find them, rarely come back to them, and forget why they saved them. Shelfmark is one place for all of them, with folders, tags, notes ("why I saved it") and search. It works with any kind of link: videos, articles, products, courses, tools.
+
+## What it does
+
+- **Save:** paste one link or many, share from Android (PWA share target), save the current tab or all open tabs with the Chrome extension, or import browser bookmarks.
+- **Organise:** nested folders with colours and emoji, tags, favorites, pins, saved views, rules by domain, Trash with undo.
+- **Find:** search by title, note and URL, filters in the URL, a link preview panel with related links.
+- **AI (optional, per user):** suggested folders and tags, summaries, tidy-up of Unsorted, search by meaning, "Ask your shelf" chat, library clean-up, and an MCP server so a user's own assistant can search their library. Without API keys the app uses a built-in mock.
+- **Read:** a readable copy of an article with reading progress, highlights, and questions about the page.
+- **Share and keep:** public read-only collections, export, reminders with Web Push notifications, a "Try demo" sandbox without sign-up.
 
 ## Stack
 
@@ -28,7 +38,7 @@ TypeScript 6 everywhere, in an [Nx](https://nx.dev) monorepo.
 | ---------- | -------------------------------------------------------------------------------------------------------- |
 | Web        | Angular 22: standalone, zoneless, signals, Signal Forms, NgRx SignalStore, Angular Aria / CDK, Transloco |
 | UI library | Own component library `libs/ui`: design tokens, light and dark themes, `rem` sizing, Storybook           |
-| API        | NestJS under `/api`, OpenAPI docs at `/api/docs`                                                         |
+| API        | NestJS under `/api`, OpenAPI docs at `/api/docs` outside production                                      |
 | Data       | PostgreSQL on Neon, Prisma 7; embedded PGlite for local development and tests (no Docker)                |
 | Auth       | Better Auth with Google and GitHub; httpOnly, Secure, SameSite cookies on one origin                     |
 | Hosting    | Vercel: static web app and the API as one Vercel Function (`fra1`)                                       |
@@ -36,14 +46,22 @@ TypeScript 6 everywhere, in an [Nx](https://nx.dev) monorepo.
 
 ```
 apps/
-  web/          Angular app (features in src/app/features/*)
-  web-e2e/      Playwright end-to-end tests, desktop + phone
-  api/          NestJS REST API
+  web/              Angular app (features in src/app/features/*)
+  web-e2e/          Playwright: e2e on desktop, tablet and phone, visual regression, Lighthouse
+  api/              NestJS REST API (Prisma schema and migrations in prisma/)
+  extension/        Chrome MV3 extension popup
 libs/
-  ui/           Component library, tokens, Storybook
+  ui/               Component library, tokens, Storybook
   shared/
-    contracts/  DTOs and types shared by web and api
+    contracts/      DTOs and types shared by web, api and extension
+    contract-tests/ Scenarios both the web mock API and the real API must pass
+  web/csp/          CSP nonce middleware logic
+api/index.mjs       Vercel Function entry of the API
+middleware.ts       Vercel Routing Middleware (CSP nonce)
+vercel.json         Build, routing, headers, crons and schedules
 ```
+
+How the parts fit together at runtime: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 Contracts come first: a change to the API starts in `libs/shared/contracts`, so the web and the API cannot drift apart.
 
@@ -81,16 +99,28 @@ Requirements: Node 26 LTS (`nvm use` reads `.nvmrc`) and [gitleaks](https://gith
 
 ```bash
 npm ci
-npx nx serve web        # http://localhost:4200
-npx nx serve api        # http://localhost:3000/api
+npm start               # web on http://localhost:4200 with in-browser mock APIs, no keys needed
 ```
+
+To run the web app against the real API on a local embedded PostgreSQL (PGlite, no Docker):
+
+```bash
+export BETTER_AUTH_SECRET="$(openssl rand -base64 32)"
+npx nx run api:db-migrate   # once per checkout: applies the migrations to the local database
+npm run start:all           # web on :4200 + API on http://localhost:3000/api (Swagger at /api/docs)
+```
+
+Then run `localStorage.setItem('sm-real-auth-api', '1')` in the browser console, reload and sign in with **Try demo**. Google and GitHub sign-in, AI keys and the rest are optional locally; the full guide is in [`docs/SETUP.md`](docs/SETUP.md) section 1.
+
+The browser extension: `npm run extension:dev`, then load `dist/apps/extension-dev` unpacked (SETUP.md 5.9).
 
 Tests and checks:
 
 ```bash
 npx nx affected -t lint typecheck test build   # what CI runs
 npx nx test <project> --coverage               # unit tests (Vitest)
-npx nx e2e web-e2e                             # Playwright, desktop + phone
+npx nx e2e web-e2e                             # Playwright, desktop + tablet + phone
+npm run e2e:visual                             # visual regression screenshots
 npx nx storybook ui                            # component showcase
 npm run lint:styles && npm run format:check
 ```
