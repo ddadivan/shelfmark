@@ -27,13 +27,13 @@ Conventions:
 **Mock or real data.** `npm start` alone runs the web app on in-browser mocks: sign-in, links, folders and tags work without the API or any keys, and data lives in `localStorage`. To use the real API locally:
 
 1. Export `BETTER_AUTH_SECRET` in the shell (any random value of 32+ characters, for example `openssl rand -base64 32`; it is required even locally, see 4.3). The OAuth variables are optional locally.
-2. `npm run start:all`.
+2. Once per new checkout or worktree: `npx nx run api:db-migrate` applies the migrations to the empty local database (without it the API answers 500). Then `npm run start:all`.
 3. In the browser console on http://localhost:4200: `localStorage.setItem('sm-real-auth-api', '1')`, then reload. `localStorage.removeItem('sm-real-auth-api')` goes back to the mocks.
 4. Sign in with **Try demo** (no OAuth keys needed), or with Google / GitHub once their local client variables are exported (section 4).
 
 Port notes: keep the API on **3000** (`PORT`); the web dev proxy targets it. If 4200 is busy, run e2e with `E2E_PORT=4210 npx nx e2e web-e2e`. `nx serve api` sets `NODE_ENV=development` for you.
 
-The local database is PGlite (embedded PostgreSQL, ADR 0025): no Docker and nothing to install; `npx nx serve api` starts it. The first `prisma` command downloads its schema engine, so it needs network access. Local secrets (Better Auth, OAuth clients) are exported in the shell that starts the API, or injected by a password-manager CLI (section 4.3); the API never reads `.env` files and `.env*` stays git-ignored.
+The local database is PGlite (embedded PostgreSQL, ADR 0025): no Docker and nothing to install; `npx nx serve api` starts it with its data in `tmp/pglite/api` (stop the API and delete that folder to start over, then run `db-migrate` again). The first `prisma` command downloads its schema engine, so it needs network access. Local secrets (Better Auth, OAuth clients) are exported in the shell that starts the API, or injected by a password-manager CLI (section 4.3); the API never reads `.env` files and `.env*` stays git-ignored.
 
 ## 2. GitHub
 

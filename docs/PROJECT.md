@@ -361,9 +361,15 @@ The whole project is one **Nx** repository (frontend, backend and shared librari
 | Project | Type | Purpose |
 | --- | --- | --- |
 | `apps/web` | Angular app | Web interface |
+| `apps/web-e2e` | Playwright | E2E on desktop, tablet and phone; visual regression, promo videos, What's new media, Lighthouse |
 | `apps/api` | NestJS app | REST API |
+| `apps/extension` | Angular app | Chrome MV3 popup that saves the current tab or the open tabs (#445, ADR 0046) |
 | `libs/ui` | Angular library | Own UI library: tokens and reusable components (section 7) + Storybook |
 | `libs/shared/contracts` | TS library | Shared frontend and backend types and DTOs, so contracts do not drift apart |
+| `libs/shared/contract-tests` | TS library | Scenarios that both the web mock API and the real API must pass (#341) |
+| `libs/web/csp` | TS library | Per-request CSP nonce for the app shell, used by the root `middleware.ts` (ADR 0022) |
+
+Outside the Nx projects, the repository root holds the deployment entry points: `api/index.mjs` (the Vercel Function of the API), `middleware.ts` (Vercel Routing Middleware) and `vercel.json`. A one-page map of the runtime and the repository is in [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 Monorepo, Node and tooling decisions: ADR 0001–0003 (`docs/adr/`).
 
@@ -495,9 +501,9 @@ Sources: [Angular 22 overview](https://www.bacancytechnology.com/blog/angular-22
 
 - **API:** REST, JSON; DTOs and response types from `libs/shared/contracts`.
 - **Validation:** incoming data is validated at the DTO level.
-- **Domain modules:** `auth`, `users`, `links`, `folders`, `tags`, `metadata` (preview fetching).
+- **Domain modules:** stage 1 started with `auth`, `users`, `links`, `folders`, `tags` and the preview fetching (`fetcher`, `preview`). Later stages added `pins`, `views`, `trash`, `shares`, `rules`, `reminders`, `rediscover`, `imports`, `export`, `ai`, `cleanup`, `mcp`, `demo`, `feedback`, `admin`, `health` and `monitoring`. The current list with routes is in [`ARCHITECTURE.md`](ARCHITECTURE.md).
 - **Link preview:** on save, the backend loads the page and extracts the title, icon and image (Open Graph / meta tags). Timeout and fallback: on error the link is saved with the URL instead of the title.
-- **Background jobs:** none in stage 1; the preview is fetched synchronously. A queue (BullMQ + Redis) if saving becomes slow.
+- **Background jobs:** none in stage 1; the preview is fetched synchronously. A queue (BullMQ + Redis) if saving becomes slow. Since the AI features, short jobs run after the response with `waitUntil`, and three daily Vercel Cron jobs (`demo-cleanup`, `trash-cleanup`, `ai-sweep`) do the clean-ups and the AI catch-up (ADR 0034, ADR 0049); there is still no queue.
 - **API documentation:** Swagger / OpenAPI, generated automatically.
 
 **Backend interception (NestJS):**
