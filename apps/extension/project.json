@@ -82,6 +82,35 @@
           ],
           "optimization": false,
           "sourceMap": true
+        },
+        "mock": {
+          "outputPath": { "base": "dist/apps/extension-mock", "browser": "" },
+          "assets": [
+            { "glob": "**/*", "input": "apps/extension/public" },
+            { "glob": "icons/sprite.svg", "input": "libs/ui/src/assets", "output": "assets/ui" },
+            {
+              "glob": "manifest.json",
+              "input": "apps/extension/manifest/development",
+              "output": "."
+            },
+            {
+              "glob": "background.js",
+              "input": "dist/apps/extension-worker/development",
+              "output": "."
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/extension/src/app/core/config/shelfmark-origin.const.ts",
+              "with": "apps/extension/src/app/core/config/shelfmark-origin.development.const.ts"
+            },
+            {
+              "replace": "apps/extension/src/app/core/api/mock/mock-interceptors.const.ts",
+              "with": "apps/extension/src/app/core/api/mock/mock-interceptors.mock.const.ts"
+            }
+          ],
+          "optimization": false,
+          "sourceMap": true
         }
       },
       "dependsOn": ["^build", "ui:icons", "build-worker"]
@@ -96,6 +125,9 @@
           "command": "node apps/extension/scripts/build-worker.mjs --configuration=production"
         },
         "development": {
+          "command": "node apps/extension/scripts/build-worker.mjs --configuration=development"
+        },
+        "mock": {
           "command": "node apps/extension/scripts/build-worker.mjs --configuration=development"
         }
       }
