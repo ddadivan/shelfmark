@@ -16,7 +16,6 @@
     "start:all": "nx run-many -t serve -p web api",
     "build": "nx run-many -t build -p web api",
     "extension:dev": "nx build extension --configuration=development",
-    "extension:mock": "nx build extension --configuration=mock",
     "extension:watch": "nx build extension --configuration=development --watch",
     "extension:build": "nx build extension",
     "extension:package": "nx run extension:package",
