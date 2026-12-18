@@ -7,6 +7,8 @@ import {
 import {
   LINK_KIND,
   type CreateLinkRequest,
+  type CreateLinksBatchRequest,
+  type CreateLinksBatchResponse,
   type GetSessionResponse,
   type LinkLookupRequest,
   type LinkLookupResponse,
@@ -109,6 +111,21 @@ function answer(req: HttpRequest<unknown>, path: string): unknown {
         createdAt: new Date().toISOString(),
       });
     }
+    case SHELFMARK_ENDPOINT.LinksBatch: {
+      const batch = req.body as CreateLinksBatchRequest;
+      const saved: CreateLinksBatchResponse = {
+        links: batch.items.map((item, i) =>
+          link(item.url, {
+            id: `mock-batch-${i}`,
+            folderId: item.folderId ?? batch.folderId ?? null,
+            title: item.title ?? item.url,
+            tags: batch.tags ?? [],
+          }),
+        ),
+        errors: [],
+      };
+      return saved;
+    }
     default:
       return undefined;
   }
@@ -116,7 +133,7 @@ function answer(req: HttpRequest<unknown>, path: string): unknown {
 
 /**
  * The `mock` build only (no API, no sign-in): answers the popup's API calls from fixtures. Calls it
- * does not know (AI, batch save) answer 404, which the popup treats as "not available".
+ * does not know (AI) answer 404, which the popup treats as "not available".
  */
 export const mockApiInterceptor: HttpInterceptorFn = (req) => {
   const path = req.url.startsWith(SHELFMARK_ORIGIN)

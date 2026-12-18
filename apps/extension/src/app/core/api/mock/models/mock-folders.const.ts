@@ -2,8 +2,17 @@ import { FOLDER_COLOUR, FOLDER_ICON, type FolderResponse } from '@shelfmark/cont
 
 const STAMP = '2026-11-02T09:00:00.000Z';
 
-/** The folders of the mocked library; the first one holds the link every lookup finds. */
+/**
+ * The folders of the mocked library. The first one, with a long name to test truncation, holds the
+ * link every lookup finds.
+ */
 export const MOCK_FOLDERS: FolderResponse[] = [
+  {
+    id: 'mock-long',
+    name: 'Product design references and inspiration for 2026',
+    colour: FOLDER_COLOUR.Amber,
+    icon: FOLDER_ICON.Folder,
+  },
   {
     id: 'mock-reading',
     name: 'Reading',
