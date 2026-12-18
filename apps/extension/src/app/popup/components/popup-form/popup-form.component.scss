@@ -58,10 +58,12 @@
   }
 }
 
+// One line with an ellipsis: the button sets nowrap, so line-clamp would cut the name without one.
 .form__folder-name {
-  @include line-clamp(1);
-
+  overflow: hidden;
   text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 // The folder row: "Goes to <folder> · rule" and "Change" at the end (the Shelf row select look).
