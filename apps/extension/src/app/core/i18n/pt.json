@@ -111,7 +111,7 @@
     "mode": {
       "label": "O que salvar",
       "page": "Esta página",
-      "tabs": "Todas as abas ({{count}})"
+      "tabs": "Abas ({{count}})"
     },
     "tabs": {
       "list": "Abas abertas",

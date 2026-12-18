@@ -111,7 +111,7 @@
     "mode": {
       "label": "Quoi enregistrer",
       "page": "Cette page",
-      "tabs": "Tous les onglets ({{count}})"
+      "tabs": "Onglets ({{count}})"
     },
     "tabs": {
       "list": "Onglets ouverts",

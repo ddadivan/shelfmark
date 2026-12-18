@@ -111,7 +111,7 @@
     "mode": {
       "label": "Cosa salvare",
       "page": "Questa pagina",
-      "tabs": "Tutte le schede ({{count}})"
+      "tabs": "Schede ({{count}})"
     },
     "tabs": {
       "list": "Schede aperte",
