@@ -111,7 +111,7 @@
     "mode": {
       "label": "Qué guardar",
       "page": "Esta página",
-      "tabs": "Todas las pestañas ({{count}})"
+      "tabs": "Pestañas ({{count}})"
     },
     "tabs": {
       "list": "Pestañas abiertas",
